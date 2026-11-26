@@ -1,0 +1,323 @@
+# Setup identification
+
+Status: proposal. Nothing described here is built.
+
+A catalog lists every datapoint Vitosoft defines for a device type. An
+installation has fewer: one heating circuit instead of three, no solar, no
+mixer extension. This document describes an identification firmware that finds
+a unit's protocol, identification and setup, and how the finder and the editor
+turn that into a preselection the user then checks.
+
+## 1. Boundaries
+
+| Stage | Runs | Knows |
+|---|---|---|
+| Generator (`scripts/gen_catalog.py`) | offline | Vitosoft's definitions and display rules, the device listing |
+| Hub (`components/vitohome`) | on the ESP | the identification it reads, and a list of addresses from its YAML |
+| Finder and editor (`web/`) | in the browser | the catalogs, the rules, the device listing |
+
+- The hub reads and reports raw bytes. Which addresses it reads comes from its
+  YAML; what a value means stays in the generated data.
+- Catalogs stay complete. The editor hides entities; it never removes them.
+- Every derived fact is a guess with a source. The user confirms or overrides
+  it.
+- The identification firmware only reads.
+
+## 2. Flow
+
+```mermaid
+flowchart TD
+  A[Finder without parameters] --> B[Controller type, or don't know]
+  B --> C[Protocol guess from the device listing]
+  C --> D[YAML: hub with protocol and probe list]
+  D --> E[User adds board, UART pins and WiFi, flashes]
+  E --> F{Link within the start-up window?}
+  F -- no --> G[Listing names the next protocol]
+  G --> D
+  F -- yes --> H[Identification, then probes]
+  H --> I[Hub logs the extended finder link]
+  I --> J[Finder resolves the catalog]
+  J --> K[Editor applies the setup values]
+  K --> L[User checks the setup, selects, exports]
+  L --> M[Final firmware]
+```
+
+1. The finder (`web/index.html`) without parameters offers an identification
+   firmware next to its paste field.
+2. The user picks the controller type from the Vitotronic's type plate (HO1,
+   KW2, WO1C, ...), a product name that narrows the choice, or "don't know".
+3. The finder shows the protocol from the device listing (section 3), with its
+   source and whether a unit confirmed it on hardware.
+4. The finder writes the YAML: the hub block with the protocol, and the probe
+   list for the chosen device IDs, or for every ID of the protocol on "don't
+   know". The page is static: it can't compile, and board, pins and WiFi stay
+   the user's.
+5. Without a link, the hub logs an error after the start-up window (90 s, or
+   three poll intervals if longer). The finder names the next protocol.
+6. With a link, the hub runs the identification it runs today, then the probes
+   (section 5), and logs the extended finder link (section 7).
+7. The finder resolves the catalog as today and opens the editor with the probe
+   values.
+8. The editor shows the derived setup (section 8). The user checks it, selects
+   datapoints and exports the final YAML.
+
+## 3. Device listing
+
+The protocol is a compile-time choice (`protocol:`, default `P300`). Vitosoft
+records none: its `ecnDatapointType` rows carry only Id, Name, Description,
+StatusEventTypeId and Address. The product name doesn't decide it either:
+
+- Vitosoft has 123 product names, with spelling variants ("Vitodens200 / 300"
+  and "Vitodens 200 / 300") and combined names.
+- 27 of the 201 catalogs with datapoints have no product name, all 21 GWG
+  catalogs among them.
+- "Vitodens 200" covers 6 device IDs (HC1, HC2 and HO1, each in two lines) and
+  18 catalogs.
+
+The controller type decides it. A hand-kept file next to `confirmed.toml`,
+`scripts/vitocatalog/devices.toml`, holds one entry per device ID:
+
+| Field | Content |
+|---|---|
+| `id` | device ID (`0x20CB`), optionally with an HW/SW range |
+| `controller` | controller type as on the type plate (`HO1`) |
+| `products` | product names, free text |
+| `protocols` | in the order to try (`["P300", "KW"]`) |
+| `materials` | material numbers from reports |
+| `source` | openv, Vitosoft or an issue |
+| `confirmed` | protocols a unit confirmed on hardware |
+
+The generator copies it into the finder's lookup data, `resolve.json` or a
+file next to it.
+
+The seed is the community table at
+<https://github.com/openv/openv/wiki/Ger%C3%A4te> (46 rows). Entries take its
+facts with openv as the source, not its text. Its rows fall into three groups:
+
+| Group | Device IDs or controller types |
+|---|---|
+| GWG | `0x2053`, `0x2054` |
+| KW only | Vitotronic 050 HK1M, HK1S, HK1W, HK3S, HK3W; 100 GC1, KC2; 150 KB1; 200 GW1, KW1, KW2; 300 GW2, KW3 |
+| P300 and KW | HC1, HC2, HO1, MW1, MW1S, MW2, KO1B, KO2B, FO1, the WO1x heat pumps |
+
+Two heat-pump rows (`0x2048` V200WO1, `0x2049`) list P300 only; another
+`0x2048` row lists both. Some rows are unresolved ("(KW??)", "300,KW2", rows
+without an ID). The table covers 38 of the 93 device IDs in the catalogs.
+
+The listing grows from reports. An issue template asks for the hub's `Device
+identification` line, the protocol that linked, the controller type and product
+from the type plate, and the first 7 digits of the serial number.
+
+### Serial and material numbers
+
+The 16-digit serial number on the type plate starts with the 7-digit material
+number of the product (to be confirmed by the first reports). Vitosoft's
+schema has tables for material numbers, and the export leaves them empty:
+`vsmSTDocumentDatapointTypeLink`, `vsmSTSparepartList`, `vsmSTProductCatalog`
+and `vsmEquipmentReference` have 0 rows in the SQL export and in both XML
+exports. `materials` therefore fills from reports only. A material number pins
+the product variant, and with it the controller type and protocol. It says
+nothing about the setup, which the installer sets by coding.
+
+## 4. Identification
+
+Unchanged: `0x00F8`-`0x00FB`, on P300 and KW also `0x7650` (burner-control
+chip) and `0x00F0` (F0), each fail-soft
+([design_notes.md](design_notes.md), section 6).
+
+Optional addition: the serial numbers at `0xF000` (controller,
+`HWHerstellNrRegelung`) and `0xF010` (boiler, `HWHerstellNrKessel`), 16 bytes
+each. Vitosoft lists them for 48 device types (Vitotronic boilers and heat
+pumps, Vitovalor, Vitosorp) and, under other names, for 23 VBlock and
+storage-management types. VScotHO1, VScotHO1_4 and VDensHO1 don't have them.
+They are read fail-soft like `0x7650`; a value counts only if all 16 bytes are
+ASCII digits. The full serial identifies one appliance, and links get pasted
+into issues, so the hub logs and links only the first 7 digits.
+
+## 5. Setup probes
+
+### 5.1 Vitosoft's display rules
+
+Vitosoft hides menus and datapoints depending on the values of other
+datapoints. Two tables of the export hold the rules:
+
+- `ecnDisplayConditionGroup`, 5,737 rows: Id, Name, Type, ParentId,
+  EventTypeIdDest, EventTypeGroupIdDest. The destination is a menu (4,608
+  rows) or one event type (1,101). Type 1 joins its conditions with AND (1,543
+  rows), Type 2 with OR (4,194). 28 groups have a parent.
+- `ecnDisplayCondition`, 14,980 rows: ConditionGroupId, EventTypeIdCondition,
+  EventTypeValueCondition (an `ecnEventValueType` Id), Condition,
+  ConditionValue. Condition 0 is `==` (11,830 rows), 1 is `!=` (3,132), 2 is
+  `>` (2) and 4 is `<` (16). The last two compare live sensor values for
+  plausibility and are left out.
+
+A group that holds hides its destination. An entity in several menus stays
+visible while any of them is. The option labels of coding 00 at `0x7700` ("1
+A1", "2 A1 + DHW", "3 M2", "4 M2 + DHW", "5 A1 + M2", "6 A1 + M2 + DHW") bear
+this out: on VDensHO1 the DHW overview hides at 1, 3 and 5, the M2 overview at
+1 and 2; on VScotHO1_4 the DHW overview hides unless the value is 2, 4 or 6.
+
+148 of the 201 catalogs with datapoints have `==` or `!=` rules. Where a
+catalog has rules, they reach a median 23% of its event types (quartiles 16%
+and 29%; VScotHO1 32%, V200KW2 17%). One setup hides fewer.
+
+### 5.2 What the rules test
+
+The probes read the datapoints the rules test:
+
+- Per catalog: a median 33 addresses, at most 146 (CU401B_S).
+- Per device ID, merged over its catalogs: 61 IDs with 2,821 entries in all, at
+  most 146. VScotHO1 alone has 33, all VScotHO1 variants 80.
+- Most shared: `0x7700` (131 catalogs), `0x7776` (123), `0x572E` (119),
+  `0x083D` (106), `0x27A0` (104).
+
+| Setup fact | Datapoints |
+|---|---|
+| System scheme (A1, M2, DHW) | coding 00 `0x7700`; on heat pumps `0x7000` and the equipment bits `0x07C0`-`0x07CF` |
+| Heating circuits | `0x2520`, `0x3520`, `0x4520` (`HKx_Kennung`) |
+| Remote controls | `0x27A0`, `0x37A0`, `0x47A0` |
+| Solar | `0x7754`; on heat pumps `0x7A00`, `0x07C7` |
+| Extensions | `0x572E`, AM1 `0x7732`, EA1 `0x7735`, `0x7794`, `0x779D` |
+| Communication module | `0x7776` |
+| Fitted sensors | sensor status, e.g. `0x083D`, `0x089C` |
+| Burner control | P80 `0x4050` (`access: gfa`) |
+
+GWG catalogs have no rules. The KM-bus participant bitmap at `0x00AB` concerns
+about 4 of the 199 entities in `gwg_vbem_36`.
+
+The generator handles two details:
+
+- One address, several decodings. Vitosoft reads `0x7700` as the scheme byte,
+  as a constant and as a bit (`K00_Mischererweiterung_KM`), and `0x7776` three
+  ways. Rules go out in raw form: address, byte position, mask, values.
+- Datapoints without an entity. 7 of the 33 addresses VScotHO1's rules test
+  have no entity in its catalog (`0x082C`, `0x083E`, `0x3520`, `0x5702`,
+  `0x6770`, `0x772A`, `0xA30B`). Their decoding comes from Vitosoft directly.
+
+### 5.3 The probe list
+
+The generator writes one list per protocol: entries keyed by device ID, each
+with an address, a length and an access mode, plus a short default list of the
+most shared addresses for IDs the list doesn't know. Every list has an ID
+(`p300-<hash>`). A published list doesn't change, so the link of an old
+firmware stays readable.
+
+All P300 and KW device IDs together come to 2,821 entries, about 11 KB of flash
+at 4 bytes each. When the user picked a controller type, the finder writes only
+that type's device IDs and the default list.
+
+### 5.4 The hub
+
+A new hub option holds the list. Its shape is open:
+
+```yaml
+vitohome:
+  protocol: P300
+  setup_probe:
+    list: p300-3f9c
+    default: [0x7700, 0x7776, 0x572E]
+    devices:
+      - id: 0x20CB
+        reads: [0x7700, 0x7754, {address: 0x4050, access: gfa}]
+```
+
+After the identification, the hub takes the entries for the device ID it read,
+or the default list. It reads each entry once in the identification lane,
+before regular polling, and keeps the raw bytes or the outcome (error frame, no
+answer). It doesn't judge values. The lookup uses the device ID only; matching
+HW, SW and F0 to a catalog stays with the finder. The option is off by default,
+and the final firmware doesn't need it.
+
+KW answers take 13-140 ms, so 80 entries take seconds. A `gfa` entry on P300
+drops the link to KW for the telegram and costs seconds, so the lists keep
+those few.
+
+## 6. Answers and checks
+
+| Protocol | Address the unit doesn't serve | What a probe shows |
+|---|---|---|
+| P300 | error frame with code 01 (VScotHO1_72) | present or absent |
+| KW | `0xFF` fill (`F7 40 50 01` answered `FF` on VScotHO1_72); an unknown telegram type gets no answer | plausible or not; an address the unit uses for something else returns real bytes |
+| GWG | `0xFF` in every byte; a silent datapoint doesn't answer | plausible or not |
+
+The finder and the editor check each value against the generated decoding:
+
+- Length.
+- The option set. A coding has 2-7 options, so a random byte passes 1-3% of
+  the time.
+- Borders for numbers.
+- Digits for the serial.
+- `0x00` is often a valid option ("no solar"); `0xFF` counts only where it is
+  an option.
+
+Each entry ends up present (a P300 answer), plausible, implausible, absent
+(error frame) or unanswered. Only the entries of the resolved catalog count.
+
+## 7. The extended link
+
+Today the hub logs
+`https://soulsolistice.github.io/esphome_vitohome/?id=20CB&hw=03&sw=51&gfa=24&f0=1E00`.
+The probes add `&pl=<list id>&pv=<values>`. `pv` holds the entries in list
+order: 2 hex digits per byte when answered, `x` for an error frame, `.` for no
+answer. The list gives each entry's length, so `pv` needs no separators.
+
+ESPHome's logger cuts a line at `tx_buffer_size`, 512 bytes by default. 80
+one-byte entries make 160 characters, CU401B_S's 146 make 292, next to about
+120 for the rest of the link. A link that doesn't fit is logged without `pv`
+and followed by numbered `Setup values n/m:` lines, which the finder's paste
+field takes.
+
+## 8. Editor
+
+- A setup panel with one row per setup fact (section 5.2): the value from the
+  probes with its outcome, the user's choice, or "unknown". Unknown hides
+  nothing.
+- Each row names its source and can be overridden.
+- Hidden entities stay one click away ("show hidden (n)").
+- The setup goes into the URL and local storage, like `gfa=`, and into the
+  export header as a comment.
+- The export can keep the setup datapoints as diagnostic entities, so Home
+  Assistant shows the real values.
+
+## 9. Checks by the user
+
+- Protocol: the link comes up.
+- Identification: the finder resolves the catalog, as today.
+- Setup: the codings on the unit's display, or the setup entities in Home
+  Assistant after the final flash.
+- Reports of all three feed the device listing.
+
+## 10. Limits
+
+- Vitosoft's rules describe the menus of its service tool. A datapoint they
+  leave visible may still not answer; a hardware check stays necessary.
+- On KW and GWG, memory that holds another value can pass a check.
+- GWG has no rules. There the identification firmware gives the identification
+  only.
+- The device listing is hand-kept and starts at openv's coverage, 38 of 93
+  device IDs.
+- The finder doesn't build binaries; the user still compiles.
+
+## 11. Build order
+
+1. Device listing and the finder's protocol guess. No firmware change.
+2. Generator: load `ecnDisplayConditionGroup` and `ecnDisplayCondition` (add
+   them to `_WANTED_ROWS` in `scripts/vitocatalog/constants.py`), emit the
+   rules and the probe lists. Tests against the cases in section 5.1.
+3. Editor: the setup panel with manual input, useful before any probe exists.
+4. Hub: `setup_probe`, the extended link, native tests, a hardware run on
+   VScotHO1 over P300 and KW.
+5. Finder: the identification-firmware wizard and its YAML output.
+6. The issue template for reports.
+
+## 12. Open questions
+
+- Rules as a `# vito:` word on each entity, or a sidecar file per catalog. A
+  sidecar fits better: groups nest, join AND and OR, and test datapoints that
+  have no entity.
+- What the 28 nested groups mean.
+- The `setup_probe` YAML shape, and whether a package can add it to a hub
+  defined in the user's YAML.
+- Whether the final export keeps the setup datapoints by default.
+- Whether to read the serial numbers at all.
+- The material-number prefix of the serial number, to be confirmed by reports.
