@@ -48,10 +48,10 @@ flowchart TD
    KW2, WO1C, ...), a product name that narrows the choice, or "don't know".
 3. The finder shows the protocol from the device listing (section 3), with its
    source and whether a unit confirmed it on hardware.
-4. The finder writes the YAML: the hub block with the protocol, and the probe
-   list for the chosen device IDs, or for every ID of the protocol on "don't
-   know". The page is static: it can't compile, and board, pins and WiFi stay
-   the user's.
+4. The finder writes the YAML: the base firmware (section 2.1) with the
+   protocol set, and the probe list for the chosen device IDs, or for every ID
+   of the protocol on "don't know". The page is static: it can't compile, and
+   board, pins and WiFi stay the user's.
 5. Without a link, the hub logs an error after the start-up window (90 s, or
    three poll intervals if longer). The finder names the next protocol.
 6. With a link, the hub runs the identification it runs today, then the probes
@@ -60,6 +60,22 @@ flowchart TD
    values.
 8. The editor shows the derived setup (section 8). The user checks it, selects
    datapoints and exports the final YAML.
+
+### 2.1 Base firmware
+
+[`example/vitohome-base.yaml`](../example/vitohome-base.yaml) is the
+firmware every step builds on, and the config to report problems with:
+
+- Substitutions for device name, repository and ref, protocol, log level and
+  frame logging. Frame lines log at DEBUG, so `logging_frames: "true"` needs
+  `logging_level: DEBUG`.
+- Wi-Fi with a recovery access point and captive portal, encrypted API and OTA.
+- Logs over the ESP32-C3's USB port, so both UARTs stay free and the logs stay
+  readable without network.
+- The link (`connectivity`) and identification (`device_id`) entities, Wi-Fi
+  signal, uptime, version, restart and safe-mode buttons.
+- No datapoints. The catalog goes under `packages:`, and the probe list
+  (section 5.4) is one more key on the hub.
 
 ## 3. Device listing
 
