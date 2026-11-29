@@ -129,6 +129,71 @@ function gfaNote(choice) {
     "the editor opened from here shows only this chip's."));
 }
 
+// The device listing (resolve.json "devices"): the protocols a device id talks.
+// An id it does not list: GWG for the two GWG ids, else P300, then KW.
+const GWG_IDS = ["2053", "2054"];
+const BASE_FIRMWARE = REPO + "/blob/main/example/vitohome-base.yaml";
+const idKey = (id) => id.toString(16).toUpperCase().padStart(4, "0");
+
+function protocolsOf(key) {
+  const d = data && data.devices && data.devices[key];
+  if (d) return d;
+  return { protocols: GWG_IDS.includes(key) ? ["GWG"] : ["P300", "KW"], guess: true };
+}
+
+function protocolNote(key) {
+  const d = protocolsOf(key);
+  const confirmed = d.confirmed || [];
+  const first = d.protocols[0];
+  const parts = [el("strong", {}, "Protocol: "), d.protocols.map((p) => p + (confirmed.includes(p) ? " (confirmed)" : "")).join(", then ")];
+  if (d.guess) {
+    parts.push(". The device listing does not know this id; this is the usual order, not a fact about the unit.");
+  } else {
+    parts.push(". Source: " + d.source + (d.reports ? "; confirmed by " + d.reports.join(", ") : "") + ".");
+    if (d.note) parts.push(" " + d.note);
+  }
+  const p = el("p", {}, ...parts);
+  const next = d.protocols.length > 1
+    ? el("p", {}, "Set ", el("code", {}, "viessmann_protocol: \"" + first + "\""), " in the ",
+      el("a", { href: BASE_FIRMWARE }, "base firmware"), ". If the log shows no link after the start-up window (90 s), try ",
+      d.protocols.slice(1).join(", then "), ", and report what linked.")
+    : el("p", {}, "Set ", el("code", {}, "viessmann_protocol: \"" + first + "\""), " in the ",
+      el("a", { href: BASE_FIRMWARE }, "base firmware"), ".");
+  return note(d.guess ? "warn-note" : "", p, next);
+}
+
+// Without an identification: pick the controller type or product, get the
+// protocol for the base firmware.
+function startPanel() {
+  const devices = (data && data.devices) || {};
+  const select = el("select", { id: "controller" });
+  select.append(el("option", { value: "" }, "Pick the controller type or product"));
+  const rows = Object.entries(devices).map(([key, d]) => [
+    [d.controller, (d.products || []).join("; ")].filter(Boolean).join(": ") + " (0x" + key + ")", key]);
+  rows.sort((a, b) => a[0].localeCompare(b[0]));
+  for (const [label, key] of rows) select.append(el("option", { value: key }, label));
+  select.append(el("option", { value: "unknown" }, "I don't know"));
+  const answer = el("div");
+  select.addEventListener("change", () => {
+    answer.replaceChildren();
+    if (select.value === "unknown") {
+      answer.append(note("warn-note",
+        el("p", {}, "Start with ", el("code", {}, "viessmann_protocol: \"P300\""), " in the ",
+          el("a", { href: BASE_FIRMWARE }, "base firmware"),
+          ". Most Vitotronic units from the HC1/HC2/HO1 generation on talk P300; if the log shows no link after 90 s, try KW. Gas wall units with a VR20 control and a BEM, BES or BT2 panel talk GWG."),
+        el("p", {}, "Once linked, the hub logs the identification and a link back here.")));
+    } else if (select.value) {
+      answer.append(protocolNote(select.value),
+        el("p", {}, "Once linked, the hub logs the identification and a link back here, which picks the catalog."));
+    }
+  });
+  return el("div", { class: "panel" },
+    el("h2", {}, "No identification yet?"),
+    el("p", {}, "Flash the ", el("a", { href: BASE_FIRMWARE }, "base firmware"),
+      " first: hub, network and diagnostics, no datapoints. It needs the protocol, which the unit does not tell before it links. The type plate of the control names its type (HO1, KW2, WO1C, …)."),
+    el("label", { for: "controller" }, "Controller type"), select, answer);
+}
+
 function catalogBlock(entry) {
   const c = entry.catalog;
   const out = document.createDocumentFragment();
@@ -180,7 +245,10 @@ function render() {
   for (const key of Object.keys(fields)) {
     fields[key].setAttribute("aria-invalid", fields[key].value.trim() !== "" && v[key] === null ? "true" : "false");
   }
-  if (v.id === null) return;
+  if (v.id === null) {
+    if (Object.values(fields).every((f) => f.value.trim() === "")) out.append(startPanel());
+    return;
+  }
 
   const r = lookup(data, v.id, v.hw, v.sw, v.f0);
   const panel = el("div", { class: "panel" });
@@ -192,20 +260,21 @@ function render() {
       el("p", {}, "The Vitosoft export has no device type with identification ", el("code", {}, idText), ". Check the value, or use the raw scanner example to explore the unit."));
     return;
   }
+  const protocol = protocolNote(idKey(v.id));
   if (r.kind === "family") {
     if (r.tokens.length === 1) {
       panel.append(el("h2", {}, "Match"), el("div", {}, badge("ok", "Only device type with this id")),
-        el("div", { class: "token" }, r.tokens[0].token), catalogBlock(r.tokens[0]));
+        el("div", { class: "token" }, r.tokens[0].token), protocol, catalogBlock(r.tokens[0]));
       return;
     }
-    panel.append(el("h2", {}, "Cannot be narrowed down"),
+    panel.append(el("h2", {}, "Cannot be narrowed down"), protocol,
       el("p", {}, r.tokens.length + " device types share identification ", el("code", {}, idText),
         ". They are told apart by a longer identification key, not by the hardware and software index the hub reads."),
       tokenTable(r.tokens, null, false));
     return;
   }
   if (r.kind === "need-sw") {
-    panel.append(el("h2", {}, "Software index needed"),
+    panel.append(el("h2", {}, "Software index needed"), protocol,
       el("p", {}, "Identification ", el("code", {}, idText), " covers several device types. Enter the SW index to pick one."),
       tokenTable(r.tokens, null, false));
     return;
@@ -222,6 +291,7 @@ function render() {
   if (r.f0 === "matched") badges.append(badge("ok", "F0 matched"));
   panel.append(badges, el("div", { class: "token" }, r.token));
   if (productOf(r.catalog)) panel.append(el("div", { class: "product" }, "Vitosoft: " + productOf(r.catalog)));
+  panel.append(protocol);
 
   if (r.how !== "range") {
     panel.append(note("warn-note", el("p", {},

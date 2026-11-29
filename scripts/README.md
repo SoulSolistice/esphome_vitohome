@@ -204,6 +204,30 @@ run; a device token the export does not carry is a warning. `--findings PATH`
 reads another file, `--no-findings` emits the plain Vitosoft data. The field
 list and the checks are in `vitocatalog/confirmed.py`.
 
+### Device listing
+
+Vitosoft records no protocol. `vitocatalog/devices.toml` lists, per device
+id, the protocols to try, for the catalog finder's protocol guess:
+
+```toml
+[[device]]
+id = 0x20CB
+controller = "HO1"                # as on the type plate
+products = ["Vitodens 200 / 300 with Vitotronic 200 (HO1)"]
+protocols = ["P300", "KW"]        # in the order to try
+confirmed = ["P300", "KW"]        # linked on a unit; needs `reports`
+reports = ["reference unit, VScotHO1_72"]
+source = "openv"                  # where `protocols` comes from
+note = ".."                       # what is unsure
+```
+
+The seed is the openv device table, 38 ids. A report of a unit that linked
+adds its protocol to `confirmed` and its issue to `reports`; a new id gets an
+entry with the report as its source. The export copies the listing into
+`resolve.json` (`devices`). For an id the listing lacks, the finder says P300,
+then KW (GWG for `0x2053` and `0x2054`), and marks it as a guess. The checks
+are in `vitocatalog/devices.py`.
+
 ### Metadata tags and product names
 
 Every entity Vitosoft places in a menu gets one comment line above it with
