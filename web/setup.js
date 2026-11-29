@@ -90,7 +90,11 @@ function factValue(fact, values, gfa) {
   let value = 0;
   for (let i = fact.width - 1; i >= 0; i--) value = value * 256 + read.bytes[fact.offset + i];
   if (fact.mask !== undefined) value = (value >> fact.shift) & fact.mask;
-  return { value, outcome: "answered", plausible: isPlausible(fact, value), raw: read.bytes };
+  // KW answers an address the unit lacks with 0xFF in every byte: that is a
+  // value only where it is one of the options.
+  const field = read.bytes.slice(fact.offset, fact.offset + fact.width);
+  const fill = field.every((b) => b === 0xff) && !(fact.options && Object.prototype.hasOwnProperty.call(fact.options, String(value)));
+  return { value, outcome: "answered", plausible: !fill && isPlausible(fact, value), raw: read.bytes };
 }
 
 function isPlausible(fact, value) {

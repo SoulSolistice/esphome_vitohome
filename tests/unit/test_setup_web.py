@@ -128,6 +128,21 @@ def test_an_implausible_value_counts_as_unknown():
     assert out["facts"]["S"]["plausible"] is False
 
 
+def test_kw_fill_counts_only_where_0xff_is_an_option():
+    sidecar = {
+        "facts": {
+            "N": {"probe": "7701/1", "offset": 0, "width": 1, "name": "No options"},
+            "O": {"probe": "7702/1", "offset": 0, "width": 1, "name": "Has 255", "options": {"0": "0", "255": "255"}},
+        },
+        "rules": {},
+        "hides": [],
+    }
+    fill = {"outcome": "answered", "bytes": [0xFF]}
+    out = _call("evaluateSetup", sidecar, {"7701/1": fill, "7702/1": fill}, None, {})
+    assert out["facts"]["N"]["value"] is None and out["facts"]["N"]["plausible"] is False
+    assert out["facts"]["O"]["value"] == 255
+
+
 def test_a_value_set_by_hand_wins():
     out = _call("evaluateSetup", _SIDECAR, _values(scheme=1), None, {"S": "6"})
     assert "HK2" not in out["hidden"]
