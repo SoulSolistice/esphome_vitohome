@@ -5014,6 +5014,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: Vitosoft also defines this field as 'Gas consumption, heating, year' (HO2B_Gasverbrauch_Heizen_Jahr)
   - platform: vitohome
     name: "Gas consumption, heating, current year"
     id: HO2B_Gasverbrauch_Heizen_Akt_Jahr
@@ -5026,6 +5027,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: Vitosoft also defines this field as 'Gas consumption, DHW, year' (HO2B_Gasverbrauch_WW_Jahr)
   - platform: vitohome
     name: "Gas consumption, DHW, current year"
     id: HO2B_Gasverbrauch_WW_Akt_Jahr
@@ -5038,6 +5040,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: Vitosoft also defines this field as 'Power consumption, year' (HO2B_Stromverbrauch_Jahr)
   - platform: vitohome
     name: "Power consumption, current year"
     id: HO2B_Stromverbrauch_Akt_Jahr
@@ -9317,6 +9320,7 @@ switch:
 
   # --- Funktionskontrolle / Hydraulischer Abgleich ---
   # vito: level=td
+    # NOTE: Vitosoft also defines this field as 'Hydraulic balancing (bytes)' (Neptun_Hydraulischer_Abgleich_Bytes)
   - platform: vitohome
     name: "Hydraulic balancing"
     id: Neptun_Hydraulischer_Abgleich
@@ -12390,12 +12394,15 @@ text_sensor:
 # Gas consumption, heating, day @ 0x9000: NoConversion length 32 > 4 bytes -> custom decode
 # Gas consumption, heating, week @ 0x9020: NoConversion length 212 > 4 bytes -> custom decode
 # Gas consumption, heating, month @ 0x90F4: NoConversion length 52 > 4 bytes -> custom decode
+# Gas consumption, heating, year @ 0x9128: NoConversion length 12 > 4 bytes -> custom decode
 # Gas consumption, DHW, day @ 0x9134: NoConversion length 32 > 4 bytes -> custom decode
 # Gas consumption, DHW, week @ 0x9154: NoConversion length 212 > 4 bytes -> custom decode
 # Gas consumption, DHW, month @ 0x9228: NoConversion length 52 > 4 bytes -> custom decode
+# Gas consumption, DHW, year @ 0x925C: NoConversion length 12 > 4 bytes -> custom decode
 # Power consumption, day @ 0x9268: Div1000 length 32 > 4 bytes -> custom decode
 # Power consumption, week @ 0x9288: Div1000 length 212 > 4 bytes -> custom decode
 # Power consumption, month @ 0x935C: Div1000 length 52 > 4 bytes -> custom decode
+# Power consumption, year @ 0x9390: Div1000 length 12 > 4 bytes -> custom decode
 # Domain @ 0xA000: NoConversion length 6 > 4 bytes -> custom decode
 # Neuron ID @ 0xA009: NoConversion length 6 > 4 bytes -> custom decode
 # Cylinder stratification, bottom @ 0xB000: NoConversion length 1488 > 4 bytes -> custom decode

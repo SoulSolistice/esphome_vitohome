@@ -162,6 +162,25 @@ devices carry datapoints only in their menus -- for `V200CO1x` its whole
 performance factors -- so the generator takes both. `--no-menu-datapoints`
 limits it to the direct table. Details: design_notes §8j.
 
+### Fields defined twice
+
+Several rows can describe one field (address, byte, bit and width; under GWG
+also the access mode). Mostly they are variants of one datapoint: another
+name, other borders, the same coding under two numberings ("(00) Anzahl
+Kessel" and "(35) Anzahl Kessel"). Those fold into one entity, the first row.
+
+Some carry another meaning: another coding address with another text,
+another unit or another width. Vitosoft links two definition families to some
+devices (`NRF_*` and `Ecotronic_*` on the Ecotronic, `WPR3_*` and `WPR_*` on
+the heat pumps), and gives two codings to one bit on the GWG BEM (0x05 bit 7:
+(10) and (13)). Then the definition in the device's menus leads and keeps its
+writes; the others follow as their own entities, read-only. Each carries a
+NOTE that names the other definition and what tells them apart: that only the
+lead is in the device's menus, the display rule that hides it ("Vitosoft
+hides this one when Ecotronic_Beschickungsschema != 4"), or that nothing in
+the export does. The catalog header counts them. Which one applies shows on
+the unit; a finding in `confirmed.toml` then settles it.
+
 ### Hardware findings
 
 The export is incomplete or wrong for some units: a datapoint the controller

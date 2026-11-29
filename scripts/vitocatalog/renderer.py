@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 import dataclasses
+from difflib import SequenceMatcher
 import re
 import textwrap
 
@@ -57,6 +59,7 @@ from .transforms import (
     _rpc_action_parameter,
     _rpc_array_records,
     _rpc_prefix,
+    _unit_for,
 )
 
 
@@ -102,6 +105,28 @@ def _coding_numbers(events: list[Event], key, bes: bool = False) -> dict[int, li
         if pair:
             out[id(ev)] = pair
     return out
+
+
+def _coding(ev: Event) -> str:
+    m = _CODING_PREFIX.match(ev.name or "")
+    return m.group(1) if m else ""
+
+
+def _differs(a: Event, b: Event) -> bool:
+    """Whether two definitions of one field mean different things: another
+    coding address with another text, another width or another unit. Rows
+    that differ only in name, borders or a stale factor are variants of one
+    datapoint, and so is one coding under two numberings: the BES spelling,
+    or "(00) Anzahl Kessel" and "(35) Anzahl Kessel" at 0x5735 on V300CM1x."""
+    ca, cb = _coding(a), _coding(b)
+    if ca and cb and ca != cb and _bes_spelling(ca) != cb and _bes_spelling(cb) != ca:
+        ta, tb = (re.sub(r"[\W_]", "", e.name[len(_coding(e)) + 2 :].lower()) for e in (a, b))
+        if SequenceMatcher(None, ta, tb).ratio() < 0.7:
+            return True
+    if (a.byte_length or a.block_length) != (b.byte_length or b.block_length):
+        return True
+    ua, ub = _unit_for(a), _unit_for(b)
+    return bool(ua and ub and ua != ub)
 
 
 def _is_raw_companion(ev: Event) -> bool:
@@ -353,6 +378,7 @@ def generate(
 
     seen_addr: set[tuple] = set()
     seen_base: set[tuple] = set()  # (address, access) of every emitted datapoint
+    alternates = 0  # second definitions of a field, read-only (alternate_note)
     used_ids: set[str] = set()
     gfa_ids: list[str] = []  # ids of the GFA burner-control slots (gfa_companion)
     kept = 0
@@ -392,7 +418,40 @@ def generate(
 
     codings = _coding_numbers(events, _field_key, bes=device.startswith("GWG_VBES"))
 
+    # A field Vitosoft defines more than once with different meanings
+    # (_differs): two definition families linked to one device (NRF_* and
+    # Ecotronic_* at 0x570A, WPR3_* and WPR_* on the heat pumps), or two
+    # codings on one bit. The first definition in the device's menus leads and
+    # keeps its writes; the others follow read-only, each naming the lead and
+    # what tells them apart (alternate_note).
+    by_key: dict[tuple, list[Event]] = defaultdict(list)
     for ev in sorted(events, key=_raw_companion_last):
+        if ev.address is not None and not _is_raw_companion(ev):
+            by_key[_field_key(ev)].append(ev)
+    lead: dict[tuple, Event] = {}
+    others: dict[int, list[Event]] = {}
+    for key, evs in by_key.items():
+        if len(evs) < 2 or not any(_differs(a, b) for n, a in enumerate(evs) for b in evs[n + 1 :]):
+            continue
+        shown = [e for e in evs if catalog.in_menu(e, device)]
+        lead[key] = shown[0] if shown else evs[0]
+        others[id(lead[key])] = [e for e in evs if e is not lead[key] and _differs(lead[key], e)]
+    emitted: dict[tuple, list[Event]] = {}  # field -> the definitions emitted for it
+
+    def _lead_last(ev: Event) -> tuple:
+        key = _field_key(ev) if ev.address is not None else None
+        return (*_raw_companion_last(ev), key in lead and lead[key] is not ev)
+
+    def alternate_note(ev: Event, first: Event) -> str:
+        why = []
+        if catalog.in_menu(first, device) and not catalog.in_menu(ev, device):
+            why.append("only that one is in this device's menus")
+        why += [f"Vitosoft hides this one when {r}" for r in catalog.hide_rules(ev, device)]
+        if not why:
+            why.append("nothing in the export says which applies")
+        return f"Vitosoft also defines this field as {first.name!r} ({first.tech}); " + "; ".join(why) + ". Read-only"
+
+    for ev in sorted(events, key=_lead_last):
         # Special datapoints are handled independently of profile/name filters.
         if emit_device_id and _is_identification(ev):
             continue  # represented by the device_id entity above
@@ -446,6 +505,7 @@ def generate(
                 continue
             if ev.address is not None:
                 seen_addr.add(_field_key(ev))
+                emitted.setdefault(_field_key(ev), []).append(ev)
             sz_access = _access_for(ev, protocol)
             for entry in _schaltzeiten_entries(ev, lang):
                 oid = _make_obj_id(entry["seed"], used_ids)
@@ -465,6 +525,7 @@ def generate(
             if _field_key(ev) in seen_addr:
                 continue
             seen_addr.add(_field_key(ev))
+            emitted.setdefault(_field_key(ev), []).append(ev)
             hs_access = _access_for(ev, protocol)
             for entry in _hydro_schedule_entries(ev, lang):
                 oid = _make_obj_id(entry["seed"], used_ids)
@@ -528,8 +589,16 @@ def generate(
             continue
         if exc and exc.search(target):
             continue
+        first = None
         if ev.address is not None and _field_key(ev) in seen_addr:
-            continue
+            defs = emitted.get(_field_key(ev), [])
+            if not defs or ev.access_type == 2 or not all(_differs(d, ev) for d in defs):
+                continue
+            # Address 0 is where Vitosoft puts datapoints without an Optolink
+            # address (BESS); only GWG reads there.
+            if ev.address == 0 and protocol != PROTO_GWG:
+                continue
+            first = defs[0]
         # A raw twin is the same bytes as the datapoints already emitted at its
         # address, even where those are bit fields of it (the BEM clock byte
         # 0xF5 holds hours and tens of minutes).
@@ -540,10 +609,13 @@ def generate(
             dropped_unreachable += 1
             continue
 
+        definition = ev
         # Both spellings of the coding address, the row's own first.
         nums = codings.get(id(ev))
         if nums:
             ev = dataclasses.replace(ev, name=f"({'⁄'.join(nums)}) {ev.name[len(nums[0]) + 3 :]}")
+        if first is not None:
+            ev = dataclasses.replace(ev, access_type=1, fc_write="")
 
         spec = build_entity_spec(ev, profile, protocol, partial_writes, ro_blocks, bit_field_bytes)
         if spec is None:
@@ -565,6 +637,17 @@ def generate(
         if ev.address is not None:
             seen_addr.add(_field_key(ev))
             seen_base.add((ev.address, _access_for(ev, protocol)))
+            emitted.setdefault(_field_key(ev), []).append(definition)
+        if first is not None:
+            spec.notes.append(alternate_note(definition, first))
+            alternates += 1
+        elif others.get(id(definition)):
+            names = dict.fromkeys(e.name for e in others[id(definition)])
+            also = ", ".join(f"{n!r} ({next(e.tech for e in others[id(definition)] if e.name == n)})" for n in names)
+            spec.notes.append(f"Vitosoft also defines this field as {also}")
+            hides = catalog.hide_rules(definition, device)
+            if hides:
+                spec.notes.append("Vitosoft hides this one when " + "; or when ".join(hides))
 
         # Writable operating-mode select: prepend the hardware caveat.
         if spec.platform == "select" and _is_mode_select(ev):
@@ -747,6 +830,13 @@ def generate(
         out.append("# access level only), overview, quickcheck and trend (Vitosoft's overview")
         out.append("# screen, quick check and trend recorder), and gfa=<chips> (the burner-")
         out.append("# control chips a GFA datapoint is listed for). ESPHome ignores them.")
+        out.append("#")
+    if alternates:
+        noun = "entity is" if alternates == 1 else "entities are"
+        out.append(f"# Fields defined twice: {alternates} {noun} another Vitosoft definition of a")
+        out.append("# field an entity before it reads, with a different coding address, unit or")
+        out.append("# width. They are read-only; each NOTE names the other definition and what")
+        out.append("# in the export tells them apart. Which one applies shows on the unit.")
         out.append("#")
     if confirmed:
         noun = "entity carries" if confirmed == 1 else "entities carry"

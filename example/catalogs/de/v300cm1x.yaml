@@ -2869,6 +2869,7 @@ sensor:
     disabled_by_default: true
     update_interval: 3600s
 
+    # NOTE: Vitosoft also defines this field as 'Gasverbrauch Heizen Jahr' (HO2B_Gasverbrauch_Heizen_Jahr)
   - platform: vitohome
     name: "Gasverbrauch Heizen Aktuelles Jahr"
     id: HO2B_Gasverbrauch_Heizen_Akt_Jahr
@@ -2881,6 +2882,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: Vitosoft also defines this field as 'Gasverbrauch WW Jahr' (HO2B_Gasverbrauch_WW_Jahr)
   - platform: vitohome
     name: "Gasverbrauch WW Aktuelles Jahr"
     id: HO2B_Gasverbrauch_WW_Akt_Jahr
@@ -14281,9 +14283,11 @@ text_sensor:
 # Gasverbrauch Heizen Tag @ 0x9000: NoConversion length 32 > 4 bytes -> custom decode
 # Gasverbrauch Heizen Woche @ 0x9020: NoConversion length 212 > 4 bytes -> custom decode
 # Gasverbrauch Heizen Monat @ 0x90F4: NoConversion length 52 > 4 bytes -> custom decode
+# Gasverbrauch Heizen Jahr @ 0x9128: NoConversion length 12 > 4 bytes -> custom decode
 # Gasverbrauch WW Tag @ 0x9134: NoConversion length 32 > 4 bytes -> custom decode
 # Gasverbrauch WW Woche @ 0x9154: NoConversion length 212 > 4 bytes -> custom decode
 # Gasverbrauch WW Monat @ 0x9228: NoConversion length 52 > 4 bytes -> custom decode
+# Gasverbrauch WW Jahr @ 0x925C: NoConversion length 12 > 4 bytes -> custom decode
 # Domain @ 0xA000: NoConversion length 6 > 4 bytes -> custom decode
 # Neuron ID @ 0xA009: NoConversion length 6 > 4 bytes -> custom decode
 # SA171 MAC-Adresse @ 0xD000: NoConversion length 18 > 4 bytes -> custom decode

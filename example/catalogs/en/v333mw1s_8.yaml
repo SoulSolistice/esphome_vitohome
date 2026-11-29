@@ -6066,6 +6066,8 @@ text_sensor:
       0x02: "Do not accept (0x02)"
       0x03: "Accept"
 
+    # NOTE: Vitosoft also defines this field as 'Previous boiler sequence' (KesselfolgeFunktionPrev)
+    # NOTE: Vitosoft hides this one when K76_KonfiKommunikationsmodul != 1
   - platform: vitohome
     type: enum
     name: "nciNetConfig"

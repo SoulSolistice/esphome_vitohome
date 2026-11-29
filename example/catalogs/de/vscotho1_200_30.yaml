@@ -8282,6 +8282,7 @@ switch:
 
   # --- Funktionskontrolle / Hydraulischer Abgleich ---
   # vito: level=td
+    # NOTE: Vitosoft also defines this field as 'Hydraulischer Abgleich (Bytes)' (Neptun_Hydraulischer_Abgleich_Bytes)
   - platform: vitohome
     name: "Hydraulischer Abgleich"
     id: Neptun_Hydraulischer_Abgleich

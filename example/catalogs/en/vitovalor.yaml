@@ -15061,6 +15061,7 @@ switch:
 
   # --- Coding2 / Hydraulischer Abgleich ---
   # vito: level=td
+    # NOTE: Vitosoft also defines this field as 'Hydraulic balancing (bytes)' (Neptun_Hydraulischer_Abgleich_Bytes)
   - platform: vitohome
     name: "Hydraulic balancing"
     id: Neptun_Hydraulischer_Abgleich
