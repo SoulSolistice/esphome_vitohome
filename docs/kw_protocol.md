@@ -179,7 +179,10 @@ coding plug, P70-P79 the coding parameters' limits.
 
 Some parameters depend on the chip, the byte at `0x7650` (and P80), which the
 hub logs at boot as `GFA=0x..`. Vitosoft hangs the GFA datapoints under
-per-chip menus (`35_FA_VSKO_NEC`, `_GFA`, `_Scot`, `_DOVER...`, `_ViCC...`). A
+per-chip menus (`35_FA_VSKO_NEC`, `_GFA`, `_Scot`, `_DOVER...`, `_ViCC...`) and
+hides each menu with a display rule on P80: the `_Scot` menu shows for chip
+`21` on most device types and for `21`, `25` and `26` on VScotHO1_40, _70, _72,
+_90, the VScotHO1_200 family, VSorp and Vitovalor. A
 chip mostly decides which parameters exist (P31-P33 and P140-P148 are
 NEC-only); three addresses decode differently: `0x4005`, `0x4009`, `0x401A`
 (P09 is x30 rpm under NEC, Scot and the generic menu, x0.3922 % under GFA and
@@ -192,10 +195,13 @@ Component side:
 - The entity rides the read lane; a write to the same address in the
   Vitotronic's space does not refresh it.
 - `queue_raw_gfa_read(address, length)` reads one from a lambda.
-- The generator tags each GFA entity `# vito: gfa=<chips>`: the chips whose
-  menu lists it (`GFA_MENU_CHIPS`). Rows that decode alike fold into one
-  entity with the union of their chips; VScotHO1_72's 104 rows become 77
-  entities. The catalog editor filters on the tag.
+- The generator tags each GFA entity `# vito: gfa=<chips>`: the chips its
+  menus are shown for, from Vitosoft's display rules on P80 (six OEFA
+  datapoints carry a rule of their own and show for `41` only). A menu
+  without a rule takes the chips the rules give a menu of that name on the
+  other device types. Rows that decode alike fold into one entity with the
+  union of their chips; VScotHO1_72's 104 rows become 78 entities. The
+  catalog editor filters on the tag.
 
 ## Engine
 

@@ -141,6 +141,10 @@ _WANTED_ROWS = {
     "ecnEventTypeEventTypeGroupLink",
     "ecnTableExtension",
     "ecnTableExtensionValue",
+    # Vitosoft's display rules: a menu or datapoint is hidden while its rule
+    # holds (Catalog.gfa_chips).
+    "ecnDisplayConditionGroup",
+    "ecnDisplayCondition",
 }
 
 # Table-extension fields, (TableName, FieldName) of ecnTableExtension, whose
@@ -175,26 +179,12 @@ CIRCUIT_TAGS = {
 # flags: Vitosoft's overview screen, its trend recorder, and the datapoints it
 # shows only at the technical-service access level.
 SYSTEM_MENU_TAGS = {"Overview": "overview", "Trending": "trend", "CodeAccessLevelTD": "level=td"}
-# The burner control's process-value menus (`<token>~60_Funktionskontrolle~
-# 35_FA_VSKO<suffix>`) are per chip, and a GFA_READ datapoint's `gfa=` tag names
-# the chips whose menu lists it: the byte GFA_Kennung (0x7650) and P80 read, in
-# hex. Suffix -> chips, longest match first. The menu names are Vitosoft's own
-# ("Prozesswerte FA CES" for the bare suffix, "... DOVER", "... GFA", "... NEC",
-# "... Scot", "... ViCC", "... OEFA"), the bytes its chip table Kennung_FA_Chip
-# (20h GFA, 21h SCOT, 22h Dover, 23h CES, 24h NEC, 25h ET, 26h Scot eSTB, 27h Vi,
-# 41h ÖFA, 42h ÖFA (Vi)). ViCC is taken as the Vi chip and OEFA as both oil
-# burner controls; neither pairing is spelled out in the export. A menu named
-# otherwise gives no chip.
-GFA_MENU_PREFIX = "35_FA_VSKO"
-GFA_MENU_CHIPS = (
-    ("_ViCC", ("27",)),
-    ("_OEFA", ("41", "42")),
-    ("_DOVER", ("22",)),
-    ("_GFA", ("20",)),
-    ("_NEC", ("24",)),
-    ("_Scot", ("21",)),
-    ("", ("23",)),
-)
+# The burner control's process-value menus are per chip. Vitosoft hides each one
+# with a display rule on P80 (0x4050 in the burner control), the byte that
+# names the chip: 20h GFA, 21h SCOT, 22h Dover, 23h CES, 24h NEC, 25h ET, 26h
+# Scot eSTB, 27h Vi, 41h and 42h oil burner controls. A GFA_READ datapoint's
+# `gfa=` tag names the chips its menus are shown for (Catalog.gfa_chips).
+GFA_CHIP_ADDRESS = 0x4050
 TAG_PREFIX = "# vito: "
 # Above an entity a hardware finding corrected or added (confirmed.py).
 CONFIRMED_PREFIX = "# confirmed: "

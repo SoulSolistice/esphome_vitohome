@@ -1,10 +1,11 @@
 """Burner-control datapoints (Vitosoft FCRead GFA_READ) in scripts/gen_catalog.py.
 
 They are read with `access: gfa` (the KW telegram 0x6B) and carry a
-`gfa=<chips>` tag: the burner-control chips whose process-value menu lists them
-on the device. Shaped after VScotHO1_72: P06 is in every chip's menu (through
-two event variants that decode alike), P09 decodes as rpm on most chips and as
-% on two, P31 is NEC-only, and one row sits in no chip menu at all.
+`gfa=<chips>` tag: the burner-control chips Vitosoft's display rules show their
+menus for (a rule on the chip byte P80 per menu, some per datapoint). Shaped
+after VScotHO1_72: P06 is in every chip's menu (through two event variants that
+decode alike), P09 decodes as rpm on most chips and as % on two, P31 is
+NEC-only, and one row sits in no chip menu at all.
 
 Run under any Python (gen_catalog is stdlib-only)::
 
@@ -23,7 +24,7 @@ for _p in (_SCRIPTS, _REPO_ROOT):
         sys.path.insert(0, _p)
 
 from vitocatalog.constants import PROTO_GWG, PROTO_KW, PROTO_P300  # noqa: E402
-from vitocatalog.loader import Catalog, _gfa_menu_chips  # noqa: E402
+from vitocatalog.loader import Catalog, _rule_hides  # noqa: E402
 from vitocatalog.renderer import generate  # noqa: E402
 from vitocatalog.transforms import _access_for, _is_gfa_read, _is_reachable, _is_writable  # noqa: E402
 
@@ -36,6 +37,23 @@ _GROUPS = {
     # The export names some DOVER menus after another token, with this device's
     # name glued to the suffix; the DataPointTypeId is what ties it to dp1.
     "dov": ("VGfaTest_4~60_Funktionskontrolle~35_FA_VSKO_DOVERVGfaTest_01", "dp1"),
+    # Another device's NEC menu, which the export gives no rule.
+    "nec2": ("VGfaTest_02~60_Funktionskontrolle~35_FA_VSKO_NEC", "dp2"),
+}
+
+# P80, the chip byte the rules test. Not linked to the devices.
+_P80 = ("80", "VSKO_Scot_CES_P80", "4050")
+# Display rules: id -> (kind 1 AND / 2 OR, destination menu or event, [(op, chip)])
+# with op 0 == and 1 !=. A rule that holds hides its destination.
+_RULES = {
+    "r1": (2, ("group", "ces"), [(1, 0x23)]),
+    "r2": (2, ("group", "gfa"), [(1, 0x20)]),
+    "r3": (2, ("group", "nec"), [(1, 0x24)]),
+    # Shown for three chips (VScotHO1_72's Scot menu: 21h, 25h, 26h).
+    "r4": (1, ("group", "scot"), [(1, 0x21), (1, 0x25), (1, 0x26)]),
+    "r5": (2, ("group", "dov"), [(1, 0x22)]),
+    # A rule on one datapoint: the GFA chip's P09 only, not DOVER's.
+    "r6": (2, ("event", "4"), [(1, 0x20)]),
 }
 
 _RPM = {"conversion": "MultOffset", "conversion_factor": "30", "conversion_offset": "0", "unit": "ecnUnit.U pro min"}
@@ -48,7 +66,7 @@ _EVENTS = {
     "2": ("VSKO_Scot_P6", "4006", _RPM, "GFA_READ", ["scot"]),
     "3": ("VSKO_Scot_CES_P9", "4009", _RPM, "GFA_READ", ["ces", "nec", "scot"]),
     "4": ("VSKO_GFA_P9", "4009", _PCT, "GFA_READ", ["gfa", "dov"]),
-    "5": ("VSKO_Scot_NEC_P31", "401F", _RAW, "GFA_READ", ["nec"]),
+    "5": ("VSKO_Scot_NEC_P31", "401F", _RAW, "GFA_READ", ["nec", "nec2"]),
     "6": ("VSKO_Scot_CES_P78", "404E", _RAW, "GFA_READ", []),
     # The same address in the Vitotronic's own space: a different datapoint.
     "7": ("Schaltzeit_M3_Byte6", "4006", _RAW, "Virtual_READ", []),
@@ -71,19 +89,35 @@ def _catalog():
             **decode,
         }
         glinks[eid] = [(gid, n) for n, gid in enumerate(menus)]
+    eid, name, addr = _P80
+    raw_events[eid] = {"Address": f"{name}~0x{addr}", "Name": name, "Type": "1"}
+    access[f"{name}~0x{addr}"] = {**access["VSKO_Scot_CES_P6~0x4006"], "address": addr, **_RAW}
     groups = {gid: {"path": path, "dp": dp, "order": 0, "parent": "-1"} for gid, (path, dp) in _GROUPS.items()}
+    values, rule_groups, conditions = {}, {}, {}
+    for rid, (kind, (dest_kind, dest), tests) in _RULES.items():
+        rule_groups[rid] = {
+            "kind": kind,
+            "parent": "",
+            "group": dest if dest_kind == "group" else "",
+            "event": dest if dest_kind == "event" else "",
+        }
+        conditions[rid] = []
+        for op, chip in tests:
+            values[f"v{chip:02X}"] = {"EnumAddressValue": str(chip)}
+            conditions[rid].append({"event": eid, "value": f"v{chip:02X}", "op": op})
     return Catalog(
-        {"VGfaTest_01": "dp1"},
-        {"dp1": "VGfaTest"},
-        {"dp1": list(_EVENTS)},
+        {"VGfaTest_01": "dp1", "VGfaTest_02": "dp2"},
+        {"dp1": "VGfaTest", "dp2": "VGfaTest2"},
+        {"dp1": list(_EVENTS), "dp2": ["5"]},
         raw_events,
         {},
-        {},
+        values,
         access,
         [],
         {},
         groups=groups,
         glinks=glinks,
+        rules={"groups": rule_groups, "conditions": conditions},
     )
 
 
@@ -107,22 +141,17 @@ def _block(out, entity_id):
 
 
 @pytest.mark.parametrize(
-    "path,chips",
+    "kind,tests,value,hides",
     [
-        (f"{_FK}~35_FA_VSKO", ("23",)),  # "Prozesswerte FA CES"
-        (f"{_FK}~35_FA_VSKO_GFA", ("20",)),
-        (f"{_FK}~35_FA_VSKO_Scot", ("21",)),
-        (f"{_FK}~35_FA_VSKO_DOVER", ("22",)),
-        ("VGfaTest_4~60_Funktionskontrolle~35_FA_VSKO_DOVERVScotHO1_72", ("22",)),
-        (f"{_FK}~35_FA_VSKO_NEC", ("24",)),
-        (f"{_FK}~35_FA_VSKO_ViCC_Hauptcontroller", ("27",)),
-        (f"{_FK}~35_FA_VSKO_OEFA", ("41", "42")),
-        (f"{_FK}~35_FA_VSKO_Unknown", ()),
-        (f"{_FK}~10_Codierstecker", ()),
+        (2, [(1, 0x21)], 0x21, False),
+        (2, [(1, 0x21)], 0x25, True),
+        (1, [(1, 0x21), (1, 0x25), (1, 0x26)], 0x25, False),
+        (1, [(1, 0x21), (1, 0x25), (1, 0x26)], 0x23, True),
+        (2, [(0, 0x41)], 0x41, True),
     ],
 )
-def test_menu_suffix_names_the_chip(path, chips):
-    assert _gfa_menu_chips(path) == chips
+def test_a_rule_hides_when_it_holds(kind, tests, value, hides):
+    assert _rule_hides(kind, tests, value) is hides
 
 
 def test_gfa_is_reachable_on_kw_and_p300_only():
@@ -144,12 +173,16 @@ def test_chips_are_the_union_over_rows_that_decode_alike():
     def tags(eid):
         return cat.tags_for(cat._events[eid], "VGfaTest_01")
 
-    # P06: four chips through one event, the fifth through its Scot twin.
-    assert tags("1") == tags("2") == ["gfa=20,21,22,23,24"]
+    # P06: four menus through one event, the Scot menu (three chips) through
+    # its Scot twin.
+    assert tags("1") == tags("2") == ["gfa=20,21,22,23,24,25,26"]
     # P09 decodes differently on the GFA and DOVER chips: separate chip sets.
-    assert tags("3") == ["gfa=21,23,24"]
-    assert tags("4") == ["gfa=20,22"]
+    assert tags("3") == ["gfa=21,23,24,25,26"]
+    # Its own rule leaves the GFA chip of its two menus.
+    assert tags("4") == ["gfa=20"]
     assert tags("5") == ["gfa=24"]
+    # A menu without a rule takes what the rules give a menu of that name.
+    assert cat.tags_for(cat._events["5"], "VGfaTest_02") == ["gfa=24"]
     # In no chip's menu: no tag, the datapoint applies whatever the chip.
     assert tags("6") == []
     # Not a GFA datapoint at all.
@@ -160,15 +193,15 @@ def test_chips_are_the_union_over_rows_that_decode_alike():
 def test_gfa_rows_are_emitted_with_access_gfa(protocol):
     out = _generate(protocol)
     p6 = _block(out, "VSKO_Scot_CES_P6")
-    assert "# vito: gfa=20,21,22,23,24" in p6
+    assert "# vito: gfa=20,21,22,23,24,25,26" in p6
     assert "access: gfa  # Vitosoft GFA_READ" in p6
     assert "multiply: 30" in p6
     # The Scot twin folded into it.
     assert "id: VSKO_Scot_P6" not in out
     # P09 is two entities, one per decode, each with its own chips.
-    assert "# vito: gfa=21,23,24" in _block(out, "VSKO_Scot_CES_P9")
+    assert "# vito: gfa=21,23,24,25,26" in _block(out, "VSKO_Scot_CES_P9")
     pct = _block(out, "VSKO_GFA_P9")
-    assert "# vito: gfa=20,22" in pct and "multiply: 0.3922" in pct and "access: gfa" in pct
+    assert "# vito: gfa=20" in pct and "multiply: 0.3922" in pct and "access: gfa" in pct
     assert "access: gfa" in _block(out, "VSKO_Scot_CES_P78")
     # The Vitotronic's own 0x4006 stays a plain read beside the GFA one.
     own = _block(out, "Schaltzeit_M3_Byte6")
@@ -178,7 +211,7 @@ def test_gfa_rows_are_emitted_with_access_gfa(protocol):
 def test_header_counts_the_gfa_entities_and_their_chips():
     out = _generate()
     assert "# Burner control: 5 entities read in the burner control's own" in out
-    assert "(here 20, 21, 22, 23, 24)" in out
+    assert "(here 20, 21, 22, 23, 24, 25, 26)" in out
     assert "FCRead filter ON: 0 datapoint" in out
 
 

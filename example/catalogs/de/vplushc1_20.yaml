@@ -1691,7 +1691,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
-  # vito: gfa=41,42
+  # vito: gfa=41
   - platform: vitohome
     name: "(P04) Zulufttemperatur"
     id: VSKO_OEFA_P4
@@ -1925,7 +1925,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
-  # vito: gfa=41,42
+  # vito: gfa=41
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 0.3921)
   - platform: vitohome
     name: "(P91) Min. PWM Stufe 1"
@@ -1942,7 +1942,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
-  # vito: gfa=41,42
+  # vito: gfa=41
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 0.3921)
   - platform: vitohome
     name: "(P92) Max. PWM Stufe 1"
@@ -1959,7 +1959,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
-  # vito: gfa=41,42
+  # vito: gfa=41
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 0.3921)
   - platform: vitohome
     name: "(P93) Min. PWM Stufe 2"
@@ -1976,7 +1976,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
-  # vito: gfa=41,42
+  # vito: gfa=41
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 0.3921)
   - platform: vitohome
     name: "(P94) Max. PWM Stufe 2"
@@ -2855,7 +2855,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
-  # vito: gfa=41,42
+  # vito: gfa=41
   - platform: vitohome
     name: "(P89) b0=FA9, b1=FA11, b2=FA8"
     id: VSKO_Scot_CES_P89

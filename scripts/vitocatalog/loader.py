@@ -21,8 +21,7 @@ from .constants import (
     _WANTED_ROWS,
     CIRCUIT_TAGS,
     CULTURES,
-    GFA_MENU_CHIPS,
-    GFA_MENU_PREFIX,
+    GFA_CHIP_ADDRESS,
     SYSTEM_MENU_TAGS,
 )
 from .identify import generic_of, resolve_device, resolve_pool
@@ -432,18 +431,16 @@ def _load_identification(path: str | None) -> list[dict]:
 # --- Catalog ---------------------------------------------------------------
 
 
-def _gfa_menu_chips(path: str) -> tuple[str, ...]:
-    """The burner-control chips of a menu path, () unless one of its segments is
-    a per-chip FA process-value menu (GFA_MENU_CHIPS). The suffix may carry more
-    after the chip name ("_DOVERVScotHO1_72", "_ViCC_Hauptcontroller")."""
-    for seg in path.split("~"):
-        if not seg.startswith(GFA_MENU_PREFIX):
-            continue
-        suffix = seg[len(GFA_MENU_PREFIX) :]
-        for name, chips in GFA_MENU_CHIPS:
-            if suffix.startswith(name) if name else suffix == "":
-                return chips
-    return ()
+def _id_or_none(value: str | None) -> str:
+    """A row Id, "" for the export's "none" (-1 or empty)."""
+    return "" if value in (None, "", "-1") else value
+
+
+def _rule_hides(kind: int, tests: list[tuple[int, int]], value: int) -> bool:
+    """Whether a display rule holds for *value*: kind 1 joins its tests with AND,
+    kind 2 with OR; a test is (0 ==, 1 !=) against a value."""
+    held = [(value == v) if op == 0 else (value != v) for op, v in tests]
+    return all(held) if kind == 1 else any(held)
 
 
 class Catalog:
@@ -468,8 +465,14 @@ class Catalog:
         german: dict | None = None,
         culture: str = "de",
         ext: dict | None = None,
+        rules: dict | None = None,
     ):
         self.devices = types  # token -> datapoint-type Id
+        # Display rules: "groups" rule id -> {"kind", "parent", "group", "event"}
+        # (ecnDisplayConditionGroup: the menu or datapoint it hides), and
+        # "conditions" rule id -> [{"event", "value", "op"}] (ecnDisplayCondition).
+        self._rules = rules or {}
+        self._chip_menus: tuple | None = None  # see _chip_rules()
         # Decoded table-extension values (_WANTED_EXTENSIONS):
         # (TableName, FieldName) -> {row Id: value}.
         self._ext = ext or {}
@@ -630,9 +633,77 @@ class Catalog:
             out.append("gfa=" + ",".join(chips))
         return out
 
+    def _chip_rules(self) -> tuple[dict[str, frozenset[str]], dict[str, frozenset[str]], dict[str, frozenset[str]]]:
+        """The burner-control chips (hex bytes) Vitosoft shows a menu for, by
+        menu group id, and a datapoint for, by event id (six OEFA datapoints
+        carry a rule of their own). Only rules that test nothing but the chip
+        byte P80 (GFA_CHIP_ADDRESS, ``==``/``!=``); a chip counts when no rule
+        hides it. The chips are those the rules name. Third, by menu name, the
+        chips for a menu without a rule."""
+        if self._chip_menus is not None:
+            return self._chip_menus
+        groups = self._rules.get("groups", {})
+        conditions = self._rules.get("conditions", {})
+        nested = {g["parent"] for g in groups.values() if g["parent"]}
+        by_dest: dict[tuple[str, str], list] = defaultdict(list)
+        named: set[int] = set()
+        for rid, g in groups.items():
+            conds = conditions.get(rid, ())
+            if not conds or rid in nested or g["parent"]:
+                continue
+            tests = []
+            for c in conds:
+                ev = self._events.get(c["event"])
+                val = self._values.get(c["value"])
+                if (
+                    ev is None
+                    or ev.address != GFA_CHIP_ADDRESS
+                    or (ev.fc_read or "").strip().lower() != "gfa_read"
+                    or c["op"] not in (0, 1)
+                    or val is None
+                    or val.enum_address_value is None
+                ):
+                    break
+                tests.append((c["op"], val.enum_address_value))
+            else:
+                dest = ("menu", g["group"]) if g["group"] else ("event", g["event"])
+                if dest[1]:
+                    by_dest[dest].append((g["kind"], tests))
+                    named.update(v for _op, v in tests)
+        menus: dict[str, frozenset[str]] = {}
+        events: dict[str, frozenset[str]] = {}
+        for (kind, key), rules in by_dest.items():
+            chips = frozenset(f"{v:02X}" for v in named if not any(_rule_hides(k, t, v) for k, t in rules))
+            (menus if kind == "menu" else events)[key] = chips
+        # A menu the export gives no rule (the OEFA menu of VPlusHC1_20, the ViCC
+        # one of VScotHO1_200_11) takes the chips every device that has a rule
+        # for a menu of that name shows it for.
+        by_name: dict[str, frozenset[str]] = {}
+        for gid, chips in menus.items():
+            name = self._groups.get(gid, {}).get("path", "").rsplit("~", 1)[-1]
+            by_name[name] = by_name[name] & chips if name in by_name else chips
+        self._chip_menus = (menus, events, by_name)
+        return self._chip_menus
+
+    def _group_chips(self, gid: str) -> frozenset[str]:
+        """The chips of the nearest menu at or above *gid* that has chip rules,
+        else of the nearest whose name another device's rules give chips."""
+        menus, _events, by_name = self._chip_rules()
+        chain: list[str] = []
+        while gid and gid not in chain:
+            if gid in menus:
+                return menus[gid]
+            chain.append(gid)
+            gid = _id_or_none(self._groups.get(gid, {}).get("parent"))
+        for gid in chain:
+            name = self._groups.get(gid, {}).get("path", "").rsplit("~", 1)[-1]
+            if name in by_name:
+                return by_name[name]
+        return frozenset()
+
     def gfa_chips(self, ev: Event, device_token: str) -> tuple[str, ...]:
         """The burner-control chips (hex bytes, "24") whose process-value menu on
-        this device lists a GFA_READ datapoint (GFA_MENU_CHIPS), for its ``gfa=``
+        this device lists a GFA_READ datapoint (_chip_rules), for its ``gfa=``
         tag. The union over the device's GFA rows for the same field that decode
         alike (_gfa_decode_key): the renderer folds those into one entity, so its
         tag has to cover every one of them -- 0x4006 is VSKO_Scot_CES_P6 in four
@@ -652,7 +723,9 @@ class Catalog:
                 for gid, _order in self._glinks.get(e.id, ()):
                     g = self._groups.get(gid)
                     if g and g["dp"] == dp_id:
-                        index[self._gfa_field(e)].update(_gfa_menu_chips(g["path"]))
+                        chips = self._group_chips(gid)
+                        own = self._chip_rules()[1].get(e.id)
+                        index[self._gfa_field(e)].update(chips & own if own is not None else chips)
             self._gfa_chip_index[dp_id] = index
         return tuple(sorted(index.get(self._gfa_field(ev), ())))
 
@@ -932,6 +1005,8 @@ def load_catalog(data_dir: str, culture: str = "de") -> Catalog:
     raw_values: dict = {}
     groups: dict = {}
     glinks: dict = defaultdict(list)
+    rule_groups: dict = {}
+    rule_conditions: dict = defaultdict(list)
     # ecnTableExtensionValue comes before the ecnTableExtension rows that say
     # which field a RefId is, so the raw values are kept until the end; the
     # Base64 strings repeat a lot and are shared.
@@ -982,6 +1057,25 @@ def load_catalog(data_dir: str, culture: str = "de") -> Catalog:
                 e, gid = f.get("EventTypeId"), f.get("EventTypeGroupId")
                 if e and gid:
                     glinks[e].append((gid, _intval(f.get("EventTypeOrder")) or 0))
+            elif ln == "ecnDisplayConditionGroup":
+                if f.get("Id"):
+                    # -1 stands for "none" in the Id columns.
+                    rule_groups[f["Id"]] = {
+                        "kind": _intval(f.get("Type")) or 0,  # 1 AND, 2 OR
+                        "parent": _id_or_none(f.get("ParentId")),
+                        "group": _id_or_none(f.get("EventTypeGroupIdDest")),
+                        "event": _id_or_none(f.get("EventTypeIdDest")),
+                    }
+            elif ln == "ecnDisplayCondition":
+                rid = f.get("ConditionGroupId")
+                if rid:
+                    rule_conditions[rid].append(
+                        {
+                            "event": f.get("EventTypeIdCondition") or "",
+                            "value": f.get("EventTypeValueCondition") or "",
+                            "op": _intval(f.get("Condition")),  # 0 ==, 1 !=, 2 >, 4 <
+                        }
+                    )
             elif ln == "ecnTableExtension":
                 if f.get("Id"):
                     # Older fields are named "label.tableextension.<table>.<field>"
@@ -1023,4 +1117,5 @@ def load_catalog(data_dir: str, culture: str = "de") -> Catalog:
         german=german,
         culture=culture,
         ext=ext,
+        rules={"groups": rule_groups, "conditions": dict(rule_conditions)},
     )
