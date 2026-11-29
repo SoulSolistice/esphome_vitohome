@@ -5,6 +5,8 @@
 #   example/catalogs/de/gfa/chip_<XX>.yaml    German GFA companions, one per chip
 #   example/catalogs/en/...                   the same in English
 #   example/catalogs/resolve.json             the catalog finder's lookup table
+#   example/catalogs/<lang>/*.setup.json      display rules per catalog (setup.py)
+#   example/catalogs/probes.json              the setup probe lists per device id
 #
 # Both languages carry the same files under the same names; only the entity
 # names, option labels and fault texts differ (units do not -- scripts/units.py).
@@ -38,7 +40,8 @@ done
 rm -f "$OUT"/*.yaml "$OUT"/index.csv
 for lang in de en; do
   mkdir -p "$OUT/$lang"
-  rm -f "$OUT/$lang"/*.yaml "$OUT/$lang"/index.csv "$OUT/$lang"/resolve.json "$OUT/$lang"/gfa/*.yaml
+  rm -f "$OUT/$lang"/*.yaml "$OUT/$lang"/*.setup.json "$OUT/$lang"/index.csv "$OUT/$lang"/resolve.json \
+    "$OUT/$lang"/probes.json "$OUT/$lang"/gfa/*.yaml
   "$PY" scripts/gen_catalog.py --data "$DATA" --export-all --culture "$lang" --out "$OUT/$lang"
 done
 
@@ -51,5 +54,13 @@ if ! "$PY" -c 'import sys; a, b = (open(f, "rb").read() for f in sys.argv[1:]); 
 fi
 mv "$OUT/de/resolve.json" "$OUT/resolve.json"
 rm "$OUT/en/resolve.json"
+# Likewise the probe lists. The generator keeps the lists of the file already
+# here, so a list a firmware was built from is never dropped.
+if ! "$PY" -c 'import sys; a, b = (open(f, "rb").read() for f in sys.argv[1:]); sys.exit(a != b)' "$OUT/de/probes.json" "$OUT/en/probes.json"; then
+  echo "error: probes.json differs between de and en" >&2
+  exit 1
+fi
+mv "$OUT/de/probes.json" "$OUT/probes.json"
+rm "$OUT/en/probes.json"
 catalogs=("$OUT/de"/*.yaml)
 echo "catalogs: ${#catalogs[@]} per language in $OUT/{de,en}; lookup: $OUT/resolve.json"

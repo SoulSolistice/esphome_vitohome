@@ -27,7 +27,7 @@ for _p in (_SCRIPTS, _REPO_ROOT):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from vitocatalog.constants import GFA_DIRNAME, RESOLVE_FILENAME, RESOLVE_SCHEMA  # noqa: E402
+from vitocatalog.constants import GFA_DIRNAME, RESOLVE_FILENAME, RESOLVE_SCHEMA, SETUP_SUFFIX  # noqa: E402
 from vitocatalog.exporter import build_resolve_index, export_all  # noqa: E402
 from vitocatalog.identify import _dump_resolve_index, f0_value  # noqa: E402
 from vitocatalog.loader import Catalog, load_catalog  # noqa: E402
@@ -370,7 +370,13 @@ def test_committed_catalogs_agree_with_manifest_and_lookup(lang):
         for key, field in (("short", "short_name"), ("product", "product_name")):
             if row.get(field):
                 expected[key] = row[field]
+        # A catalog Vitosoft's display rules touch has its setup data next to it.
+        if row["file"] and os.path.exists(os.path.join(lang_dir, row["file"][: -len(".yaml")] + SETUP_SUFFIX)):
+            expected["setup"] = True
         assert lookup["tokens"][token] == expected
+    setup_files = {f for f in os.listdir(lang_dir) if f.endswith(SETUP_SUFFIX)}
+    # No setup data without its catalog.
+    assert {f[: -len(SETUP_SUFFIX)] + ".yaml" for f in setup_files} <= on_disk
 
     # Every chip the finder offers has its companion in this language.
     gfa_dir = os.path.join(lang_dir, GFA_DIRNAME)

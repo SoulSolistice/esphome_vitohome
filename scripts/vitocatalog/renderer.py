@@ -328,6 +328,7 @@ def generate(
     tagged = 0  # entities with a `# vito:` metadata line (Catalog.tags_for)
     confirmed = 0  # entities carrying a hardware finding (CONFIRMED_PREFIX)
     added_ids: set[str] = set()  # ids of entities only a finding gives the device
+    entity_events: dict[str, Event] = {}  # entity id -> the event it reads (setup.sidecar)
 
     def _add_chunk(platform: str, ev: Event | None, lines: list[str]):
         """Append one entity's lines with its sort key and group label, under
@@ -345,6 +346,9 @@ def generate(
                 confirmed += 1
             if getattr(ev, "added", False):
                 added_ids.update(m.group(1) for ln in lines if (m := _ID_LINE.match(ln)))
+            for ln in lines:
+                if m := _ID_LINE.match(ln):
+                    entity_events[m.group(1)] = ev
         if order == "group" and ev is not None:
             gsort, glabel = catalog.group_for(ev, device)
         else:
@@ -942,5 +946,7 @@ def generate(
         stats["real_entities"] = real_entities  # emitted entities excluding the hub-fed device_id
         stats["comments"] = len(comments)
         stats["gfa_ids"] = gfa_ids
+        stats["entity_events"] = entity_events
+        stats["protocol"] = protocol
 
     return "\n".join(out)
