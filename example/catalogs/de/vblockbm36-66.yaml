@@ -980,9 +980,9 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0x00: "0 Aus"
-      0x01: "1 Hand"
-      0x02: "2 Auto"
+      0x00: "0: Aus"
+      0x01: "1: Hand"
+      0x02: "2: Auto"
 
   # vito: overview trend
   - platform: vitohome
@@ -995,11 +995,11 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0x00: "0 Aus"
-      0x01: "1 Bereit"
-      0x02: "2 Start"
-      0x03: "3 Betrieb"
-      0x04: "4 Störung"
+      0x00: "0: Aus"
+      0x01: "1: Bereit"
+      0x02: "2: Start"
+      0x03: "3: Betrieb"
+      0x04: "4: Störung"
 
   # vito: overview trend
   - platform: vitohome
@@ -1011,12 +1011,12 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0x00: "0 Aus"
-      0x01: "1 Hand"
-      0x02: "2 Netzersatz"
-      0x03: "3 ---"
-      0x04: "4 Anwahl_100%"
-      0x05: "5 Sollwert_0-100%"
+      0x00: "0: Aus"
+      0x01: "1: Hand"
+      0x02: "2: Netzersatz"
+      0x03: "3: ---"
+      0x04: "4: Anwahl_100%"
+      0x05: "5: Sollwert_0-100%"
 
   # --- VBlockBM36-66 / Lasterror ---
   # System fault history slot 1 of 10 (ecnsysEventType~Error,

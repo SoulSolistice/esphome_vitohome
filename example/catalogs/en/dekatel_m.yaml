@@ -330,8 +330,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Standby reduced"
-      0x01: "1 Heating mode"
+      0x00: "0: Standby reduced"
+      0x01: "1: Heating mode"
 
 switch:
   # --- DEKATEL M / Installation ---

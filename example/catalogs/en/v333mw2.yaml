@@ -76,19 +76,6 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
-  # vito: circuit=cascade overview
-    # NOTE: conversion 'Kesselfolge' has no preset; raw noconv emitted
-  - platform: vitohome
-    name: "Actual boiler sequence"
-    id: KesselfolgeIst
-    address: 0xA104
-    access: rpc  # Vitosoft Remote_Procedure_Call
-    length: 4
-    converter: noconv
-    state_class: measurement
-    disabled_by_default: true
-    update_interval: 60s
-
   # vito: circuit=cascade overview trend
   - platform: vitohome
     name: "Set system return temperature"
@@ -427,72 +414,6 @@ sensor:
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
-    disabled_by_default: true
-    update_interval: 60s
-
-  # vito: circuit=cascade
-    # NOTE: conversion 'Kesselfolge' has no preset; raw noconv emitted
-  - platform: vitohome
-    name: "Selected set boiler sequence"
-    id: KesselfolgeEingestelltesSoll
-    address: 0xA106
-    access: rpc  # Vitosoft Remote_Procedure_Call
-    length: 4
-    converter: noconv
-    state_class: measurement
-    disabled_by_default: true
-    update_interval: 60s
-
-  # vito: circuit=cascade
-    # NOTE: conversion 'Kesselfolge' has no preset; raw noconv emitted
-  - platform: vitohome
-    name: "Future boiler sequence"
-    id: KesselfolgeNeu
-    address: 0xA100
-    access: rpc  # Vitosoft Remote_Procedure_Call
-    length: 4
-    converter: noconv
-    state_class: measurement
-    disabled_by_default: true
-    update_interval: 60s
-
-  # vito: circuit=cascade
-    # NOTE: conversion 'Kesselfolge' has no preset; raw noconv emitted
-  - platform: vitohome
-    name: "Active boilers"
-    id: KesselfolgeBetriebAktiv
-    address: 0xA107
-    access: rpc  # Vitosoft Remote_Procedure_Call
-    length: 4
-    converter: noconv
-    state_class: measurement
-    disabled_by_default: true
-    update_interval: 60s
-
-  # vito: circuit=cascade
-    # NOTE: conversion 'Kesselfolge' has no preset; raw noconv emitted
-  - platform: vitohome
-    name: "Boilers on standby"
-    id: KesselfolgeBetriebStandby
-    address: 0xA108
-    access: rpc  # Vitosoft Remote_Procedure_Call
-    length: 4
-    converter: noconv
-    state_class: measurement
-    disabled_by_default: true
-    update_interval: 60s
-
-  # vito: circuit=cascade
-    # NOTE: conversion 'Kesselfolge' has no preset; raw noconv emitted
-  - platform: vitohome
-    name: "Boilers not ready"
-    id: KesselfolgeBetriebGestoert
-    entity_category: diagnostic
-    address: 0xA109
-    access: rpc  # Vitosoft Remote_Procedure_Call
-    length: 4
-    converter: noconv
-    state_class: measurement
     disabled_by_default: true
     update_interval: 60s
 
@@ -3484,16 +3405,16 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x01: "1 A1"
-      0x02: "2 A1 + DHW"
-      0x03: "3 M2"
-      0x04: "4 M2 + DHW"
-      0x05: "5 A1 + M2"
-      0x06: "6 A1 + M2 + DHW"
-      0x07: "7 M2 + M3"
-      0x08: "8 M2 + M3 + DHW"
-      0x09: "9 A1 + M2 + M3"
-      0x0A: "10 A1 + M2 + M3 + DHW"
+      0x01: "1: A1"
+      0x02: "2: A1 + DHW"
+      0x03: "3: M2"
+      0x04: "4: M2 + DHW"
+      0x05: "5: A1 + M2"
+      0x06: "6: A1 + M2 + DHW"
+      0x07: "7: M2 + M3"
+      0x08: "8: M2 + M3 + DHW"
+      0x09: "9: A1 + M2 + M3"
+      0x0A: "10: A1 + M2 + M3 + DHW"
       0x00: "Without heating circuit/cylinder (multi boiler system)"
 
   # vito: quickcheck
@@ -3506,8 +3427,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Heating circuit pump"
-      0x01: "1 Primary P HE set"
+      0x00: "0: Heating circuit pump"
+      0x01: "1: Primary P HE set"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3519,9 +3440,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 Vitosolic 100"
-      0x02: "2 Vitosolic 200"
+      0x00: "0: Without"
+      0x01: "1: Vitosolic 100"
+      0x02: "2: Vitosolic 200"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3533,8 +3454,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 No manager"
-      0x01: "1 Fault manager"
+      0x00: "0: No manager"
+      0x01: "1: Fault manager"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3546,8 +3467,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without flue gas cascade"
-      0x01: "1 With flue gas cascade"
+      0x00: "0: Without flue gas cascade"
+      0x01: "1: With flue gas cascade"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3559,8 +3480,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Apartment building"
-      0x01: "1 Detached house"
+      0x00: "0: Apartment building"
+      0x01: "1: Detached house"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3572,8 +3493,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Celsius"
-      0x01: "1 Fahrenheit"
+      0x00: "0: Celsius"
+      0x01: "1: Fahrenheit"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3585,8 +3506,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Via KM BUS"
-      0x01: "1 Via LON"
+      0x00: "0: Via KM BUS"
+      0x01: "1: Via LON"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3598,11 +3519,11 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Programming unit"
-      0x01: "1 PU + RC1"
-      0x02: "2 PU + RC2"
-      0x03: "3 PU + RC3"
-      0x04: "4 PU + RC1+RC2+RC3"
+      0x00: "0: Programming unit"
+      0x01: "1: PU + RC1"
+      0x02: "2: PU + RC2"
+      0x03: "3: PU + RC3"
+      0x04: "4: PU + RC1+RC2+RC3"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3614,14 +3535,14 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Disabled"
-      0x01: "1 A1/M1"
-      0x02: "2 M2"
-      0x03: "3 A1/M1 + M2"
-      0x04: "4 M3"
-      0x05: "5 A1/M1 + M3"
-      0x06: "6 M2 + M3"
-      0x07: "7 A1/M1 + M2 + M3"
+      0x00: "0: Disabled"
+      0x01: "1: A1/M1"
+      0x02: "2: M2"
+      0x03: "3: A1/M1 + M2"
+      0x04: "4: M3"
+      0x05: "5: A1/M1 + M3"
+      0x06: "6: M2 + M3"
+      0x07: "7: A1/M1 + M2 + M3"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3633,8 +3554,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 With plug-in adaptor"
+      0x00: "0: Without"
+      0x01: "1: With plug-in adaptor"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3646,8 +3567,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 Available"
+      0x00: "0: Without"
+      0x01: "1: Available"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3659,9 +3580,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 From sensor"
-      0x01: "1 Accept from LON"
-      0x02: "2 Send to LON"
+      0x00: "0: From sensor"
+      0x01: "1: Accept from LON"
+      0x02: "2: Send to LON"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3673,22 +3594,22 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Disabled"
-      0x01: "1 CLOSED M1"
-      0x02: "2 CLOSED M2"
-      0x03: "3 CLOSED M1+M2"
-      0x04: "4 CLOSED M3"
-      0x05: "5 CLOSED M1+M3"
-      0x06: "6 CLOSED M2+M3"
-      0x07: "7 CLOSED M1+M2+M3"
-      0x08: "8 External blocking"
-      0x09: "9 Ext. bl. and CLOSED M1"
-      0x0A: "10 Ext. bl. and CLOSED M2"
-      0x0B: "11 Ext. bl. and CLOSED M1+M2"
-      0x0C: "12 Ext. bl. and CLOSED M3"
-      0x0D: "13 Ext. bl. and CLOSED M1+M3"
-      0x0E: "14 Ext. bl. and CLOSED M2+M3"
-      0x0F: "15 Ext. bl. and CLOSED M1+M2+M3"
+      0x00: "0: Disabled"
+      0x01: "1: CLOSED M1"
+      0x02: "2: CLOSED M2"
+      0x03: "3: CLOSED M1+M2"
+      0x04: "4: CLOSED M3"
+      0x05: "5: CLOSED M1+M3"
+      0x06: "6: CLOSED M2+M3"
+      0x07: "7: CLOSED M1+M2+M3"
+      0x08: "8: External blocking"
+      0x09: "9: Ext. bl. and CLOSED M1"
+      0x0A: "10: Ext. bl. and CLOSED M2"
+      0x0B: "11: Ext. bl. and CLOSED M1+M2"
+      0x0C: "12: Ext. bl. and CLOSED M3"
+      0x0D: "13: Ext. bl. and CLOSED M1+M3"
+      0x0E: "14: Ext. bl. and CLOSED M2+M3"
+      0x0F: "15: Ext. bl. and CLOSED M1+M2+M3"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3700,14 +3621,14 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Disabled"
-      0x01: "1 OPEN M1"
-      0x02: "2 OPEN M2"
-      0x03: "3 OPEN M1+M2"
-      0x04: "4 OPEN M3"
-      0x05: "5 OPEN M1+M3"
-      0x06: "6 OPEN M2+M3"
-      0x07: "7 OPEN M1+M2+M3"
+      0x00: "0: Disabled"
+      0x01: "1: OPEN M1"
+      0x02: "2: OPEN M2"
+      0x03: "3: OPEN M1+M2"
+      0x04: "4: OPEN M3"
+      0x05: "5: OPEN M1+M3"
+      0x06: "6: OPEN M2+M3"
+      0x07: "7: OPEN M1+M2+M3"
 
   # vito: quickcheck
   - platform: vitohome
@@ -3837,9 +3758,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Gross calorific value"
-      0x01: "1 Net calorific value 1"
-      0x02: "2 Net calorific value 2"
+      0x00: "0: Gross calorific value"
+      0x01: "1: Net calorific value 1"
+      0x02: "2: Net calorific value 2"
 
   # vito: circuit=cascade quickcheck
   - platform: vitohome
@@ -3851,8 +3772,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 For demand"
-      0x01: "1 Constant ON"
+      0x00: "0: For demand"
+      0x01: "1: Constant ON"
 
   # --- Codierungen / Warmwasser ---
   # vito: circuit=dhw quickcheck
@@ -3865,10 +3786,10 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Standard"
-      0x01: "1 Adaptive"
-      0x02: "2 2-sensor"
-      0x03: "3 HE set"
+      0x00: "0: Standard"
+      0x01: "1: Adaptive"
+      0x02: "2: 2-sensor"
+      0x03: "3: HE set"
       0x04: "5-sensor control"
 
   # vito: circuit=dhw quickcheck
@@ -3881,7 +3802,7 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Range 10-60°C"
+      0x00: "0: Range 10-60°C"
       0x01: "1Range 10-95°C"
 
   # vito: circuit=dhw quickcheck
@@ -3895,16 +3816,16 @@ select:
     update_interval: 3600s
     options:
       0x00: "2½  K below set"
-      0x01: "1 K below set"
-      0x02: "2 K below set"
-      0x03: "3 K below set"
-      0x04: "4 K below set"
-      0x05: "5 K below set"
-      0x06: "6 K below set"
-      0x07: "7 K below set"
-      0x08: "8 K below set"
-      0x09: "9 K below set"
-      0x0A: "10 K below set"
+      0x01: "1: K below set"
+      0x02: "2: K below set"
+      0x03: "3: K below set"
+      0x04: "4: K below set"
+      0x05: "5: K below set"
+      0x06: "6: K below set"
+      0x07: "7: K below set"
+      0x08: "8: K below set"
+      0x09: "9: K below set"
+      0x0A: "10: K below set"
 
   # vito: circuit=dhw quickcheck
   - platform: vitohome
@@ -3916,9 +3837,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 OFF"
-      0x01: "1 acc. to time switch"
-      0x02: "2 ON"
+      0x00: "0: OFF"
+      0x01: "1: acc. to time switch"
+      0x02: "2: ON"
 
   # vito: circuit=dhw quickcheck
   - platform: vitohome
@@ -3930,14 +3851,14 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Programming unit"
-      0x01: "1 PU + RC1"
-      0x02: "2 PU + RC2"
-      0x03: "3 PU + RC3"
-      0x04: "4 PU + RC1+RC2+RC3"
-      0x05: "5 RC1"
-      0x06: "6 RC2"
-      0x07: "7 RC3"
+      0x00: "0: Programming unit"
+      0x01: "1: PU + RC1"
+      0x02: "2: PU + RC2"
+      0x03: "3: PU + RC3"
+      0x04: "4: PU + RC1+RC2+RC3"
+      0x05: "5: RC1"
+      0x06: "6: RC2"
+      0x07: "7: RC3"
 
   # vito: circuit=dhw quickcheck
   - platform: vitohome
@@ -3949,8 +3870,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Control function"
-      0x01: "1 Relay output"
+      0x00: "0: Control function"
+      0x01: "1: Relay output"
 
   # vito: circuit=dhw quickcheck
   - platform: vitohome
@@ -3962,9 +3883,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Control function"
-      0x01: "1 OFF"
-      0x02: "2 ON"
+      0x00: "0: Control function"
+      0x01: "1: OFF"
+      0x02: "2: ON"
 
   # vito: circuit=dhw quickcheck
   - platform: vitohome
@@ -3976,9 +3897,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Control function"
-      0x01: "1 OFF"
-      0x02: "2 ON"
+      0x00: "0: Control function"
+      0x01: "1: OFF"
+      0x02: "2: ON"
 
   # vito: circuit=dhw quickcheck
   - platform: vitohome
@@ -3990,13 +3911,13 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Time switch"
-      0x01: "1 per hour"
-      0x02: "2 per hour"
-      0x03: "3 per hour"
-      0x04: "4 per hour"
-      0x05: "5 per hour"
-      0x06: "6 per hour"
+      0x00: "0: Time switch"
+      0x01: "1: per hour"
+      0x02: "2: per hour"
+      0x03: "3: per hour"
+      0x04: "4: per hour"
+      0x05: "5: per hour"
+      0x06: "6: per hour"
       0x07: "ON"
 
   # vito: circuit=dhw quickcheck
@@ -4009,8 +3930,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Control function"
-      0x01: "1 OFF"
+      0x00: "0: Control function"
+      0x01: "1: OFF"
 
   # --- Codierungen / HeizkreisA1 ---
   # vito: circuit=hk1 quickcheck
@@ -4023,9 +3944,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 With Vitotrol 200"
-      0x02: "2 With Vitotrol 300"
+      0x00: "0: Without"
+      0x01: "1: With Vitotrol 200"
+      0x02: "2: With Vitotrol 300"
 
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
@@ -4037,22 +3958,22 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 No cylinder priority"
-      0x01: "1 Priority for mixer"
-      0x02: "2 Cylinder priority"
-      0x03: "3 Modulating priority"
-      0x04: "4 Modulating priority"
-      0x05: "5 Modulating priority"
-      0x06: "6 Modulating priority"
-      0x07: "7 Modulating priority"
-      0x08: "8 Modulating priority"
-      0x09: "9 Modulating priority"
-      0x0A: "10 Modulating priority"
-      0x0B: "11 Modulating priority"
-      0x0C: "12 Modulating priority"
-      0x0D: "13 Modulating priority"
-      0x0E: "14 Modulating priority"
-      0x0F: "15 Modulating priority"
+      0x00: "0: No cylinder priority"
+      0x01: "1: Priority for mixer"
+      0x02: "2: Cylinder priority"
+      0x03: "3: Modulating priority"
+      0x04: "4: Modulating priority"
+      0x05: "5: Modulating priority"
+      0x06: "6: Modulating priority"
+      0x07: "7: Modulating priority"
+      0x08: "8: Modulating priority"
+      0x09: "9: Modulating priority"
+      0x0A: "10: Modulating priority"
+      0x0B: "11: Modulating priority"
+      0x0C: "12: Modulating priority"
+      0x0D: "13: Modulating priority"
+      0x0E: "14: Modulating priority"
+      0x0F: "15: Modulating priority"
 
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
@@ -4064,8 +3985,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Enabled"
-      0x01: "1 Blocked"
+      0x00: "0: Enabled"
+      0x01: "1: Blocked"
 
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
@@ -4077,22 +3998,22 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without HPL function"
-      0x01: "1 OT > set rtn + 5 K"
-      0x02: "2 OT > set rtn + 4 K"
-      0x03: "3 OT > set rtn + 3 K"
-      0x04: "4 OT > set rtn + 2 K"
-      0x05: "5 OT > set rtn + 1 K"
-      0x06: "6 OT > set rtn"
-      0x07: "7 OT > set rtn - 1 K"
-      0x08: "8 OT > set rtn - 2 K"
-      0x09: "9 OT > set rtn - 3 K"
-      0x0A: "10 OT > set rtn - 4 K"
-      0x0B: "11 OT > set rtn - 5 K"
-      0x0C: "12 OT > set rtn - 6 K"
-      0x0D: "13 OT > set rtn - 7 K"
-      0x0E: "14 OT > set rtn - 8 K"
-      0x0F: "15 OT > set rtn - 9 K"
+      0x00: "0: Without HPL function"
+      0x01: "1: OT > set rtn + 5 K"
+      0x02: "2: OT > set rtn + 4 K"
+      0x03: "3: OT > set rtn + 3 K"
+      0x04: "4: OT > set rtn + 2 K"
+      0x05: "5: OT > set rtn + 1 K"
+      0x06: "6: OT > set rtn"
+      0x07: "7: OT > set rtn - 1 K"
+      0x08: "8: OT > set rtn - 2 K"
+      0x09: "9: OT > set rtn - 3 K"
+      0x0A: "10: OT > set rtn - 4 K"
+      0x0B: "11: OT > set rtn - 5 K"
+      0x0C: "12: OT > set rtn - 6 K"
+      0x0D: "13: OT > set rtn - 7 K"
+      0x0E: "14: OT > set rtn - 8 K"
+      0x0F: "15: OT > set rtn - 9 K"
 
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
@@ -4104,8 +4025,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Standby reduced"
-      0x01: "1 Heating mode"
+      0x00: "0: Standby reduced"
+      0x01: "1: Heating mode"
 
   # --- Codierungen / HeizkreisM2 ---
   # vito: circuit=hk2 quickcheck
@@ -4118,9 +4039,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 With Vitotrol 200"
-      0x02: "2 With Vitotrol 300"
+      0x00: "0: Without"
+      0x01: "1: With Vitotrol 200"
+      0x02: "2: With Vitotrol 300"
 
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
@@ -4132,22 +4053,22 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 No cylinder priority"
-      0x01: "1 Priority for mixer"
-      0x02: "2 Cylinder priority"
-      0x03: "3 Modulating priority"
-      0x04: "4 Modulating priority"
-      0x05: "5 Modulating priority"
-      0x06: "6 Modulating priority"
-      0x07: "7 Modulating priority"
-      0x08: "8 Modulating priority"
-      0x09: "9 Modulating priority"
-      0x0A: "10 Modulating priority"
-      0x0B: "11 Modulating priority"
-      0x0C: "12 Modulating priority"
-      0x0D: "13 Modulating priority"
-      0x0E: "14 Modulating priority"
-      0x0F: "15 Modulating priority"
+      0x00: "0: No cylinder priority"
+      0x01: "1: Priority for mixer"
+      0x02: "2: Cylinder priority"
+      0x03: "3: Modulating priority"
+      0x04: "4: Modulating priority"
+      0x05: "5: Modulating priority"
+      0x06: "6: Modulating priority"
+      0x07: "7: Modulating priority"
+      0x08: "8: Modulating priority"
+      0x09: "9: Modulating priority"
+      0x0A: "10: Modulating priority"
+      0x0B: "11: Modulating priority"
+      0x0C: "12: Modulating priority"
+      0x0D: "13: Modulating priority"
+      0x0E: "14: Modulating priority"
+      0x0F: "15: Modulating priority"
 
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
@@ -4159,8 +4080,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Enabled"
-      0x01: "1 Blocked"
+      0x00: "0: Enabled"
+      0x01: "1: Blocked"
 
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
@@ -4172,22 +4093,22 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without HPL function"
-      0x01: "1 OT > set rtn + 5 K"
-      0x02: "2 OT > set rtn + 4 K"
-      0x03: "3 OT > set rtn + 3 K"
-      0x04: "4 OT > set rtn + 2 K"
-      0x05: "5 OT > set rtn + 1 K"
-      0x06: "6 OT > set rtn"
-      0x07: "7 OT > set rtn - 1 K"
-      0x08: "8 OT > set rtn - 2 K"
-      0x09: "9 OT > set rtn - 3 K"
-      0x0A: "10 OT > set rtn - 4 K"
-      0x0B: "11 OT > set rtn - 5 K"
-      0x0C: "12 OT > set rtn - 6 K"
-      0x0D: "13 OT > set rtn - 7 K"
-      0x0E: "14 OT > set rtn - 8 K"
-      0x0F: "15 OT > set rtn - 9 K"
+      0x00: "0: Without HPL function"
+      0x01: "1: OT > set rtn + 5 K"
+      0x02: "2: OT > set rtn + 4 K"
+      0x03: "3: OT > set rtn + 3 K"
+      0x04: "4: OT > set rtn + 2 K"
+      0x05: "5: OT > set rtn + 1 K"
+      0x06: "6: OT > set rtn"
+      0x07: "7: OT > set rtn - 1 K"
+      0x08: "8: OT > set rtn - 2 K"
+      0x09: "9: OT > set rtn - 3 K"
+      0x0A: "10: OT > set rtn - 4 K"
+      0x0B: "11: OT > set rtn - 5 K"
+      0x0C: "12: OT > set rtn - 6 K"
+      0x0D: "13: OT > set rtn - 7 K"
+      0x0E: "14: OT > set rtn - 8 K"
+      0x0F: "15: OT > set rtn - 9 K"
 
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
@@ -4199,8 +4120,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 Mixer economy function"
+      0x00: "0: Without"
+      0x01: "1: Mixer economy function"
 
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
@@ -4212,9 +4133,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 None"
-      0x01: "1 Non-critical"
-      0x02: "2 Always"
+      0x00: "0: None"
+      0x01: "1: Non-critical"
+      0x02: "2: Always"
 
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
@@ -4241,8 +4162,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Standby reduced"
-      0x01: "1 Heating mode"
+      0x00: "0: Standby reduced"
+      0x01: "1: Heating mode"
 
   # vito: circuit=hk2 level=td quickcheck
   - platform: vitohome
@@ -4282,9 +4203,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 With Vitotrol 200"
-      0x02: "2 With Vitotrol 300"
+      0x00: "0: Without"
+      0x01: "1: With Vitotrol 200"
+      0x02: "2: With Vitotrol 300"
 
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
@@ -4296,22 +4217,22 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 No cylinder priority"
-      0x01: "1 Priority for mixer"
-      0x02: "2 Cylinder priority"
-      0x03: "3 Modulating priority"
-      0x04: "4 Modulating priority"
-      0x05: "5 Modulating priority"
-      0x06: "6 Modulating priority"
-      0x07: "7 Modulating priority"
-      0x08: "8 Modulating priority"
-      0x09: "9 Modulating priority"
-      0x0A: "10 Modulating priority"
-      0x0B: "11 Modulating priority"
-      0x0C: "12 Modulating priority"
-      0x0D: "13 Modulating priority"
-      0x0E: "14 Modulating priority"
-      0x0F: "15 Modulating priority"
+      0x00: "0: No cylinder priority"
+      0x01: "1: Priority for mixer"
+      0x02: "2: Cylinder priority"
+      0x03: "3: Modulating priority"
+      0x04: "4: Modulating priority"
+      0x05: "5: Modulating priority"
+      0x06: "6: Modulating priority"
+      0x07: "7: Modulating priority"
+      0x08: "8: Modulating priority"
+      0x09: "9: Modulating priority"
+      0x0A: "10: Modulating priority"
+      0x0B: "11: Modulating priority"
+      0x0C: "12: Modulating priority"
+      0x0D: "13: Modulating priority"
+      0x0E: "14: Modulating priority"
+      0x0F: "15: Modulating priority"
 
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
@@ -4323,8 +4244,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Enabled"
-      0x01: "1 Blocked"
+      0x00: "0: Enabled"
+      0x01: "1: Blocked"
 
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
@@ -4336,22 +4257,22 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without HPL function"
-      0x01: "1 OT > set rtn + 5 K"
-      0x02: "2 OT > set rtn + 4 K"
-      0x03: "3 OT > set rtn + 3 K"
-      0x04: "4 OT > set rtn + 2 K"
-      0x05: "5 OT > set rtn + 1 K"
-      0x06: "6 OT > set rtn"
-      0x07: "7 OT > set rtn - 1 K"
-      0x08: "8 OT > set rtn - 2 K"
-      0x09: "9 OT > set rtn - 3 K"
-      0x0A: "10 OT > set rtn - 4 K"
-      0x0B: "11 OT > set rtn - 5 K"
-      0x0C: "12 OT > set rtn - 6 K"
-      0x0D: "13 OT > set rtn - 7 K"
-      0x0E: "14 OT > set rtn - 8 K"
-      0x0F: "15 OT > set rtn - 9 K"
+      0x00: "0: Without HPL function"
+      0x01: "1: OT > set rtn + 5 K"
+      0x02: "2: OT > set rtn + 4 K"
+      0x03: "3: OT > set rtn + 3 K"
+      0x04: "4: OT > set rtn + 2 K"
+      0x05: "5: OT > set rtn + 1 K"
+      0x06: "6: OT > set rtn"
+      0x07: "7: OT > set rtn - 1 K"
+      0x08: "8: OT > set rtn - 2 K"
+      0x09: "9: OT > set rtn - 3 K"
+      0x0A: "10: OT > set rtn - 4 K"
+      0x0B: "11: OT > set rtn - 5 K"
+      0x0C: "12: OT > set rtn - 6 K"
+      0x0D: "13: OT > set rtn - 7 K"
+      0x0E: "14: OT > set rtn - 8 K"
+      0x0F: "15: OT > set rtn - 9 K"
 
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
@@ -4363,8 +4284,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 Mixer economy function"
+      0x00: "0: Without"
+      0x01: "1: Mixer economy function"
 
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
@@ -4376,9 +4297,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 None"
-      0x01: "1 Non-critical"
-      0x02: "2 Always"
+      0x00: "0: None"
+      0x01: "1: Non-critical"
+      0x02: "2: Always"
 
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
@@ -4390,8 +4311,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without learning"
-      0x01: "1 With learning"
+      0x00: "0: Without learning"
+      0x01: "1: With learning"
 
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
@@ -4446,10 +4367,10 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 WC - WC"
-      0x01: "1 WC - RTD"
-      0x02: "2 RTD - WC"
-      0x03: "3 RTD - RTD"
+      0x00: "0: WC - WC"
+      0x01: "1: WC - RTD"
+      0x02: "2: RTD - WC"
+      0x03: "3: RTD - RTD"
 
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
@@ -4475,9 +4396,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 OFF"
-      0x01: "1 ON maximum time brought forward 1 hour"
-      0x02: "2 ON maximum time brought forward 2 hours"
+      0x00: "0: OFF"
+      0x01: "1: ON maximum time brought forward 1 hour"
+      0x02: "2: ON maximum time brought forward 2 hours"
 
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
@@ -4489,8 +4410,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without learning"
-      0x01: "1 With learning"
+      0x00: "0: Without learning"
+      0x01: "1: With learning"
 
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
@@ -4502,9 +4423,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Range 3 to 23 °C"
-      0x01: "1 Range 10 to 30 °C"
-      0x02: "2 Range 17 to 37 °C"
+      0x00: "0: Range 3 to 23 °C"
+      0x01: "1: Range 10 to 30 °C"
+      0x02: "2: Range 17 to 37 °C"
 
   # --- Codierungen / FernbedfuerHKM2 ---
   # vito: circuit=hk2 quickcheck
@@ -4517,10 +4438,10 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 WC - WC"
-      0x01: "1 WC - RTD"
-      0x02: "2 RTD - WC"
-      0x03: "3 RTD - RTD"
+      0x00: "0: WC - WC"
+      0x01: "1: WC - RTD"
+      0x02: "2: RTD - WC"
+      0x03: "3: RTD - RTD"
 
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
@@ -4546,9 +4467,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 OFF"
-      0x01: "1 ON maximum time brought forward 1 hour"
-      0x02: "2 ON maximum time brought forward 2 hours"
+      0x00: "0: OFF"
+      0x01: "1: ON maximum time brought forward 1 hour"
+      0x02: "2: ON maximum time brought forward 2 hours"
 
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
@@ -4560,8 +4481,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without learning"
-      0x01: "1 With learning"
+      0x00: "0: Without learning"
+      0x01: "1: With learning"
 
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
@@ -4573,9 +4494,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Range 3 to 23 °C"
-      0x01: "1 Range 10 to 30 °C"
-      0x02: "2 Range 17 to 37 °C"
+      0x00: "0: Range 3 to 23 °C"
+      0x01: "1: Range 10 to 30 °C"
+      0x02: "2: Range 17 to 37 °C"
 
   # --- Codierungen / FernbedfuerHKM3 ---
   # vito: circuit=hk3 quickcheck
@@ -4588,10 +4509,10 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 WC - WC"
-      0x01: "1 WC - RTD"
-      0x02: "2 RTD - WC"
-      0x03: "3 RTD - RTD"
+      0x00: "0: WC - WC"
+      0x01: "1: WC - RTD"
+      0x02: "2: RTD - WC"
+      0x03: "3: RTD - RTD"
 
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
@@ -4617,9 +4538,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 OFF"
-      0x01: "1 ON maximum time brought forward 1 hour"
-      0x02: "2 ON maximum time brought forward 2 hours"
+      0x00: "0: OFF"
+      0x01: "1: ON maximum time brought forward 1 hour"
+      0x02: "2: ON maximum time brought forward 2 hours"
 
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
@@ -4631,9 +4552,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Range 3 to 23 °C"
-      0x01: "1 Range 10 to 30 °C"
-      0x02: "2 Range 17 to 37 °C"
+      0x00: "0: Range 3 to 23 °C"
+      0x01: "1: Range 10 to 30 °C"
+      0x02: "2: Range 17 to 37 °C"
 
   # --- Coding2 / Alle ---
   # vito: quickcheck
@@ -4674,8 +4595,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Distribution pump"
-      0x01: "1 Shunt pump"
+      0x00: "0: Distribution pump"
+      0x01: "1: Shunt pump"
 
   # vito: level=td quickcheck
   - platform: vitohome
@@ -4687,8 +4608,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 BV or return"
-      0x01: "1 Mixer HE set"
+      0x00: "0: BV or return"
+      0x01: "1: Mixer HE set"
 
 switch:
   # --- Information / Kaskade ---
@@ -4756,7 +4677,7 @@ switch:
     address: 0x7778
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Blocked
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Blocked
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4768,7 +4689,7 @@ switch:
     address: 0x573D
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4779,7 +4700,7 @@ switch:
     address: 0x573F
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4791,7 +4712,7 @@ switch:
     address: 0x675A
     length: 1
     entity_category: config
-    # on 0x01 = 1 aktiv; off 0x00 = 0 inaktiv
+    # on 0x01 = 1: aktiv; off 0x00 = 0: inaktiv
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4803,7 +4724,7 @@ switch:
     address: 0x27B5
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4814,7 +4735,7 @@ switch:
     address: 0x27B6
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4825,7 +4746,7 @@ switch:
     address: 0x27B9
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4837,7 +4758,7 @@ switch:
     address: 0x37B5
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4848,7 +4769,7 @@ switch:
     address: 0x37B6
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4859,7 +4780,7 @@ switch:
     address: 0x37B9
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4871,7 +4792,7 @@ switch:
     address: 0x47B5
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4882,7 +4803,7 @@ switch:
     address: 0x47B6
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4893,7 +4814,7 @@ switch:
     address: 0x47B9
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -5505,6 +5426,19 @@ text_sensor:
     entity_category: diagnostic
 
   # --- Information / Kaskade ---
+  # vito: circuit=cascade overview
+    # NOTE: conversion 'Kesselfolge' has no preset; raw noconv emitted
+    # NOTE: Vitosoft byte array without a decoding -> raw hex
+  - platform: vitohome
+    type: raw
+    name: "Actual boiler sequence"
+    id: KesselfolgeIst
+    address: 0xA104
+    access: rpc  # Vitosoft Remote_Procedure_Call
+    length: 4
+    disabled_by_default: true
+    update_interval: 60s
+
   # vito: circuit=cascade overview trend
   - platform: vitohome
     type: enum
@@ -5834,6 +5768,73 @@ text_sensor:
     options:
       0x00: "OFF"
       0x01: "ON"
+
+  # --- Diagnose 1 / Kaskade ---
+  # vito: circuit=cascade
+    # NOTE: conversion 'Kesselfolge' has no preset; raw noconv emitted
+    # NOTE: Vitosoft byte array without a decoding -> raw hex
+  - platform: vitohome
+    type: raw
+    name: "Selected set boiler sequence"
+    id: KesselfolgeEingestelltesSoll
+    address: 0xA106
+    access: rpc  # Vitosoft Remote_Procedure_Call
+    length: 4
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=cascade
+    # NOTE: conversion 'Kesselfolge' has no preset; raw noconv emitted
+    # NOTE: Vitosoft byte array without a decoding -> raw hex
+  - platform: vitohome
+    type: raw
+    name: "Future boiler sequence"
+    id: KesselfolgeNeu
+    address: 0xA100
+    access: rpc  # Vitosoft Remote_Procedure_Call
+    length: 4
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=cascade
+    # NOTE: conversion 'Kesselfolge' has no preset; raw noconv emitted
+    # NOTE: Vitosoft byte array without a decoding -> raw hex
+  - platform: vitohome
+    type: raw
+    name: "Active boilers"
+    id: KesselfolgeBetriebAktiv
+    address: 0xA107
+    access: rpc  # Vitosoft Remote_Procedure_Call
+    length: 4
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=cascade
+    # NOTE: conversion 'Kesselfolge' has no preset; raw noconv emitted
+    # NOTE: Vitosoft byte array without a decoding -> raw hex
+  - platform: vitohome
+    type: raw
+    name: "Boilers on standby"
+    id: KesselfolgeBetriebStandby
+    address: 0xA108
+    access: rpc  # Vitosoft Remote_Procedure_Call
+    length: 4
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=cascade
+    # NOTE: conversion 'Kesselfolge' has no preset; raw noconv emitted
+    # NOTE: Vitosoft byte array without a decoding -> raw hex
+  - platform: vitohome
+    type: raw
+    name: "Boilers not ready"
+    id: KesselfolgeBetriebGestoert
+    entity_category: diagnostic
+    address: 0xA109
+    access: rpc  # Vitosoft Remote_Procedure_Call
+    length: 4
+    disabled_by_default: true
+    update_interval: 60s
 
   # --- Diagnose 1 / HeizkreisA1 ---
   # vito: circuit=hk1
@@ -6925,11 +6926,11 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0: "0 invalid"
-      1: "1 invalid"
-      2: "2 invalid"
+      0: "0: invalid"
+      1: "1: invalid"
+      2: "2: invalid"
       3: "Night contact HCP A1/M1"
-      4: "4 invalid"
+      4: "4: invalid"
       5: "Night contact HCP M2"
       6: "Night contact HCP M3"
       7: "Feed pump"

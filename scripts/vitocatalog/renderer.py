@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import re
 import textwrap
 
@@ -57,6 +58,55 @@ from .transforms import (
     _rpc_array_records,
     _rpc_prefix,
 )
+
+
+def _bit_width(ev: Event) -> int:
+    """The field's width in bits when it is narrower than its bytes, else 0."""
+    width = ev.bit_length or 0
+    return width if 0 < width < 8 * (ev.byte_length or ev.block_length or 1) else 0
+
+
+# A coding datapoint's name starts with its coding address: "(A0) ...",
+# "(32⁄33) ...".
+_CODING_PREFIX = re.compile(r"^\(([0-9A-F]{2,3}(?:⁄[0-9A-F]{2,3})?)\) ")
+
+
+def _bes_spelling(code: str) -> str | None:
+    """The BES writes a coding address whose first digit is A-F with that digit
+    in decimal: (A0) is (100), (C5) is (125). None for any other address."""
+    if len(code) == 2 and code[0] in "ABCDEF" and code[1] in "0123456789ABCDEF":
+        return f"{int(code[0], 16)}{code[1]}"
+    return None
+
+
+def _coding_numbers(events: list[Event], key, bes: bool = False) -> dict[int, list[str]]:
+    """Per event (by id()), both spellings of its coding address when another
+    event of the same field carries the other one ((A0) and (100) at EEPROM
+    0x1D on the GWG Vitodens), or on a BES unit (*bes*) for every address it
+    spells in decimal. Different codings on one field are not merged."""
+    groups: dict[tuple, set[str]] = {}
+    for ev in events:
+        if ev.address is not None and (m := _CODING_PREFIX.match(ev.name or "")):
+            groups.setdefault(key(ev), set()).add(m.group(1))
+    out: dict[int, list[str]] = {}
+    for ev in events:
+        if ev.address is None or not (m := _CODING_PREFIX.match(ev.name or "")):
+            continue
+        own = m.group(1)
+        codes = groups[key(ev)]
+        other = _bes_spelling(own)
+        pair = [own, other] if other and (bes or other in codes) else None
+        if pair is None:
+            hexed = next((c for c in codes if _bes_spelling(c) == own), None)
+            pair = [own, hexed] if hexed else None
+        if pair:
+            out[id(ev)] = pair
+    return out
+
+
+def _is_raw_companion(ev: Event) -> bool:
+    """Vitosoft's raw twin of a converted datapoint (GWG_Timer13MinRohwert)."""
+    return "Rohwert" in (ev.tech or "") or "Rohwert" in (ev.name or "")
 
 
 def _make_obj_id(tech: str, used: set[str]) -> str:
@@ -277,9 +327,12 @@ def generate(
         buckets[platform].append(((gsort, seq), glabel, ["  " + ln if ln else "" for ln in lines]))
 
     # De-duplication identity: the FIELD -- (address, byte_position,
-    # bit_position) -- not the base address alone, since one block carries many
-    # distinct fields at different BytePositions (HWIndex_SM1/SWIndex_SM1 at
-    # 0x0A68, the RF_TeilnehmerInfo_* families, ...). True duplicates (the same
+    # bit_position, bit width) -- not the base address alone, since one block
+    # carries many distinct fields at different BytePositions
+    # (HWIndex_SM1/SWIndex_SM1 at 0x0A68, the RF_TeilnehmerInfo_* families,
+    # ...). A bit field is not the byte it sits in: GWG_K17Heizkreisevorhanden
+    # is bit 0 of EEPROM 0x05, next to the whole-byte
+    # GWG_K11HKPDrehzahlreduziertByte. True duplicates (the same
     # field via several event variants) still fold into one entity. The access
     # mode is part of the identity under GWG: its address space is per mode, so
     # 0x01/port and 0x01/eeprom are different datapoints. It is empty for every
@@ -296,9 +349,10 @@ def generate(
             detail = _gfa_decode_key(ev)
         else:
             detail = ()
-        return (ev.address, ev.byte_position or 0, ev.bit_position or 0, access, detail)
+        return (ev.address, ev.byte_position or 0, ev.bit_position or 0, _bit_width(ev), access, detail)
 
     seen_addr: set[tuple] = set()
+    seen_base: set[tuple] = set()  # (address, access) of every emitted datapoint
     used_ids: set[str] = set()
     gfa_ids: list[str] = []  # ids of the GFA burner-control slots (gfa_companion)
     kept = 0
@@ -334,8 +388,9 @@ def generate(
     # event of a field, and in link order the raw twin can come first. The sort
     # is stable, so every other event keeps its order.
     def _raw_companion_last(ev: Event) -> tuple:
-        raw = "Rohwert" in (ev.tech or "") or "Rohwert" in (ev.name or "")
-        return (ev.address or 0, raw)
+        return (ev.address or 0, _is_raw_companion(ev))
+
+    codings = _coding_numbers(events, _field_key, bes=device.startswith("GWG_VBES"))
 
     for ev in sorted(events, key=_raw_companion_last):
         # Special datapoints are handled independently of profile/name filters.
@@ -475,10 +530,20 @@ def generate(
             continue
         if ev.address is not None and _field_key(ev) in seen_addr:
             continue
+        # A raw twin is the same bytes as the datapoints already emitted at its
+        # address, even where those are bit fields of it (the BEM clock byte
+        # 0xF5 holds hours and tens of minutes).
+        if _is_raw_companion(ev) and (ev.address, _access_for(ev, protocol)) in seen_base:
+            continue
 
         if reachable_only and not _is_reachable(ev, protocol):
             dropped_unreachable += 1
             continue
+
+        # Both spellings of the coding address, the row's own first.
+        nums = codings.get(id(ev))
+        if nums:
+            ev = dataclasses.replace(ev, name=f"({'⁄'.join(nums)}) {ev.name[len(nums[0]) + 3 :]}")
 
         spec = build_entity_spec(ev, profile, protocol, partial_writes, ro_blocks, bit_field_bytes)
         if spec is None:
@@ -499,6 +564,7 @@ def generate(
 
         if ev.address is not None:
             seen_addr.add(_field_key(ev))
+            seen_base.add((ev.address, _access_for(ev, protocol)))
 
         # Writable operating-mode select: prepend the hardware caveat.
         if spec.platform == "select" and _is_mode_select(ev):
@@ -572,9 +638,9 @@ def generate(
             # RPC record is identified by its index, like an RPC reading by its
             # prefix -- all thirty share the archive's address.
             if "prefix" in entry:
-                key = (entry["address"], 0, 0, "rpc", tuple(entry["prefix"]))
+                key = (entry["address"], 0, 0, 0, "rpc", tuple(entry["prefix"]))
             else:
-                key = (entry["address"], 0, 0, access, ())
+                key = (entry["address"], 0, 0, 0, access, ())
             if key in seen_addr:
                 continue
             seen_addr.add(key)

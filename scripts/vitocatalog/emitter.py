@@ -17,6 +17,7 @@ from .constants import (
     NO_BORDERS_CAUTION,
     NON_NUMERIC_CONVERSIONS,
     PLAIN,
+    PROTO_GWG,
     PROTO_P300,
     WRITE_PLATFORMS,
 )
@@ -205,7 +206,10 @@ def render_entity_lines(spec: EntitySpec) -> list[str]:
             # The true value transform, applied by ESPHome after the raw decode.
             lines.append("  filters:")
             for f_name, f_arg in spec.filters:
-                lines.append(f"    - {f_name}: {f_arg:.12g}")
+                if f_name == "unknown_above":
+                    lines.append(f'    - lambda: "return x > {f_arg:.12g}f ? NAN : x;"')
+                else:
+                    lines.append(f"    - {f_name}: {f_arg:.12g}")
         if spec.state_class:
             lines.append(f"  state_class: {spec.state_class}")
         if spec.accuracy_decimals is not None:
@@ -667,6 +671,38 @@ def _emit_bit_field(
     return (spec.platform, render_entity_lines(spec))
 
 
+def _unknown_above(
+    ev: Event,
+    protocol: str,
+    conv: str,
+    length: int,
+    signed: bool | None,
+    value_filters: list[tuple[str, float]],
+    hi: str,
+) -> tuple[float, str] | None:
+    """(limit, note) for a read-only sensor whose values above the limit mean
+    "no value", else None.
+
+    * A GWG temperature, one unsigned byte halved: 0xFF reads 127.5 °C, which
+      is a sensor that is not fitted (return temperature 0x44 and DHW sensor 2
+      0x43 on a Vitodens WB2, #35).
+    * A countdown timer, value = offset - raw * step (GWG_Timer13Min: raw 0
+      reads 116.54 min against a border of 100): above its upper border by
+      more than one step it is not running.
+    """
+    if protocol == PROTO_GWG and conv == "div2" and length == 1 and signed is False and _unit_for(ev) == "°C":
+        return 127.25, "0xFF (127.5 °C) is a sensor that is not fitted -> unknown"
+    factor = next((v for k, v in value_filters if k == "multiply"), None)
+    if ev.conversion == "MultOffset" and factor is not None and factor < 0 and hi:
+        try:
+            border = float(hi)
+        except ValueError:
+            return None
+        limit = round(border + abs(factor), 6)
+        return limit, f"above the upper border {border:g} by more than a step the timer is idle -> unknown"
+    return None
+
+
 def build_entity_spec(
     ev: Event,
     profile: str,
@@ -992,6 +1028,29 @@ def build_entity_spec(
             )
         return spec
 
+    # An unconverted byte array (Vitosoft Parameter "Array") of 2-4 bytes is no
+    # number: GWG_StoerungFA's three bytes 3E FF ED read 15597630 as one. Its
+    # bytes in hex, read-only. A longer one stays the comment below.
+    if (
+        ptype == "array"
+        and 2 <= length <= 4
+        and not is_bit
+        and not enum_opts
+        and conv == "noconv"
+        and not value_filters
+        and field_off == 0
+    ):
+        return EntitySpec(
+            platform="text_sensor",
+            platform_type="raw",
+            name=name,
+            address=addr,
+            length=length,
+            disabled_by_default=True,
+            update_interval=_poll_for(ev, conv_kind, protocol),
+            notes=[*([note] if note else []), "Vitosoft byte array without a decoding -> raw hex"],
+        )
+
     # A field wider than 4 bytes cannot go through the 1..4-byte scalar converters.
     if length > 4 and not is_bit and not enum_opts:
         return CommentSpec([f"# {name} @ 0x{addr:04X}: {ev.conversion or 'raw'} length {length} > 4 bytes -> custom decode"])
@@ -1290,6 +1349,11 @@ def build_entity_spec(
         # See _declared_unsigned: unsigned type and a non-negative border.
         signed_val = False
         signed_comment = f"Vitosoft ParameterType {getattr(ev, 'parameter_type', '')}, lower border {lo_hint}"
+
+    limit = _unknown_above(ev, protocol, conv, num_length, signed_val, value_filters, hi)
+    if limit is not None:
+        value_filters = [*value_filters, ("unknown_above", limit[0])]
+        notes.append(limit[1])
 
     unit = _unit_for(ev)
     dc = _device_class_for(unit)

@@ -47,7 +47,7 @@
 # 'Pegel' per RF participant); each such name carries its id in parentheses,
 # since ESPHome requires a unique name per platform.
 #
-# WRITABLE WITHOUT A RANGE: 3 datapoint(s) are writable in Vitosoft, but
+# WRITABLE WITHOUT A RANGE: 2 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
 # under a CAUTION comment. Making one a `number` means choosing its
 # range yourself, and nothing here checks it: confirm the range on the
@@ -2795,21 +2795,6 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
-  # CAUTION: Vitosoft marks this datapoint WRITABLE, but the export gives no
-  # usable range for it (borders absent or equal, a zero step, or outside
-  # the byte width). It is emitted READ-ONLY. To write it, declare it as a
-  # `number` with a min_value / max_value / step you have confirmed on the
-  # unit: nothing in this catalog bounds what you would send.
-  - platform: vitohome
-    name: "IP address"
-    id: HO2B_IP_Adresse
-    address: 0xD006
-    length: 4
-    converter: noconv
-    state_class: measurement
-    disabled_by_default: true
-    update_interval: 3600s
-
   - platform: vitohome
     name: "LAN module error"
     id: HO2B_LAN_Card_Error
@@ -3821,22 +3806,22 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 No cylinder priority"
-      0x01: "1 Priority for mixer"
-      0x02: "2 Cylinder priority"
-      0x03: "3 Modulating priority"
-      0x04: "4 Modulating priority"
-      0x05: "5 Modulating priority"
-      0x06: "6 Modulating priority"
-      0x07: "7 Modulating priority"
-      0x08: "8 Modulating priority"
-      0x09: "9 Modulating priority"
-      0x0A: "10 Modulating priority"
-      0x0B: "11 Modulating priority"
-      0x0C: "12 Modulating priority"
-      0x0D: "13 Modulating priority"
-      0x0E: "14 Modulating priority"
-      0x0F: "15 Modulating priority"
+      0x00: "0: No cylinder priority"
+      0x01: "1: Priority for mixer"
+      0x02: "2: Cylinder priority"
+      0x03: "3: Modulating priority"
+      0x04: "4: Modulating priority"
+      0x05: "5: Modulating priority"
+      0x06: "6: Modulating priority"
+      0x07: "7: Modulating priority"
+      0x08: "8: Modulating priority"
+      0x09: "9: Modulating priority"
+      0x0A: "10: Modulating priority"
+      0x0B: "11: Modulating priority"
+      0x0C: "12: Modulating priority"
+      0x0D: "13: Modulating priority"
+      0x0E: "14: Modulating priority"
+      0x0F: "15: Modulating priority"
 
   # vito: quickcheck
   - platform: vitohome
@@ -4003,8 +3988,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Standard status"
-      0x01: "1 Maintenance"
+      0x00: "0: Standard status"
+      0x01: "1: Maintenance"
 
   # vito: quickcheck
   - platform: vitohome
@@ -4016,8 +4001,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 Available"
+      0x00: "0: Without"
+      0x01: "1: Available"
 
   # vito: quickcheck
   - platform: vitohome
@@ -4029,9 +4014,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Disabled"
-      0x01: "1 Ventilation"
-      0x02: "2 Filling"
+      0x00: "0: Disabled"
+      0x01: "1: Ventilation"
+      0x02: "2: Filling"
 
   # vito: quickcheck
   - platform: vitohome
@@ -4043,9 +4028,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Multi stage"
-      0x01: "1 Variable speed"
-      0x02: "2 speed-controlled with flow rate"
+      0x00: "0: Multi stage"
+      0x01: "1: Variable speed"
+      0x02: "2: speed-controlled with flow rate"
 
   # vito: quickcheck
   - platform: vitohome
@@ -4057,7 +4042,7 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Range 10-60°C"
+      0x00: "0: Range 10-60°C"
       0x01: "1Range 10-maximum"
 
   # vito: quickcheck
@@ -4071,16 +4056,16 @@ select:
     update_interval: 3600s
     options:
       0x00: "2½  K below set"
-      0x01: "1 K below set"
-      0x02: "2 K below set"
-      0x03: "3 K below set"
-      0x04: "4 K below set"
-      0x05: "5 K below set"
-      0x06: "6 K below set"
-      0x07: "7 K below set"
-      0x08: "8 K below set"
-      0x09: "9 K below set"
-      0x0A: "10 K below set"
+      0x01: "1: K below set"
+      0x02: "2: K below set"
+      0x03: "3: K below set"
+      0x04: "4: K below set"
+      0x05: "5: K below set"
+      0x06: "6: K below set"
+      0x07: "7: K below set"
+      0x08: "8: K below set"
+      0x09: "9: K below set"
+      0x0A: "10: K below set"
 
   # vito: quickcheck
   - platform: vitohome
@@ -4092,8 +4077,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Upstream of low loss header"
-      0x01: "1 Downstream of low loss header"
+      0x00: "0: Upstream of low loss header"
+      0x01: "1: Downstream of low loss header"
 
   # vito: quickcheck
   - platform: vitohome
@@ -4160,10 +4145,10 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 Viessmann valve"
-      0x02: "2 Wilo valve"
-      0x03: "3 Grundfos valve"
+      0x00: "0: Without"
+      0x01: "1: Viessmann valve"
+      0x02: "2: Wilo valve"
+      0x03: "3: Grundfos valve"
 
   - platform: vitohome
     name: "Programming unit type"
@@ -4216,9 +4201,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Multi boiler"
-      0x01: "1 Boiler without DHW"
-      0x02: "2 Boiler with DHW"
+      0x00: "0: Multi boiler"
+      0x01: "1: Boiler without DHW"
+      0x02: "2: Boiler with DHW"
 
   - platform: vitohome
     name: "System type"
@@ -4406,10 +4391,10 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Central fault"
-      0x01: "1 DHW circulation pump"
-      0x02: "2 Ext. heating circuit pump"
-      0x03: "3 Cylinder primary pump"
+      0x00: "0: Central fault"
+      0x01: "1: DHW circulation pump"
+      0x02: "2: Ext. heating circuit pump"
+      0x03: "3: Cylinder primary pump"
 
   - platform: vitohome
     name: "Solar control unit"
@@ -4436,10 +4421,10 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 LON module"
-      0x02: "2 Cascade module"
-      0x03: "3 LAN module"
+      0x00: "0: Without"
+      0x01: "1: LON module"
+      0x02: "2: Cascade module"
+      0x03: "3: LAN module"
 
   # vito: quickcheck
   - platform: vitohome
@@ -4451,8 +4436,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without flue gas cascade"
-      0x01: "1 With flue gas cascade"
+      0x00: "0: Without flue gas cascade"
+      0x01: "1: With flue gas cascade"
 
   # vito: quickcheck
   - platform: vitohome
@@ -4464,10 +4449,10 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Clock without summer time"
-      0x01: "1 Clock with summer time"
-      0x02: "2 Radio clock"
-      0x03: "3 Time from LON"
+      0x00: "0: Clock without summer time"
+      0x01: "1: Clock with summer time"
+      0x02: "2: Radio clock"
+      0x03: "3: Time from LON"
 
   # vito: quickcheck
   - platform: vitohome
@@ -4479,8 +4464,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Celsius"
-      0x01: "1 Fahrenheit"
+      0x00: "0: Celsius"
+      0x01: "1: Fahrenheit"
 
   # vito: quickcheck
   - platform: vitohome
@@ -4659,7 +4644,7 @@ switch:
     address: 0x5728
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4680,7 +4665,7 @@ switch:
     address: 0x7752
     length: 1
     entity_category: config
-    # on 0x01 = 1 Available; off 0x00 = 0 Not available
+    # on 0x01 = 1: Available; off 0x00 = 0: Not available
     disabled_by_default: true
     update_interval: 3600s
 
@@ -4690,7 +4675,7 @@ switch:
     address: 0x7778
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Blocked
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Blocked
     disabled_by_default: true
     update_interval: 3600s
 
@@ -5333,6 +5318,16 @@ text_sensor:
     address: 0xC02A
     length: 7
     entity_category: diagnostic
+
+    # NOTE: Vitosoft byte array without a decoding -> raw hex
+  - platform: vitohome
+    type: raw
+    name: "IP address"
+    id: HO2B_IP_Adresse
+    address: 0xD006
+    length: 4
+    disabled_by_default: true
+    update_interval: 3600s
 
   - platform: vitohome
     type: enum

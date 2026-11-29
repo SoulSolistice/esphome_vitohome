@@ -44,7 +44,7 @@
 # 'Pegel' per RF participant); each such name carries its id in parentheses,
 # since ESPHome requires a unique name per platform.
 #
-# WRITABLE WITHOUT A RANGE: 6 datapoint(s) are writable in Vitosoft, but
+# WRITABLE WITHOUT A RANGE: 4 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
 # under a CAUTION comment. Making one a `number` means choosing its
 # range yourself, and nothing here checks it: confirm the range on the
@@ -720,22 +720,6 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
-  # CAUTION: Vitosoft marks this datapoint WRITABLE, but the export gives no
-  # usable range for it (borders absent or equal, a zero step, or outside
-  # the byte width). It is emitted READ-ONLY. To write it, declare it as a
-  # `number` with a min_value / max_value / step you have confirmed on the
-  # unit: nothing in this catalog bounds what you would send.
-  - platform: vitohome
-    name: "Fault manager 2"
-    id: AlarmFehlermanager2
-    entity_category: diagnostic
-    address: 0xAEDC
-    length: 2
-    converter: noconv
-    state_class: measurement
-    disabled_by_default: true
-    update_interval: 3600s
-
   - platform: vitohome
     name: "System number fault manager 3"
     id: AnlagennummerFehlermanager3
@@ -757,22 +741,6 @@ sensor:
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
-
-  # CAUTION: Vitosoft marks this datapoint WRITABLE, but the export gives no
-  # usable range for it (borders absent or equal, a zero step, or outside
-  # the byte width). It is emitted READ-ONLY. To write it, declare it as a
-  # `number` with a min_value / max_value / step you have confirmed on the
-  # unit: nothing in this catalog bounds what you would send.
-  - platform: vitohome
-    name: "Fault manager 5"
-    id: AlarmFehlermanager5
-    entity_category: diagnostic
-    address: 0xAEE2
-    length: 2
-    converter: noconv
-    state_class: measurement
-    disabled_by_default: true
-    update_interval: 3600s
 
 binary_sensor:
   # --- MBus / Status ---
@@ -1182,6 +1150,28 @@ text_sensor:
       0x00: "Self-binding"
       0x01: "Tool binding"
       0xFF: "Default"
+
+    # NOTE: Vitosoft byte array without a decoding -> raw hex
+  - platform: vitohome
+    type: raw
+    name: "Fault manager 2"
+    id: AlarmFehlermanager2
+    entity_category: diagnostic
+    address: 0xAEDC
+    length: 2
+    disabled_by_default: true
+    update_interval: 3600s
+
+    # NOTE: Vitosoft byte array without a decoding -> raw hex
+  - platform: vitohome
+    type: raw
+    name: "Fault manager 5"
+    id: AlarmFehlermanager5
+    entity_category: diagnostic
+    address: 0xAEE2
+    length: 2
+    disabled_by_default: true
+    update_interval: 3600s
 
   # System fault history slot 1 of 10 (ecnsysEventType~Error,
   # 90-byte block at 0x7507 + 0*9; vcontrold getError0).

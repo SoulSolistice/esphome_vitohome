@@ -490,8 +490,17 @@ def _enum_options(ev: Event, german: bool = False) -> list[tuple[int, str]]:
             or getattr(v, "name", "")
             or f"0x{val:02X}"
         )
-        out.append((val, label))
+        out.append((val, _coded_label(val, label)))
     return out
+
+
+def _coded_label(value: int, label: str) -> str:
+    """Vitosoft writes a coding's value in front of its text ("3 Tagbetrieb");
+    a colon sets it apart ("3: Tagbetrieb"). Other labels stay as they are."""
+    m = re.match(r"^(\d+) +(?=[^\s:.])(.+)$", label)
+    if m and int(m.group(1)) == value:
+        return f"{m.group(1)}: {m.group(2)}"
+    return label
 
 
 def _negative_option_count(ev: Event) -> int:
