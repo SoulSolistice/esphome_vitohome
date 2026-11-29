@@ -11,35 +11,65 @@
 #
 # Add the datapoints you pick in the catalog editor under `packages:` at the end.
 #
-# Protocol: P300 for most Vitotronic units from the HC1/HC2/HO1 generation on,
-# KW for older Vitotronic types, GWG for older gas wall units. A wrong protocol
-# shows as "no link" after the start-up window (90 s).
+# ADAPT BEFORE FLASHING. Everything that differs between setups is in the
+# first block of substitutions; `esphome config` reports most mistakes.
+#
+#   1. ESPHome 2026.9.0 or newer (min_version below). In Home Assistant the
+#      ESPHome Device Builder add-on shows its version; update it first.
+#   2. Chip: the values suit an ESP32-C3. For another chip set esp32_variant,
+#      esp32_board (your board's PlatformIO name) and logger_uart:
+#        esp32c3, esp32s3, esp32c6  USB_SERIAL_JTAG when the USB socket is the
+#                                   chip's own USB port, else UART0
+#        esp32s2                    USB_CDC
+#        esp32 (classic)            UART0; the Optolink gets another UART
+#      ESP8266: replace the esp32: block with the commented esp8266: block and
+#      the logger with `baud_rate: 0`. It builds, but its heap is small: keep
+#      the catalog selection short.
+#   3. Pins: optolink_rx_pin and optolink_tx_pin are where the head is wired.
+#      ESPHome warns when one is a strapping pin (GPIO2 here); the reference
+#      board boots with it, other boards may not.
+#   4. Network: Wi-Fi with a recovery access point. For an Ethernet board
+#      replace wifi: and captive_portal: with its ethernet: block.
+#   5. Secrets: a secrets.yaml with the names in secrets.example.yaml.
+#   6. Protocol: P300 for most Vitotronic units from the HC1/HC2/HO1
+#      generation on, KW for older Vitotronic types, GWG for older gas wall
+#      units. A wrong protocol shows as "no link" after the start-up window
+#      (90 s).
 #
 # Debugging: set logging_level to DEBUG and logging_frames to true; every
 # telegram is then logged under the tag vitohome.frames. raw_queue_size and the
 # scan console are described in example/vitohome-scanner-raw.yaml.
-#
-# Pins: the reference board is an ESP32-C3 with the Optolink head on GPIO5
-# (RX) and GPIO2 (TX). Adjust the pins and the board for yours.
 
 substitutions:
+  # Adapt to your setup (see above)
   device_name: viessmann-optolink
   friendly_name: "Viessmann Optolink"
-  vitohome_repo: "https://github.com/SoulSolistice/esphome_vitohome"
-  vitohome_ref: "main"
   viessmann_protocol: "P300" # P300, KW or GWG
+  esp32_variant: esp32c3
+  esp32_board: esp32-c3-devkitm-1
+  logger_uart: USB_SERIAL_JTAG
+  optolink_rx_pin: GPIO05
+  optolink_tx_pin: GPIO02
+  # Debugging
   logging_level: "INFO" # DEBUG for frames and identification details
   logging_frames: "false" # true logs every telegram (needs DEBUG)
+  # Component source; a branch or tag when asked to test one
+  vitohome_repo: "https://github.com/SoulSolistice/esphome_vitohome"
+  vitohome_ref: "main"
 
 esphome:
   name: ${device_name}
   friendly_name: ${friendly_name}
+  min_version: 2026.9.0
 
 esp32:
-  variant: esp32c3
-  board: esp32-c3-devkitm-1
+  variant: ${esp32_variant}
+  board: ${esp32_board}
   framework:
     type: esp-idf
+
+# esp8266:
+#   board: d1_mini
 
 external_components:
   - source:
@@ -66,11 +96,10 @@ wifi:
 
 captive_portal:
 
-# The ESP32-C3 logs over its USB port, which leaves both UARTs free; the logs
-# stay readable over USB when the network is down. On a board that logs on
-# the UART the Optolink uses, set baud_rate: 0.
+# On the chip's own USB port the logs leave both UARTs to the Optolink and
+# stay readable over USB when the network is down.
 logger:
-  hardware_uart: USB_SERIAL_JTAG
+  hardware_uart: ${logger_uart}
   level: ${logging_level}
 
 time:
@@ -79,8 +108,8 @@ time:
 
 uart:
   - id: uart_optolink
-    rx_pin: GPIO05
-    tx_pin: GPIO02
+    rx_pin: ${optolink_rx_pin}
+    tx_pin: ${optolink_tx_pin}
     baud_rate: 4800
     data_bits: 8
     parity: EVEN

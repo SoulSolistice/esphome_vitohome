@@ -33,7 +33,7 @@ secrets.
 
 | File | Demonstrates |
 |---|---|
-| `vitohome-base.yaml` | The starting point for a new unit and the config to report problems with: hub, Wi-Fi with a recovery access point, logging and frame logging switched by substitutions, link and identification entities, no datapoints. At boot it logs the identification and the catalog-finder link. |
+| `vitohome-base.yaml` | The starting point for a new unit and the config to report problems with: hub, Wi-Fi with a recovery access point, logging and frame logging switched by substitutions, link and identification entities, no datapoints. At boot it logs the identification and the catalog-finder link. Chip, logger UART, pins and protocol are substitutions at the top; its header lists what to adapt for another chip, the ESP8266 or Ethernet, and the ESPHome version it needs. |
 | `vitohome-climate.yaml` | Heating circuit 1 as a Home Assistant climate/thermostat card. Betriebsart is exposed as custom presets that bind the split read/write value spaces (write `0x2323`, read `0x2301`) in one place. |
 | `vitohome-dhw.yaml` | Domestic hot water as a native HA `water_heater`, built from existing datapoints via ESPHome's template platform — temperature-only, because DHW on/off is folded into the shared Betriebsart register on this controller. |
 | `vitohome-timer-clock.yaml` | `time_sync` (hub reads the device clock at `0x088E` and rewrites it on drift) plus per-day Schaltzeiten editing through `text:` entities — one entity per weekday holding that day's switching program. |
