@@ -707,9 +707,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x01: "1 Single boiler"
-      0x02: "2 Multi boiler LON"
-      0x03: "3 Contact control"
+      0x01: "1: Single boiler"
+      0x02: "2: Multi boiler LON"
+      0x03: "3: Contact control"
 
   # vito: quickcheck
   - platform: vitohome
@@ -721,10 +721,10 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Heating circuit pump"
-      0x01: "1 Primary P HE set"
-      0x02: "2 Switching contact TS start-up control"
-      0x03: "3 Flue gas HE pump"
+      0x00: "0: Heating circuit pump"
+      0x01: "1: Primary P HE set"
+      0x02: "2: Switching contact TS start-up control"
+      0x03: "3: Flue gas HE pump"
 
   # vito: quickcheck
   - platform: vitohome
@@ -736,9 +736,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x01: "1 Shunt pump"
-      0x02: "2 Boiler circuit pump"
-      0x03: "3 Boiler circuit pump BV"
+      0x01: "1: Shunt pump"
+      0x02: "2: Boiler circuit pump"
+      0x03: "3: Boiler circuit pump BV"
 
   # vito: quickcheck
   - platform: vitohome
@@ -779,9 +779,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 LON module"
-      0x02: "2 HV BUS module"
+      0x00: "0: Without"
+      0x01: "1: LON module"
+      0x02: "2: HV BUS module"
 
   # vito: quickcheck
   - platform: vitohome
@@ -793,8 +793,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 No manager"
-      0x01: "1 Fault manager"
+      0x00: "0: No manager"
+      0x01: "1: Fault manager"
 
   # vito: quickcheck
   - platform: vitohome
@@ -893,9 +893,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Single stage"
-      0x01: "1 Two-stage"
-      0x02: "2 Modulating"
+      0x00: "0: Single stage"
+      0x01: "1: Two-stage"
+      0x02: "2: Modulating"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -907,9 +907,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Gas operation"
-      0x01: "1 Oil operation"
-      0x02: "2 Not defined"
+      0x00: "0: Gas operation"
+      0x01: "1: Oil operation"
+      0x02: "2: Not defined"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -921,9 +921,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Standard"
-      0x01: "1 ERB 50"
-      0x02: "2 ERB 80"
+      0x00: "0: Standard"
+      0x01: "1: ERB 50"
+      0x02: "2: ERB 80"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -935,12 +935,12 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 No function"
-      0x01: "1 Return control"
-      0x02: "2 BV time-controlled"
-      0x03: "3 BV switching"
-      0x04: "4 BV constant boiler water temp"
-      0x05: "5 BV constant"
+      0x00: "0: No function"
+      0x01: "1: Return control"
+      0x02: "2: BV time-controlled"
+      0x03: "3: BV switching"
+      0x04: "4: BV constant boiler water temp"
+      0x05: "5: BV constant"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -952,9 +952,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without ThermControl"
-      0x01: "1 Effect on MC"
-      0x02: "2 Effect on BV"
+      0x00: "0: Without ThermControl"
+      0x01: "1: Effect on MC"
+      0x02: "2: Effect on BV"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -966,8 +966,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Standard status"
-      0x01: "1 Maintenance"
+      0x00: "0: Standard status"
+      0x01: "1: Maintenance"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -979,8 +979,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 For demand"
-      0x01: "1 Constant"
+      0x00: "0: For demand"
+      0x01: "1: Constant"
 
   # vito: circuit=boiler
   - platform: vitohome
@@ -1053,9 +1053,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Multi boiler"
-      0x01: "1 Boiler without DHW"
-      0x02: "2 Boiler with DHW"
+      0x00: "0: Multi boiler"
+      0x01: "1: Boiler without DHW"
+      0x02: "2: Boiler with DHW"
 
   # vito: quickcheck
   - platform: vitohome
@@ -1067,8 +1067,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Celsius"
-      0x01: "1 Fahrenheit"
+      0x00: "0: Celsius"
+      0x01: "1: Fahrenheit"
 
   # --- (ohne Gruppenzuordnung) ---
   - platform: vitohome
@@ -1114,7 +1114,7 @@ switch:
     address: 0x7778
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Blocked
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Blocked
     disabled_by_default: true
     update_interval: 3600s
 
@@ -1125,7 +1125,7 @@ switch:
     address: 0x777B
     length: 1
     entity_category: config
-    # on 0x01 = 1 Send; off 0x00 = 0 Do not send
+    # on 0x01 = 1: Send; off 0x00 = 0: Do not send
     disabled_by_default: true
     update_interval: 3600s
 
@@ -1159,7 +1159,7 @@ switch:
     address: 0x5728
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 

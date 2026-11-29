@@ -1698,8 +1698,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x01: "1 KK"
-      0x02: "2 KK  + WW"
+      0x01: "1: KK"
+      0x02: "2: KK  + WW"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -1738,8 +1738,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Gasbetrieb"
-      0x01: "1 Oelbetrieb"
+      0x00: "0: Gasbetrieb"
+      0x01: "1: Oelbetrieb"
       0x02: "nicht definiert"
 
   # vito: circuit=boiler quickcheck
@@ -1752,9 +1752,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Standard"
-      0x01: "1 ERB 50"
-      0x02: "2 ERB 80"
+      0x00: "0: Standard"
+      0x01: "1: ERB 50"
+      0x02: "2: ERB 80"
 
   # vito: circuit=dhw quickcheck
   - platform: vitohome
@@ -1780,7 +1780,7 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Bereich 10-60°C"
+      0x00: "0: Bereich 10-60°C"
       0x01: "1Bereich 10-95°C"
 
   # vito: circuit=dhw quickcheck
@@ -1793,8 +1793,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 KT-abhaengig"
-      0x01: "1 KT-unabhaengig"
+      0x00: "0: KT-abhaengig"
+      0x01: "1: KT-unabhaengig"
 
   # vito: circuit=dhw quickcheck
   - platform: vitohome
@@ -1833,8 +1833,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Celsius"
-      0x01: "1 Fahrenheit"
+      0x00: "0: Celsius"
+      0x01: "1: Fahrenheit"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -1846,22 +1846,22 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 kein Speichervorrang"
-      0x01: "1 Vorrang auf Mischer"
-      0x02: "2 Speichervorrang"
-      0x03: "3 gleitender Vorrang"
-      0x04: "4 gleitender Vorrang"
-      0x05: "5 gleitender Vorrang"
-      0x06: "6 gleitender Vorrang"
-      0x07: "7 gleitender Vorrang"
-      0x08: "8 gleitender Vorrang"
-      0x09: "9 gleitender Vorrang"
-      0x0A: "10 gleitender Vorrang"
-      0x0B: "11 gleitender Vorrang"
-      0x0C: "12 gleitender Vorrang"
-      0x0D: "13 gleitender Vorrang"
-      0x0E: "14 gleitender Vorrang"
-      0x0F: "15 gleitender Vorrang"
+      0x00: "0: kein Speichervorrang"
+      0x01: "1: Vorrang auf Mischer"
+      0x02: "2: Speichervorrang"
+      0x03: "3: gleitender Vorrang"
+      0x04: "4: gleitender Vorrang"
+      0x05: "5: gleitender Vorrang"
+      0x06: "6: gleitender Vorrang"
+      0x07: "7: gleitender Vorrang"
+      0x08: "8: gleitender Vorrang"
+      0x09: "9: gleitender Vorrang"
+      0x0A: "10: gleitender Vorrang"
+      0x0B: "11: gleitender Vorrang"
+      0x0C: "12: gleitender Vorrang"
+      0x0D: "13: gleitender Vorrang"
+      0x0E: "14: gleitender Vorrang"
+      0x0F: "15: gleitender Vorrang"
 
   # --- Operation / Betriebsdaten ---
   # vito: circuit=hk1 trend
@@ -1900,7 +1900,7 @@ switch:
     address: 0x5728
     length: 1
     entity_category: config
-    # on 0x01 = 1 aktiv; off 0x00 = 0 inaktiv
+    # on 0x01 = 1: aktiv; off 0x00 = 0: inaktiv
     disabled_by_default: true
     update_interval: 3600s
 
@@ -1911,7 +1911,7 @@ switch:
     address: 0x7792
     length: 1
     entity_category: config
-    # on 0x01 = 1 vorhanden; off 0x00 = 0 nicht vorhanden
+    # on 0x01 = 1: vorhanden; off 0x00 = 0: nicht vorhanden
     disabled_by_default: true
     update_interval: 3600s
 

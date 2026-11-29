@@ -162,7 +162,7 @@ def test_writable_flag_is_a_bit_mask_select_not_a_whole_byte_write():
     assert _key(lines, "length") == "1"
     text = "\n".join(lines)
     # options are FIELD values, not byte values
-    assert '0: "0 mit Nachlauf bis 10 Min."' in text and '1: "1 ohne Nachlauf"' in text
+    assert '0: "0: mit Nachlauf bis 10 Min."' in text and '1: "1: ohne Nachlauf"' in text
     assert "state_address" not in text and "byte_offset" not in text
 
 

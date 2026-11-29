@@ -54,6 +54,7 @@
 
 sensor:
   # --- Bedienung / AmGeraet ---
+    # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
     name: "Set boiler water temperature"
     id: GWG_BT2Kesselsolltemperatur
@@ -64,11 +65,14 @@ sensor:
     signed: false  # Vitosoft ParameterType Int, lower border 0
     unit_of_measurement: "°C"
     device_class: temperature
+    filters:
+      - lambda: "return x > 127.25f ? NAN : x;"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
     name: "Set DHW temperature"
     id: GWG_BT2Trinkwassersolltemperatur
@@ -79,6 +83,8 @@ sensor:
     signed: false  # Vitosoft ParameterType Int, lower border 0
     unit_of_measurement: "°C"
     device_class: temperature
+    filters:
+      - lambda: "return x > 127.25f ? NAN : x;"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
@@ -98,6 +104,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
     name: "Boiler water temperature"
     id: GWG_BT2Kesseltemperatur
@@ -108,11 +115,14 @@ sensor:
     signed: false  # Vitosoft ParameterType Int, lower border 0
     unit_of_measurement: "°C"
     device_class: temperature
+    filters:
+      - lambda: "return x > 127.25f ? NAN : x;"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
     name: "DHW temperature"
     id: GWG_BT2Trinkwassertemperatur
@@ -123,6 +133,8 @@ sensor:
     signed: false  # Vitosoft ParameterType Int, lower border 0
     unit_of_measurement: "°C"
     device_class: temperature
+    filters:
+      - lambda: "return x > 127.25f ? NAN : x;"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
@@ -181,6 +193,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
     name: "Cylinder temperature sensor 1"
     id: GWG_BT2TemperaturSTS1
@@ -191,11 +204,14 @@ sensor:
     signed: false  # Vitosoft ParameterType Int, lower border 0
     unit_of_measurement: "°C"
     device_class: temperature
+    filters:
+      - lambda: "return x > 127.25f ? NAN : x;"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
     name: "Cylinder temperature sensor 2"
     id: GWG_BT2TemperaturSTS2
@@ -206,20 +222,10 @@ sensor:
     signed: false  # Vitosoft ParameterType Int, lower border 0
     unit_of_measurement: "°C"
     device_class: temperature
+    filters:
+      - lambda: "return x > 127.25f ? NAN : x;"
     state_class: measurement
     accuracy_decimals: 1
-    disabled_by_default: true
-    update_interval: 60s
-
-  - platform: vitohome
-    name: "Fault message burner control unit"
-    id: GWG_BT2StoerungFA
-    entity_category: diagnostic
-    address: 0x007C
-    access: physical  # Vitosoft Physical_READ
-    length: 3
-    converter: noconv
-    state_class: measurement
     disabled_by_default: true
     update_interval: 60s
 
@@ -428,12 +434,12 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 No DHW heating"
-      0x01: "1 Standard DHW heating"
-      0x02: "2 Optimised DHW heating"
-      0x03: "3 Not assigned"
-      0x04: "4 Not assigned"
-      0x05: "5 Plate heat exchanger"
+      0x00: "0: No DHW heating"
+      0x01: "1: Standard DHW heating"
+      0x02: "2: Optimised DHW heating"
+      0x03: "3: Not assigned"
+      0x04: "4: Not assigned"
+      0x05: "5: Plate heat exchanger"
 
   # vito: quickcheck
     # NOTE: conversion 'NoConversion': display value = raw * 2 + 6?; the borders read as raw, noconv emitted
@@ -447,31 +453,31 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Never"
-      0x01: "1 time per day"
-      0x02: "2 times per day"
-      0x03: "3 times per day"
-      0x04: "4 times per day"
-      0x05: "5 times per day"
-      0x06: "6 times per day"
-      0x07: "7 times per day"
-      0x08: "8 times per day"
-      0x09: "9 times per day"
-      0x0A: "10 times per day"
-      0x0B: "11 times per day"
-      0x0C: "12 times per day"
-      0x0D: "13 times per day"
-      0x0E: "14 times per day"
-      0x0F: "15 times per day"
-      0x10: "16 times per day"
-      0x11: "17 times per day"
-      0x12: "18 times per day"
-      0x13: "19 times per day"
-      0x14: "20 times per day"
-      0x15: "21 times per day"
-      0x16: "22 times per day"
-      0x17: "23 times per day"
-      0x18: "24 times per day"
+      0x00: "0: Never"
+      0x01: "1: time per day"
+      0x02: "2: times per day"
+      0x03: "3: times per day"
+      0x04: "4: times per day"
+      0x05: "5: times per day"
+      0x06: "6: times per day"
+      0x07: "7: times per day"
+      0x08: "8: times per day"
+      0x09: "9: times per day"
+      0x0A: "10: times per day"
+      0x0B: "11: times per day"
+      0x0C: "12: times per day"
+      0x0D: "13: times per day"
+      0x0E: "14: times per day"
+      0x0F: "15: times per day"
+      0x10: "16: times per day"
+      0x11: "17: times per day"
+      0x12: "18: times per day"
+      0x13: "19: times per day"
+      0x14: "20: times per day"
+      0x15: "21: times per day"
+      0x16: "22: times per day"
+      0x17: "23: times per day"
+      0x18: "24: times per day"
 
   # vito: quickcheck
     # NOTE: conversion 'NoConversion': display value = raw * 2 + 6?; the borders read as raw, noconv emitted
@@ -485,11 +491,11 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Burner"
-      0x01: "1 Heating circuit and DHW"
-      0x02: "2 Heating circuit"
-      0x03: "3 DHW"
-      0x04: "4 Comfort mode"
+      0x00: "0: Burner"
+      0x01: "1: Heating circuit and DHW"
+      0x02: "2: Heating circuit"
+      0x03: "3: DHW"
+      0x04: "4: Comfort mode"
 
   # vito: quickcheck
     # NOTE: conversion 'NoConversion': display value = raw * 2 + 6?; the borders read as raw, noconv emitted
@@ -503,37 +509,37 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Never"
-      0x01: "1 Each heating"
-      0x02: "2 Each heating"
-      0x03: "3 Each heating"
-      0x04: "4 Each heating"
-      0x05: "5 Each heating"
-      0x06: "6 Each heating"
-      0x07: "7 Each heating"
-      0x08: "8 Each heating"
-      0x09: "9 Each heating"
-      0x0A: "10 Each heating"
-      0x0B: "11 Each heating"
-      0x0C: "12 Each heating"
-      0x0D: "13 Each heating"
-      0x0E: "14 Each heating"
-      0x0F: "15 Each heating"
-      0x10: "16 Each heating"
-      0x11: "17 Each heating"
-      0x12: "18 Each heating"
-      0x13: "19 Each heating"
-      0x14: "20 Each heating"
-      0x15: "21 Each heating"
-      0x16: "22 Each heating"
-      0x17: "23 Each heating"
-      0x18: "24 Each heating"
-      0x19: "25 Each heating"
-      0x1A: "26 Each heating"
-      0x1B: "27 Each heating"
-      0x1C: "28 Each heating"
-      0x1D: "29 Each heating"
-      0x1E: "30 Each heating"
+      0x00: "0: Never"
+      0x01: "1: Each heating"
+      0x02: "2: Each heating"
+      0x03: "3: Each heating"
+      0x04: "4: Each heating"
+      0x05: "5: Each heating"
+      0x06: "6: Each heating"
+      0x07: "7: Each heating"
+      0x08: "8: Each heating"
+      0x09: "9: Each heating"
+      0x0A: "10: Each heating"
+      0x0B: "11: Each heating"
+      0x0C: "12: Each heating"
+      0x0D: "13: Each heating"
+      0x0E: "14: Each heating"
+      0x0F: "15: Each heating"
+      0x10: "16: Each heating"
+      0x11: "17: Each heating"
+      0x12: "18: Each heating"
+      0x13: "19: Each heating"
+      0x14: "20: Each heating"
+      0x15: "21: Each heating"
+      0x16: "22: Each heating"
+      0x17: "23: Each heating"
+      0x18: "24: Each heating"
+      0x19: "25: Each heating"
+      0x1A: "26: Each heating"
+      0x1B: "27: Each heating"
+      0x1C: "28: Each heating"
+      0x1D: "29: Each heating"
+      0x1E: "30: Each heating"
 
   # vito: quickcheck
     # NOTE: conversion 'NoConversion': display value = raw * 2 + 6?; the borders read as raw, noconv emitted
@@ -547,27 +553,27 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Not available"
-      0x01: "1 RTD fct hysteresis 0.5K"
-      0x02: "2 RTD fct hysteresis 1.0K"
-      0x03: "3 RTD fct hysteresis 1.5K"
-      0x04: "4 RTD fct hysteresis 2.0K"
-      0x05: "5 RTD fct hysteresis 2.5K"
-      0x06: "6 RTD fct hysteresis 3.0K"
-      0x07: "7 RTD fct hysteresis 3.5K"
-      0x08: "8 RTD fct hysteresis 4.0K"
-      0x09: "9 Pump runs continuously"
-      0x0A: "10 Pump run-on enabled"
-      0x0B: "11 WC fct amplification factor 1"
-      0x0C: "12 WC fct amplification factor 2"
-      0x0D: "13 WC fct amplification factor 3"
-      0x0E: "14 WC fct amplification factor 4"
-      0x0F: "15 WC fct amplification factor 5"
-      0x10: "16 WC fct amplification factor 6"
-      0x11: "17 WC fct amplification factor 7"
-      0x12: "18 WC fct amplification factor 8"
-      0x13: "19 WC fct amplification factor 9"
-      0x14: "20 WC fct amplification factor 10"
+      0x00: "0: Not available"
+      0x01: "1: RTD fct hysteresis 0.5K"
+      0x02: "2: RTD fct hysteresis 1.0K"
+      0x03: "3: RTD fct hysteresis 1.5K"
+      0x04: "4: RTD fct hysteresis 2.0K"
+      0x05: "5: RTD fct hysteresis 2.5K"
+      0x06: "6: RTD fct hysteresis 3.0K"
+      0x07: "7: RTD fct hysteresis 3.5K"
+      0x08: "8: RTD fct hysteresis 4.0K"
+      0x09: "9: Pump runs continuously"
+      0x0A: "10: Pump run-on enabled"
+      0x0B: "11: WC fct amplification factor 1"
+      0x0C: "12: WC fct amplification factor 2"
+      0x0D: "13: WC fct amplification factor 3"
+      0x0E: "14: WC fct amplification factor 4"
+      0x0F: "15: WC fct amplification factor 5"
+      0x10: "16: WC fct amplification factor 6"
+      0x11: "17: WC fct amplification factor 7"
+      0x12: "18: WC fct amplification factor 8"
+      0x13: "19: WC fct amplification factor 9"
+      0x14: "20: WC fct amplification factor 10"
 
 switch:
   # --- (ohne Gruppenzuordnung) ---
@@ -580,8 +586,8 @@ switch:
     length: 1
     bit_mask: 0x01  # Vitosoft BitPosition 7, BitLength 1 (MSB-first)
     entity_category: config
-    on_value: 0  # 0 Yes
-    off_value: 1  # 1 No
+    on_value: 0  # 0: Yes
+    off_value: 1  # 1: No
     disabled_by_default: true
     update_interval: 3600s
 
@@ -594,7 +600,7 @@ switch:
     length: 1
     bit_mask: 0x01  # Vitosoft BitPosition 7, BitLength 1 (MSB-first)
     entity_category: config
-    # on 1 = 1 Yes; off 0 = 0 No (field values)
+    # on 1 = 1: Yes; off 0 = 0: No (field values)
     disabled_by_default: true
     update_interval: 3600s
 
@@ -618,9 +624,9 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0: "0 Standby mode"
-      1: "1 Only DHW"
-      2: "2 Heating and DHW"
+      0: "0: Standby mode"
+      1: "1: Only DHW"
+      2: "2: Heating and DHW"
 
   # --- Information / Allgemein ---
   - platform: vitohome
@@ -734,12 +740,12 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0x00: "0 No DHW heating"
-      0x01: "1 Standard DHW heating"
-      0x02: "2 Optimised DHW heating"
-      0x03: "3 Not assigned"
-      0x04: "4 Not assigned"
-      0x05: "5 Instantaneous water heater function"
+      0x00: "0: No DHW heating"
+      0x01: "1: Standard DHW heating"
+      0x02: "2: Optimised DHW heating"
+      0x03: "3: Not assigned"
+      0x04: "4: Not assigned"
+      0x05: "5: Instantaneous water heater function"
 
   - platform: vitohome
     type: enum
@@ -751,31 +757,31 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0x00: "0 Never"
-      0x01: "1 time per day"
-      0x02: "2 times per day"
-      0x03: "3 times per day"
-      0x04: "4 times per day"
-      0x05: "5 times per day"
-      0x06: "6 times per day"
-      0x07: "7 times per day"
-      0x08: "8 times per day"
-      0x09: "9 times per day"
-      0x0A: "10 times per day"
-      0x0B: "11 times per day"
-      0x0C: "12 times per day"
-      0x0D: "13 times per day"
-      0x0E: "14 times per day"
-      0x0F: "15 times per day"
-      0x10: "16 times per day"
-      0x11: "17 times per day"
-      0x12: "18 times per day"
-      0x13: "19 times per day"
-      0x14: "20 times per day"
-      0x15: "21 times per day"
-      0x16: "22 times per day"
-      0x17: "23 times per day"
-      0x18: "24 times per day"
+      0x00: "0: Never"
+      0x01: "1: time per day"
+      0x02: "2: times per day"
+      0x03: "3: times per day"
+      0x04: "4: times per day"
+      0x05: "5: times per day"
+      0x06: "6: times per day"
+      0x07: "7: times per day"
+      0x08: "8: times per day"
+      0x09: "9: times per day"
+      0x0A: "10: times per day"
+      0x0B: "11: times per day"
+      0x0C: "12: times per day"
+      0x0D: "13: times per day"
+      0x0E: "14: times per day"
+      0x0F: "15: times per day"
+      0x10: "16: times per day"
+      0x11: "17: times per day"
+      0x12: "18: times per day"
+      0x13: "19: times per day"
+      0x14: "20: times per day"
+      0x15: "21: times per day"
+      0x16: "22: times per day"
+      0x17: "23: times per day"
+      0x18: "24: times per day"
 
   - platform: vitohome
     type: enum
@@ -787,24 +793,36 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0x00: "0 Not available"
-      0x01: "1 RTD fct hysteresis 0.5K"
-      0x02: "2 RTD fct hysteresis 1.0K"
-      0x03: "3 RTD fct hysteresis 1.5K"
-      0x04: "4 RTD fct hysteresis 2.0K"
-      0x05: "5 RTD fct hysteresis 2.5K"
-      0x06: "6 RTD fct hysteresis 3.0K"
-      0x07: "7 RTD fct hysteresis 3.5K"
-      0x08: "8 RTD fct hysteresis 4.0K"
-      0x09: "9 Pump runs continuously"
-      0x0A: "10 Pump run-on enabled"
-      0x0B: "11 WC fct amplification factor 1"
-      0x0C: "12 WC fct amplification factor 2"
-      0x0D: "13 WC fct amplification factor 3"
-      0x0E: "14 WC fct amplification factor 4"
-      0x0F: "15 WC fct amplification factor 5"
-      0x10: "16 WC fct amplification factor 6"
-      0x11: "17 WC fct amplification factor 7"
-      0x12: "18 WC fct amplification factor 8"
-      0x13: "19 WC fct amplification factor 9"
-      0x14: "20 WC fct amplification factor 10"
+      0x00: "0: Not available"
+      0x01: "1: RTD fct hysteresis 0.5K"
+      0x02: "2: RTD fct hysteresis 1.0K"
+      0x03: "3: RTD fct hysteresis 1.5K"
+      0x04: "4: RTD fct hysteresis 2.0K"
+      0x05: "5: RTD fct hysteresis 2.5K"
+      0x06: "6: RTD fct hysteresis 3.0K"
+      0x07: "7: RTD fct hysteresis 3.5K"
+      0x08: "8: RTD fct hysteresis 4.0K"
+      0x09: "9: Pump runs continuously"
+      0x0A: "10: Pump run-on enabled"
+      0x0B: "11: WC fct amplification factor 1"
+      0x0C: "12: WC fct amplification factor 2"
+      0x0D: "13: WC fct amplification factor 3"
+      0x0E: "14: WC fct amplification factor 4"
+      0x0F: "15: WC fct amplification factor 5"
+      0x10: "16: WC fct amplification factor 6"
+      0x11: "17: WC fct amplification factor 7"
+      0x12: "18: WC fct amplification factor 8"
+      0x13: "19: WC fct amplification factor 9"
+      0x14: "20: WC fct amplification factor 10"
+
+    # NOTE: Vitosoft byte array without a decoding -> raw hex
+  - platform: vitohome
+    type: raw
+    name: "Fault message burner control unit"
+    id: GWG_BT2StoerungFA
+    entity_category: diagnostic
+    address: 0x007C
+    access: physical  # Vitosoft Physical_READ
+    length: 3
+    disabled_by_default: true
+    update_interval: 60s

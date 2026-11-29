@@ -118,8 +118,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 kein Manager"
-      0x01: "1 Fehlermanager"
+      0x00: "0: kein Manager"
+      0x01: "1: Fehlermanager"
 
 text_sensor:
   - platform: vitohome

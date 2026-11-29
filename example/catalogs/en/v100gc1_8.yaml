@@ -2716,9 +2716,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Multi boiler"
-      0x01: "1 Boiler without DHW"
-      0x02: "2 Boiler with DHW"
+      0x00: "0: Multi boiler"
+      0x01: "1: Boiler without DHW"
+      0x02: "2: Boiler with DHW"
 
   # vito: quickcheck
   - platform: vitohome
@@ -2730,9 +2730,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x01: "1 Primary P HE set"
-      0x02: "2 Switching contact TS start-up control"
-      0x03: "3 Flue gas HE pump"
+      0x01: "1: Primary P HE set"
+      0x02: "2: Switching contact TS start-up control"
+      0x03: "3: Flue gas HE pump"
 
   # vito: quickcheck
   - platform: vitohome
@@ -2744,9 +2744,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x01: "1 Shunt pump"
-      0x02: "2 Boiler circuit pump"
-      0x03: "3 Boiler circuit pump BV"
+      0x01: "1: Shunt pump"
+      0x02: "2: Boiler circuit pump"
+      0x03: "3: Boiler circuit pump BV"
 
   # vito: quickcheck
   - platform: vitohome
@@ -2758,8 +2758,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 BV or return"
-      0x01: "1 Mixer HE set"
+      0x00: "0: BV or return"
+      0x01: "1: Mixer HE set"
 
   # vito: quickcheck
   - platform: vitohome
@@ -2771,9 +2771,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 Vitosolic 100"
-      0x02: "2 Vitosolic 200"
+      0x00: "0: Without"
+      0x01: "1: Vitosolic 100"
+      0x02: "2: Vitosolic 200"
 
   # vito: quickcheck
   - platform: vitohome
@@ -2785,9 +2785,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without"
-      0x01: "1 LON module"
-      0x02: "2 HV BUS module"
+      0x00: "0: Without"
+      0x01: "1: LON module"
+      0x02: "2: HV BUS module"
 
   # vito: quickcheck
   - platform: vitohome
@@ -2799,8 +2799,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Celsius"
-      0x01: "1 Fahrenheit"
+      0x00: "0: Celsius"
+      0x01: "1: Fahrenheit"
 
   # vito: quickcheck
   - platform: vitohome
@@ -2812,8 +2812,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Does not have an effect"
-      0x01: "1 Has an effect"
+      0x00: "0: Does not have an effect"
+      0x01: "1: Has an effect"
 
   # vito: quickcheck
   - platform: vitohome
@@ -2898,9 +2898,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Single stage"
-      0x01: "1 Two-stage"
-      0x02: "2 Modulating"
+      0x00: "0: Single stage"
+      0x01: "1: Two-stage"
+      0x02: "2: Modulating"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -2912,9 +2912,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Gas operation"
-      0x01: "1 Oil operation"
-      0x02: "2 Not defined"
+      0x00: "0: Gas operation"
+      0x01: "1: Oil operation"
+      0x02: "2: Not defined"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -2926,9 +2926,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Standard"
-      0x01: "1 ERB 50"
-      0x02: "2 ERB 80"
+      0x00: "0: Standard"
+      0x01: "1: ERB 50"
+      0x02: "2: ERB 80"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -2940,12 +2940,12 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 No function"
-      0x01: "1 Return control"
-      0x02: "2 BV time-controlled"
-      0x03: "3 BV switching"
-      0x04: "4 BV constant boiler water temp"
-      0x05: "5 BV constant"
+      0x00: "0: No function"
+      0x01: "1: Return control"
+      0x02: "2: BV time-controlled"
+      0x03: "3: BV switching"
+      0x04: "4: BV constant boiler water temp"
+      0x05: "5: BV constant"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -2957,9 +2957,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Without ThermControl"
-      0x01: "1 Effect on MC"
-      0x02: "2 Effect on BV"
+      0x00: "0: Without ThermControl"
+      0x01: "1: Effect on MC"
+      0x02: "2: Effect on BV"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -2971,8 +2971,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Standard status"
-      0x01: "1 Maintenance"
+      0x00: "0: Standard status"
+      0x01: "1: Maintenance"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -2984,8 +2984,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 For demand"
-      0x01: "1 Constant"
+      0x00: "0: For demand"
+      0x01: "1: Constant"
 
   # --- Codierungen / Warmwasser ---
   # vito: circuit=dhw quickcheck
@@ -2998,10 +2998,10 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Standard"
-      0x01: "1 Adaptive"
-      0x02: "2 2-sensor"
-      0x03: "3 HE set"
+      0x00: "0: Standard"
+      0x01: "1: Adaptive"
+      0x02: "2: 2-sensor"
+      0x03: "3: HE set"
       0x04: "5-sensor control"
 
   # vito: circuit=dhw quickcheck
@@ -3014,7 +3014,7 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Range 10-60°C"
+      0x00: "0: Range 10-60°C"
       0x01: "1Range 10-95°C"
 
   # vito: circuit=dhw quickcheck
@@ -3028,16 +3028,16 @@ select:
     update_interval: 3600s
     options:
       0x00: "2½  K below set"
-      0x01: "1 K below set"
-      0x02: "2 K below set"
-      0x03: "3 K below set"
-      0x04: "4 K below set"
-      0x05: "5 K below set"
-      0x06: "6 K below set"
-      0x07: "7 K below set"
-      0x08: "8 K below set"
-      0x09: "9 K below set"
-      0x0A: "10 K below set"
+      0x01: "1: K below set"
+      0x02: "2: K below set"
+      0x03: "3: K below set"
+      0x04: "4: K below set"
+      0x05: "5: K below set"
+      0x06: "6: K below set"
+      0x07: "7: K below set"
+      0x08: "8: K below set"
+      0x09: "9: K below set"
+      0x0A: "10: K below set"
 
   # vito: circuit=dhw quickcheck
   - platform: vitohome
@@ -3049,8 +3049,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Subject to boiler water temp"
-      0x01: "1 Not subject to boiler water temp"
+      0x00: "0: Subject to boiler water temp"
+      0x01: "1: Not subject to boiler water temp"
 
   # vito: circuit=dhw quickcheck
   - platform: vitohome
@@ -3145,7 +3145,7 @@ switch:
     address: 0x7778
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Blocked
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Blocked
     disabled_by_default: true
     update_interval: 3600s
 
@@ -3157,7 +3157,7 @@ switch:
     address: 0x5728
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -3169,7 +3169,7 @@ switch:
     address: 0x675A
     length: 1
     entity_category: config
-    # on 0x01 = 1 aktiv; off 0x00 = 0 inaktiv
+    # on 0x01 = 1: aktiv; off 0x00 = 0: inaktiv
     disabled_by_default: true
     update_interval: 3600s
 
@@ -3413,14 +3413,14 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0: "0 invalid"
-      1: "1 invalid"
-      2: "2 invalid"
+      0: "0: invalid"
+      1: "1: invalid"
+      2: "2: invalid"
       3: "Night contact HCP A1/M1"
-      4: "4 invalid"
+      4: "4: invalid"
       5: "Night contact HCP M2"
       6: "Night contact HCP M3"
-      7: "7 invalid"
+      7: "7: invalid"
 
   # vito: circuit=boiler trend
   - platform: vitohome

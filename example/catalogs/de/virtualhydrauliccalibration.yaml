@@ -91,16 +91,16 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x01: "1 A1"
-      0x02: "2 A1 + WW"
-      0x03: "3 M2"
-      0x04: "4 M2 + WW"
-      0x05: "5 A1 + M2"
-      0x06: "6 A1 + M2 + WW"
-      0x07: "7 M2 + M3"
-      0x08: "8 M2 + M3 + WW"
-      0x09: "9 A1 + M2 + M3"
-      0x0A: "10 A1 + M2 + M3 + WW"
+      0x01: "1: A1"
+      0x02: "2: A1 + WW"
+      0x03: "3: M2"
+      0x04: "4: M2 + WW"
+      0x05: "5: A1 + M2"
+      0x06: "6: A1 + M2 + WW"
+      0x07: "7: M2 + M3"
+      0x08: "8: M2 + M3 + WW"
+      0x09: "9: A1 + M2 + M3"
+      0x0A: "10: A1 + M2 + M3 + WW"
       0x00: "Ohne Heizkreis/Speicher (Mehrkesselanlage)"
 
 text_sensor:

@@ -7,6 +7,11 @@
 * Scaled sensors showed at ESPHome's default of 0 decimals (Wasserdruck in
   whole bar, a div2 temperature 35.5 as 36).
 * A *HighByteFirst row was decoded little-endian.
+* (17) at EEPROM 0x05 bit 0 folded into the whole-byte row at that address.
+* The BES spells coding A0 as (100); Vitosoft names the field both ways.
+* GWG_StoerungFA's three raw bytes read as one number.
+* 0xFF on a GWG temperature and an idle countdown timer read as values.
+* Option labels "3 Tagbetrieb" read "3: Tagbetrieb".
 
     python -m pytest tests/unit/test_gen_catalog_issue35.py -q
 """
@@ -25,8 +30,9 @@ for _p in (_SCRIPTS, _REPO_ROOT):
 from vitocatalog.constants import COUNTER, PLAIN, PROTO_GWG, PROTO_P300  # noqa: E402
 from vitocatalog.emitter import _accuracy_decimals, emit_entity  # noqa: E402
 from vitocatalog.loader import Catalog  # noqa: E402
-from vitocatalog.models import Event  # noqa: E402
+from vitocatalog.models import Event, EventValue  # noqa: E402
 from vitocatalog.renderer import generate  # noqa: E402
+from vitocatalog.transforms import _coded_label  # noqa: E402
 
 
 def _ev(**over):
@@ -55,9 +61,9 @@ def _ev(**over):
     return Event(**kw)
 
 
-def _catalog(events):
+def _catalog(events, token="GWG_TEST"):
     cat = Catalog(
-        types={"GWG_TEST": "dp1"},
+        types={token: "dp1"},
         dp_name={"dp1": "GWG Test"},
         links={"dp1": [e.id for e in events]},
         raw_events={},
@@ -65,7 +71,7 @@ def _catalog(events):
         raw_values={},
         access={},
         ident_rows=[
-            {"token": "GWG_TEST", "ident": 0x2053, "ext": None, "extt": None, "f0": None, "f0t": None, "error_type": "1"}
+            {"token": token, "ident": 0x2053, "ext": None, "extt": None, "f0": None, "f0t": None, "error_type": "1"}
         ],
         textmap={},
     )
@@ -232,3 +238,144 @@ def test_one_byte_high_byte_first_is_untouched():
     platform, lines = emit_entity(_hbf(block_length=1, byte_length=1, access_type=1, fc_write=""), "full", PROTO_P300)
     assert platform == "sensor"
     assert "converter: noconv" in "\n".join(lines)
+
+
+# --- a bit field is not the byte it sits in --------------------------------
+
+
+def _eeprom(**over):
+    kw = {
+        "address": 0x0005,
+        "block_length": 1,
+        "byte_length": 1,
+        "access_type": 3,
+        "fc_read": "EEPROM_READ",
+        "fc_write": "EEPROM_WRITE",
+        "lower": "",
+        "upper": "",
+        "stepping": "",
+        "token": "",
+    }
+    kw.update(over)
+    return _ev(**kw)
+
+
+def _options(ev, *labels):
+    ev.values = [EventValue(enum_address_value=n, description=label) for n, label in enumerate(labels)]
+    return ev
+
+
+def test_a_bit_field_beside_the_whole_byte_is_emitted():
+    byte = _eeprom(id="1", name="(11) Byte", tech="GWG_K11Byte", parameter_type="Array", upper="255", stepping="1")
+    k17 = _options(
+        _eeprom(id="2", name="(17) Heizkreise vorhanden", tech="GWG_K17", bit_length=1),
+        "0 ohne Mischer",
+        "1 mit Mischer",
+    )
+    out = generate(_catalog([byte, k17]), "GWG_TEST", "full", None, None, emit_device_id=False)
+    assert "id: GWG_K11Byte" in out
+    assert "id: GWG_K17" in out
+
+
+def test_a_raw_twin_folds_into_the_bit_fields_of_its_byte():
+    hours = _eeprom(id="1", name="Stunden", tech="GWG_Stunden", address=0xF5, bit_length=5, upper="23", stepping="1")
+    raw = _eeprom(id="2", name="Stunde Rohwert", tech="GWG_Stunde_Rohwert", address=0xF5, access_type=1)
+    out = generate(_catalog([raw, hours]), "GWG_TEST", "full", None, None, emit_device_id=False)
+    assert "id: GWG_Stunden" in out
+    assert "Rohwert" not in out
+
+
+# --- the BES spelling of a coding address -----------------------------------
+
+
+def _coding(eid, name, address=0x1D):
+    return _eeprom(id=eid, name=name, tech=f"GWG_{eid}", address=address, lower="0", upper="20", stepping="1")
+
+
+def test_two_spellings_of_one_field_name_the_entity_both_ways():
+    events = [_coding("1", "(A0) Kesseloffset"), _coding("2", "(100) Differenztemperatur")]
+    out = generate(_catalog(events), "GWG_TEST", "full", None, None, emit_device_id=False)
+    assert '"(A0⁄100) Kesseloffset"' in out
+    assert "GWG_2" not in out
+
+
+def test_a_bes_catalog_spells_every_hex_coding_both_ways():
+    events = [_coding("1", "(C1) Frostschutzpunkt", 0x15), _coding("2", "(45) Maximaldrehzahl", 0x0C)]
+    bes = generate(_catalog(events, "GWG_VBES_TEST"), "GWG_VBES_TEST", "full", None, None, emit_device_id=False)
+    assert '"(C1⁄121) Frostschutzpunkt"' in bes and '"(45) Maximaldrehzahl"' in bes
+    bem = generate(_catalog(events, "GWG_VBEM_TEST"), "GWG_VBEM_TEST", "full", None, None, emit_device_id=False)
+    assert '"(C1) Frostschutzpunkt"' in bem
+
+
+def test_different_codings_on_one_field_keep_their_own_names():
+    events = [_coding("1", "(13) Art der Heizkreispumpe"), _coding("2", "(10) Einschaltbedingung")]
+    out = generate(_catalog(events), "GWG_TEST", "full", None, None, emit_device_id=False)
+    assert '"(13) Art der Heizkreispumpe"' in out
+
+
+# --- byte arrays, 0xFF and idle timers --------------------------------------
+
+
+def test_a_short_byte_array_is_raw_hex():
+    ev = _ev(name="Störungsmeldung FA", address=0x9B, block_length=3, byte_length=3, parameter_type="Array", upper="")
+    platform, lines = emit_entity(ev, "full", PROTO_GWG)
+    text = "\n".join(lines)
+    assert platform == "text_sensor"
+    assert "type: raw" in text and "length: 3" in text
+
+
+def test_a_long_byte_array_stays_a_hint():
+    ev = _ev(name="Feld", address=0x60, block_length=6, byte_length=6, parameter_type="Array", upper="")
+    platform, _lines = emit_entity(ev, "full", PROTO_GWG)
+    assert platform == "comment"
+
+
+def test_a_gwg_temperature_reading_0xff_is_unknown():
+    ev = _ev(
+        name="Rücklauftemperatur",
+        address=0x44,
+        conversion="Div2",
+        block_length=1,
+        byte_length=1,
+        upper="127.5",
+        stepping="",
+        unit="°C",
+    )
+    _platform, lines = emit_entity(ev, "full", PROTO_GWG)
+    assert '- lambda: "return x > 127.25f ? NAN : x;"' in "\n".join(lines)
+    # P300 has no such rule.
+    _platform, lines = emit_entity(ev, "full", PROTO_P300)
+    assert "NAN" not in "\n".join(lines)
+
+
+def test_an_idle_countdown_timer_is_unknown():
+    ev = _ev(
+        conversion="MultOffset",
+        conv_factor=-0.00177833333,
+        conv_offset=116.54,
+        upper="100",
+        stepping="",
+        unit="min",
+    )
+    _platform, lines = emit_entity(ev, "full", PROTO_GWG)
+    text = "\n".join(lines)
+    assert "multiply: -0.00177833333" in text and "offset: 116.54" in text
+    assert '- lambda: "return x > 100.001778f ? NAN : x;"' in text
+
+
+# --- option labels ----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "value,label,expected",
+    [
+        (3, "3 Tagbetrieb", "3: Tagbetrieb"),
+        (14, "14 Estrichtrocknung", "14: Estrichtrocknung"),
+        (3, "3: Tagbetrieb", "3: Tagbetrieb"),
+        (4, "3 Tagbetrieb", "3 Tagbetrieb"),
+        (1, "1. Stufe", "1. Stufe"),
+        (0, "Aus", "Aus"),
+    ],
+)
+def test_a_coding_value_in_front_of_its_label_gets_a_colon(value, label, expected):
+    assert _coded_label(value, label) == expected

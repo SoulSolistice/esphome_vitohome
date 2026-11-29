@@ -330,8 +330,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Abschalt-Reduziert"
-      0x01: "1 Heizbetrieb"
+      0x00: "0: Abschalt-Reduziert"
+      0x01: "1: Heizbetrieb"
 
 switch:
   # --- DEKATEL M / Installation ---

@@ -54,6 +54,7 @@
 
 sensor:
   # --- Bedienung / AmGeraet ---
+    # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
     name: "Kesselsolltemperatur"
     id: GWG_BT2Kesselsolltemperatur
@@ -64,11 +65,14 @@ sensor:
     signed: false  # Vitosoft ParameterType Int, lower border 0
     unit_of_measurement: "°C"
     device_class: temperature
+    filters:
+      - lambda: "return x > 127.25f ? NAN : x;"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
     name: "Trinkwassersolltemperatur"
     id: GWG_BT2Trinkwassersolltemperatur
@@ -79,6 +83,8 @@ sensor:
     signed: false  # Vitosoft ParameterType Int, lower border 0
     unit_of_measurement: "°C"
     device_class: temperature
+    filters:
+      - lambda: "return x > 127.25f ? NAN : x;"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
@@ -98,6 +104,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
     name: "Kesseltemperatur"
     id: GWG_BT2Kesseltemperatur
@@ -108,11 +115,14 @@ sensor:
     signed: false  # Vitosoft ParameterType Int, lower border 0
     unit_of_measurement: "°C"
     device_class: temperature
+    filters:
+      - lambda: "return x > 127.25f ? NAN : x;"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
     name: "Trinkwassertemperatur"
     id: GWG_BT2Trinkwassertemperatur
@@ -123,6 +133,8 @@ sensor:
     signed: false  # Vitosoft ParameterType Int, lower border 0
     unit_of_measurement: "°C"
     device_class: temperature
+    filters:
+      - lambda: "return x > 127.25f ? NAN : x;"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
@@ -181,6 +193,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
     name: "Speichertemperatursensor 1"
     id: GWG_BT2TemperaturSTS1
@@ -191,11 +204,14 @@ sensor:
     signed: false  # Vitosoft ParameterType Int, lower border 0
     unit_of_measurement: "°C"
     device_class: temperature
+    filters:
+      - lambda: "return x > 127.25f ? NAN : x;"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
     update_interval: 60s
 
+    # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
     name: "Speichertemperatursensor 2"
     id: GWG_BT2TemperaturSTS2
@@ -206,20 +222,10 @@ sensor:
     signed: false  # Vitosoft ParameterType Int, lower border 0
     unit_of_measurement: "°C"
     device_class: temperature
+    filters:
+      - lambda: "return x > 127.25f ? NAN : x;"
     state_class: measurement
     accuracy_decimals: 1
-    disabled_by_default: true
-    update_interval: 60s
-
-  - platform: vitohome
-    name: "Störungsmeldung Feuerungsautomat"
-    id: GWG_BT2StoerungFA
-    entity_category: diagnostic
-    address: 0x007C
-    access: physical  # Vitosoft Physical_READ
-    length: 3
-    converter: noconv
-    state_class: measurement
     disabled_by_default: true
     update_interval: 60s
 
@@ -428,12 +434,12 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Keine Trinkwassererwärmung"
-      0x01: "1 Standard Trinkwasserbereitung"
-      0x02: "2 Optimierte Trinkwasserbereitung"
-      0x03: "3 Nicht belegt"
-      0x04: "4 Nicht belegt"
-      0x05: "5 Plattenwaermetauscher"
+      0x00: "0: Keine Trinkwassererwärmung"
+      0x01: "1: Standard Trinkwasserbereitung"
+      0x02: "2: Optimierte Trinkwasserbereitung"
+      0x03: "3: Nicht belegt"
+      0x04: "4: Nicht belegt"
+      0x05: "5: Plattenwaermetauscher"
 
   # vito: quickcheck
     # NOTE: conversion 'NoConversion': display value = raw * 2 + 6?; the borders read as raw, noconv emitted
@@ -447,31 +453,31 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Nie"
-      0x01: "1 mal pro Tag"
-      0x02: "2 mal pro Tag"
-      0x03: "3 mal pro Tag"
-      0x04: "4 mal pro Tag"
-      0x05: "5 mal pro Tag"
-      0x06: "6 mal pro Tag"
-      0x07: "7 mal pro Tag"
-      0x08: "8 mal pro Tag"
-      0x09: "9 mal pro Tag"
-      0x0A: "10 mal pro Tag"
-      0x0B: "11 mal pro Tag"
-      0x0C: "12 mal pro Tag"
-      0x0D: "13 mal pro Tag"
-      0x0E: "14 mal pro Tag"
-      0x0F: "15 mal pro Tag"
-      0x10: "16 mal pro Tag"
-      0x11: "17 mal pro Tag"
-      0x12: "18 mal pro Tag"
-      0x13: "19 mal pro Tag"
-      0x14: "20 mal pro Tag"
-      0x15: "21 mal pro Tag"
-      0x16: "22 mal pro Tag"
-      0x17: "23 mal pro Tag"
-      0x18: "24 mal pro Tag"
+      0x00: "0: Nie"
+      0x01: "1: mal pro Tag"
+      0x02: "2: mal pro Tag"
+      0x03: "3: mal pro Tag"
+      0x04: "4: mal pro Tag"
+      0x05: "5: mal pro Tag"
+      0x06: "6: mal pro Tag"
+      0x07: "7: mal pro Tag"
+      0x08: "8: mal pro Tag"
+      0x09: "9: mal pro Tag"
+      0x0A: "10: mal pro Tag"
+      0x0B: "11: mal pro Tag"
+      0x0C: "12: mal pro Tag"
+      0x0D: "13: mal pro Tag"
+      0x0E: "14: mal pro Tag"
+      0x0F: "15: mal pro Tag"
+      0x10: "16: mal pro Tag"
+      0x11: "17: mal pro Tag"
+      0x12: "18: mal pro Tag"
+      0x13: "19: mal pro Tag"
+      0x14: "20: mal pro Tag"
+      0x15: "21: mal pro Tag"
+      0x16: "22: mal pro Tag"
+      0x17: "23: mal pro Tag"
+      0x18: "24: mal pro Tag"
 
   # vito: quickcheck
     # NOTE: conversion 'NoConversion': display value = raw * 2 + 6?; the borders read as raw, noconv emitted
@@ -485,11 +491,11 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Brenner"
-      0x01: "1 Heizkreis und TW"
-      0x02: "2 Heizkreis"
-      0x03: "3 Trinkwasser"
-      0x04: "4 Komfortbetrieb"
+      0x00: "0: Brenner"
+      0x01: "1: Heizkreis und TW"
+      0x02: "2: Heizkreis"
+      0x03: "3: Trinkwasser"
+      0x04: "4: Komfortbetrieb"
 
   # vito: quickcheck
     # NOTE: conversion 'NoConversion': display value = raw * 2 + 6?; the borders read as raw, noconv emitted
@@ -503,37 +509,37 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Nie"
-      0x01: "1 Jede Ladung"
-      0x02: "2 Jede Ladung"
-      0x03: "3 Jede Ladung"
-      0x04: "4 Jede Ladung"
-      0x05: "5 Jede Ladung"
-      0x06: "6 Jede Ladung"
-      0x07: "7 Jede Ladung"
-      0x08: "8 Jede Ladung"
-      0x09: "9 Jede Ladung"
-      0x0A: "10 Jede Ladung"
-      0x0B: "11 Jede Ladung"
-      0x0C: "12 Jede Ladung"
-      0x0D: "13 Jede Ladung"
-      0x0E: "14 Jede Ladung"
-      0x0F: "15 Jede Ladung"
-      0x10: "16 Jede Ladung"
-      0x11: "17 Jede Ladung"
-      0x12: "18 Jede Ladung"
-      0x13: "19 Jede Ladung"
-      0x14: "20 Jede Ladung"
-      0x15: "21 Jede Ladung"
-      0x16: "22 Jede Ladung"
-      0x17: "23 Jede Ladung"
-      0x18: "24 Jede Ladung"
-      0x19: "25 Jede Ladung"
-      0x1A: "26 Jede Ladung"
-      0x1B: "27 Jede Ladung"
-      0x1C: "28 Jede Ladung"
-      0x1D: "29 Jede Ladung"
-      0x1E: "30 Jede Ladung"
+      0x00: "0: Nie"
+      0x01: "1: Jede Ladung"
+      0x02: "2: Jede Ladung"
+      0x03: "3: Jede Ladung"
+      0x04: "4: Jede Ladung"
+      0x05: "5: Jede Ladung"
+      0x06: "6: Jede Ladung"
+      0x07: "7: Jede Ladung"
+      0x08: "8: Jede Ladung"
+      0x09: "9: Jede Ladung"
+      0x0A: "10: Jede Ladung"
+      0x0B: "11: Jede Ladung"
+      0x0C: "12: Jede Ladung"
+      0x0D: "13: Jede Ladung"
+      0x0E: "14: Jede Ladung"
+      0x0F: "15: Jede Ladung"
+      0x10: "16: Jede Ladung"
+      0x11: "17: Jede Ladung"
+      0x12: "18: Jede Ladung"
+      0x13: "19: Jede Ladung"
+      0x14: "20: Jede Ladung"
+      0x15: "21: Jede Ladung"
+      0x16: "22: Jede Ladung"
+      0x17: "23: Jede Ladung"
+      0x18: "24: Jede Ladung"
+      0x19: "25: Jede Ladung"
+      0x1A: "26: Jede Ladung"
+      0x1B: "27: Jede Ladung"
+      0x1C: "28: Jede Ladung"
+      0x1D: "29: Jede Ladung"
+      0x1E: "30: Jede Ladung"
 
   # vito: quickcheck
     # NOTE: conversion 'NoConversion': display value = raw * 2 + 6?; the borders read as raw, noconv emitted
@@ -547,27 +553,27 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Nicht vorhanden"
-      0x01: "1 RS-Fkt Hysterese 0.5K"
-      0x02: "2 RS-Fkt Hysterese 1.0K"
-      0x03: "3 RS-Fkt Hysterese 1.5K"
-      0x04: "4 RS-Fkt Hysterese 2.0K"
-      0x05: "5 RS-Fkt Hysterese 2.5K"
-      0x06: "6 RS-Fkt Hysterese 3.0K"
-      0x07: "7 RS-Fkt Hysterese 3.5K"
-      0x08: "8 RS-Fkt Hysterese 4.0K"
-      0x09: "9 Pumpe im Dauerlauf"
-      0x0A: "10 Pumpennachlauf aktiv"
-      0x0B: "11 WS-Fkt Verstärkungsfaktor 1"
-      0x0C: "12 WS-Fkt Verstärkungsfaktor 2"
-      0x0D: "13 WS-Fkt Verstärkungsfaktor 3"
-      0x0E: "14 WS-Fkt Verstärkungsfaktor 4"
-      0x0F: "15 WS-Fkt Verstärkungsfaktor 5"
-      0x10: "16 WS-Fkt Verstärkungsfaktor 6"
-      0x11: "17 WS-Fkt Verstärkungsfaktor 7"
-      0x12: "18 WS-Fkt Verstärkungsfaktor 8"
-      0x13: "19 WS-Fkt Verstärkungsfaktor 9"
-      0x14: "20 WS-Fkt Verstärkungsfaktor 10"
+      0x00: "0: Nicht vorhanden"
+      0x01: "1: RS-Fkt Hysterese 0.5K"
+      0x02: "2: RS-Fkt Hysterese 1.0K"
+      0x03: "3: RS-Fkt Hysterese 1.5K"
+      0x04: "4: RS-Fkt Hysterese 2.0K"
+      0x05: "5: RS-Fkt Hysterese 2.5K"
+      0x06: "6: RS-Fkt Hysterese 3.0K"
+      0x07: "7: RS-Fkt Hysterese 3.5K"
+      0x08: "8: RS-Fkt Hysterese 4.0K"
+      0x09: "9: Pumpe im Dauerlauf"
+      0x0A: "10: Pumpennachlauf aktiv"
+      0x0B: "11: WS-Fkt Verstärkungsfaktor 1"
+      0x0C: "12: WS-Fkt Verstärkungsfaktor 2"
+      0x0D: "13: WS-Fkt Verstärkungsfaktor 3"
+      0x0E: "14: WS-Fkt Verstärkungsfaktor 4"
+      0x0F: "15: WS-Fkt Verstärkungsfaktor 5"
+      0x10: "16: WS-Fkt Verstärkungsfaktor 6"
+      0x11: "17: WS-Fkt Verstärkungsfaktor 7"
+      0x12: "18: WS-Fkt Verstärkungsfaktor 8"
+      0x13: "19: WS-Fkt Verstärkungsfaktor 9"
+      0x14: "20: WS-Fkt Verstärkungsfaktor 10"
 
 switch:
   # --- (ohne Gruppenzuordnung) ---
@@ -580,8 +586,8 @@ switch:
     length: 1
     bit_mask: 0x01  # Vitosoft BitPosition 7, BitLength 1 (MSB-first)
     entity_category: config
-    on_value: 0  # 0 Ja
-    off_value: 1  # 1 Nein
+    on_value: 0  # 0: Ja
+    off_value: 1  # 1: Nein
     disabled_by_default: true
     update_interval: 3600s
 
@@ -594,7 +600,7 @@ switch:
     length: 1
     bit_mask: 0x01  # Vitosoft BitPosition 7, BitLength 1 (MSB-first)
     entity_category: config
-    # on 1 = 1 Ja; off 0 = 0 Nein (field values)
+    # on 1 = 1: Ja; off 0 = 0: Nein (field values)
     disabled_by_default: true
     update_interval: 3600s
 
@@ -618,9 +624,9 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0: "0 Abschaltbetrieb"
-      1: "1 Nur Warmwasser"
-      2: "2 Heizen und Warmwasser"
+      0: "0: Abschaltbetrieb"
+      1: "1: Nur Warmwasser"
+      2: "2: Heizen und Warmwasser"
 
   # --- Information / Allgemein ---
   - platform: vitohome
@@ -734,12 +740,12 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0x00: "0 Keine Trinkwassererwärmung"
-      0x01: "1 Standard Trinkwasserbereitung"
-      0x02: "2 Optimierte Trinkwasserbereitung"
-      0x03: "3 Nicht belegt"
-      0x04: "4 Nicht belegt"
-      0x05: "5 Durchlauferhitzerfunktion"
+      0x00: "0: Keine Trinkwassererwärmung"
+      0x01: "1: Standard Trinkwasserbereitung"
+      0x02: "2: Optimierte Trinkwasserbereitung"
+      0x03: "3: Nicht belegt"
+      0x04: "4: Nicht belegt"
+      0x05: "5: Durchlauferhitzerfunktion"
 
   - platform: vitohome
     type: enum
@@ -751,31 +757,31 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0x00: "0 Nie"
-      0x01: "1 mal pro Tag"
-      0x02: "2 mal pro Tag"
-      0x03: "3 mal pro Tag"
-      0x04: "4 mal pro Tag"
-      0x05: "5 mal pro Tag"
-      0x06: "6 mal pro Tag"
-      0x07: "7 mal pro Tag"
-      0x08: "8 mal pro Tag"
-      0x09: "9 mal pro Tag"
-      0x0A: "10 mal pro Tag"
-      0x0B: "11 mal pro Tag"
-      0x0C: "12 mal pro Tag"
-      0x0D: "13 mal pro Tag"
-      0x0E: "14 mal pro Tag"
-      0x0F: "15 mal pro Tag"
-      0x10: "16 mal pro Tag"
-      0x11: "17 mal pro Tag"
-      0x12: "18 mal pro Tag"
-      0x13: "19 mal pro Tag"
-      0x14: "20 mal pro Tag"
-      0x15: "21 mal pro Tag"
-      0x16: "22 mal pro Tag"
-      0x17: "23 mal pro Tag"
-      0x18: "24 mal pro Tag"
+      0x00: "0: Nie"
+      0x01: "1: mal pro Tag"
+      0x02: "2: mal pro Tag"
+      0x03: "3: mal pro Tag"
+      0x04: "4: mal pro Tag"
+      0x05: "5: mal pro Tag"
+      0x06: "6: mal pro Tag"
+      0x07: "7: mal pro Tag"
+      0x08: "8: mal pro Tag"
+      0x09: "9: mal pro Tag"
+      0x0A: "10: mal pro Tag"
+      0x0B: "11: mal pro Tag"
+      0x0C: "12: mal pro Tag"
+      0x0D: "13: mal pro Tag"
+      0x0E: "14: mal pro Tag"
+      0x0F: "15: mal pro Tag"
+      0x10: "16: mal pro Tag"
+      0x11: "17: mal pro Tag"
+      0x12: "18: mal pro Tag"
+      0x13: "19: mal pro Tag"
+      0x14: "20: mal pro Tag"
+      0x15: "21: mal pro Tag"
+      0x16: "22: mal pro Tag"
+      0x17: "23: mal pro Tag"
+      0x18: "24: mal pro Tag"
 
   - platform: vitohome
     type: enum
@@ -787,24 +793,36 @@ text_sensor:
     disabled_by_default: true
     update_interval: 60s
     options:
-      0x00: "0 Nicht vorhanden"
-      0x01: "1 RS-Fkt Hysterese 0.5K"
-      0x02: "2 RS-Fkt Hysterese 1.0K"
-      0x03: "3 RS-Fkt Hysterese 1.5K"
-      0x04: "4 RS-Fkt Hysterese 2.0K"
-      0x05: "5 RS-Fkt Hysterese 2.5K"
-      0x06: "6 RS-Fkt Hysterese 3.0K"
-      0x07: "7 RS-Fkt Hysterese 3.5K"
-      0x08: "8 RS-Fkt Hysterese 4.0K"
-      0x09: "9 Pumpe im Dauerlauf"
-      0x0A: "10 Pumpennachlauf aktiv"
-      0x0B: "11 WS-Fkt Verstärkungsfaktor 1"
-      0x0C: "12 WS-Fkt Verstärkungsfaktor 2"
-      0x0D: "13 WS-Fkt Verstärkungsfaktor 3"
-      0x0E: "14 WS-Fkt Verstärkungsfaktor 4"
-      0x0F: "15 WS-Fkt Verstärkungsfaktor 5"
-      0x10: "16 WS-Fkt Verstärkungsfaktor 6"
-      0x11: "17 WS-Fkt Verstärkungsfaktor 7"
-      0x12: "18 WS-Fkt Verstärkungsfaktor 8"
-      0x13: "19 WS-Fkt Verstärkungsfaktor 9"
-      0x14: "20 WS-Fkt Verstärkungsfaktor 10"
+      0x00: "0: Nicht vorhanden"
+      0x01: "1: RS-Fkt Hysterese 0.5K"
+      0x02: "2: RS-Fkt Hysterese 1.0K"
+      0x03: "3: RS-Fkt Hysterese 1.5K"
+      0x04: "4: RS-Fkt Hysterese 2.0K"
+      0x05: "5: RS-Fkt Hysterese 2.5K"
+      0x06: "6: RS-Fkt Hysterese 3.0K"
+      0x07: "7: RS-Fkt Hysterese 3.5K"
+      0x08: "8: RS-Fkt Hysterese 4.0K"
+      0x09: "9: Pumpe im Dauerlauf"
+      0x0A: "10: Pumpennachlauf aktiv"
+      0x0B: "11: WS-Fkt Verstärkungsfaktor 1"
+      0x0C: "12: WS-Fkt Verstärkungsfaktor 2"
+      0x0D: "13: WS-Fkt Verstärkungsfaktor 3"
+      0x0E: "14: WS-Fkt Verstärkungsfaktor 4"
+      0x0F: "15: WS-Fkt Verstärkungsfaktor 5"
+      0x10: "16: WS-Fkt Verstärkungsfaktor 6"
+      0x11: "17: WS-Fkt Verstärkungsfaktor 7"
+      0x12: "18: WS-Fkt Verstärkungsfaktor 8"
+      0x13: "19: WS-Fkt Verstärkungsfaktor 9"
+      0x14: "20: WS-Fkt Verstärkungsfaktor 10"
+
+    # NOTE: Vitosoft byte array without a decoding -> raw hex
+  - platform: vitohome
+    type: raw
+    name: "Störungsmeldung Feuerungsautomat"
+    id: GWG_BT2StoerungFA
+    entity_category: diagnostic
+    address: 0x007C
+    access: physical  # Vitosoft Physical_READ
+    length: 3
+    disabled_by_default: true
+    update_interval: 60s

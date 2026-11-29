@@ -1915,8 +1915,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x01: "1 BC"
-      0x02: "2 BC + DHW"
+      0x01: "1: BC"
+      0x02: "2: BC + DHW"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -1955,9 +1955,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Gas operation"
-      0x01: "1 Oil operation"
-      0x02: "2 Not defined"
+      0x00: "0: Gas operation"
+      0x01: "1: Oil operation"
+      0x02: "2: Not defined"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -1969,9 +1969,9 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Standard"
-      0x01: "1 ERB 50"
-      0x02: "2 ERB 80"
+      0x00: "0: Standard"
+      0x01: "1: ERB 50"
+      0x02: "2: ERB 80"
 
   # vito: circuit=dhw quickcheck
   - platform: vitohome
@@ -1997,7 +1997,7 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Range 10-60°C"
+      0x00: "0: Range 10-60°C"
       0x01: "1Range 10-95°C"
 
   # vito: circuit=dhw quickcheck
@@ -2010,8 +2010,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Subject to boiler water temp"
-      0x01: "1 Not subject to boiler water temp"
+      0x00: "0: Subject to boiler water temp"
+      0x01: "1: Not subject to boiler water temp"
 
   # vito: circuit=dhw quickcheck
   - platform: vitohome
@@ -2050,8 +2050,8 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 Celsius"
-      0x01: "1 Fahrenheit"
+      0x00: "0: Celsius"
+      0x01: "1: Fahrenheit"
 
   # vito: circuit=boiler quickcheck
   - platform: vitohome
@@ -2063,22 +2063,22 @@ select:
     disabled_by_default: true
     update_interval: 3600s
     options:
-      0x00: "0 No cylinder priority"
-      0x01: "1 Priority for mixer"
-      0x02: "2 Cylinder priority"
-      0x03: "3 Modulating priority"
-      0x04: "4 Modulating priority"
-      0x05: "5 Modulating priority"
-      0x06: "6 Modulating priority"
-      0x07: "7 Modulating priority"
-      0x08: "8 Modulating priority"
-      0x09: "9 Modulating priority"
-      0x0A: "10 Modulating priority"
-      0x0B: "11 Modulating priority"
-      0x0C: "12 Modulating priority"
-      0x0D: "13 Modulating priority"
-      0x0E: "14 Modulating priority"
-      0x0F: "15 Modulating priority"
+      0x00: "0: No cylinder priority"
+      0x01: "1: Priority for mixer"
+      0x02: "2: Cylinder priority"
+      0x03: "3: Modulating priority"
+      0x04: "4: Modulating priority"
+      0x05: "5: Modulating priority"
+      0x06: "6: Modulating priority"
+      0x07: "7: Modulating priority"
+      0x08: "8: Modulating priority"
+      0x09: "9: Modulating priority"
+      0x0A: "10: Modulating priority"
+      0x0B: "11: Modulating priority"
+      0x0C: "12: Modulating priority"
+      0x0D: "13: Modulating priority"
+      0x0E: "14: Modulating priority"
+      0x0F: "15: Modulating priority"
 
   # --- Operation / Betriebsdaten ---
   # vito: circuit=hk1 trend
@@ -2144,7 +2144,7 @@ switch:
     address: 0x5728
     length: 1
     entity_category: config
-    # on 0x01 = 1 Enabled; off 0x00 = 0 Disabled
+    # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
     update_interval: 3600s
 
@@ -2155,7 +2155,7 @@ switch:
     address: 0x7792
     length: 1
     entity_category: config
-    # on 0x01 = 1 Available; off 0x00 = 0 Not available
+    # on 0x01 = 1: Available; off 0x00 = 0: Not available
     disabled_by_default: true
     update_interval: 3600s
 
