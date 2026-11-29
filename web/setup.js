@@ -1,0 +1,268 @@
+// Setup data for the catalog finder and editor (docs/setup_identification.md).
+//
+// The setup firmware reads the datapoints Vitosoft's display rules test and
+// logs them in the finder link: pl= names the probe list (probes.json), pv=
+// carries the outcomes and bytes (components/vitohome/setup_probe.h). A
+// catalog's <stem>.setup.json holds the rules (scripts/vitocatalog/setup.py).
+// Here the two meet: the values decode, each rule holds or not, and the
+// entities a holding rule hides are named with the reason.
+"use strict";
+
+const PROBE_OUTCOMES = ["answered", "refused", "silent"];
+
+function base64urlDecode(text) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  const out = [];
+  let bits = 0;
+  let acc = 0;
+  for (const ch of String(text || "")) {
+    const v = alphabet.indexOf(ch);
+    if (v < 0) return null;
+    acc = (acc << 6) | v;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out.push((acc >> bits) & 0xff);
+    }
+  }
+  return out;
+}
+
+// probes.json reads ("7700/1", "eeprom:05/1") -> their lengths.
+function probeLength(key) {
+  return parseInt(String(key).split("/")[1] || "1", 10);
+}
+
+// The probe list's reads and the link's pv -> { key: { outcome, bytes } }, or
+// null when pv does not fit the list.
+function decodeProbeValues(reads, pv) {
+  const raw = base64urlDecode(pv);
+  if (!raw || !Array.isArray(reads)) return null;
+  const head = Math.ceil(reads.length / 4);
+  if (raw.length < head) return null;
+  const values = {};
+  let at = head;
+  for (let i = 0; i < reads.length; i++) {
+    const code = (raw[Math.floor(i / 4)] >> (6 - 2 * (i % 4))) & 3;
+    const outcome = PROBE_OUTCOMES[code] || "silent";
+    if (outcome === "answered") {
+      const n = probeLength(reads[i]);
+      if (at + n > raw.length) return null;
+      values[reads[i]] = { outcome, bytes: raw.slice(at, at + n) };
+      at += n;
+    } else {
+      values[reads[i]] = { outcome, bytes: null };
+    }
+  }
+  return at === raw.length ? values : null;
+}
+
+// The hub's log lines -> { pl, pv }: the link's pl= and pv=, or pv joined from
+// the numbered "Setup values n/m:" lines of a link too long for one.
+function parseSetupLines(text) {
+  const out = { pl: null, pv: null };
+  const pl = /[?&]pl=([A-Za-z0-9._-]+)/.exec(text || "");
+  if (pl) out.pl = pl[1];
+  const pv = /[?&]pv=([A-Za-z0-9_-]+)/.exec(text || "");
+  if (pv) out.pv = pv[1];
+  const parts = [];
+  const re = /Setup values (\d+)\/(\d+):\s*([A-Za-z0-9_-]+)/g;
+  let m;
+  let total = 0;
+  while ((m = re.exec(text || "")) !== null) {
+    parts[parseInt(m[1], 10) - 1] = m[3];
+    total = parseInt(m[2], 10);
+  }
+  if (!out.pv && total && parts.length === total && parts.every(Boolean)) out.pv = parts.join("");
+  return out;
+}
+
+// A fact's value from the probe bytes: { value, outcome, plausible }. value is
+// null when nothing usable was read.
+function factValue(fact, values, gfa) {
+  if (fact.probe === "gfa") {
+    if (gfa === null || gfa === undefined || gfa === "") return { value: null, outcome: "unread" };
+    return { value: typeof gfa === "number" ? gfa : parseInt(gfa, 16), outcome: "answered", plausible: true, source: "gfa" };
+  }
+  const read = values && values[fact.probe];
+  if (!read) return { value: null, outcome: "unread" };
+  if (read.outcome !== "answered") return { value: null, outcome: read.outcome };
+  let value = 0;
+  for (let i = fact.width - 1; i >= 0; i--) value = value * 256 + read.bytes[fact.offset + i];
+  if (fact.mask !== undefined) value = (value >> fact.shift) & fact.mask;
+  return { value, outcome: "answered", plausible: isPlausible(fact, value), raw: read.bytes };
+}
+
+function isPlausible(fact, value) {
+  if (fact.options) return Object.prototype.hasOwnProperty.call(fact.options, String(value));
+  if (fact.borders) {
+    const lo = parseFloat(fact.borders[0]);
+    const hi = parseFloat(fact.borders[1]);
+    if (!Number.isNaN(lo) && value < lo) return false;
+    if (!Number.isNaN(hi) && value > hi) return false;
+  }
+  return true;
+}
+
+function factLabel(fact, value) {
+  if (value === null || value === undefined) return "unknown";
+  const label = fact.options && fact.options[String(value)];
+  if (!label) return String(value);
+  // The catalog's labels mostly start with the value already ("1: A1").
+  return new RegExp(`^${value}\\b`).test(label) ? label : `${value} (${label})`;
+}
+
+// One test: true, false, or null when its fact is unknown.
+function testHolds(test, known) {
+  const v = known[test[0]];
+  if (v === null || v === undefined) return null;
+  return test[1] === "==" ? v === test[2] : v !== test[2];
+}
+
+// A rule: all tests (AND) or one (OR); null when unknown facts leave it open.
+function ruleHolds(rule, known) {
+  const results = rule.tests.map((t) => testHolds(t, known));
+  if (rule.all) {
+    if (results.includes(false)) return false;
+    return results.includes(null) ? null : true;
+  }
+  if (results.includes(true)) return true;
+  return results.includes(null) ? null : false;
+}
+
+// A rule as text. Tests of one datapoint read together: an OR of "=" is "is
+// one of", an AND of "≠" "is none of".
+function ruleText(rule, facts) {
+  const byFact = new Map();
+  for (const [tech, op, value] of rule.tests) {
+    if (!byFact.has(tech)) byFact.set(tech, []);
+    byFact.get(tech).push([op, value]);
+  }
+  const parts = [];
+  for (const [tech, tests] of byFact) {
+    const fact = facts[tech] || {};
+    const name = fact.name || tech;
+    const labels = tests.map(([, v]) => factLabel(fact, v));
+    const ops = new Set(tests.map(([op]) => op));
+    if (tests.length > 1 && ops.size === 1 && ops.has("==") && !rule.all) {
+      parts.push(`${name} is one of ${labels.join(", ")}`);
+    } else if (tests.length > 1 && ops.size === 1 && ops.has("!=") && rule.all) {
+      parts.push(`${name} is none of ${labels.join(", ")}`);
+    } else {
+      parts.push(tests.map(([op], i) => `${name} ${op === "==" ? "=" : "≠"} ${labels[i]}`).join(rule.all ? " and " : " or "));
+    }
+  }
+  return parts.join(rule.all ? " and " : " or ");
+}
+
+// Everything the editor shows. overrides: { tech: value | "" } set by hand
+// ("" forces unknown). Returns { facts: { tech: info }, hidden: Map(id ->
+// [reasons]), open: count of entities a rule could hide once known }.
+function evaluateSetup(sidecar, values, gfa, overrides = {}) {
+  const facts = {};
+  const known = {};
+  for (const [tech, fact] of Object.entries(sidecar.facts || {})) {
+    const read = factValue(fact, values, gfa);
+    let value = read.plausible === false ? null : read.value;
+    let source = read.value === null ? null : read.source || "probe";
+    if (Object.prototype.hasOwnProperty.call(overrides, tech)) {
+      const o = overrides[tech];
+      value = o === "" || o === null ? null : Number(o);
+      source = value === null ? null : "manual";
+    }
+    known[tech] = value;
+    facts[tech] = { ...read, fact, value, source };
+  }
+  const holds = {};
+  for (const [rid, rule] of Object.entries(sidecar.rules || {})) holds[rid] = ruleHolds(rule, known);
+  const hidden = new Map();
+  let open = 0;
+  for (const group of sidecar.hides || []) {
+    const own = group.own.filter((r) => holds[r] === true);
+    const chains = group.menus.map((chain) => chain.filter((r) => holds[r] === true));
+    const byMenus = group.menus.length > 0 && chains.every((c) => c.length > 0);
+    const reasons = [...own, ...(byMenus ? chains.flat() : [])];
+    const undecided = !own.length && !byMenus &&
+      (group.own.some((r) => holds[r] === null) || group.menus.some((chain) => chain.some((r) => holds[r] === null)));
+    for (const id of group.ids) {
+      if (reasons.length) {
+        hidden.set(id, [...new Set(reasons)].map((r) => ruleText(sidecar.rules[r], sidecar.facts)));
+      } else if (undecided) {
+        open += 1;
+      }
+    }
+  }
+  return { facts, hidden, open };
+}
+
+// Boards the setup wizard offers: the values of example/vitohome-base.yaml's
+// first substitution block, and the ESP8266, which swaps the esp32: block.
+const SETUP_BOARDS = {
+  esp32c3: { label: "ESP32-C3 (USB on the chip)", variant: "esp32c3", board: "esp32-c3-devkitm-1", logger: "USB_SERIAL_JTAG", rx: "GPIO05", tx: "GPIO02" },
+  esp32s3: { label: "ESP32-S3 (USB on the chip)", variant: "esp32s3", board: "esp32-s3-devkitc-1", logger: "USB_SERIAL_JTAG", rx: "GPIO18", tx: "GPIO17" },
+  esp32s2: { label: "ESP32-S2", variant: "esp32s2", board: "esp32-s2-saola-1", logger: "USB_CDC", rx: "GPIO18", tx: "GPIO17" },
+  esp32c6: { label: "ESP32-C6", variant: "esp32c6", board: "esp32-c6-devkitc-1", logger: "USB_SERIAL_JTAG", rx: "GPIO5", tx: "GPIO4" },
+  esp32: { label: "ESP32 (classic, USB via a UART bridge)", variant: "esp32", board: "esp32dev", logger: "UART0", rx: "GPIO16", tx: "GPIO17" },
+  esp8266: { label: "ESP8266 (D1 mini)", esp8266: true, board: "d1_mini", rx: "GPIO13", tx: "GPIO15" },
+};
+
+// The setup firmware: example/vitohome-base.yaml with the wizard's choices
+// and, for P300/KW, the probe lists. opts: { unit, deviceName, protocol,
+// board (a SETUP_BOARDS key), rx, tx, ssidSecret, passwordSecret, lists:
+// [{ device, id, reads }] (device null: any id) }.
+function setupFirmwareYaml(base, opts) {
+  const board = SETUP_BOARDS[opts.board] || SETUP_BOARDS.esp32c3;
+  let text = String(base);
+  const sub = (key, value) => {
+    text = text.replace(new RegExp(`^(  ${key}: )("[^"]*"|\\S+)`, "m"), (_m, head) => head + value);
+  };
+  sub("device_name", opts.deviceName || "viessmann-optolink");
+  sub("viessmann_protocol", `"${opts.protocol || "P300"}"`);
+  sub("optolink_rx_pin", opts.rx || board.rx);
+  sub("optolink_tx_pin", opts.tx || board.tx);
+  if (board.esp8266) {
+    text = text.replace(/^esp32:\n(?:  .*\n)+\n# esp8266:\n#   board: d1_mini\n/m, `esp8266:\n  board: ${board.board}\n`);
+    text = text.replace(/^  hardware_uart: \$\{logger_uart\}\n/m, "  baud_rate: 0 # the ESP8266's UART drives the Optolink\n");
+  } else {
+    sub("esp32_variant", board.variant);
+    sub("esp32_board", board.board);
+    sub("logger_uart", board.logger);
+  }
+  text = text.replace("!secret wifi_ssid", `!secret ${opts.ssidSecret || "wifi_ssid"}`);
+  text = text.replace("!secret wifi_password", `!secret ${opts.passwordSecret || "wifi_password"}`);
+  const lists = opts.protocol === "GWG" ? [] : opts.lists || [];
+  if (lists.length) {
+    const block = ["  # After the identification, read what Vitosoft's display rules test and", "  # log it in the finder link. Lists from example/catalogs/probes.json.", "  setup_probe:"];
+    for (const list of lists) {
+      block.push(list.device ? `    - device: 0x${list.device}` : "    - # any other device id");
+      block.push(`      list: ${list.id}`);
+      const reads = list.reads.map((r) => `"${r}"`);
+      const rows = [];
+      let row = [];
+      for (const r of reads) {
+        if (row.length && (row.join(", ").length + r.length) > 80) {
+          rows.push(row.join(", "));
+          row = [];
+        }
+        row.push(r);
+      }
+      if (row.length) rows.push(row.join(", "));
+      block.push(rows.length === 1 ? `      reads: [${rows[0]}]` : `      reads: [\n        ${rows.join(",\n        ")},\n      ]`);
+    }
+    text = text.replace(/^(  raw_queue_size: .*\n)/m, (line) => line + block.join("\n") + "\n");
+  }
+  const head = [
+    "# Setup firmware from the vitohome catalog finder" + (opts.unit ? ` for: ${opts.unit}` : "") + ".",
+    "# Flash it, open the log, and follow the link the hub logs after the",
+    "# identification: the catalog editor then shows the datapoints of this setup.",
+    "",
+  ];
+  return head.join("\n") + text;
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    base64urlDecode, decodeProbeValues, parseSetupLines, factValue, factLabel, ruleHolds, evaluateSetup,
+    SETUP_BOARDS, setupFirmwareYaml,
+  };
+}
