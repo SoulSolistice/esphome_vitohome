@@ -6063,6 +6063,8 @@ text_sensor:
       0x02: "nicht uebernehmen (0x02)"
       0x03: "uebernehmen"
 
+    # NOTE: Vitosoft also defines this field as 'Vorige Kesselfolge' (KesselfolgeFunktionPrev)
+    # NOTE: Vitosoft hides this one when K76_KonfiKommunikationsmodul != 1
   - platform: vitohome
     type: enum
     name: "nciNetConfig"

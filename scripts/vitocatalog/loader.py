@@ -473,6 +473,7 @@ class Catalog:
         # "conditions" rule id -> [{"event", "value", "op"}] (ecnDisplayCondition).
         self._rules = rules or {}
         self._chip_menus: tuple | None = None  # see _chip_rules()
+        self._rule_index: tuple | None = None  # see hide_rules()
         # Decoded table-extension values (_WANTED_EXTENSIONS):
         # (TableName, FieldName) -> {row Id: value}.
         self._ext = ext or {}
@@ -684,6 +685,56 @@ class Catalog:
             by_name[name] = by_name[name] & chips if name in by_name else chips
         self._chip_menus = (menus, events, by_name)
         return self._chip_menus
+
+    def in_menu(self, ev: Event, device_token: str) -> bool:
+        """Whether Vitosoft shows *ev* in a menu of the device."""
+        dp_id = self.devices.get(device_token)
+        eid = getattr(ev, "group_of", "") or ev.id
+        return any(self._groups.get(gid, {}).get("dp") == dp_id for gid, _order in self._glinks.get(eid, ()))
+
+    def hide_rules(self, ev: Event, device_token: str) -> list[str]:
+        """Vitosoft's display rules that hide *ev* on the device: its own and
+        those of the menus it sits in, up the tree. Each as text, the
+        conditions joined by "and" (all must hold) or "or" (one must):
+        "Ecotronic_Beschickungsschema != 4"."""
+        if self._rule_index is None:
+            by_event: dict[str, list[str]] = defaultdict(list)
+            by_group: dict[str, list[str]] = defaultdict(list)
+            for rid, g in self._rules.get("groups", {}).items():
+                if g["event"]:
+                    by_event[g["event"]].append(rid)
+                if g["group"]:
+                    by_group[g["group"]].append(rid)
+            self._rule_index = (by_event, by_group)
+        by_event, by_group = self._rule_index
+        dp_id = self.devices.get(device_token)
+        rids = list(by_event.get(ev.id, ()))
+        for gid, _order in self._glinks.get(ev.id, ()):
+            if self._groups.get(gid, {}).get("dp") != dp_id:
+                continue
+            seen: set[str] = set()
+            while gid and gid not in seen:
+                seen.add(gid)
+                rids += by_group.get(gid, ())
+                gid = _id_or_none(self._groups.get(gid, {}).get("parent"))
+        out: list[str] = []
+        for rid in dict.fromkeys(rids):
+            text = self._rule_text(rid)
+            if text and text not in out:
+                out.append(text)
+        return out
+
+    def _rule_text(self, rid: str) -> str:
+        ops = {0: "==", 1: "!=", 2: ">", 4: "<"}
+        parts = []
+        for c in self._rules.get("conditions", {}).get(rid, ()):
+            ev = self._events.get(c["event"])
+            val = self._values.get(c["value"])
+            if ev is None or val is None or c["op"] not in ops:
+                continue
+            parts.append(f"{ev.tech or ev.name} {ops[c['op']]} {val.enum_address_value}")
+        joiner = " and " if self._rules["groups"][rid]["kind"] == 1 else " or "
+        return joiner.join(parts)
 
     def _group_chips(self, gid: str) -> frozenset[str]:
         """The chips of the nearest menu at or above *gid* that has chip rules,
