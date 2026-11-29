@@ -1,6 +1,8 @@
 # Setup identification
 
-Status: proposal. Nothing described here is built.
+Status: proposal, partly built. Done: the device listing and the finder's
+protocol guess (section 3, build order 1), and the generator reads the
+display rules (section 5.1), so far for the burner-control chips only.
 
 A catalog lists every datapoint Vitosoft defines for a device type. An
 installation has fewer: one heating circuit instead of three, no solar, no
@@ -148,6 +150,13 @@ facts with openv as the source, not its text. Its rows fall into three groups:
 Two heat-pump rows (`0x2048` V200WO1, `0x2049`) list P300 only; another
 `0x2048` row lists both. Some rows are unresolved ("(KW??)", "300,KW2", rows
 without an ID). The table covers 38 of the 93 device IDs in the catalogs.
+
+Built as `scripts/vitocatalog/devices.toml` (fields as above, plus
+`reports`, the issues or units behind `confirmed`, and `note`). The export
+copies it into `resolve.json` as `devices`. The finder shows the protocol on
+every match and, without an identification, offers a controller-type picker
+that names the protocol for the base firmware. An id the listing lacks gets
+P300, then KW (GWG for `0x2053` and `0x2054`), marked as a guess.
 
 The listing grows from reports. An issue template asks for the hub's `Device
 identification` line, the protocol that linked, the controller type and product
@@ -345,10 +354,10 @@ field takes.
 
 ## 11. Build order
 
-1. Device listing and the finder's protocol guess. No firmware change.
-2. Generator: load `ecnDisplayConditionGroup` and `ecnDisplayCondition` (add
-   them to `_WANTED_ROWS` in `scripts/vitocatalog/constants.py`), emit the
-   rules and the probe lists. Tests against the cases in section 5.1.
+1. Device listing and the finder's protocol guess. No firmware change. Done.
+2. Generator: emit the rules and the probe lists. Tests against the cases in
+   section 5.1. The loader reads `ecnDisplayConditionGroup` and
+   `ecnDisplayCondition` already; the `gfa=` tags come from the rules on P80.
 3. Editor: the setup panel with manual input, useful before any probe exists.
 4. Hub: `setup_probe`, the extended link, native tests, a hardware run on
    VScotHO1 over P300 and KW.
@@ -366,3 +375,8 @@ field takes.
 - Whether the final export keeps the setup datapoints by default.
 - Whether to read the serial numbers at all.
 - The material-number prefix of the serial number, to be confirmed by reports.
+- openv says the extended identification of `0x2053` tells the operating
+  units apart: 00 BEM, 02 BES, 08 BES in a wall-mounting base, 10 BT2. Which
+  byte the hub reads for it is open. If it is on the wire, the finder can pick
+  the VBES catalog instead of the VBEM one; on #35 a BES unit was offered
+  `gwg_vbem_03`.

@@ -213,7 +213,7 @@ def _resolve_runs(catalog, device_id: int, hw: int | None) -> list[dict]:
     return runs
 
 
-def build_resolve_index(catalog, manifest: list[dict], gfa_chips_fn=None) -> dict:
+def build_resolve_index(catalog, manifest: list[dict], gfa_chips_fn=None, devices: dict | None = None) -> dict:
     """Precomputed identification lookup for the web catalog finder.
 
     Every answer ``resolve_pool()`` can give is enumerated here, so the finder
@@ -233,7 +233,8 @@ def build_resolve_index(catalog, manifest: list[dict], gfa_chips_fn=None) -> dic
 
     ``tokens`` maps each exported token to its catalog file and status.
     ``gfa_chips`` ({chip: name}, from *gfa_chips_fn*) is present when some
-    catalog has GFA history slots.
+    catalog has GFA history slots. ``devices`` is the device listing
+    (devices.py): the protocols per device id, for the finder's protocol guess.
     """
     idents: dict[str, dict] = {}
     for device_id in sorted({r["ident"] for r in catalog._ident if r["ident"] is not None}):
@@ -263,6 +264,8 @@ def build_resolve_index(catalog, manifest: list[dict], gfa_chips_fn=None) -> dic
     out: dict = {"schema": RESOLVE_SCHEMA, "idents": idents, "tokens": tokens}
     if gfa_chips_fn is not None and any(rec.get("gfa_slots") for rec in manifest):
         out["gfa_chips"] = gfa_chips_fn(catalog)
+    if devices:
+        out["devices"] = devices
     return out
 
 
@@ -285,6 +288,7 @@ def _dump_resolve_index(index: dict) -> str:
             if "gfa_chips" in index
             else ""
         )
+        + (f'  "devices": {block(index["devices"])},\n' if "devices" in index else "")
         + f'  "tokens": {block(index["tokens"])}\n'
         "}\n"
     )

@@ -17,6 +17,7 @@ import sys
 
 import fault_codes
 
+from . import devices
 from .confirmed import FindingError
 from .constants import _MANIFEST_COLUMNS, GFA_DIRNAME, RESOLVE_FILENAME
 from .identify import _dump_resolve_index, _is_hw_sw_ext, build_resolve_index as _build_resolve_index
@@ -74,8 +75,9 @@ def _identity_fields(row: dict) -> dict:
 
 def build_resolve_index(catalog: Catalog, manifest: list[dict]) -> dict:
     """Precomputed identification lookup for the web catalog finder (see
-    identify.build_resolve_index), with the GFA chip names."""
-    return _build_resolve_index(catalog, manifest, gfa_chips_fn=gfa_chip_names)
+    identify.build_resolve_index), with the GFA chip names and the device
+    listing (devices.toml)."""
+    return _build_resolve_index(catalog, manifest, gfa_chips_fn=gfa_chip_names, devices=devices.load())
 
 
 def export_all(
