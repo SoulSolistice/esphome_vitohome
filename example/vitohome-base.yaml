@@ -14,7 +14,7 @@
 # ADAPT BEFORE FLASHING. Everything that differs between setups is in the
 # first block of substitutions; `esphome config` reports most mistakes.
 #
-#   1. ESPHome 2026.9.0 or newer (min_version below). In Home Assistant the
+#   1. ESPHome 2026.11.0 or newer (min_version below). In Home Assistant the
 #      ESPHome Device Builder add-on shows its version; update it first.
 #   2. Chip: the values suit an ESP32-C3. For another chip set esp32_variant,
 #      esp32_board (your board's PlatformIO name) and logger_uart:
@@ -60,7 +60,7 @@ substitutions:
 esphome:
   name: ${device_name}
   friendly_name: ${friendly_name}
-  min_version: 2026.9.0
+  min_version: 2026.11.0
 
 esp32:
   variant: ${esp32_variant}
