@@ -435,4 +435,8 @@ _MANIFEST_COLUMNS = (
 # (build_resolve_index). 2: F0 ranges are Vitosoft's decimal values, compared
 # with the little-endian 16-bit value at 0x00F0 (1 held them as bytes).
 RESOLVE_SCHEMA = 2
+# Setup data (setup.py): one sidecar per catalog that Vitosoft's display rules
+# touch, and the probe lists per device id next to resolve.json.
+SETUP_SUFFIX = ".setup.json"
+PROBES_FILENAME = "probes.json"
 RESOLVE_FILENAME = "resolve.json"

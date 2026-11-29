@@ -11,15 +11,16 @@ the lower-cased token.
 from __future__ import annotations
 
 import csv
+import json
 import os
 import re
 import sys
 
 import fault_codes
 
-from . import devices
+from . import devices, setup
 from .confirmed import FindingError
-from .constants import _MANIFEST_COLUMNS, GFA_DIRNAME, RESOLVE_FILENAME
+from .constants import _MANIFEST_COLUMNS, GFA_DIRNAME, PROBES_FILENAME, RESOLVE_FILENAME, SETUP_SUFFIX
 from .identify import _dump_resolve_index, _is_hw_sw_ext, build_resolve_index as _build_resolve_index
 from .loader import Catalog
 from .renderer import generate
@@ -120,6 +121,8 @@ def export_all(
         return 1
     os.makedirs(out_dir, exist_ok=True)
 
+    probe_keys: dict[str, set[str]] = {}  # device id -> its catalogs' probe keys
+    protocol_of: dict[str, str] = {}
     pat = re.compile(token_filter) if token_filter else None
     ident_by_token = {r["token"]: r for r in catalog._ident if r.get("token")}
 
@@ -221,6 +224,16 @@ def export_all(
         data = text.encode("utf-8")
         with open(os.path.join(out_dir, fname), "wb") as fh:
             fh.write(data)
+        side = setup.sidecar(catalog, token, gen_stats["protocol"], gen_stats["entity_events"])
+        if side is not None:
+            with open(os.path.join(out_dir, stem + SETUP_SUFFIX), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(json.dumps(side, ensure_ascii=False, separators=(",", ":"), sort_keys=False) + "\n")
+            rec["setup"] = stem + SETUP_SUFFIX
+            ident = ident_by_token.get(token, {}).get("ident")
+            if ident is not None:
+                device_key = f"{ident:04X}"
+                probe_keys.setdefault(device_key, set()).update(side["probes"])
+                protocol_of[device_key] = gen_stats["protocol"]
         rec["file"] = fname
         rec["bytes"] = len(data)
         rec["status"] = "ok"
@@ -242,6 +255,19 @@ def export_all(
         w.writeheader()
         for rec in manifest:
             w.writerow({k: rec.get(k, "") for k in _MANIFEST_COLUMNS})
+
+    # The probe lists. A list already published (in the file next to the
+    # output directory, where export_catalogs.sh moves it) stays, so the link
+    # of a firmware built from it keeps its meaning.
+    probes = setup.probe_lists(probe_keys, protocol_of)
+    for path in (os.path.join(out_dir, os.pardir, PROBES_FILENAME), os.path.join(out_dir, PROBES_FILENAME)):
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as fh:
+                old_lists = json.load(fh).get("lists", {})
+            probes["lists"] = {**old_lists, **probes["lists"]}
+    probes["lists"] = dict(sorted(probes["lists"].items()))
+    with open(os.path.join(out_dir, PROBES_FILENAME), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(setup.dump_probe_lists(probes))
 
     resolve_path = os.path.join(out_dir, RESOLVE_FILENAME)
     with open(resolve_path, "w", encoding="utf-8", newline="\n") as fh:

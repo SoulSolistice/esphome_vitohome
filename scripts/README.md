@@ -223,6 +223,33 @@ run; a device token the export does not carry is a warning. `--findings PATH`
 reads another file, `--no-findings` emits the plain Vitosoft data. The field
 list and the checks are in `vitocatalog/confirmed.py`.
 
+### Setup data
+
+Vitosoft hides menus and datapoints while a display rule on other datapoints
+holds: coding 00 at `0x7700` says which heating circuits exist, `0x7754`
+whether solar is fitted. `vitocatalog/setup.py` turns the rules
+(`ecnDisplayConditionGroup`, `ecnDisplayCondition`) into two files:
+
+- `<stem>.setup.json` next to each catalog they touch (147): the reads
+  (`probes`), the datapoints the rules test with their field, name, options
+  and borders in the catalog's language (`facts`), the rules (`rules`: AND or
+  OR over `==`/`!=` tests, raw values) and which entities a holding rule
+  hides (`hides`: by the entity's own rules, or when every menu it sits in is
+  hidden by a rule of that menu or one above it). Rules with `>`/`<` (live
+  plausibility checks), nested rule groups and tests on a datapoint no probe
+  can read are left out; a fact nobody knows hides nothing.
+- `example/catalogs/probes.json`: per device id the union of its catalogs'
+  reads, under an id that changes with the list (`20CB-2ffdf5`), and a
+  default list of the 12 reads most device ids share. A list once published
+  stays in the file, so the link of a firmware built from it keeps its
+  meaning. A read is `AAAA/L`, the hex address and length, as the hub's
+  `setup_probe:` takes it.
+
+The P80 tests of the burner-control menus use the chip the hub reads at
+`0x7650` (the link's `gfa=`). The catalog finder's setup firmware embeds the
+lists; the hub reads them after the identification and logs the bytes in the
+finder link; `web/setup.js` evaluates the rules in the editor.
+
 ### Device listing
 
 Vitosoft records no protocol. `vitocatalog/devices.toml` lists, per device
