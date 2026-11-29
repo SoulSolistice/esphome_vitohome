@@ -194,6 +194,18 @@ from a generated table; the ESP does not need internet access. Opening the link
 sends the identification bytes in the URL to GitHub Pages, like any page
 request; they are not stored by the finder itself.
 
+**No identification yet, or a new unit.** The finder's start page writes a
+setup firmware: the [base firmware](example/vitohome-base.yaml) for your ESP
+board and Wi-Fi secrets, with the protocol for your product or controller type
+and, on P300 and KW, a `setup_probe:` list. After the identification the hub
+reads the datapoints Vitosoft's display rules test (the system scheme at
+`0x7700`, heating circuits, solar, extensions) and adds their bytes to the
+link (`&pl=` the list, `&pv=` the values; a link too long for one log line
+continues on numbered `Setup values n/m:` lines, which the finder's paste field
+joins). The editor opened from there shows what it read, hides the entities
+Vitosoft hides for that setup, names the rule behind each, and lets you set a
+fact by hand. Every filter in effect is listed above the table.
+
 **Trim the catalog before you flash it.** The hub polls every entity in the
 YAML. `disabled_by_default: true` only hides an entity in Home Assistant; the
 ESP still reads it every cycle and holds it in RAM. A full catalog is hundreds
@@ -252,6 +264,10 @@ vitohome:
   update_interval: 60s      # base poll tick
   # identify_device: false  # default true: log the device id (0xF8..0xFB) and
   #                         # burner-control chip (0x7650) once at boot
+  # setup_probe:            # P300/KW: after the identification, read what
+  #   - device: 0x20CB      # Vitosoft's display rules test and log it in the
+  #     list: 20CB-2ffdf5   # finder link. The finder's setup firmware writes
+  #     reads: ["7700/1"]   # it from example/catalogs/probes.json.
   # time_id: my_time       # optional: sync the device clock from a time source
   # time_sync:
   #   clock_address: 0x088E # device clock datapoint. NOT constant across

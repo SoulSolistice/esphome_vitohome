@@ -838,6 +838,13 @@ void VitoHomeComponent::dump_config() {
     if (this->ident_finder_url_(url, sizeof(url))) {
       ESP_LOGCONFIG(TAG, "  Catalog finder: %s", url);
     }
+    // A log client that connects later still gets the setup values.
+    if (this->setup_probe_.list() != nullptr && this->setup_probe_.done()) {
+      this->ident_log_link_();
+    }
+  }
+  if (!this->setup_probe_lists_.empty()) {
+    ESP_LOGCONFIG(TAG, "  Setup probe: %u list(s)", static_cast<unsigned>(this->setup_probe_lists_.size()));
   }
 
 #ifdef USE_TEXT_SENSOR
@@ -1407,6 +1414,7 @@ void VitoHomeComponent::on_error_(const optolink::Result &result) {
   if (operation == OpType::IDENT) {
     ESP_LOGD(TAG, "Identification read 0x%04X failed (%s)", request_address, optolink::errorToString(error));
 
+    this->ident_error_ = error;
     this->ident_handle_error_();
     return;
   }

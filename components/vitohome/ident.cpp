@@ -123,6 +123,12 @@ void VitoHomeComponent::ident_dispatch_(IdentState state) {
       this->ident_dp_ = Datapoint("ident", 0x00F0, 2);
       break;
 
+    case IdentState::PROBE: {
+      const SetupProbeRead &read = this->setup_probe_.next();
+      this->ident_dp_ = Datapoint("probe", read.address, read.length);
+      break;
+    }
+
     default:
       break;
   }
@@ -218,6 +224,11 @@ void VitoHomeComponent::ident_handle_response_(const ResponseView &response) {
       this->ident_finish_();
       return;
 
+    case IdentState::PROBE:
+      this->setup_probe_.answer(data, length);
+      this->ident_probe_next_();
+      return;
+
     default:
       return;
   }
@@ -255,6 +266,13 @@ void VitoHomeComponent::ident_handle_error_() {
     case IdentState::READ_F0:
       // Most units have no 0x00F0; only a few variant families declare it.
       this->ident_finish_();
+      return;
+
+    case IdentState::PROBE:
+      this->setup_probe_.fail(this->ident_error_ == optolink::OptolinkResult::DEVICE_ERROR ? ProbeOutcome::REFUSED
+                                                                                           : ProbeOutcome::SILENT);
+      this->ident_error_ = optolink::OptolinkResult::TIMEOUT;
+      this->ident_probe_next_();
       return;
 
     default:
@@ -326,9 +344,18 @@ void VitoHomeComponent::ident_finish_() {
 
   ESP_LOGI(TAG, "Device identification: %s", identification.c_str());
 
-  char url[CATALOG_FINDER_URL_SIZE];
-  if (this->ident_finder_url_(url, sizeof(url))) {
-    ESP_LOGI(TAG, "Find the matching datapoint catalog: %s", url);
+  // The setup probe runs after the identification and before regular polling;
+  // the link waits for its bytes.
+  const int32_t device = this->ident_group_ >= 0 && this->ident_controller_ >= 0
+                             ? (this->ident_group_ << 8) | this->ident_controller_
+                             : -1;
+  const SetupProbeList *list = device >= 0 ? pick_setup_probe_list(this->setup_probe_lists_, device) : nullptr;
+  this->setup_probe_.begin(list);
+  if (list != nullptr && list->count > 0) {
+    ESP_LOGI(TAG, "Setup probe: list %s, %u reads", list->id, list->count);
+    this->ident_dispatch_(IdentState::PROBE);
+  } else {
+    this->ident_log_link_();
   }
 
   if (this->ident_sw_ < 0 && this->ident_group_ >= 0) {
@@ -342,6 +369,46 @@ void VitoHomeComponent::ident_finish_() {
       this->device_id_sensors_[i]->publish_state(identification);
   }
 #endif
+}
+
+void VitoHomeComponent::ident_probe_next_() {
+  if (!this->setup_probe_.done()) {
+    this->ident_dispatch_(IdentState::PROBE);
+    return;
+  }
+  this->ident_state_ = IdentState::DONE;
+  ESP_LOGI(TAG, "Setup probe: %u of %u reads answered", static_cast<unsigned>(this->setup_probe_.answered()),
+           this->setup_probe_.list()->count);
+  this->ident_log_link_();
+}
+
+// The catalog finder link; after a setup probe with &pl= (the list) and &pv=
+// (its bytes, setup_probe.h). A link longer than the logger takes on one line
+// is logged without pv, which follows on numbered "Setup values n/m:" lines;
+// the finder's paste field joins them.
+void VitoHomeComponent::ident_log_link_() {
+  char url[CATALOG_FINDER_URL_SIZE];
+  if (!this->ident_finder_url_(url, sizeof(url)))
+    return;
+  const SetupProbeList *list = this->setup_probe_.list();
+  if (list == nullptr) {
+    ESP_LOGI(TAG, "Find the matching datapoint catalog: %s", url);
+    return;
+  }
+  const std::string values = this->setup_probe_.encode();
+  // The logger's default line buffer is 512 bytes, with the line's prefix.
+  constexpr size_t LINE = 300;
+  if (values.size() <= LINE) {
+    ESP_LOGI(TAG, "Find the matching datapoint catalog: %s&pl=%s&pv=%s", url, list->id, values.c_str());
+    return;
+  }
+  const size_t parts = (values.size() + LINE - 1) / LINE;
+  ESP_LOGI(TAG, "Find the matching datapoint catalog: %s&pl=%s (paste this line and the %u below into the finder)", url,
+           list->id, static_cast<unsigned>(parts));
+  for (size_t i = 0; i < parts; i++) {
+    ESP_LOGI(TAG, "Setup values %u/%u: %s", static_cast<unsigned>(i + 1), static_cast<unsigned>(parts),
+             values.substr(i * LINE, LINE).c_str());
+  }
 }
 
 }  // namespace esphome::vitohome

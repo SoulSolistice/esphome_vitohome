@@ -108,6 +108,13 @@ MULTI_CONF = False
 
 CONF_VITOHOME_ID = "vitohome_id"
 CONF_IDENTIFY_DEVICE = "identify_device"
+CONF_SETUP_PROBE = "setup_probe"
+CONF_LIST = "list"
+CONF_READS = "reads"
+CONF_DEVICE = "device"
+# Mirrors setup_probe.h: the longest probe read and the most reads in a list.
+SETUP_PROBE_MAX_LENGTH = 8
+SETUP_PROBE_MAX_READS = 200
 # Optional in-component Optolink frame logging (hub-level). See
 # vito_uart_interface.h: the adapter already knows where a telegram starts
 # and ends, so this needs no `uart: debug:` block and no `after:` delimiter
@@ -515,6 +522,9 @@ VitoOption = vitohome_ns.struct("VitoOption")
 # `static const VitoClimatePreset name[] = {...}` array; see
 # climate.py::_emit_preset_table.
 VitoClimatePreset = vitohome_ns.struct("VitoClimatePreset")
+
+# One read of a setup probe list (setup_probe.h).
+SetupProbeRead = vitohome_ns.struct("SetupProbeRead")
 
 VitoHomeComponent = vitohome_ns.class_("VitoHomeComponent", cg.PollingComponent, uart.UARTDevice)
 
@@ -1204,6 +1214,67 @@ def _validate_raw_access(config):
     return config
 
 
+def _probe_read(value):
+    """One probe read as example/catalogs/probes.json writes it: "AAAA/L", the
+    hex address and the length (default 1), or a bare address. Probes read the
+    unit's own space; the display rules they serve exist for P300 and KW only."""
+    if isinstance(value, int):
+        address, length = value, 1
+    else:
+        text = cv.string_strict(value).strip()
+        if ":" in text:
+            raise cv.Invalid(f"probe read {text!r}: probes read the unit's own address space, without an access mode")
+        address_text, _, length_text = text.partition("/")
+        try:
+            address = int(address_text, 16)
+            length = int(length_text) if length_text else 1
+        except ValueError as err:
+            raise cv.Invalid(f"probe read {text!r}: expected AAAA or AAAA/L (hex address, length)") from err
+    if not 0 <= address <= 0xFFFF:
+        raise cv.Invalid(f"probe read address 0x{address:X} is not 16 bit")
+    if not 1 <= length <= SETUP_PROBE_MAX_LENGTH:
+        raise cv.Invalid(f"probe read length {length} is outside 1..{SETUP_PROBE_MAX_LENGTH}")
+    return [address, length]
+
+
+SETUP_PROBE_LIST_SCHEMA = cv.Schema(
+    {
+        # The device id the list is for; without one, the list of any id that
+        # has none of its own.
+        cv.Optional(CONF_DEVICE): cv.hex_int_range(min=0, max=0xFFFF),
+        # Its id in example/catalogs/probes.json, which the finder decodes it by.
+        cv.Required(CONF_LIST): cv.All(cv.string_strict, cv.Length(min=1, max=24)),
+        cv.Required(CONF_READS): cv.All(cv.ensure_list(_probe_read), cv.Length(min=1, max=SETUP_PROBE_MAX_READS)),
+    }
+)
+
+
+def _validate_setup_probe(config):
+    """One list per device id and one without; P300 or KW only (GWG has no
+    display rules to evaluate); and the identification it runs after."""
+    lists = config.get(CONF_SETUP_PROBE)
+    if not lists:
+        return config
+    if str(config[CONF_PROTOCOL]) == "GWG":
+        raise cv.Invalid(
+            f"'{CONF_SETUP_PROBE}' reads what Vitosoft's display rules test, and GWG units have none; remove it",
+            path=[CONF_SETUP_PROBE],
+        )
+    if config.get(CONF_IDENTIFY_DEVICE) is False:
+        raise cv.Invalid(
+            f"'{CONF_SETUP_PROBE}' picks its list by the identification; it needs '{CONF_IDENTIFY_DEVICE}'",
+            path=[CONF_SETUP_PROBE],
+        )
+    seen = set()
+    for n, entry in enumerate(lists):
+        device = entry.get(CONF_DEVICE, -1)
+        if device in seen:
+            which = "without a device" if device < 0 else f"for device 0x{device:04X}"
+            raise cv.Invalid(f"a second probe list {which}", path=[CONF_SETUP_PROBE, n])
+        seen.add(device)
+    return config
+
+
 def _validate_time_sync(config):
     """``time_sync`` needs a ``time_id`` to pull the current time from."""
     if CONF_TIME_SYNC in config and CONF_TIME_ID not in config:
@@ -1221,6 +1292,10 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_PROTOCOL, default="P300"): cv.enum(PROTOCOLS, upper=True),
             # On for every protocol unless set; the default is applied in to_code.
             cv.Optional(CONF_IDENTIFY_DEVICE, visibility=cv.Visibility.ADVANCED): cv.boolean,
+            # After the identification, read what Vitosoft's display rules
+            # test and log the bytes in the finder link (setup_probe.h). The
+            # catalog finder's setup firmware writes it.
+            cv.Optional(CONF_SETUP_PROBE, visibility=cv.Visibility.ADVANCED): cv.ensure_list(SETUP_PROBE_LIST_SCHEMA),
             # Log every Optolink telegram (>>> TX / <<< RX) under the
             # 'vitohome.frames' tag. Compile-time: off costs nothing.
             cv.Optional(CONF_LOG_FRAMES, default=False, visibility=cv.Visibility.ADVANCED): cv.boolean,
@@ -1272,6 +1347,7 @@ CONFIG_SCHEMA = cv.All(
     _validate_time_sync,
     _validate_raw_access,
     _validate_link_timing,
+    _validate_setup_probe,
 )
 
 
@@ -1731,6 +1807,22 @@ async def to_code(config):
     # virtual access mode (issue #21: 0x2053 HW=0x01 SW=0x7A).
     # `identify_device: false` is the opt-out.
     cg.add(var.set_identify_device(config.get(CONF_IDENTIFY_DEVICE, True)))
+    for n, entry in enumerate(config.get(CONF_SETUP_PROBE, [])):
+        reads = cg.ArrayInitializer(
+            *[cg.RawExpression(f"{{0x{address:04X}, {length}}}") for address, length in entry[CONF_READS]],
+            multiline=True,
+        )
+        table = cg.static_const_array(
+            ID(f"{config[CONF_ID]}_setup_probe_{n}", is_declaration=True, type=SetupProbeRead), reads
+        )
+        cg.add(
+            var.add_setup_probe_list(
+                entry.get(CONF_DEVICE, -1),
+                cg.RawExpression(cpp_string_literal(entry[CONF_LIST])),
+                table,
+                len(entry[CONF_READS]),
+            )
+        )
 
     # Raw-lane capacity is applied before setup() reserves the lane. Emitted
     # unconditionally so the generated main.cpp states the size it runs with.

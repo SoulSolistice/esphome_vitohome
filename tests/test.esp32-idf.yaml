@@ -21,3 +21,13 @@ esp32:
 packages:
   rpc: !include common-rpc.yaml
   gfa: !include common-gfa.yaml
+  # The setup probe (setup_probe.h): a list for one device id and the default
+  # one, as the catalog finder's setup firmware writes them.
+  setup_probe:
+    vitohome:
+      setup_probe:
+        - device: 0x20CB
+          list: 20CB-test01
+          reads: ["2520/1", "7700/1", "7776/1", "0A10/2"]
+        - list: any-test01
+          reads: ["7700", 0x7754]
