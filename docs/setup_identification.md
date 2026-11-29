@@ -4,7 +4,21 @@ Status: built up to a hardware run. The device listing and protocol guess
 (section 3), the rules and probe lists (5.3), the hub's `setup_probe` (5.4),
 the extended link (7), the editor's setup panel (8) and the finder's setup
 firmware wizard (2) exist; config checks, native, unit and headless tests
-pass, and an ESP32-C3 build compiles. No unit has run a probe yet.
+pass, and an ESP32-C3 build compiles.
+
+Hardware run, 2026-11-29, on the reference unit (VScotHO1_72, `0x20CB` HW
+`0x03` SW `0x51`, ESP32-C3 on Ethernet), list `20CB-2ffdf5` (67 reads):
+
+| | P300 | KW |
+|---|---|---|
+| Outcomes | 41 answered, 26 refused (error frame) | 67 answered, the same 26 as `0xFF` fill |
+| Link | one line, 82 characters of `pv` | one line, 146 characters of `pv` |
+
+Both read the same values: coding 00 = 1 (A1, one direct circuit, no DHW
+storage), HK1 direct, HK2 and HK3 absent, no solar, no extension, LON
+module. The editor hides 255 of the 387 entities the rules touch on
+`vscotho1_72`; 5 stay open. The refused reads are addresses of other
+VScotHO1 revisions in the device ID's list.
 
 A catalog lists every datapoint Vitosoft defines for a device type. An
 installation has fewer: one heating circuit instead of three, no solar, no
@@ -397,8 +411,8 @@ keeping the setup datapoints in the export as diagnostic entities.
 1. Device listing and the finder's protocol guess. Done.
 2. Generator: the rules and the probe lists. Done.
 3. Editor: the setup panel, manual input, the filter line. Done.
-4. Hub: `setup_probe`, the extended link, native tests. Done; the hardware
-   run on VScotHO1 over P300 and KW is open.
+4. Hub: `setup_probe`, the extended link, native tests, the hardware run on
+   VScotHO1 over P300 and KW. Done.
 5. Finder: the setup-firmware wizard and its YAML output. Done.
 6. The issue template for reports.
 

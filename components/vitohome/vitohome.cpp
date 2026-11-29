@@ -1412,7 +1412,9 @@ void VitoHomeComponent::on_error_(const optolink::Result &result) {
   const OpType operation = this->take_in_flight_(entity);
 
   if (operation == OpType::IDENT) {
-    ESP_LOGD(TAG, "Identification read 0x%04X failed (%s)", request_address, optolink::errorToString(error));
+    ESP_LOGD(TAG, "%s read 0x%04X failed (%s)",
+             this->ident_state_ == IdentState::PROBE ? "Setup probe" : "Identification", request_address,
+             optolink::errorToString(error));
 
     this->ident_error_ = error;
     this->ident_handle_error_();
