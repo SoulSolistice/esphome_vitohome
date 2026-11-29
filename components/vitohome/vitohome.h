@@ -22,6 +22,7 @@
 #include "raw_op.h"
 #include "raw_script.h"
 #include "response_view.h"
+#include "setup_probe.h"
 #include "ring_buffer.h"
 #include "vito_clock.h"
 #include "vito_datapoint.h"
@@ -114,6 +115,11 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
 #endif
 
   void set_identify_device(bool value) { this->identify_device_ = value; }
+  // setup_probe: a list of reads per device id (setup_probe.h). The arrays
+  // are static; the hub keeps pointers.
+  void add_setup_probe_list(int32_t device, const char *id, const SetupProbeRead *reads, uint16_t count) {
+    this->setup_probe_lists_.push_back({device, id, reads, count});
+  }
 
   // The commit of the component the firmware is built from (codegen:
   // component_revision()), "unknown" without one.
@@ -346,6 +352,9 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
   //
   // Every step fails soft. The result is logged, shown in dump_config() and
   // published to device_id text sensors.
+  //
+  // PROBE: with `setup_probe:`, the reads of the device id's list, one by one
+  // (setup_probe.h); the finder link then carries their bytes.
   enum class IdentState : uint8_t {
     IDLE,
     READ4,
@@ -355,6 +364,7 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
     READ_FB,
     READ_GFA,
     READ_F0,
+    PROBE,
     DONE,
   };
 
@@ -422,6 +432,8 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
   void ident_handle_error_();
   void ident_after_sw_();
   void ident_finish_();
+  void ident_probe_next_();
+  void ident_log_link_();
   std::string ident_string_() const;
   // Writes the catalog finder URL for the identification read so far. Returns
   // false, leaving the buffer untouched, when the device id is unknown.
@@ -660,6 +672,11 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
   // The two bytes at 0x00F0/0x00F1 (READ_F0), 0xF0 byte high; -1 = not read or
   // absent (error frame on P300, FF FF on KW). Uninterpreted on the device.
   int ident_f0_{-1};
+  // How the last identification read failed: a P300 error frame is a refusal
+  // (the unit lacks the address), anything else silence (setup_probe.h).
+  optolink::OptolinkResult ident_error_{optolink::OptolinkResult::TIMEOUT};
+  std::vector<SetupProbeList> setup_probe_lists_;
+  SetupProbeRecord setup_probe_;
   bool gwg_burst_disabled_{false};  // see gwg_burst_disabled()
   // Keeps the main loop from idling while the engine holds a write back on a
   // timing point (wants_fast_loop()), which would otherwise overrun by up to

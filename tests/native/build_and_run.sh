@@ -68,6 +68,11 @@ g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -I"$ROOT" proof_p300_rpc.
 g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -I"$ROOT" proof_extract.cpp -o proof_extract
 ./proof_extract
 
+# Setup probe: the record of a probe list and the finder link's pv encoding
+# (setup_probe.h), which web/editor.js decodes.
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -I"$ROOT" proof_setup_probe.cpp -o proof_setup_probe
+./proof_setup_probe
+
 # String-offset proof: ascii/utf16 fields at BytePosition > 0 must be sliced out
 # of an aligned block read, never addressed at base+offset (P300 errors on the
 # interior address at any width; KW returns 0xFF fill, which decodes to "").
