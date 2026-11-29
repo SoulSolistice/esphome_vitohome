@@ -1,8 +1,10 @@
 # Setup identification
 
-Status: proposal, partly built. Done: the device listing and the finder's
-protocol guess (section 3, build order 1), and the generator reads the
-display rules (section 5.1), so far for the burner-control chips only.
+Status: built up to a hardware run. The device listing and protocol guess
+(section 3), the rules and probe lists (5.3), the hub's `setup_probe` (5.4),
+the extended link (7), the editor's setup panel (8) and the finder's setup
+firmware wizard (2) exist; config checks, native, unit and headless tests
+pass, and an ESP32-C3 build compiles. No unit has run a probe yet.
 
 A catalog lists every datapoint Vitosoft defines for a device type. An
 installation has fewer: one heating circuit instead of three, no solar, no
@@ -51,9 +53,10 @@ flowchart TD
 3. The finder shows the protocol from the device listing (section 3), with its
    source and whether a unit confirmed it on hardware.
 4. The finder writes the YAML: the base firmware (section 2.1) with the
-   protocol set, and the probe list for the chosen device IDs, or for every ID
-   of the protocol on "don't know". The page is static: it can't compile, and
-   board, pins and WiFi stay the user's.
+   protocol set, the board, pins and Wi-Fi secret names the user picked, and
+   the probe lists of the device IDs the unit search matched plus the default
+   list (on "don't know", the default list only). The page is static: it
+   can't compile.
 5. Without a link, the hub logs an error after the start-up window (90 s, or
    three poll intervals if longer). The finder names the next protocol.
 6. With a link, the hub runs the identification it runs today, then the probes
@@ -91,16 +94,24 @@ ESP32-C3. `esphome config` passed on 2026.11 for ESP32-C3, -S3,
 -S2, -C6, the classic ESP32 and the ESP8266, and it rejects a logger UART the
 chip lacks.
 
-**Adapting it in the wizard.** The finder does not hand out the file
+**Adapting it in the wizard.** Built in `web/index.js` (start page) and
+`setupFirmwareYaml()` in `web/setup.js`. The finder does not hand out the file
 unchanged. Before the download it asks for:
 
 - the chip family (the list above), which sets `esp32_variant`, a default
   `esp32_board` and `logger_uart`, or writes the ESP8266 form;
 - the Optolink pins, with the chip's strapping pins flagged;
-- Wi-Fi or Ethernet; for Ethernet the user pastes the board's `ethernet:`
-  block, since the PHY and its pins vary per board;
+- the Wi-Fi secret names (default `wifi_ssid`, `wifi_password`); an Ethernet
+  board keeps the step of replacing `wifi:` by hand, since the PHY and its
+  pins vary per board;
 - the device name;
-- the protocol, preset from the product name (section 3).
+- the unit: a search over Vitosoft's product names and the device listing's
+  controller types and products. It matches device IDs, each ticked, and
+  presets the protocol from the listing. A product name alone is ambiguous
+  ("Vitodens 300" matches five IDs, 0x20C0-0x20CB) but harmless here: the
+  firmware carries a probe list for each, and the hub picks its own after
+  the identification. Where the IDs start with different protocols the page
+  says so.
 
 What the page cannot know stays as a checklist next to the download: the
 ESPHome version in use (2026.11.0 or newer), the board's PlatformIO name if it
@@ -250,41 +261,45 @@ The generator handles two details:
 
 ### 5.3 The probe list
 
-The generator writes one list per protocol: entries keyed by device ID, each
-with an address, a length and an access mode, plus a short default list of the
-most shared addresses for IDs the list doesn't know. Every list has an ID
-(`p300-<hash>`). A published list doesn't change, so the link of an old
-firmware stays readable.
+Built (`scripts/vitocatalog/setup.py`). Per catalog, `<stem>.setup.json` holds
+the reads, the facts (the datapoints the rules test, with field, name, options
+and borders in the catalog's language), the rules and which entities they
+hide; 147 catalogs have one, 61 KB for `vscotho1_72`, 5.1 MB per language in
+all, mostly option labels. Per device ID, `example/catalogs/probes.json` holds
+the union of its catalogs' reads under an ID that changes with the list
+(`20CB-2ffdf5`, 67 reads), plus a default list of the 12 reads most IDs share.
+The export keeps every list once published, so the link of an older firmware
+stays readable. GWG has no rules and no lists.
 
-All P300 and KW device IDs together come to 2,821 entries, about 11 KB of flash
-at 4 bytes each. When the user picked a controller type, the finder writes only
-that type's device IDs and the default list.
+A read is `AAAA/L`: the block whole where it is at most 8 bytes, as the
+catalog reads it, else its first bytes when the field starts there. Left out:
+rules with `>`/`<`, the 28 nested rule groups, and tests on datapoints no
+probe can read (KBUS, RPC). P80, which the burner-control menus test, is the
+chip at `0x7650` the identification already reads.
 
 ### 5.4 The hub
 
-A new hub option holds the list. Its shape is open:
+Built (`components/vitohome/setup_probe.h`, `ident.cpp`):
 
 ```yaml
 vitohome:
   protocol: P300
   setup_probe:
-    list: p300-3f9c
-    default: [0x7700, 0x7776, 0x572E]
-    devices:
-      - id: 0x20CB
-        reads: [0x7700, 0x7754, {address: 0x4050, access: gfa}]
+    - device: 0x20CB
+      list: 20CB-2ffdf5
+      reads: ["2520/1", "7700/1", "7776/1", "0A10/2"]
+    - list: any-dadafd        # any other device ID
+      reads: ["7700/1", "7754/1"]
 ```
 
-After the identification, the hub takes the entries for the device ID it read,
-or the default list. It reads each entry once in the identification lane,
-before regular polling, and keeps the raw bytes or the outcome (error frame, no
-answer). It doesn't judge values. The lookup uses the device ID only; matching
-HW, SW and F0 to a catalog stays with the finder. The option is off by default,
-and the final firmware doesn't need it.
-
-KW answers take 13-140 ms, so 80 entries take seconds. A `gfa` entry on P300
-drops the link to KW for the telegram and costs seconds, so the lists keep
-those few.
+After the identification the hub takes the list of the device ID it read, or
+the one without a device, and reads each entry once in the identification
+state machine (`IdentState::PROBE`), before regular polling. It keeps per read
+the outcome (answered; refused, a P300 error frame; silent, anything else) and
+the bytes, and judges nothing. The lists are static arrays (4 bytes per read);
+at most 200 reads of 1-8 bytes per list. Config checks refuse GWG, a list
+without `identify_device`, and two lists for one ID. KW answers take 13-140
+ms, so the 151 reads of the largest list (`204D`) take seconds.
 
 ## 6. Answers and checks
 
@@ -309,29 +324,54 @@ Each entry ends up present (a P300 answer), plausible, implausible, absent
 
 ## 7. The extended link
 
-Today the hub logs
-`https://soulsolistice.github.io/esphome_vitohome/?id=20CB&hw=03&sw=51&gfa=24&f0=1E00`.
-The probes add `&pl=<list id>&pv=<values>`. `pv` holds the entries in list
-order: 2 hex digits per byte when answered, `x` for an error frame, `.` for no
-answer. The list gives each entry's length, so `pv` needs no separators.
+The hub logs
+`https://soulsolistice.github.io/esphome_vitohome/?id=20CB&hw=03&sw=51&gfa=24&f0=1E00&pl=20CB-2ffdf5&pv=…`.
+`pv` is base64url without padding over two bits per read (0 answered, 1
+refused, 2 silent; four reads per byte, the first in the top bits) followed by
+the answered reads' bytes in list order. The list gives each read's length,
+so nothing else separates them. `dump_config` repeats the link, for a log
+client that connects later.
 
-ESPHome's logger cuts a line at `tx_buffer_size`, 512 bytes by default. 80
-one-byte entries make 160 characters, CU401B_S's 146 make 292, next to about
-120 for the rest of the link. A link that doesn't fit is logged without `pv`
-and followed by numbered `Setup values n/m:` lines, which the finder's paste
-field takes.
+The median list encodes to 67 characters, the largest (`204D`, 151 reads, 334
+bytes) to 496. ESPHome's logger cuts a line at `tx_buffer_size`, 512 bytes by
+default, prefix included. Values over 300 characters are logged as numbered
+`Setup values n/m:` lines after the link; the finder's paste field takes the
+link line with them.
+
+**Fingerprint.** A single short value (a hash of the setup) would fit any
+limit, but the finder is a static page: it could not turn a hash back into
+values without a table of every setup seen. Having the hub evaluate the rules
+and send only the facts would need the rules on the ESP, 5 MB over all
+catalogs and a firmware per catalog revision. The raw bytes in base64url are
+4/3 characters per byte instead of 2 for hex, stay decodable by the page alone
+and hold for every catalog revision of the device ID. Home Assistant's 255
+character limit applies to text sensors, which the link does not use.
 
 ## 8. Editor
 
-- A setup panel with one row per setup fact (section 5.2): the value from the
-  probes with its outcome, the user's choice, or "unknown". Unknown hides
-  nothing.
-- Each row names its source and can be overridden.
-- Hidden entities stay one click away ("show hidden (n)").
-- The setup goes into the URL and local storage, like `gfa=`, and into the
-  export header as a comment.
-- The export can keep the setup datapoints as diagnostic entities, so Home
-  Assistant shows the real values.
+Built (`web/editor.js`, `web/setup.js`). With `id`, `hw`, `sw`, `f0`, `gfa`,
+`pl` and `pv` in its URL (the finder passes them on) and the catalog's setup
+data:
+
+- A setup panel: the device and its protocol from the listing, the burner
+  control, the probe list with how many reads answered, were refused or went
+  unanswered, and the number of entities the setup hides and of those a rule
+  would hide once its facts are known.
+- One row per fact: the bytes read, the outcome (answered, implausible,
+  refused, silent, unread), the value used and its source (probe, gfa,
+  manual), and a selector to set it by hand or force unknown. A value outside
+  the fact's options or borders counts as unknown. Unknown hides nothing.
+  Values set by hand go into the URL (`set=tech:value;…`).
+- "Hide what this setup excludes" applies the rules; a "Hidden by setup"
+  column names the rule behind each hidden entity ("(00) Heizkreis-
+  Warmwasserschema is one of 1: A1, 2: A1 + WW").
+- A line above the table lists every filter in effect (setup, burner-control
+  chip, tags, search, column and selection filters), each removable with a
+  click, with the count shown.
+- The export header names the probe list and the facts it went by.
+
+Without probe values the panel offers the facts for manual input. Not built:
+keeping the setup datapoints in the export as diagnostic entities.
 
 ## 9. Checks by the user
 
@@ -354,24 +394,19 @@ field takes.
 
 ## 11. Build order
 
-1. Device listing and the finder's protocol guess. No firmware change. Done.
-2. Generator: emit the rules and the probe lists. Tests against the cases in
-   section 5.1. The loader reads `ecnDisplayConditionGroup` and
-   `ecnDisplayCondition` already; the `gfa=` tags come from the rules on P80.
-3. Editor: the setup panel with manual input, useful before any probe exists.
-4. Hub: `setup_probe`, the extended link, native tests, a hardware run on
-   VScotHO1 over P300 and KW.
-5. Finder: the identification-firmware wizard and its YAML output.
+1. Device listing and the finder's protocol guess. Done.
+2. Generator: the rules and the probe lists. Done.
+3. Editor: the setup panel, manual input, the filter line. Done.
+4. Hub: `setup_probe`, the extended link, native tests. Done; the hardware
+   run on VScotHO1 over P300 and KW is open.
+5. Finder: the setup-firmware wizard and its YAML output. Done.
 6. The issue template for reports.
 
 ## 12. Open questions
 
-- Rules as a `# vito:` word on each entity, or a sidecar file per catalog. A
-  sidecar fits better: groups nest, join AND and OR, and test datapoints that
-  have no entity.
-- What the 28 nested groups mean.
-- The `setup_probe` YAML shape, and whether a package can add it to a hub
-  defined in the user's YAML.
+- What the 28 nested groups mean; they are not evaluated.
+- Whether a package can add `setup_probe` to a hub defined in the user's YAML
+  (ESPHome merges packages into `vitohome:`; untested).
 - Whether the final export keeps the setup datapoints by default.
 - Whether to read the serial numbers at all.
 - The material-number prefix of the serial number, to be confirmed by reports.

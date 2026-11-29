@@ -153,6 +153,21 @@
     background: var(--code); color: var(--ink); border: 1px solid var(--line);
     border-radius: 6px; padding: 0.75rem; resize: vertical; white-space: pre; overflow: auto;
   }
+  .setup-panel {
+    margin-top: 0.6rem; padding: 0.6rem 0.75rem; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); font-size: 0.82rem;
+  }
+  .setup-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
+  .setup-head h2 { margin: 0; font-size: 0.95rem; }
+  .setup-device { color: var(--muted); margin: 0.35rem 0; }
+  .setup-panel table { border-collapse: collapse; margin-top: 0.35rem; font-size: 0.8rem; }
+  .setup-panel th, .setup-panel td { text-align: left; padding: 0.15rem 0.6rem 0.15rem 0; border-bottom: 1px solid var(--line); }
+  .setup-panel th { color: var(--muted); font-weight: 600; }
+  .setup-panel select { font-size: 0.8rem; }
+  .active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.5rem; font-size: 0.78rem; }
+  .active-filters .caption { color: var(--muted); }
+  .filter-chip { font-size: 0.78rem; padding: 0.1rem 0.5rem; border-radius: 999px; }
+  .filter-chip::after { content: " ×"; color: var(--muted); }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -210,6 +225,24 @@
     <button id="download-export-btn" type="button" class="btn-accent" disabled>Export Selected YAML</button>
   </div>
   <div id="tag-chips" class="tag-chips hidden" role="group" aria-label="Filter by Vitosoft tag"></div>
+  <section id="setup-panel" class="setup-panel hidden" aria-labelledby="setup-title">
+    <div class="setup-head">
+      <h2 id="setup-title">Setup</h2>
+      <span id="setup-summary"></span>
+      <label title="Hide the entities Vitosoft hides for this setup. Facts nobody knows hide nothing.">
+        <input id="setup-apply" type="checkbox" checked> Hide what this setup excludes
+      </label>
+    </div>
+    <div id="setup-device" class="setup-device"></div>
+    <details id="setup-details">
+      <summary>What the rules test (<span id="setup-fact-count">0</span>), as read and as set</summary>
+      <table>
+        <thead><tr><th>Datapoint</th><th>Read</th><th>Outcome</th><th>Value used</th><th>Set by hand</th></tr></thead>
+        <tbody id="setup-table"></tbody>
+      </table>
+    </details>
+  </section>
+  <div id="active-filters" class="active-filters" aria-live="polite"></div>
 </header>
 
 <main>
@@ -237,6 +270,7 @@
   <textarea id="yaml-preview" readonly spellcheck="false"></textarea>
 </dialog>
 
+<script src="setup.js"></script>
 <script src="editor.js"></script>
 </body>
 </html>

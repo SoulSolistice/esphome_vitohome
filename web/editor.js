@@ -36,7 +36,8 @@ const BASE_COLUMNS = [
   { key: "_map_summary",        label: "Options / Codes",   mono: false, isMap: true },
   { key: "_filters",            label: "Filters",           mono: true,  isMap: true },
   { key: "disabled_by_default", label: "Default Disabled",  mono: true },
-  { key: "_notes",              label: "Notes / Comments",  mono: false }
+  { key: "_notes",              label: "Notes / Comments",  mono: false },
+  { key: "_setup",              label: "Hidden by setup",   mono: false }
 ];
 
 function unquoteYaml(val) {
@@ -354,6 +355,7 @@ function buildExportYaml(allEntities, anchorRegistry, meta = {}) {
       "# know what it does."
     );
   }
+  if (meta.setup && meta.setup.length) out.push(...meta.setup);
   if (gfaCount > 0) {
     out.push(
       `# ${gfaCount} burner-control datapoint(s) (access: gfa) are read in the burner`,
@@ -479,6 +481,13 @@ function initEditorUI() {
   let lastCheckedIndex = null;
   let columnFilters = {};
   let activeTags = new Set(); // tag chips switched on: an entity must carry all of them
+  // Setup (setup.js): the link's identification and probe values, the
+  // catalog's rules, values set by hand, and what they hide.
+  const ident = { id: "", hw: "", sw: "", f0: "", pl: "", pv: "" };
+  let probesData = null;
+  let setupSidecar = null;
+  let setupOverrides = {};
+  let setupResult = null;
 
   function initParams() {
     const params = new URLSearchParams(location.search);
@@ -493,6 +502,213 @@ function initEditorUI() {
     $("lang-select").value = currentLang;
     currentFile = catalogFileOrEmpty(params.get("file"));
     currentGfa = (params.get("gfa") || "").toUpperCase();
+    for (const key of Object.keys(ident)) ident[key] = (params.get(key) || "").trim();
+    // set=tech:value;tech:value -- facts set by hand ("" forces unknown).
+    for (const pair of (params.get("set") || "").split(";")) {
+      const at = pair.lastIndexOf(":");
+      if (at > 0) setupOverrides[pair.slice(0, at)] = pair.slice(at + 1);
+    }
+  }
+
+  async function loadProbesJson() {
+    for (const url of ["probes.json", "../example/catalogs/probes.json", RAW_BASE + "probes.json"]) {
+      try {
+        const r = await fetch(url);
+        if (r.ok) {
+          probesData = await r.json();
+          computeSetup();
+          return;
+        }
+      } catch (e) { /* try next */ }
+    }
+  }
+
+  // The catalog's <stem>.setup.json, when Vitosoft's rules touch it.
+  async function fetchSidecar(seq) {
+    setupSidecar = null;
+    const token = resolveData && Object.values(resolveData.tokens || {}).find((t) => t.file === currentFile);
+    if (localFile || !currentFile.endsWith(".yaml") || (resolveData && !(token && token.setup))) {
+      computeSetup();
+      return;
+    }
+    const path = catalogPath(currentLang, currentFile.replace(/\.yaml$/, ".setup.json"));
+    for (const url of [`catalogs/${path}`, `../example/catalogs/${path}`, RAW_BASE + path]) {
+      try {
+        const r = await fetch(url);
+        if (r.ok) {
+          const data = await r.json();
+          if (seq !== loadSeq) return;
+          setupSidecar = data;
+          break;
+        }
+      } catch (e) { /* try next */ }
+    }
+    computeSetup();
+  }
+
+  function probeList() {
+    return probesData && ident.pl ? (probesData.lists || {})[ident.pl] || null : null;
+  }
+
+  // Evaluate the rules and mark each entity: ent.setupHidden holds the reasons.
+  function computeSetup() {
+    const list = probeList();
+    const values = list && ident.pv ? decodeProbeValues(list.reads, ident.pv) : null;
+    setupResult = setupSidecar ? evaluateSetup(setupSidecar, values || {}, currentGfa || null, setupOverrides) : null;
+    for (const ent of entities) {
+      const id = ent.props.id;
+      ent.setupHidden = setupResult && id ? setupResult.hidden.get(id) || null : null;
+      if (ent.setupHidden) ent.props._setup = ent.setupHidden.join("\n"); else delete ent.props._setup;
+    }
+    renderSetupPanel(list, values);
+    if (entities.length) {
+      computeActiveColumns();
+      buildTableHeader();
+      refreshTableBody();
+    }
+  }
+
+  function setupApplied() {
+    return Boolean(setupResult) && $("setup-apply").checked;
+  }
+
+  function writeOverridesToUrl() {
+    const url = new URL(location.href);
+    const text = Object.entries(setupOverrides).map(([k, v]) => `${k}:${v}`).join(";");
+    if (text) url.searchParams.set("set", text); else url.searchParams.delete("set");
+    history.replaceState(null, "", url);
+  }
+
+  function renderSetupPanel(list, values) {
+    const panel = $("setup-panel");
+    const hasIdent = Boolean(ident.id || ident.pl);
+    panel.classList.toggle("hidden", !setupSidecar && !hasIdent);
+    const device = [];
+    if (ident.id) {
+      device.push(`Device 0x${ident.id}` + (ident.hw ? ` HW 0x${ident.hw}` : "") + (ident.sw ? ` SW 0x${ident.sw}` : "") +
+        (ident.f0 ? ` F0 ${ident.f0}` : ""));
+      const listing = resolveData && resolveData.devices && resolveData.devices[ident.id.toUpperCase()];
+      if (listing) {
+        const confirmed = listing.confirmed || [];
+        device.push("protocol " + listing.protocols.map((p) => p + (confirmed.includes(p) ? " (confirmed)" : "")).join(", then "));
+      }
+    }
+    if (currentGfa) device.push(`burner control 0x${currentGfa}`);
+    if (ident.pl) {
+      if (!list) {
+        device.push(`probe list ${ident.pl}: not in probes.json${probesData ? "" : " (not loaded)"}`);
+      } else if (!values) {
+        device.push(`probe list ${ident.pl}: the values in the link do not fit it`);
+      } else {
+        const count = { answered: 0, refused: 0, silent: 0 };
+        for (const v of Object.values(values)) count[v.outcome] += 1;
+        device.push(`probe list ${ident.pl}: ${list.reads.length} reads, ${count.answered} answered, ` +
+          `${count.refused} refused, ${count.silent} without answer`);
+      }
+    } else if (setupSidecar) {
+      device.push("no setup values in the link: set the facts below by hand, or flash the setup firmware from the finder");
+    }
+    $("setup-device").textContent = device.join(" · ");
+
+    const tbody = $("setup-table");
+    tbody.replaceChildren();
+    if (!setupResult) {
+      $("setup-summary").textContent = setupSidecar === null && currentFile ? "Vitosoft has no display rules for this catalog." : "";
+      $("setup-fact-count").textContent = "0";
+      return;
+    }
+    const hiddenCount = setupResult.hidden.size;
+    $("setup-summary").textContent = `${hiddenCount} entit${hiddenCount === 1 ? "y" : "ies"} hidden by this setup` +
+      (setupResult.open ? `, ${setupResult.open} more a rule would hide once its facts are known` : "");
+    const facts = Object.entries(setupResult.facts).sort((a, b) => (a[1].fact.name || a[0]).localeCompare(b[1].fact.name || b[0]));
+    $("setup-fact-count").textContent = String(facts.length);
+    for (const [tech, info] of facts) {
+      const tr = document.createElement("tr");
+      const name = document.createElement("td");
+      name.textContent = info.fact.name || tech;
+      name.title = `${tech} · ${info.fact.probe}`;
+      const read = document.createElement("td");
+      read.className = "mono";
+      read.textContent = info.raw ? info.raw.map((b) => b.toString(16).toUpperCase().padStart(2, "0")).join(" ") :
+        info.source === "gfa" ? `0x${currentGfa} (link)` : "—";
+      const outcome = document.createElement("td");
+      const kind = info.outcome === "answered" ? (info.plausible === false ? "implausible" : "answered") : info.outcome;
+      outcome.append(createBadge(kind === "answered" ? "ok" : kind === "unread" ? "muted-badge" : "warn", kind));
+      const used = document.createElement("td");
+      used.textContent = factLabel(info.fact, info.value) + (info.source ? ` · ${info.source}` : "");
+      const set = document.createElement("td");
+      const sel = document.createElement("select");
+      sel.append(new Option("as read", "auto"), new Option("unknown", ""));
+      for (const v of Object.keys(info.fact.options || {})) sel.append(new Option(factLabel(info.fact, Number(v)), v));
+      sel.value = Object.prototype.hasOwnProperty.call(setupOverrides, tech) ? setupOverrides[tech] : "auto";
+      if (sel.value !== (Object.prototype.hasOwnProperty.call(setupOverrides, tech) ? setupOverrides[tech] : "auto")) {
+        sel.append(new Option(setupOverrides[tech], setupOverrides[tech]));
+        sel.value = setupOverrides[tech];
+      }
+      sel.addEventListener("change", () => {
+        if (sel.value === "auto") delete setupOverrides[tech]; else setupOverrides[tech] = sel.value;
+        writeOverridesToUrl();
+        computeSetup();
+      });
+      set.append(sel);
+      tr.append(name, read, outcome, used, set);
+      tbody.append(tr);
+    }
+  }
+
+  // Every filter in effect, each a chip that removes it.
+  function renderActiveFilters() {
+    const box = $("active-filters");
+    box.replaceChildren();
+    const chips = [];
+    const add = (text, title, clear) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "filter-chip";
+      chip.textContent = text;
+      chip.title = title;
+      chip.addEventListener("click", clear);
+      chips.push(chip);
+    };
+    if (setupApplied() && setupResult.hidden.size) {
+      add(`Setup: ${setupResult.hidden.size} hidden`, "Entities Vitosoft hides for this setup; click to show them",
+        () => { $("setup-apply").checked = false; refreshTableBody(); });
+    }
+    const chip = activeGfaChip();
+    if (chip) {
+      add(`Burner control 0x${chip}`, "Burner-control datapoints listed for other chips only are hidden",
+        () => { $("gfa-chip-select").value = ""; $("gfa-chip-select").dispatchEvent(new Event("change")); });
+    }
+    for (const tag of activeTags) {
+      add(`Tag: ${TAG_LABELS[tag] || tag}`, "Only entities with this Vitosoft tag", () => {
+        activeTags.delete(tag);
+        buildTagChips();
+        refreshTableBody();
+      });
+    }
+    const search = $("global-search").value.trim();
+    if (search) add(`Search: ${search}`, "Global search", () => { $("global-search").value = ""; refreshTableBody(); });
+    for (const [key, value] of Object.entries(columnFilters)) {
+      if (key === "_selected") {
+        if (value && value !== "all") {
+          add(`Selection: ${value}`, "Selection filter", () => { columnFilters._selected = "all"; buildTableHeader(); refreshTableBody(); });
+        }
+        continue;
+      }
+      if (!value || !value.trim()) continue;
+      const col = columns.find((c) => c.key === key);
+      add(`${col ? col.label : key}: ${value.trim()}`, "Column filter", () => {
+        delete columnFilters[key];
+        buildTableHeader();
+        refreshTableBody();
+      });
+    }
+    box.classList.toggle("hidden", chips.length === 0);
+    if (!chips.length) return;
+    const caption = document.createElement("span");
+    caption.className = "caption";
+    caption.textContent = `Filters in effect (${filteredEntities.length} of ${entities.length} shown):`;
+    box.append(caption, ...chips);
   }
 
   async function loadResolveJson() {
@@ -502,6 +718,7 @@ function initEditorUI() {
         if (r.ok) {
           resolveData = await r.json();
           populateCatalogDropdown();
+          if (entities.length && !setupSidecar) fetchSidecar(loadSeq);
           updateGfaBanner();
           if (entities.length) buildGfaChipSelect(); // the chip names arrived after the catalog
           return;
@@ -642,6 +859,7 @@ function initEditorUI() {
         if (!(ent.tags || []).includes(tag)) return false;
       }
       if (!matchesGfaChip(ent, activeGfaChip())) return false;
+      if (setupApplied() && ent.setupHidden) return false;
 
       for (const col of activeColumns) {
         const cf = columnFilters[col.key];
@@ -862,6 +1080,13 @@ function initEditorUI() {
       details.append(summary, pre);
       return details;
     }
+    if (col.key === "_setup") {
+      const div = document.createElement("div");
+      div.className = "note-text";
+      div.textContent = val;
+      div.title = "Vitosoft hides this entity while this holds";
+      return div;
+    }
     if (col.key === "_notes") {
       const div = document.createElement("div");
       div.className = "note-text";
@@ -942,6 +1167,7 @@ function initEditorUI() {
     applyFiltersAndSort();
     renderRows();
     updateCounters();
+    renderActiveFilters();
   }
 
   function downloadYaml(content) {
@@ -1027,6 +1253,10 @@ function initEditorUI() {
     anchorRegistry = parsed.anchors;
     buildTagChips();
     buildGfaChipSelect();
+    for (const ent of entities) {
+      ent.setupHidden = null;
+      delete ent.props._setup;
+    }
 
     $("catalog-title").textContent = label;
     document.title = `${label} — vitohome catalog editor`;
@@ -1069,6 +1299,7 @@ function initEditorUI() {
           const text = await resp.text();
           if (seq !== loadSeq) return; // a newer selection superseded this one
           loadYamlContent(text, `example/catalogs/${currentLang}/${currentFile}`);
+          fetchSidecar(seq);
           return;
         }
       } catch (err) { /* try next candidate */ }
@@ -1090,6 +1321,7 @@ function initEditorUI() {
     $("global-search").value = "";
     columnFilters = {};
     activeTags = new Set();
+    $("setup-apply").checked = false;
     buildTagChips();
     buildTableHeader();
     refreshTableBody();
@@ -1119,10 +1351,28 @@ function initEditorUI() {
     if (currentGfa) url.searchParams.set("gfa", currentGfa); else url.searchParams.delete("gfa");
     history.replaceState(null, "", url);
     updateGfaBanner();
+    computeSetup(); // the GFA menus' rules test the chip
     refreshTableBody();
   });
 
-  const exportMeta = () => ({ file: currentFile, lang: currentLang, gfaChip: activeGfaChip() });
+  const exportMeta = () => ({
+    file: currentFile,
+    lang: currentLang,
+    gfaChip: activeGfaChip(),
+    setup: setupApplied() ? setupExportLines() : [],
+  });
+
+  // The setup in the export header: the facts known and where from.
+  function setupExportLines() {
+    const lines = [`# Setup${ident.pl ? ` (probe list ${ident.pl})` : ""}: ${setupResult.hidden.size} entities hidden by Vitosoft's rules for:`];
+    for (const info of Object.values(setupResult.facts)) {
+      if (info.value === null) continue;
+      lines.push(`#   ${info.fact.name}: ${factLabel(info.fact, info.value)} (${info.source})`);
+    }
+    return lines;
+  }
+
+  $("setup-apply").addEventListener("change", refreshTableBody);
 
   $("preview-export-btn").addEventListener("click", () => {
     const yaml = buildExportYaml(entities, anchorRegistry, exportMeta());
@@ -1195,6 +1445,7 @@ function initEditorUI() {
 
   initParams();
   loadResolveJson();
+  loadProbesJson();
   fetchCatalog();
 }
 
