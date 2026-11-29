@@ -66,16 +66,45 @@ flowchart TD
 [`example/vitohome-base.yaml`](../example/vitohome-base.yaml) is the
 firmware every step builds on, and the config to report problems with:
 
-- Substitutions for device name, repository and ref, protocol, log level and
-  frame logging. Frame lines log at DEBUG, so `logging_frames: "true"` needs
-  `logging_level: DEBUG`.
+- One block of substitutions holds everything that differs between setups:
+  device name, protocol, chip (`esp32_variant`, `esp32_board`), logger UART
+  and the two Optolink pins. A second block switches log level and frame
+  logging (frame lines log at DEBUG, so `logging_frames: "true"` needs
+  `logging_level: DEBUG`), a third names the component's repository and ref.
+- `min_version: 2026.9.0`, the oldest ESPHome the component accepts, so an
+  old Device Builder fails with ESPHome's own message.
 - Wi-Fi with a recovery access point and captive portal, encrypted API and OTA.
-- Logs over the ESP32-C3's USB port, so both UARTs stay free and the logs stay
-  readable without network.
+- Logs over the chip's own USB port where it has one, so both UARTs stay free
+  and the logs stay readable without network.
 - The link (`connectivity`) and identification (`device_id`) entities, Wi-Fi
   signal, uptime, version, restart and safe-mode buttons.
 - No datapoints. The catalog goes under `packages:`, and the probe list
   (section 5.4) is one more key on the hub.
+
+The header lists what to adapt before flashing: ESPHome version, chip and
+logger UART (a table per chip family; ESP8266 swaps the `esp32:` block and
+logs with `baud_rate: 0`), pins and strapping-pin warnings, Ethernet instead
+of Wi-Fi, secrets, protocol. The defaults suit the reference board, an
+ESP32-C3. `esphome config` passed on 2026.9.1 and 2026.11 for ESP32-C3, -S3,
+-S2, -C6, the classic ESP32 and the ESP8266, and it rejects a logger UART the
+chip lacks.
+
+**Adapting it in the wizard.** The finder does not hand out the file
+unchanged. Before the download it asks for:
+
+- the chip family (the list above), which sets `esp32_variant`, a default
+  `esp32_board` and `logger_uart`, or writes the ESP8266 form;
+- the Optolink pins, with the chip's strapping pins flagged;
+- Wi-Fi or Ethernet; for Ethernet the user pastes the board's `ethernet:`
+  block, since the PHY and its pins vary per board;
+- the device name;
+- the protocol, preset from the product name (section 3).
+
+What the page cannot know stays as a checklist next to the download: the
+ESPHome version in use (2026.9.0 or newer), the board's PlatformIO name if it
+is not the default one, that the secrets exist under the names the file uses,
+and that the pins match the wiring. A user who skips the wizard gets the same
+list from the file's header.
 
 ## 3. Device listing
 
