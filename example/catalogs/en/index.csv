@@ -376,7 +376,7 @@ vscotho1_200_30.yaml,VScotHO1_200_30,0x20CB,1,200,255,30,39,860,778,304931,ok,01
 vscotho1_4.yaml,VScotHO1_4,0x20CB,1,4,19,,,561,500,194775,ok,0104,20,VT 200 (HO1),Vitodens200 / 300 mit Vitotronic 200 (Typ HO1)
 vscotho1_40.yaml,VScotHO1_40,0x20CB,1,40,69,,,767,686,267804,ok,0128,20,VT 200 (HO1A / HO1B),"Vitodens 200 / 300 mit Vitotronic 200 (Typ HO1A / HO1B), Vitodens 222-F, 242-F, 333-F mit Vitotronic 200 (Typ HO1A / HO1B), Vitocrossal 300 mit Vitotronic 200 (Typ KW6A / KW6B)"
 vscotho1_70.yaml,VScotHO1_70,0x20CB,1,70,71,,,825,744,293251,ok,0146,20,VT 200 (HO1C),Vitodens 300-W WB3E mit Vitotronic 200 (Typ HO1B)
-vscotho1_72.yaml,VScotHO1_72,0x20CB,1,72,89,,,854,770,301728,ok,0148,20,VT 200 (HO1C),"Vitodens 3xx-W/F mit Vitotronic 200 (Typ HO1C), Vitodens 2xx-W mit Vitotronic 200 (Typ HO1C),Vitocrossal 300 mit Vitotronic 200 (Typ KW6B)"
+vscotho1_72.yaml,VScotHO1_72,0x20CB,1,72,89,,,862,778,305858,ok,0148,20,VT 200 (HO1C),"Vitodens 3xx-W/F mit Vitotronic 200 (Typ HO1C), Vitodens 2xx-W mit Vitotronic 200 (Typ HO1C),Vitocrossal 300 mit Vitotronic 200 (Typ KW6B)"
 vscotho1_90.yaml,VScotHO1_90,0x20CB,1,90,129,,,849,766,300495,ok,015A,20,VT 200 (HO1B),Vitodens 2xx-W/F B2HA/B2KA/B2LA/B2TA/B2SA mit Vitotronic 200 (Typ HO1B)
 vsorp.yaml,VSorp,0x20CB,1,150,199,,,917,807,315762,ok,0196,20,Vitosorp 200-F,Vitosorp 200-F mit Vitotronic 200 Typ HO1D
 virtualhydrauliccalibration.yaml,VirtualHydraulicCalibration,0xFFFF,,,,,,5,5,3642,ok,,,,
