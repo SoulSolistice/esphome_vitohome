@@ -40,6 +40,11 @@ turn that into a preselection the user then checks.
 - Every derived fact is a guess with a source. The user confirms or overrides
   it.
 - The identification firmware only reads.
+- Only Vitosoft's display rules decide, and only what they test is probed. A
+  coding that changes behaviour but hides nothing (LPG operation 82, output
+  functions 33/34/36/39, "Extern Sperren" d6) is not read, and there are no
+  rules of our own: their coding numbers and meanings differ per controller
+  generation, which would not scale over the catalogs.
 
 ## 2. Flow
 
