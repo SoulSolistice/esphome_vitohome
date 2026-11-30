@@ -158,6 +158,34 @@ source = "reference unit, address sweep and read check 2026-11-30"
 group_of = "K30_KennungIntPumpe"
 set = { access_type = 1, fc_write = "" }
 
+# The service manual (Vitodens 300-W B3HA, 2014, 5459 996) lists codings 4b
+# and 6E; their Optolink address is the Allgemein page 0x77 plus the coding.
+# See docs/manual-codings_VScotHO1_72.md.
+
+[[finding]]
+tech = "K4B_HO2B_KonfiFunktionEingang96"
+action = "add"
+devices = ["VScotHO1_72"]
+checked = "read"
+what = "coding 4b at 0x774B: 0, the manual's default; the manual's options are 0 none, 1 external demand, 2 external block"
+from = "VScotHO1_200"
+unit = "0x20CB HW=0x03 SW=0x51 (VScotHO1_72)"
+source = "reference unit, address sweep 2026-11-30; service manual Vitodens 300-W B3HA, Codierung 2"
+group_of = "K3F_GWG_Funktion_intPumpe_ExtAnforder"
+set = { access_type = 1, fc_write = "" }
+
+[[finding]]
+tech = "NRx_K6E_KonfiOffsetAussentemperatur"
+action = "add"
+devices = ["VScotHO1_72"]
+checked = "read"
+what = "coding 6E at 0x776E: 50, the manual's default (no outdoor temperature correction)"
+from = "V100CC1x"
+unit = "0x20CB HW=0x03 SW=0x51 (VScotHO1_72)"
+source = "reference unit, address sweep 2026-11-30; service manual Vitodens 300-W B3HA, Codierung 2"
+group_of = "K90_KonfiZeitkonstAussentemperatur"
+set = { access_type = 1, fc_write = "" }
+
 # ---- CU401B_S: Vitocal 222-S, one unit (0x204D HW=0x01 SW=0x41) ------------
 
 # The device has these; the issue confirmed them on hardware.
