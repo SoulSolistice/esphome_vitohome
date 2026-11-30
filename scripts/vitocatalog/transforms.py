@@ -844,22 +844,30 @@ def _is_lon_bound_rpc(ev: Event) -> bool:
     return stem.lower().startswith("vlon") or bool(_LON_RPC_INPUT_RE.search(stem))
 
 
-def _profile_keep(ev: Event, profile: str) -> bool:
+def _profile_drop_reason(ev: Event, profile: str) -> str | None:
+    """Why `profile` leaves `ev` out, or None when it keeps it."""
     if profile == "full":
-        return True
+        return None
     # minimal and standard: no LON inputs (_is_lon_input), and no LON-bound
     # remote procedure readings (_is_lon_bound_rpc).
-    if _is_lon_input(ev) or _is_lon_bound_rpc(ev):
-        return False
-    _conv, conv_kind = CONVERSION_MAP.get(ev.conversion, (None, PLAIN))
-    writable = ev.access_type in (2, 3)
-    if profile == "standard":
-        return ev.conversion not in NON_NUMERIC_CONVERSIONS
+    if _is_lon_input(ev):
+        return f"profile {profile}: a LON input, which holds LON's 'invalid' default without a LON module; --profile full keeps it"
+    if _is_lon_bound_rpc(ev):
+        return f"profile {profile}: a LON procedure reading, which only a LON module gives meaning; --profile full keeps it"
+    if profile == "standard" and ev.conversion in NON_NUMERIC_CONVERSIONS:
+        return (
+            f"profile standard: {ev.conversion} is not numeric "
+            f"({NON_NUMERIC_CONVERSIONS[ev.conversion]}); --profile full lists it as a comment"
+        )
     if profile == "minimal":
-        if writable:
-            return True
-        return conv_kind in (DIV, COUNTER)
-    return True
+        _conv, conv_kind = CONVERSION_MAP.get(ev.conversion, (None, PLAIN))
+        if ev.access_type not in (2, 3) and conv_kind not in (DIV, COUNTER):
+            return "profile minimal: neither writable nor a scaled measurement or counter"
+    return None
+
+
+def _profile_keep(ev: Event, profile: str) -> bool:
+    return _profile_drop_reason(ev, profile) is None
 
 
 # Fault / status / health registers, tagged entity_category: diagnostic so they

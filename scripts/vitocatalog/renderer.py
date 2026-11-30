@@ -53,7 +53,7 @@ from .transforms import (
     _is_reachable,
     _is_rpc_action,
     _is_writable,
-    _profile_keep,
+    _profile_drop_reason,
     _protocol_for_device,
     _read_only_blocks,
     _rpc_action_parameter,
@@ -278,7 +278,8 @@ def generate(
     with a section comment per functional group). ``stats``, if a dict is
     passed, receives {"entities", "real_entities", "comments", "gfa_ids"} so
     callers (export_all) can tell a real catalog from an empty shell without
-    parsing the output."""
+    parsing the output, and "left_out": event id -> why no entity reads it
+    (scripts/sweep_report.py)."""
     # Which Optolink protocol this catalog targets. It changes what is
     # reachable, whether anything is writable, and whether `access:` is
     # emitted -- see _is_reachable / _is_writable / FCREAD_TO_GWG_ACCESS.
@@ -392,12 +393,26 @@ def generate(
     rpc_readings = 0  # emitted with `access: rpc` (P300 remote procedure readings)
     gfa_readings = 0  # emitted with `access: gfa` (the burner control, 0x6B)
     gfa_chips_seen: set[str] = set()  # chips named in their `gfa=` tags
-    dropped_rpc_readings = 0  # left out by the profile (_profile_keep)
+    dropped_rpc_readings = 0  # left out by the profile (_profile_drop_reason)
     rpc_actions = 0  # procedures emitted as `type: action` buttons (_is_rpc_action)
     destructive_actions = 0  # of those, emitted commented out (_is_destructive_action)
     dropped_bare_actions = 0  # no parameter where siblings take one (_rpc_selector_addresses)
     hydro_programs = 0  # heat-pump weekly programs fanned out per day (_hydro_schedule_shape)
     seen_actions: set[tuple] = set()
+    left_out: dict[str, str] = {}  # event id -> why no entity reads it
+
+    def _leave(ev: Event, reason: str):
+        left_out[ev.id] = reason
+
+    def _unreachable(ev: Event) -> str:
+        return f"this engine has no read for FCRead {ev.fc_read or 'none'} over {protocol}"
+
+    def _field_taken(ev: Event) -> str:
+        defs = emitted.get(_field_key(ev), [])
+        if defs:
+            return f"the same field as {defs[0].name!r} ({defs[0].tech}), already emitted"
+        return "its field is already emitted"
+
     dropped_wide_addr = 0
     history_suppressed = False
     gwg_system_history_suppressed = False
@@ -458,7 +473,8 @@ def generate(
     for ev in sorted(events, key=_lead_last):
         # Special datapoints are handled independently of profile/name filters.
         if emit_device_id and _is_identification(ev):
-            continue  # represented by the device_id entity above
+            _leave(ev, "the identification: the hub reads it, the device_type entity shows it")
+            continue
 
         if emit_error_history and _is_error_history(ev):
             # The SYSTEM history (ecnsysEventType~Error / the 0x7507 fallback)
@@ -476,6 +492,7 @@ def generate(
             rpc_other = (getattr(ev, "fc_read", "") or "").strip().lower() == "remote_procedure_call" and not rpc_array
             if (reachable_only and not (rpc_array or _is_reachable(ev, protocol))) or rpc_other:
                 dropped_unreachable += 1
+                _leave(ev, "an error history read by procedure call without record shape" if rpc_other else _unreachable(ev))
                 continue
             deferred_history.append(ev)
             continue
@@ -487,6 +504,7 @@ def generate(
         # same guard per slot.
         if protocol == PROTO_GWG and ev.address is not None and ev.address > 0xFF:
             dropped_wide_addr += 1
+            _leave(ev, f"address 0x{ev.address:04X}: GWG addresses one byte")
             continue
 
         # Weekday switching-time programs: one 56-byte token -> 7 per-day `text`
@@ -495,6 +513,7 @@ def generate(
         if _is_schaltzeiten(ev):
             if (reachable_only and not _is_reachable(ev, protocol)) or _access_for(ev, protocol) == "rpc":
                 dropped_unreachable += 1
+                _leave(ev, _unreachable(ev))
                 continue
             # The block's BASE passed the 8-bit guard above, but the fan-out
             # reaches base + 6*8, so a base near 0xFF would still emit
@@ -504,8 +523,10 @@ def generate(
                 last = ev.address + (len(_WEEKDAYS) - 1) * _SCHALTZEITEN_RECORD_LEN
                 if last > 0xFF:
                     dropped_wide_addr += 1
+                    _leave(ev, f"its last day at 0x{last:04X}: GWG addresses one byte")
                     continue
             if ev.address is not None and _field_key(ev) in seen_addr:
+                _leave(ev, _field_taken(ev))
                 continue
             if ev.address is not None:
                 seen_addr.add(_field_key(ev))
@@ -525,8 +546,10 @@ def generate(
         if _hydro_schedule_shape(ev) is not None:
             if (reachable_only and not _is_reachable(ev, protocol)) or _access_for(ev, protocol) == "rpc":
                 dropped_unreachable += 1
+                _leave(ev, _unreachable(ev))
                 continue
             if _field_key(ev) in seen_addr:
+                _leave(ev, _field_taken(ev))
                 continue
             seen_addr.add(_field_key(ev))
             emitted.setdefault(_field_key(ev), []).append(ev)
@@ -545,16 +568,22 @@ def generate(
         # (_rpc_action_parameter). A reset or deletion is emitted commented out.
         if _is_rpc_action(ev, protocol):
             target = ev.name or ""
-            if profile == "minimal" or (inc and not inc.search(target)) or (exc and exc.search(target)):
+            if profile == "minimal":
+                _leave(ev, "profile minimal: a procedure, not a value")
+                continue
+            if (inc and not inc.search(target)) or (exc and exc.search(target)):
+                _leave(ev, "its name is filtered out by --include / --exclude")
                 continue
             prefix, prefix_source = _rpc_action_parameter(ev)
             if not prefix and ev.address in catalog.rpc_selector_addresses():
                 # Its siblings pick their function by the parameter; this one
                 # names none, so a press would call the address blind.
                 dropped_bare_actions += 1
+                _leave(ev, "a procedure without the parameter its siblings at this address take")
                 continue
             key = (ev.address, tuple(prefix))
             if key in seen_actions:
+                _leave(ev, "the same procedure and parameter as an action already emitted")
                 continue
             seen_actions.add(key)
             action = EntitySpec(
@@ -576,41 +605,47 @@ def generate(
                 body = ["# " + ln if ln else "#" for ln in render_entity_lines(action)]
                 _add_chunk("button", ev, [*DESTRUCTIVE_ACTION_NOTE, *body])
                 destructive_actions += 1
+                _leave(ev, "a destructive procedure: in the catalog, commented out")
                 continue
             _add_chunk("button", ev, render_entity_lines(action))
             kept += 1
             rpc_actions += 1
             continue
 
-        if not _profile_keep(ev, profile):
+        dropped_by_profile = _profile_drop_reason(ev, profile)
+        if dropped_by_profile:
             if _is_lon_input(ev) and (not reachable_only or _is_reachable(ev, protocol)):
                 dropped_lon_inputs += 1
             elif _is_lon_bound_rpc(ev) and protocol == PROTO_P300:
                 dropped_rpc_readings += 1
+            _leave(ev, dropped_by_profile)
             continue
         target = ev.name or ""
-        if inc and not inc.search(target):
-            continue
-        if exc and exc.search(target):
+        if (inc and not inc.search(target)) or (exc and exc.search(target)):
+            _leave(ev, "its name is filtered out by --include / --exclude")
             continue
         first = None
         if ev.address is not None and _field_key(ev) in seen_addr:
             defs = emitted.get(_field_key(ev), [])
             if not defs or ev.access_type == 2 or not all(_differs(d, ev) for d in defs):
+                _leave(ev, _field_taken(ev))
                 continue
             # Address 0 is where Vitosoft puts datapoints without an Optolink
             # address (BESS); only GWG reads there.
             if ev.address == 0 and protocol != PROTO_GWG:
+                _leave(ev, "address 0: Vitosoft's place for datapoints without an Optolink address")
                 continue
             first = defs[0]
         # A raw twin is the same bytes as the datapoints already emitted at its
         # address, even where those are bit fields of it (the BEM clock byte
         # 0xF5 holds hours and tens of minutes).
         if _is_raw_companion(ev) and (ev.address, _access_for(ev, protocol)) in seen_base:
+            _leave(ev, "the raw twin of a datapoint already emitted at its address")
             continue
 
         if reachable_only and not _is_reachable(ev, protocol):
             dropped_unreachable += 1
+            _leave(ev, _unreachable(ev))
             continue
 
         definition = ev
@@ -623,19 +658,25 @@ def generate(
 
         spec = build_entity_spec(ev, profile, protocol, partial_writes, ro_blocks, bit_field_bytes)
         if spec is None:
+            _leave(ev, "no Optolink address")
             continue
         if isinstance(spec, CommentSpec):
             comments.extend(spec.lines)
+            head = spec.lines[0] if spec.lines else ""
+            m = re.search(r"@ 0x[0-9A-Fa-f]+: (.*)", head)
+            _leave(ev, "a comment in the catalog: " + (m.group(1) if m else head.lstrip("# ")))
             continue
         # An RPC reading needs a platform that takes `access: rpc`, which only the
         # read-only ones do; anything else could not carry its prefix.
         if _access_for(ev, protocol) == "rpc" and spec.platform not in RPC_PLATFORMS:
             dropped_unreachable += 1
+            _leave(ev, f"a procedure reading as {spec.platform}, which takes no `access: rpc`")
             continue
         # Likewise a GFA read: the component takes `access: gfa` on the
         # read-only platforms only, and there is no GFA write.
         if _access_for(ev, protocol) == "gfa" and spec.platform not in GFA_PLATFORMS:
             dropped_unreachable += 1
+            _leave(ev, f"a burner-control read as {spec.platform}, which takes no `access: gfa`")
             continue
 
         if ev.address is not None:
@@ -698,6 +739,7 @@ def generate(
     for ev in deferred_history:
         if real_entities == 0 and _error_history_slot(ev) is None:
             history_suppressed = True
+            _leave(ev, "the system error history, on a unit without a datapoint Optolink reads")
             continue
         # The GENERIC system archive (ecnsysEventType~Error, slot None) is a
         # Vitotronic construct with fixed 16-bit slot addresses 0x7507 ..
@@ -707,12 +749,14 @@ def generate(
         # through the address guard below.
         if protocol == PROTO_GWG and _error_history_slot(ev) is None:
             gwg_system_history_suppressed = True
+            _leave(ev, "the system error history: its 16-bit slot addresses do not fit GWG")
             continue
         # Error-history slots are ordinary reads, so under GWG they carry their
         # access mode like anything else. An RPC array fans out by record index
         # instead of by address (_rpc_array_records).
         access = _access_for(ev, protocol)
         rpc_records = _rpc_array_records(ev, protocol)
+        _leave(ev, "an error history whose slots are all taken or out of range")
         for entry in _error_history_entries(ev, lang, rpc_records):
             if entry["address"] is None:
                 continue
@@ -745,6 +789,7 @@ def generate(
                 fc_read=ev.fc_read,
             )
             _add_chunk("text_sensor", ev, lines)
+            left_out.pop(ev.id, None)
             kept += 1
             real_entities += 1
 
@@ -947,6 +992,7 @@ def generate(
         stats["comments"] = len(comments)
         stats["gfa_ids"] = gfa_ids
         stats["entity_events"] = entity_events
+        stats["left_out"] = left_out
         stats["protocol"] = protocol
 
     return "\n".join(out)
