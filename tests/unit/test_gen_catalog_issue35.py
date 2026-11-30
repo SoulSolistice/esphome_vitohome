@@ -307,6 +307,21 @@ def test_a_bes_catalog_spells_every_hex_coding_both_ways():
     assert '"(C1) Frostschutzpunkt"' in bem
 
 
+def test_a_wall_base_catalog_is_a_bes_catalog():
+    events = [_coding("1", "(C1) Frostschutzpunkt", 0x15)]
+    out = generate(_catalog(events, "GWG_VWMS_TEST"), "GWG_VWMS_TEST", "full", None, None, emit_device_id=False)
+    assert '"(C1⁄121) Frostschutzpunkt"' in out
+
+
+def test_a_panel_catalog_spells_a_bes_coding_from_100_up_the_bem_way_too():
+    events = [_coding("1", "(102) Kessel-Solltemperatur", 0x1B), _coding("2", "(046) Drehzahl", 0x0D)]
+    for token in ("GWG_VBEM_TEST", "GWG_VBES_TEST"):
+        out = generate(_catalog(events, token), token, "full", None, None, emit_device_id=False)
+        assert '"(A2⁄102) Kessel-Solltemperatur"' in out and '"(046) Drehzahl"' in out
+    other = generate(_catalog(events, "GWG_VBT2_TEST"), "GWG_VBT2_TEST", "full", None, None, emit_device_id=False)
+    assert '"(102) Kessel-Solltemperatur"' in other
+
+
 def test_different_codings_on_one_field_keep_their_own_names():
     events = [_coding("1", "(13) Art der Heizkreispumpe"), _coding("2", "(10) Einschaltbedingung")]
     out = generate(_catalog(events), "GWG_TEST", "full", None, None, emit_device_id=False)
