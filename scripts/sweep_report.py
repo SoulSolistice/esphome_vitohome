@@ -335,6 +335,7 @@ def report(sweep: Sweep, cat, token: str | None, catalog_path: str | None) -> st
         "is a wrong definition, a unit that differs, or a module the unit lacks (0xFF).\n"
     )
     odd = 0
+    fills = []
     for ev in own_events.values():
         mode = read_mode(protocol, ev.fc_read) if ev.address is not None else None
         key = (mode, ev.address)
@@ -357,10 +358,18 @@ def report(sweep: Sweep, cat, token: str | None, catalog_path: str | None) -> st
                 val = signed * factor
                 if not low <= val <= up:
                     problem = f"read {val:g}, range {ev.lower}..{ev.upper}"
-        if problem:
+        if problem and raw == 0xFF:
+            fills.append(key)
+        elif problem:
             odd += 1
             w(f"- {addr(key)} {ev.tech}: {problem}")
-    if not odd:
+    if fills:
+        fills.sort()
+        w(
+            f"- read 0xFF, outside what they decode ({len(fills)}; a module the unit lacks?): "
+            + ", ".join(addr(k) for k in fills)
+        )
+    if not odd and not fills:
         w("None.")
 
     def table(key, title, note=""):
