@@ -64,6 +64,100 @@ unit = "0x2053 HW=0x01 SW=0x1E (BES)"
 source = "SoulSolistice/esphome_vitohome#35"
 group_of = "GWG_K44MindestdrehzahlHKP"
 
+# ---- VScotHO1_72: Vitodens 300-W, the reference unit -----------------------
+# An address sweep over P300 found these answering, defined by other 0x20CB
+# revisions only; a read check over 10 minutes (40 polls) gave the values
+# below. The codings were read, not written: they stay read-only.
+
+[[finding]]
+tech = "SachnummerGLP"
+action = "add"
+devices = ["VScotHO1_72"]
+checked = "read"
+what = "PCB part number at 0x08C0, ASCII: 7539775"
+from = "VScotHO1"
+unit = "0x20CB HW=0x03 SW=0x51 (VScotHO1_72)"
+source = "reference unit, address sweep and read check 2026-11-30"
+
+[[finding]]
+tech = "FlowSwitch"
+action = "add"
+devices = ["VScotHO1_72"]
+checked = "read"
+what = "flow switch at 0x0883: EIN while the flow sensor (0x0C24) showed 849-856 L/h"
+from = "VScotHO1"
+unit = "0x20CB HW=0x03 SW=0x51 (VScotHO1_72)"
+source = "reference unit, address sweep and read check 2026-11-30"
+group_of = "Neptun_Durchfluss_STRS1"
+
+[[finding]]
+tech = "VSorp_Brennerleistung"
+action = "add"
+devices = ["VScotHO1_72"]
+checked = "read"
+what = "burner output at 0x55DC: 37 %, the same as Modulationsgrad at 0xA305"
+from = "VSorp"
+unit = "0x20CB HW=0x03 SW=0x51 (VScotHO1_72)"
+source = "reference unit, address sweep and read check 2026-11-30"
+group_of = "nvoBoilerState_BLR_value"
+
+[[finding]]
+tech = "RKR_GWG_VSDatenKTSoll"
+action = "add"
+devices = ["VScotHO1_72"]
+checked = "read"
+what = "boiler set temperature at 0x55E0: 39.1 degC, the same as Kesselsoll_eff at 0x555A"
+from = "VScotHO1"
+unit = "0x20CB HW=0x03 SW=0x51 (VScotHO1_72)"
+source = "reference unit, address sweep and read check 2026-11-30"
+group_of = "Kesselsoll_eff"
+
+[[finding]]
+tech = "nvoEffectSetpt_BLR"
+action = "add"
+devices = ["VScotHO1_72"]
+checked = "read"
+what = "effective boiler set temperature at 0xA307: 39.10 degC, the same as Kesselsoll_eff at 0x555A"
+from = "VScotHO1"
+unit = "0x20CB HW=0x03 SW=0x51 (VScotHO1_72)"
+source = "reference unit, address sweep and read check 2026-11-30"
+group_of = "Kesselsoll_eff"
+
+[[finding]]
+tech = "HO2B_Bedienteiltyp"
+action = "add"
+devices = ["VScotHO1_72"]
+checked = "read"
+what = "operating unit type at 0x7340: HI920 (HO1B)"
+from = "VScotHO1_200"
+unit = "0x20CB HW=0x03 SW=0x51 (VScotHO1_72)"
+source = "reference unit, address sweep and read check 2026-11-30"
+set = { access_type = 1, fc_write = "" }
+
+[[finding]]
+tech = "K37_GWG_FunktionAusgang_Int_Pumpe"
+action = "add"
+devices = ["VScotHO1_72"]
+checked = "read"
+what = "coding 37 at 0x7737: 0 (internal pump), as the setup probe read it"
+from = "VScotHO1_200"
+unit = "0x20CB HW=0x03 SW=0x51 (VScotHO1_72)"
+source = "reference unit, address sweep and read check 2026-11-30"
+group_of = "K30_KennungIntPumpe"
+set = { access_type = 1, fc_write = "" }
+
+[[finding]]
+tech = "K91_KonfiZuordnungExtBA_GWG"
+action = "add"
+devices = ["VScotHO1_72"]
+checked = "read"
+what = "coding 91 at 0x7791: 0 (inactive), as the setup probe read it"
+from = "VScotHO1"
+unit = "0x20CB HW=0x03 SW=0x51 (VScotHO1_72)"
+source = "reference unit, address sweep and read check 2026-11-30"
+group_of = "K30_KennungIntPumpe"
+set = { access_type = 1, fc_write = "" }
+
 # ---- CU401B_S: Vitocal 222-S, one unit (0x204D HW=0x01 SW=0x41) ------------
 
 # The device has these; the issue confirmed them on hardware.
