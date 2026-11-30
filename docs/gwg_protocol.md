@@ -96,6 +96,27 @@ maps `FCRead` onto `access:` on every entity, and drops addresses above
 is readable, which on GWG is 3 % of the data (6 of 195); applied to a GWG
 device it kept 8 datapoints and read all 8 on the wrong mode.
 
+### What Vitosoft's program knows
+
+Vitosoft 300 (SID1 setup, `vsmInterfaceCore` 1.4.0.0) talks to Vitotronic
+controllers over VS1, VS2 and WLAN; its device list has no WB2 or VR20 (its
+"GWG2004" is a boiler generation, not this protocol). Of GWG it has:
+
+- `vsmGWG99Native.dll` (native x86 and x64, exports `CheckGWG` and
+  `TestCall_GWG99Native`): opens the port at 4800 8E2, waits up to 500 ms for
+  an ENQ, sends `01` alone, then `C7 F8 04` (no EOT), reads 4 bytes, and on
+  `20 53` or `20 54` reports device 99 (`SDKDeviceRecognized.GWG99`); then it
+  sends `04`. Three tries. No other telegram, no mode table.
+- The `FunctionCodes` enum (`vsmInterfaceCommon.dll`) names the GWG modes in
+  the VS2 numbering: `XRAM_READ` 0x31, `Port_READ` 0x33, `BE_READ` 0x35,
+  `KMBUS_RAM_READ` 0x41, `KMBUS_EEPROM_READ` 0x43, and the writes one above.
+  These are not GWG TYPE bytes (`be` is `0x9E` on the wire); only
+  `KMBUS_EEPROM_READ` coincides with the TYPE byte vitohome sends, `0x43`.
+
+So the export's GWG rows (`BE_READ` 20, `XRAM_READ` 12, `Port_READ` 6) come
+from a product with a GWG driver that Vitosoft 300 does not ship, and nothing
+in its program tells how `be` is reached.
+
 ### `eeprom`
 
 - One telegram per address. The answer is a pair: byte 0 is the one's
@@ -141,8 +162,8 @@ device it kept 8 datapoints and read all 8 on the wrong mode.
   (`GWG_UNANSWERED_FCREAD` in `scripts/vitocatalog/constants.py`);
   `gen_catalog.py --no-reachable-only` brings them back, with their
   `access: kmbus_eeprom`.
-- Vitosoft 300 (SID1, `vsmInterfaceCore` 1.4.0.0) has no GWG transport: on a
-  GWG unit it reports the device and starts no communication, so its
+- Vitosoft 300 has no GWG transport
+  ([What Vitosoft's program knows](#what-vitosofts-program-knows)), so its
   `KMBUS_EEPROM_READ` rows are not a frame Vitosoft is known to send.
 - Cost while silent: about one ENQ gap plus a 250 ms retry per read, so 54 of
   them overran a 60 s poll cycle until poll backoff set in.
