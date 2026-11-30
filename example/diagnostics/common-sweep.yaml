@@ -1,0 +1,78 @@
+# The address sweep of sweep-p300.yaml and sweep-kw.yaml (README.md here):
+# every address of the pages in `sweep_pages`, or of `sweep_first_page` to
+# `sweep_last_page` when the list is empty, read once with `sweep_length`
+# bytes on the raw lane. Included by those programs, not by your own file.
+#
+# Log lines (tag sweep):
+#   sweep v1 start protocol=P300 pages=96 length=1
+#   sweep v1 page 08 (2/96, 89 s)
+#   sweep v1 done reads=24576 s=2188
+# and for each read the hub's `Raw: 0xXXXX: ...` line (tag vitohome).
+
+vitohome:
+  id: vito
+  uart_id: ${uart_id}
+  update_interval: 60s
+  identify_device: true
+  log_frames: ${log_frames}
+  raw_queue_size: 16
+
+interval:
+  - interval: 40ms
+    then:
+      - lambda: |-
+          static const std::vector<uint8_t> listed = {${sweep_pages}};
+          static std::vector<uint8_t> pages;
+          static int page = -1;
+          static int offset = 0;
+          static uint32_t started = 0;
+          static uint32_t reads = 0;
+          static bool done = false;
+          const int length = ${sweep_length};
+          if (done)
+            return;
+          if (page < 0) {
+            // After the identification, or without one after 2 min.
+            const bool identified = id(diag_device_id).has_state();
+            if (millis() < ${sweep_start_delay} * 1000UL || (!identified && millis() < 120000))
+              return;
+            if (listed.empty()) {
+              for (int p = ${sweep_first_page}; p <= ${sweep_last_page}; p++)
+                pages.push_back(static_cast<uint8_t>(p));
+            } else {
+              pages = listed;
+            }
+            if (pages.empty() || length < 1 || length > 48) {
+              ESP_LOGE("sweep", "sweep v1 nothing to do: %u pages, length %d", (unsigned) pages.size(), length);
+              done = true;
+              return;
+            }
+            page = 0;
+            started = millis();
+            id(diag_header).execute();
+            ESP_LOGI("sweep", "sweep v1 start protocol=%s pages=%u length=%d", vitohome::PROTOCOL_TAG,
+                     (unsigned) pages.size(), length);
+            ESP_LOGI("sweep", "sweep v1 page %02X (1/%u, 0 s)", pages[0], (unsigned) pages.size());
+          }
+          while (page < static_cast<int>(pages.size()) && id(vito).raw_queue_pending() < 8) {
+            id(vito).queue_raw_read(static_cast<uint16_t>((pages[page] << 8) | offset), static_cast<uint8_t>(length));
+            reads++;
+            offset += length;
+            if (offset >= 256) {
+              offset = 0;
+              if (++page < static_cast<int>(pages.size()))
+                ESP_LOGI("sweep", "sweep v1 page %02X (%d/%u, %u s)", pages[page], page + 1, (unsigned) pages.size(),
+                         (unsigned) ((millis() - started) / 1000));
+            }
+          }
+          // The read in flight is not pending: give it the watchdog's 4 s.
+          static uint32_t drained = 0;
+          if (page >= static_cast<int>(pages.size()) && id(vito).raw_queue_pending() == 0) {
+            if (drained == 0)
+              drained = millis();
+            if (millis() - drained < 4000)
+              return;
+            done = true;
+            ESP_LOGI("sweep", "sweep v1 done reads=%u s=%u", (unsigned) reads, (unsigned) ((millis() - started) / 1000));
+            id(vito).log_stats("sweep");
+          }

@@ -120,7 +120,7 @@ done
 programs=0
 DIAG_TMP="$(mktemp -d)"
 trap 'rm -rf "$DIAG_TMP"; [ "$CREATED_SECRETS" = 1 ] && rm -f "$EX/secrets.yaml"' EXIT
-for f in "$EX"/diagnostics/probe-*.yaml "$EX"/diagnostics/audit-*.yaml; do
+for f in "$EX"/diagnostics/probe-*.yaml "$EX"/diagnostics/audit-*.yaml "$EX"/diagnostics/sweep-*.yaml; do
   base="$(basename "$f" .yaml)"
   for board in esp32 esp8266; do
     if [ "$board" = esp32 ]; then

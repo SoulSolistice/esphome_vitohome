@@ -9,6 +9,7 @@ and includes the program.
 |---|---|---|
 | `probe-kw.yaml`, `probe-p300.yaml`, `probe-gwg.yaml` | 15 to 20 min, on "Probe: run" | Sweeps one setting at a time: the link's timing points and windows, read lengths, the access modes, the baud rate (GWG), and timed frames for the controller's own limits. One report line per step. |
 | `audit-kw.yaml`, `audit-p300.yaml`, `audit-gwg.yaml` | hours, overnight | The link at its defaults under a steady poll load. The counts since boot every 10 min; the recorder dumps every retry, timeout and error. |
+| `sweep-p300.yaml`, `sweep-kw.yaml`, `sweep-gwg.yaml` | minutes to 2 h, by itself after the identification | Reads every address of the swept pages (GWG: of each access mode) once. `scripts/sweep_report.py` compares what the unit serves with the catalog and the Vitosoft export. |
 
 Every program is read-only. The probes send their reads as timed frames
 too, which needs `raw_access: unrestricted` and `unsafe_raw_writes: true`;
@@ -88,6 +89,53 @@ own in `vars:` when your unit serves other ones.
 
 The probes take raw-spec hex without `0x` (`raw_op.h`); the audits take
 `0x` numbers. Sensors in your own file are polled along with an audit's.
+
+## Sweeps
+
+A sweep reads one address after another on the raw lane and logs each
+result as the hub's `Raw:` line. It starts by itself once the identification
+is in (at most 2 min after boot) and ends with `sweep v1 done`.
+
+| Program | Reads | Default | Duration |
+|---|---|---|---|
+| `sweep-p300.yaml` | one byte at every address | pages `0x00`-`0xFF` | about 90 ms a read: 23 s a page, 1 h 40 min for all |
+| `sweep-kw.yaml` | `sweep_length` bytes (16) | pages `0x00`-`0xFF` | 4096 reads, about 10 min (estimated) |
+| `sweep-gwg.yaml` | one byte at every address of each mode | `physical virtual eeprom xram port be`, `0x00`-`0xFF` | about 4 min (estimated) |
+
+| Var | Programs | Default | |
+|---|---|---|---|
+| `sweep_pages` | P300, KW | empty | pages as a C list, `"0x00, 0x08, 0x55"`; empty: `sweep_first_page` to `sweep_last_page` |
+| `sweep_first_page`, `sweep_last_page` | P300, KW | `0x00`, `0xFF` | |
+| `sweep_length` | P300, KW | 1 (P300), 16 (KW) | keep P300 at 1: a longer read is refused wherever it covers an address the unit lacks |
+| `sweep_modes` | GWG | `physical virtual eeprom xram port be` | also `kmbus_eeprom`, `kmbus_ram`, which never answered so far and cost a timeout a read |
+| `sweep_first_address`, `sweep_last_address` | GWG | `0x00`, `0xFF` | |
+| `sweep_start_delay` | all | 20 | seconds after boot |
+
+What an answer means differs: P300 refuses an address it does not serve
+(error 01), also one inside a datapoint, so an answer is a datapoint's start.
+KW and GWG answer `0xFF` where nothing is served, and KW answers inside a
+datapoint too. The GWG result line names no mode, so the modes run one after
+another and the `sweep v1 mode` line opens each.
+
+Narrow a P300 or KW sweep to the pages the export has datapoints on for your
+identification:
+
+```
+python scripts/sweep_report.py pages --data <Vitosoft export> --ident 20CB
+```
+
+Analyse the log:
+
+```
+python scripts/sweep_report.py report run.log --data <Vitosoft export> -o report.md
+```
+
+The report resolves the datapoint type from the identification in the log
+(`--device` overrides it) and matches every served address against the
+generated catalog, then against the export: a datapoint Vitosoft links to the
+type, one of another revision with the same identification, one of other
+devices only, or none. It also lists the catalog entities the unit does not
+serve and the one-byte values outside what the catalog decodes.
 
 ## Running and sending
 

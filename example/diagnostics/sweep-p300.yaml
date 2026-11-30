@@ -1,0 +1,46 @@
+# =============================================================================
+# vitohome field program: P300 address sweep, version 1
+# =============================================================================
+# Which addresses the unit serves: every address of the swept pages, read once
+# with one byte, starting by itself after the identification. Capture the
+# log from boot to `sweep v1 done` and analyse it with
+# `python scripts/sweep_report.py report run.log --data <export>`
+# (README.md here). Read-only.
+#
+# P300 refuses an address it does not serve with error 01, and an address
+# inside a datapoint as well (p300_protocol.md, Quirks 6), so an answered
+# address is where a datapoint (or a record of one) starts. Keep `sweep_length`
+# at 1: a longer read is refused wherever it covers an address the unit
+# lacks.
+#
+# Duration: about 90 ms a read, so a page of 256 addresses takes 23 s and all
+# 256 pages 1 h 40 min. `python scripts/sweep_report.py pages --data <export>
+# --ident 20CB` prints the pages Vitosoft has datapoints on for one
+# identification; give them as `sweep_pages`.
+# =============================================================================
+
+defaults:
+  uart_id: optolink_uart
+  vitohome_source: github://SoulSolistice/esphome_vitohome@main
+  log_frames: "false"
+  # Pages as a C list, e.g. "0x00, 0x08, 0x55"; empty: first to last page.
+  sweep_pages: ""
+  sweep_first_page: "0x00"
+  sweep_last_page: "0xFF"
+  sweep_length: "1"
+  # Seconds after boot before the sweep starts (it also waits for the
+  # identification, at most 2 min).
+  sweep_start_delay: "20"
+  diag_program: sweep-p300/1
+
+packages:
+  common: !include common.yaml
+  sweep: !include common-sweep.yaml
+
+external_components:
+  - source: ${vitohome_source}
+    components: [vitohome]
+    refresh: 0s
+
+vitohome:
+  protocol: P300

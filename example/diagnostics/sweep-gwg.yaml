@@ -1,0 +1,138 @@
+# =============================================================================
+# vitohome field program: GWG address sweep, version 1
+# =============================================================================
+# What each access mode serves: every address `sweep_first_address` to
+# `sweep_last_address` of each mode in `sweep_modes`, read once with one byte,
+# starting by itself after the identification. Capture the log from boot to
+# `sweep v1 done` and analyse it with
+# `python scripts/sweep_report.py report run.log --data <export>`
+# (README.md here). Read-only.
+#
+# GWG has one address byte, and each access mode is its own address space
+# (gwg_protocol.md, Access modes). An address a mode does not serve answers
+# 0xFF; a silent one does not answer and costs about 250 ms. The hub's result
+# line does not name the mode, so the modes run one after another: the
+# `sweep v1 mode` line opens a mode once the previous one has drained, and the
+# analysis files each result under the last one.
+#
+# Duration: six modes of 256 addresses, about 4 min. The KM-bus modes
+# (kmbus_eeprom, kmbus_ram) are left out by default: they never answered on
+# the units tried, so each read would cost its timeout.
+# =============================================================================
+
+defaults:
+  uart_id: optolink_uart
+  vitohome_source: github://SoulSolistice/esphome_vitohome@main
+  log_frames: "false"
+  # Any of physical, virtual, eeprom, xram, port, be, kmbus_eeprom, kmbus_ram.
+  sweep_modes: "physical virtual eeprom xram port be"
+  sweep_first_address: "0x00"
+  sweep_last_address: "0xFF"
+  # Seconds after boot before the sweep starts (it also waits for the
+  # identification, at most 2 min).
+  sweep_start_delay: "20"
+  diag_program: sweep-gwg/1
+
+packages:
+  common: !include common.yaml
+
+external_components:
+  - source: ${vitohome_source}
+    components: [vitohome]
+    refresh: 0s
+
+vitohome:
+  id: vito
+  uart_id: ${uart_id}
+  protocol: GWG
+  update_interval: 60s
+  identify_device: true
+  log_frames: ${log_frames}
+  raw_queue_size: 16
+
+interval:
+  - interval: 40ms
+    then:
+      - lambda: |-
+          using vitohome::optolink::GWGAccessMode;
+          struct Mode {
+            const char *name;
+            GWGAccessMode access;
+          };
+          static const Mode known[] = {
+              {"physical", GWGAccessMode::PHYSICAL}, {"virtual", GWGAccessMode::VIRTUAL},
+              {"eeprom", GWGAccessMode::EEPROM},     {"xram", GWGAccessMode::XRAM},
+              {"port", GWGAccessMode::PORT},         {"be", GWGAccessMode::BE},
+              {"kmbus_eeprom", GWGAccessMode::KMBUS_EEPROM}, {"kmbus_ram", GWGAccessMode::KMBUS_RAM},
+          };
+          static std::vector<const Mode *> modes;
+          static int mode = -1;
+          static int address = ${sweep_first_address};
+          static uint32_t started = 0;
+          static uint32_t reads = 0;
+          static uint32_t drained = 0;
+          static bool done = false;
+          if (done)
+            return;
+          if (mode < 0) {
+            // After the identification, or without one after 2 min.
+            const bool identified = id(diag_device_id).has_state();
+            if (millis() < ${sweep_start_delay} * 1000UL || (!identified && millis() < 120000))
+              return;
+            const std::string spec = "${sweep_modes}";
+            std::size_t at = 0;
+            while (at < spec.size()) {
+              const std::size_t end = spec.find_first_of(" ,", at);
+              const std::string word = spec.substr(at, end == std::string::npos ? std::string::npos : end - at);
+              at = end == std::string::npos ? spec.size() : end + 1;
+              if (word.empty())
+                continue;
+              const Mode *found = nullptr;
+              for (const Mode &m : known)
+                if (word == m.name)
+                  found = &m;
+              if (found == nullptr)
+                ESP_LOGW("sweep", "sweep v1 unknown mode '%s' skipped", word.c_str());
+              else
+                modes.push_back(found);
+            }
+            if (modes.empty() || ${sweep_first_address} > ${sweep_last_address} || ${sweep_last_address} > 0xFF) {
+              ESP_LOGE("sweep", "sweep v1 nothing to do: %u modes, addresses %02X-%02X", (unsigned) modes.size(),
+                       ${sweep_first_address}, ${sweep_last_address});
+              done = true;
+              return;
+            }
+            mode = 0;
+            started = millis();
+            id(diag_header).execute();
+            ESP_LOGI("sweep", "sweep v1 start protocol=%s modes=%u addresses=%02X-%02X", vitohome::PROTOCOL_TAG,
+                     (unsigned) modes.size(), ${sweep_first_address}, ${sweep_last_address});
+            ESP_LOGI("sweep", "sweep v1 mode %s (1/%u, 0 s)", modes[0]->name, (unsigned) modes.size());
+          }
+          if (address > ${sweep_last_address}) {
+            // The mode is queued: wait until its last read has ended (the one in
+            // flight is not pending; the watchdog is 3 s) before the next mode's
+            // line, so every result line falls under its own mode.
+            if (id(vito).raw_queue_pending() != 0)
+              return;
+            if (drained == 0)
+              drained = millis();
+            if (millis() - drained < 3500)
+              return;
+            drained = 0;
+            if (++mode >= static_cast<int>(modes.size())) {
+              done = true;
+              ESP_LOGI("sweep", "sweep v1 done reads=%u s=%u", (unsigned) reads,
+                       (unsigned) ((millis() - started) / 1000));
+              id(vito).log_stats("sweep");
+              return;
+            }
+            address = ${sweep_first_address};
+            ESP_LOGI("sweep", "sweep v1 mode %s (%d/%u, %u s)", modes[mode]->name, mode + 1, (unsigned) modes.size(),
+                     (unsigned) ((millis() - started) / 1000));
+          }
+          while (address <= ${sweep_last_address} && id(vito).raw_queue_pending() < 8) {
+            id(vito).queue_raw_read(static_cast<uint16_t>(address), 1, modes[mode]->access);
+            reads++;
+            address++;
+          }
