@@ -21,14 +21,14 @@ Evidence labels:
 |---|---|---|---|---|---|
 | #13 | `0x2053` | `0x01` | `0x2B` | BES (photo) | first GWG capture, 2026-08-23; EEPROM writes confirmed 2026-11-13 |
 | #21 | `0x2053` | `0x01` | `0x7A` | not stated | bursting settled; 13 `be` addresses all `0xFF` |
-| #35 | `0x2053` | `0x01` | `0x1E` | BES | Vitodens 200 WB2; VR20 and LGM29 replaced years ago; every `be` address `0x00`-`0xFF` reads `0xFF`; no `kmbus_eeprom` answer |
+| #35 | `0x2053` | `0x01` | `0x1E` | BES | Vitodens 200 WB2; VR20 and LGM29 replaced years ago; every `be` address `0x00`-`0xFF` reads `0xFF`, also with a BEM fitted (2026-11-30); no `kmbus_eeprom` answer |
 
 | Item | Status |
 |---|---|
 | Reads in `physical`, `virtual`, `eeprom`, `xram`, `port` | HW |
 | Bursting | HW (#21, #35) |
 | EEPROM writes | HW (#35, the #13 unit) |
-| `be` | answers `0xFF` everywhere on two units |
+| `be` | answers `0xFF` everywhere on two units, with a BES and with a BEM |
 | `kmbus_eeprom`, `kmbus_ram` | never answered |
 | Other write types | not confirmed |
 
@@ -109,6 +109,7 @@ device it kept 8 datapoints and read all 8 on the wrong mode.
 - One VR20 serves 64 cells: `0x01`-`0x3F` answer, `0x00` and `0x40`-`0x7F`
   answer `FF FF`, `0x80`-`0xFF` repeat the lower half (a dump of all 256
   addresses, #35). Vitosoft's GWG datapoints use `0x01`-`0x24`.
+- The cells hold the panel codings, see [Coding addresses](#coding-addresses).
 
 ### `be` and `port`
 
@@ -121,7 +122,8 @@ device it kept 8 datapoints and read all 8 on the wrong mode.
 - Both units tried answered `0xFF` at every `be` address, both clock
   locations included (BEM `0xF4..0xF6`, BES `0x74..0x76`). On #35 that fits the
   BES, which has knobs and no menu. The VBES catalogs therefore carry no `be`
-  entries.
+  entries. With a BEM fitted to #35 (a used one from another boiler, which
+  the VR20 set up on its own) `be` stayed `0xFF` too (2026-11-30).
 - Many `be` datapoints have a same-named `physical` copy ("Neigung der
   Heizkennlinie HK A": `physical` `0x65`, `be` `0x20`); plausible values in a
   log usually come from the copy.
@@ -320,7 +322,21 @@ late-answer report already shows a slow answer at the default.
 - Software index: the catalog revisions are `_00`, `_03`, `_21`, `_35`, `_36`
   (decimal: "ab Softwareindex 21" is `0x21`); an index between two revisions
   uses the lower (SW `0x1E` -> `_03`).
-- Vitosoft has no other datapoint that identifies the panel.
+- Vitosoft has no other datapoint that identifies the panel, and neither `be`
+  nor the EEPROM tells them apart on #35 (see [Coding
+  addresses](#coding-addresses)).
+- **XRAM follows the panel** (#35, 2026-11-30, `xram` `0x00`-`0xFF` read once
+  a minute with the BES, without a panel, with a BEM and with the BES again):
+
+  | `xram` | BES | no panel | BEM |
+  |---|---|---|---|
+  | `0x10`, `0x11` | `0E`, `0E` | counting down, about 12 and 23 a minute | `0F`, `0F` |
+  | `0x67` | `03` | `0F` | `0F` |
+  | `0x93` bit `0x04` | set | clear | clear |
+
+  Vitosoft defines none of these cells, and the BEM ran for 7 minutes, so they
+  are candidates, not a rule. `0x10`/`0x11` is the only one that tells a BEM
+  from no panel.
 
 **BEM and BES catalogs** share every `physical`, `xram`, `port` and most
 `eeprom` and `be` datapoints. They differ in the clock (`be`: BEM `0xF4..0xF6`,
@@ -330,6 +346,46 @@ coding (00) at `0x08`, BES coding (04) at `0x04`); BEM only: `0x08`, `0x0A`,
 `0x0D`, `0x13`, `0x14`, `0x1C`, `0x21`; BES only: `0x03`. #35's BES unit
 answers (46) at `0x0D` (`0x2D`, the same as PHYSICAL `0xA1`), so the VBES
 catalogs carry it.
+
+## Coding addresses
+
+The codings a panel shows ("Codierebene 1/2" of the BES, "Codierung 1/2" of
+the BEM) are `eeprom` cells of the VR20, not of the panel: #35's 64 cells read
+the same with the BES, without a panel and with a BEM (2026-11-30). The
+summer-/winter-time codings are the exception; they are in no cell. Unlike
+P300 ([p300_protocol.md](p300_protocol.md#coding-addresses)), the coding
+number gives no address: the cell comes from Vitosoft's row.
+
+| Panel | Coding shown | Example |
+|---|---|---|
+| BES, coding level 1 | two decimal digits | `04:01` |
+| BES, coding level 2 | three decimal digits | `102:075` |
+| BEM (Comfortrol) | three hex digits | `0A2:075` |
+
+- **One cell, one byte, three layouts:** a value (BES 046 at `0x0D`), two
+  4-bit codings (BES 06 and 05 at `0x01`: 06 the high nibble), or up to eight
+  flags (BES 10-17 at `0x05`, 20-27 at `0x06`: coding x0 is `0x01`, x7 is
+  `0x80`, which is Vitosoft's MSB-first BitPosition 7-x).
+- **From `0A0` up both panels name the same cell**, the BES spelling the first
+  hex digit in decimal: BEM `0A2` is BES `102`, `0C5` is `125`. The catalogs
+  name such entities both ways, `(A0⁄100)`. Below `0A0` the numbers differ and
+  so may the cell: "Heizungsanlagenschema" is BES 04 at `0x04` and BEM 000 at
+  `0x08`.
+- **The VR20 keeps both panels' sets.** On #35 all 15 settings stored in both
+  agree: for example the scheme (BES 04, BEM 000: 1), DHW (BES 03, BEM 0B8: 2),
+  DHW priority (BES 15, BEM 003: 1), return sensor (BES 27, BEM 004: 0), and
+  weather-compensated only (BES 32/33: 1, BEM 019: 0, different option
+  numbering). Which set the controller uses with which panel is not known.
+- **Burner hours** are BEM 049 (`0x18`, hundreds) and 050 (`0x17`, units),
+  0-99 each: total 100 × 049 + 050, wrapping at 10,000 h. #35 read 94/28 in
+  January and 0/29 in November (9,428 h, then 10,029 h).
+- **Hardware:** against the service manual (Vitodens 200 WB2, 5681 389), the
+  BES level-1 codings read their defaults, or the value the manual says the
+  controller sets itself, in 23 of 24 cases. Vitosoft is wrong in places: BEM
+  (C2) overlaps (C1) at `0x15`, and on SW `0x1E` `0x24` holds (109), not the
+  (108) of the `_03` rows; (102) at `0x1B` is there too, though only `_36`
+  lists it
+  ([manual-codings_GWG_VR20.md](manual-codings_GWG_VR20.md)).
 
 ## Engine
 
@@ -358,8 +414,10 @@ differential target (161 seeds, boundary seeds at the burst window's 80 and
 
 | Question | Test |
 |---|---|
-| Does any GWG unit serve `be`? | uwen70's BEM: the same `be` reads as with the BES |
-| Does #35's controller keep the BES or the BEM coding map? | Read `eeprom` `0x03`, `0x08`, `0x0A`, `0x0D`, `0x13`, `0x14`, `0x1C`, `0x21` with frames logged; compare codings (02), (03), (04) with the panel |
+| Does any GWG unit serve `be`? | Not #35, with a BES or a BEM; a unit delivered with a BEM |
+| Does `xram` `0x10`/`0x11`, `0x67`, `0x93` name the panel elsewhere? | The same reads on #13 (BES) and on a unit with a BEM |
+| Are (102) at `0x1B` and (109) at `0x24` on SW `0x1E`? | Change both on the BES, read the cells, change them back |
+| Where are (108)/(0A8) and (125)/(0C5)? | Change one on the panel and compare a dump of the 64 cells |
 | How does a GWG unit frame a KM-bus read? | The candidates above, with the KM-bus probe |
 | What is the VR20's real baud rate? | A sweep 4400-5200 with a known answer (`virtual` `0xF8`) at each step |
 | Where does a write frame's `0x04` go? | A first non-EEPROM write on a unit whose owner accepts the risk |
