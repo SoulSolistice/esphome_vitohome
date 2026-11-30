@@ -264,6 +264,7 @@ int main() {
         check(seen.count == 1, "G: burst read silent: no result");
         check(enq(e, io) == Bytes({0x01, 0xCB, 0x30, 0x01, 0x04}), "G: 01 CB 30 01 04 on the next ENQ");
         check(seen.lates == 1 && seen.late.retried && seen.late.address == 0x30, "G: reported, retried");
+        check(seen.late.type == 0xCB, "G: the report names the TYPE byte");
       } else {
         enq(e, io);
       }

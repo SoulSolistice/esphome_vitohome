@@ -114,8 +114,9 @@ is in (at most 2 min after boot) and ends with `sweep v1 done`.
 What an answer means differs: P300 refuses an address it does not serve
 (error 01), also one inside a datapoint, so an answer is a datapoint's start.
 KW and GWG answer `0xFF` where nothing is served, and KW answers inside a
-datapoint too. The GWG result line names no mode, so the modes run one after
-another and the `sweep v1 mode` line opens each.
+datapoint too. A GWG result line names its mode (`Raw: xram read, 45 ms:
+0x0010: 0E`); the modes run one after another, each opened by a `sweep v1
+mode` line, which the report uses for logs whose lines name none.
 
 Narrow a P300 or KW sweep to the pages the export has datapoints on for your
 identification:

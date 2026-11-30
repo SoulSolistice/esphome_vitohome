@@ -49,8 +49,10 @@ _IDENT = re.compile(r"0x([0-9A-F]{4})(?: \([^)]*\))? HW=0x([0-9A-F]{2})(?: SW=0x
 _PROTOCOL = re.compile(r"\b(?:report|sweep) v1 .*?\bprotocol=(\w+)")
 _MODE = re.compile(r"\bsweep v1 mode (\w+)")
 _DONE = re.compile(r"\bsweep v1 done reads=(\d+) s=(\d+)")
-# "Raw: 0x0005: 3C  u=60 i=60", "Raw: 0x7702: read FAILED (device error, code 01)"
-_RAW = re.compile(r"\bRaw: (?:[^:]*?, \d+ ms: )?0x([0-9A-F]{4}): (.*)$")
+# "Raw: 0x7700: 01  u=1 i=1", "Raw: 0x7702: read FAILED (device error, code 01)";
+# a GWG line names its mode: "Raw: xram read, 45 ms: 0x0005: 3C  u=60 i=60",
+# "Raw: 0x0007: eeprom read FAILED (timeout)".
+_RAW = re.compile(r"\bRaw: (?:([^:]*?), \d+ ms: )?0x([0-9A-F]{4}): (.*)$")
 _FAILED = re.compile(r"FAILED \(([^)]*)\)")
 
 # GWG access modes by Vitosoft FCRead (gwg_protocol.md, Access modes).
@@ -63,6 +65,7 @@ GWG_MODES = {
     "be_read": "be",
     "kmbus_eeprom_read": "kmbus_eeprom",
 }
+GWG_MODE_NAMES = set(GWG_MODES.values()) | {"kmbus_ram"}
 # The hub's identification bytes: read at boot, no entity.
 IDENT_ADDRESSES = range(0xF8, 0xFC)
 CONVERSIONS = {"noconversion": 1, "div10": 0.1, "div2": 0.5, "div100": 0.01, "mult10": 10, "mult2": 2, "mult5": 5}
@@ -110,13 +113,19 @@ def parse_log(lines) -> Sweep:
         m = _RAW.search(line)
         if not m:
             continue
-        address, rest = int(m.group(1), 16), m.group(2).strip()
+        address, rest = int(m.group(2), 16), m.group(3).strip()
         f = _FAILED.search(rest)
+        # The line's own mode; a log from firmware that names none takes the
+        # last `sweep v1 mode` line's.
+        named = _line_mode(m.group(1) or rest) if sweep.protocol == "GWG" else None
+        key_mode = named or mode
+        if named and named not in sweep.modes:
+            sweep.modes.append(named)
         if f:
             if "code 01" in f.group(1):
-                sweep.refused.add((mode, address))
+                sweep.refused.add((key_mode, address))
             else:
-                sweep.failed[(mode, address)] = f.group(1)
+                sweep.failed[(key_mode, address)] = f.group(1)
             continue
         values = []
         for token in rest.split():
@@ -124,8 +133,14 @@ def parse_log(lines) -> Sweep:
                 break
             values.append(int(token, 16))
         for i, value in enumerate(values):
-            sweep.bytes_at[(mode, address + i)] = value
+            sweep.bytes_at[(key_mode, address + i)] = value
     return sweep
+
+
+def _line_mode(label: str) -> str | None:
+    """The GWG access mode a result line's label starts with, if any."""
+    first = label.split(" ", 1)[0] if label else ""
+    return first if first in GWG_MODE_NAMES else None
 
 
 def served(sweep: Sweep, key) -> bool:

@@ -31,12 +31,18 @@ void VitoHomeComponent::raw_label_(char *out, std::size_t cap, bool is_write, Ad
     snprintf(out, cap, "%s %02X %s", raw_layer_name(layer), code, is_write ? "write" : "read");
     return;
   }
-  const char *kind = space == AddressSpace::RPC   ? "rpc"
-                     : space == AddressSpace::GFA ? "gfa read"
-                     : is_write                   ? "write"
-                                                  : "read";
-  snprintf(out, cap, "%s", kind);
+  if (space == AddressSpace::RPC) {
+    snprintf(out, cap, "rpc");
+    return;
+  }
+  // Every GWG telegram names its access mode, physical included.
+  const char *mode = IS_GWG && space == AddressSpace::OWN ? "physical" : space_name(space);
+  snprintf(out, cap, "%s%s%s", mode, *mode != '\0' ? " " : "", is_write ? "write" : "read");
 }
+
+// A plain operation's result line names its label when the label names a
+// space: "xram read, 415 ms: 0x0000: ...".
+static bool raw_result_labelled(AddressSpace space) { return IS_GWG || space != AddressSpace::OWN; }
 
 // ---------------------------------------------------------------------------
 // Raw scan console (debug)
@@ -402,7 +408,7 @@ void VitoHomeComponent::raw_handle_response_(const ResponseView &response) {
   int offset = 0;
   const uint32_t elapsed = millis() - this->in_flight_started_ms_;
 
-  if (this->raw_layer_ != RawLayer::NONE) {
+  if (this->raw_layer_ != RawLayer::NONE || raw_result_labelled(this->raw_space_)) {
     char label[24];
     raw_label_(label, sizeof(label), this->raw_is_write_, this->raw_space_, this->raw_layer_, this->raw_code_,
                this->raw_frame_);
@@ -411,8 +417,9 @@ void VitoHomeComponent::raw_handle_response_(const ResponseView &response) {
       offset = 0;
   }
   if (this->raw_is_write_ && this->raw_layer_ == RawLayer::NONE) {
-    const int written = snprintf(buffer, sizeof(buffer), "0x%04X: write ACK (%u byte%s)", this->raw_dp_.address(),
-                                 this->raw_write_len_, this->raw_write_len_ == 1 ? "" : "s");
+    const int written =
+        offset + snprintf(buffer + offset, sizeof(buffer) - offset, "0x%04X: write ACK (%u byte%s)",
+                          this->raw_dp_.address(), this->raw_write_len_, this->raw_write_len_ == 1 ? "" : "s");
     // KW and GWG acknowledge a write with one byte; P300's acknowledgement
     // has none. KW's is 0x00, checked by the engine. GWG's is unconfirmed and
     // the engine takes any byte, so it is shown.

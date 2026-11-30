@@ -142,27 +142,32 @@ void VitoHomeComponent::setup() {
   // short or not at all, and the deadline it needs is what
   // set_link_window(ANSWER_DEADLINE) sets.
   this->vito_.on_late_answer([](const optolink::GwgLateAnswer &late) {
+    // The report can come after the next request went out: its own TYPE
+    // byte names the mode.
+    const char *mode = late.type == 0 ? "frame" : optolink::gwgTypeModeName(late.type);
+    if (*mode == 0)
+      mode = "raw";
     // A silent burst-sent read, retried on the next ENQ: a TIMEOUT follows
     // only if the retry goes unanswered too.
     if (late.retried && late.received == 0 && late.late_count == 0) {
-      ESP_LOGD(TAG, "GWG 0x%04X unanswered: enq age <=%" PRIu32 " ms (burst); retrying on the next ENQ", late.address,
-               late.enq_age_ms);
+      ESP_LOGD(TAG, "GWG %s 0x%04X unanswered: enq age <=%" PRIu32 " ms (burst); retrying on the next ENQ", mode,
+               late.address, late.enq_age_ms);
       return;
     }
     char hex[3 * sizeof(late.late) + 1] = "";
     for (uint8_t i = 0; i < late.late_stored; ++i)
       snprintf(hex + 3 * i, sizeof(hex) - 3 * i, " %02X", late.late[i]);
     if (late.late_count == 0) {
-      ESP_LOGW(TAG, "GWG 0x%04X: %u of %u byte(s) within the %" PRIu32 " ms deadline, nothing after it%s", late.address,
-               late.received, late.expected, late.deadline_ms,
+      ESP_LOGW(TAG, "GWG %s 0x%04X: %u of %u byte(s) within the %" PRIu32 " ms deadline, nothing after it%s", mode,
+               late.address, late.received, late.expected, late.deadline_ms,
                late.retried ? " (burst-sent; retrying on a fresh ENQ)" : "");
       return;
     }
     ESP_LOGW(TAG,
-             "GWG 0x%04X: %u of %u byte(s) within the %" PRIu32 " ms deadline; %u late byte(s), the first %" PRIu32
+             "GWG %s 0x%04X: %u of %u byte(s) within the %" PRIu32 " ms deadline; %u late byte(s), the first %" PRIu32
              " ms after the request:%s%s%s",
-             late.address, late.received, late.expected, late.deadline_ms, late.late_count, late.first_late_ms, hex,
-             late.late_count > late.late_stored ? " ..." : "",
+             mode, late.address, late.received, late.expected, late.deadline_ms, late.late_count, late.first_late_ms,
+             hex, late.late_count > late.late_stored ? " ..." : "",
              late.retried ? " (burst-sent; retrying on a fresh ENQ)" : "");
   });
 #endif
@@ -360,6 +365,25 @@ void VitoHomeComponent::apply_gwg_switches_() {
   this->vito_.set_burst_omits_enq_ack(this->gwg_burst_omits_enq_ack_);
 #endif
 }
+
+#ifdef VITOHOME_PROTOCOL_GWG
+const char *VitoHomeComponent::gwg_mode_in_flight_() const {
+  AddressSpace space = AddressSpace::OWN;
+  if (this->in_flight_op_ == OpType::RAW) {
+    if (this->raw_frame_)
+      return "frame";
+    if (this->raw_layer_ != RawLayer::NONE) {
+      const char *name = optolink::gwgTypeModeName(this->raw_code_);
+      return *name != '\0' ? name : "raw";
+    }
+    space = this->raw_space_;
+  } else if (this->in_flight_ != nullptr) {
+    space = this->in_flight_->space();
+  }
+  const char *name = space_name(space);
+  return *name != '\0' ? name : "physical";
+}
+#endif
 
 void VitoHomeComponent::arm_watchdog_(uint8_t telegrams) {
   this->in_flight_started_ms_ = App.get_loop_component_start_time();
@@ -1007,16 +1031,19 @@ void VitoHomeComponent::on_result_(const optolink::Result &result) {
     const optolink::Timing &timing = result.timing;
     if (timing.answer_timed && timing.enq_paced && this->vito_.timing(TimingPoint::ACK_TO_TELEGRAM) > 0) {
       ESP_LOGD(TAG,
-               "GWG timing: 0x%04X enq age <=%" PRIu32 " ms, enq->send %" PRIu32 " ms, 01->rest %" PRIu32
+               "GWG timing: %s 0x%04X enq age <=%" PRIu32 " ms, enq->send %" PRIu32 " ms, 01->rest %" PRIu32
                " ms, send->response %" PRIu32 " ms",
-               result.address, timing.enq_age_ms, timing.enq_to_send_ms, timing.ack_gap_ms, timing.send_to_answer_ms);
+               this->gwg_mode_in_flight_(), result.address, timing.enq_age_ms, timing.enq_to_send_ms, timing.ack_gap_ms,
+               timing.send_to_answer_ms);
     } else if (timing.answer_timed && timing.enq_paced) {
       ESP_LOGD(TAG,
-               "GWG timing: 0x%04X enq age <=%" PRIu32 " ms, enq->send %" PRIu32 " ms, send->response %" PRIu32 " ms",
-               result.address, timing.enq_age_ms, timing.enq_to_send_ms, timing.send_to_answer_ms);
+               "GWG timing: %s 0x%04X enq age <=%" PRIu32 " ms, enq->send %" PRIu32 " ms, send->response %" PRIu32
+               " ms",
+               this->gwg_mode_in_flight_(), result.address, timing.enq_age_ms, timing.enq_to_send_ms,
+               timing.send_to_answer_ms);
     } else if (timing.answer_timed) {
-      ESP_LOGD(TAG, "GWG timing: 0x%04X enq age <=%" PRIu32 " ms (burst), send->response %" PRIu32 " ms",
-               result.address, timing.enq_age_ms, timing.send_to_answer_ms);
+      ESP_LOGD(TAG, "GWG timing: %s 0x%04X enq age <=%" PRIu32 " ms (burst), send->response %" PRIu32 " ms",
+               this->gwg_mode_in_flight_(), result.address, timing.enq_age_ms, timing.send_to_answer_ms);
     }
 #endif
     this->link_note_alive_();
@@ -1056,15 +1083,16 @@ void VitoHomeComponent::on_result_(const optolink::Result &result) {
         const uint32_t ack_to_telegram = this->vito_.timing(TimingPoint::ACK_TO_TELEGRAM);
         if (ack_to_telegram > 0) {
           ESP_LOGD(TAG,
-                   "GWG 0x%04X unanswered: enq age <=%" PRIu32 " ms, enq->send %" PRIu32 " ms, 01->rest %" PRIu32
+                   "GWG %s 0x%04X unanswered: enq age <=%" PRIu32 " ms, enq->send %" PRIu32 " ms, 01->rest %" PRIu32
                    " ms (ENQ_TO_SEND %" PRIu32 " ms, ACK_TO_TELEGRAM %" PRIu32 " ms)",
-                   result.address, result.timing.enq_age_ms, result.timing.enq_to_send_ms, result.timing.ack_gap_ms,
-                   enq_to_send, ack_to_telegram);
+                   this->gwg_mode_in_flight_(), result.address, result.timing.enq_age_ms, result.timing.enq_to_send_ms,
+                   result.timing.ack_gap_ms, enq_to_send, ack_to_telegram);
         } else {
           ESP_LOGD(TAG,
-                   "GWG 0x%04X unanswered: enq age <=%" PRIu32 " ms, enq->send %" PRIu32 " ms (ENQ_TO_SEND %" PRIu32
+                   "GWG %s 0x%04X unanswered: enq age <=%" PRIu32 " ms, enq->send %" PRIu32 " ms (ENQ_TO_SEND %" PRIu32
                    " ms)",
-                   result.address, result.timing.enq_age_ms, result.timing.enq_to_send_ms, enq_to_send);
+                   this->gwg_mode_in_flight_(), result.address, result.timing.enq_age_ms, result.timing.enq_to_send_ms,
+                   enq_to_send);
         }
       }
 #else

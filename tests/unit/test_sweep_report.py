@@ -84,6 +84,24 @@ def test_gwg_results_fall_under_the_last_mode():
     assert sweep.failed == {("eeprom", 0x07): "timeout"}
 
 
+GWG_NAMED = """\
+[10:00:00.100][I][diag:019]: report v1 program=sweep-gwg/1 protocol=GWG esphome=2026.11.0 source=x sha=0123 \
+device="0x2053 HW=0x01 SW=0x1E"
+[10:00:01.000][I][sweep:120]: sweep v1 mode physical (1/2, 0 s)
+[10:00:01.100][I][vitohome:429]: Raw: xram read, 45 ms: 0x0010: 0E 0E  u=3598 i=3598
+[10:00:01.200][I][vitohome:429]: Raw: physical read, 40 ms: 0x0005: 3C  u=60 i=60
+[10:00:01.300][W][vitohome:448]: Raw: 0x0007: eeprom read FAILED (timeout)
+"""
+
+
+def test_gwg_results_take_the_mode_their_line_names():
+    sweep = sr.parse_log(GWG_NAMED.splitlines())
+    assert sweep.bytes_at[("xram", 0x10)] == 0x0E and sweep.bytes_at[("xram", 0x11)] == 0x0E
+    assert sweep.bytes_at[("physical", 0x05)] == 0x3C
+    assert sweep.failed == {("eeprom", 0x07): "timeout"}
+    assert sweep.modes == ["physical", "xram", "eeprom"]
+
+
 def test_read_mode_by_protocol():
     assert sr.read_mode("P300", "Virtual_READ") == ""
     assert sr.read_mode("KW", "virtual_read") == ""

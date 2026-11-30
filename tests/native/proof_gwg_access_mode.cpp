@@ -27,6 +27,7 @@
 // exact, the assertions are equalities rather than margins, and the proof runs
 // ~1.7 s faster because the burst window lapses by arithmetic.
 #include <cstdio>
+#include <cstring>
 #include <vector>
 
 #include "fake_optolink.h"
@@ -138,6 +139,26 @@ int main() {
     const uint8_t write_byte = 0x01;
     check(optolink::gwg_encode_mode(optolink::PacketGWGType.WRITE, 0xF8, 1, &write_byte, false, telegram),
           "WRITE (0xC8) accepted");
+  }
+
+  // --- a TYPE byte names its mode, for the log lines -------------------------
+  {
+    const struct {
+      optolink::GWGAccessMode mode;
+      const char *name;
+    } names[] = {
+        {optolink::GWGAccessMode::PHYSICAL, "physical"},   {optolink::GWGAccessMode::VIRTUAL, "virtual"},
+        {optolink::GWGAccessMode::EEPROM, "eeprom"},       {optolink::GWGAccessMode::XRAM, "xram"},
+        {optolink::GWGAccessMode::PORT, "port"},           {optolink::GWGAccessMode::BE, "be"},
+        {optolink::GWGAccessMode::KMBUS_RAM, "kmbus_ram"}, {optolink::GWGAccessMode::KMBUS_EEPROM, "kmbus_eeprom"}};
+    bool all = true;
+    for (const auto &n : names) {
+      all = all && std::strcmp(optolink::gwgTypeModeName(optolink::gwgReadTypeByte(n.mode)), n.name) == 0;
+      if (optolink::gwgModeIsWritable(n.mode))
+        all = all && std::strcmp(optolink::gwgTypeModeName(optolink::gwgWriteTypeByte(n.mode)), n.name) == 0;
+    }
+    check(all, "every read and write TYPE byte names its mode");
+    check(*optolink::gwgTypeModeName(0x99) == '\0', "an unknown TYPE byte names none");
   }
 
   // --- (1/2) timing instrument: fires on read, reports plausible deltas -----
