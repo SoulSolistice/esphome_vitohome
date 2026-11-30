@@ -32,7 +32,7 @@ from vitocatalog.special import (  # noqa: E402
     _schaltzeiten_entries,
     _schaltzeiten_lines,
 )
-from vitocatalog.transforms import _enum_options, _negative_option_count  # noqa: E402
+from vitocatalog.transforms import _enum_options, _negative_option_count, _profile_drop_reason, _profile_keep  # noqa: E402
 
 _FIXTURE_DIR = os.path.join(os.path.dirname(__file__), "fixtures")
 
@@ -381,6 +381,62 @@ def test_reachable_filter_drops_non_optolink(catalog):
     off = generate(catalog, "VTestHO1_99", "full", None, None, reachable_only=False)
     assert "0x9999" in off
     assert "FCRead filter ON" not in off
+
+
+@pytest.mark.parametrize("profile", ["minimal", "standard", "full"])
+def test_left_out_accounts_for_every_datapoint(catalog, profile):
+    # stats["left_out"] (read by scripts/sweep_report.py): every datapoint is
+    # either read by an emitted entity or has the reason it is not, never both.
+    stats = {}
+    generate(catalog, "VTestHO1_99", profile, None, None, stats=stats)
+    emitted = {e.id for e in stats["entity_events"].values()}
+    left = stats["left_out"]
+    assert {e.id for e in catalog.events_for("VTestHO1_99")} == emitted | set(left)
+    assert not emitted & set(left)
+    assert all(isinstance(r, str) and r for r in left.values())
+
+
+def test_left_out_names_the_rule(catalog):
+    stats = {}
+    generate(catalog, "VTestHO1_99", "full", None, None, stats=stats)
+    assert stats["left_out"]["10"] == "this engine has no read for FCRead PROZESS_READ over P300"
+    stats = {}
+    generate(catalog, "VTestHO1_99", "full", r"Temp", None, stats=stats)
+    assert stats["left_out"]["2"] == "its name is filtered out by --include / --exclude"
+
+
+def _profile_event(token: str, conversion: str = "NoConversion", access_type: int = 1) -> Event:
+    return Event(
+        id=token,
+        name=token,
+        address=0xA403,
+        conversion=conversion,
+        access_type=access_type,
+        block_length=2,
+        byte_length=2,
+        byte_position=0,
+        bit_length=0,
+        bit_position=0,
+        tech=token,
+        token=f"{token}~0xA403",
+        fc_read="Virtual_READ",
+    )
+
+
+def test_profile_drop_reason_matches_profile_keep():
+    lon = _profile_event("nviHCC1_FlowSetpt", "Div100", 3)
+    date = _profile_event("FerienBeginnA1M1", "DateBCD", 3)
+    plain = _profile_event("Status", "NoConversion", 1)
+    assert _profile_drop_reason(lon, "standard").startswith("profile standard: a LON input")
+    assert _profile_drop_reason(lon, "full") is None
+    assert _profile_drop_reason(date, "standard") == (
+        "profile standard: DateBCD is not numeric (date -> custom decode); --profile full lists it as a comment"
+    )
+    assert _profile_drop_reason(date, "minimal") is None  # minimal keeps every writable
+    assert _profile_drop_reason(plain, "minimal").startswith("profile minimal:")
+    for ev in (lon, date, plain):
+        for profile in ("minimal", "standard", "full"):
+            assert _profile_keep(ev, profile) == (_profile_drop_reason(ev, profile) is None)
 
 
 # --- _friendly --------------------------------------------------------------

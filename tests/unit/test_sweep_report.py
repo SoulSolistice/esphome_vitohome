@@ -93,38 +93,9 @@ def test_read_mode_by_protocol():
     assert sr.read_mode("GWG", "KMBUS_RAM_READ") is None
 
 
-def _ev(tech, address, **over):
-    from vitocatalog.models import Event
-
-    kw = {
-        "id": "1",
-        "name": tech,
-        "tech": tech,
-        "token": f"{tech}~0x{address:04X}",
-        "address": address,
-        "conversion": "NoConversion",
-        "access_type": 3,
-        "block_length": 2,
-        "byte_length": 2,
-        "byte_position": 0,
-        "bit_length": 0,
-        "bit_position": 0,
-        "lower": "0",
-        "upper": "100",
-        "stepping": "1",
-        "fc_read": "Virtual_READ",
-        "fc_write": "Virtual_WRITE",
-    }
-    kw.update(over)
-    return Event(**kw)
-
-
-def test_left_out_reason_names_the_profile_rule():
-    lon = sr.left_out_reason(_ev("nviHCC1_FlowSetpt", 0xA403, conversion="Div100"), "P300")
-    assert lon.startswith("LON input")
-    assert "`--profile full`: emits it" in lon
-    date = sr.left_out_reason(_ev("FerienBeginnA1M1", 0x2309, conversion="DateBCD", block_length=8, byte_length=8), "P300")
-    assert date == "DateBCD is not numeric; `--profile full`: DateBCD (date -> custom decode)"
-    blob = sr.left_out_reason(_ev("Neuron_ID", 0xA009, access_type=1, block_length=6, byte_length=6), "P300")
-    assert "custom decode" in blob
-    assert "profile" not in blob
+def test_catalog_profile_from_the_header(tmp_path):
+    cat = tmp_path / "unit.yaml"
+    cat.write_text("# ====\n# vitohome package generated for device: X\n# profile: full   entities: 3\n#\nsensor:\n")
+    assert sr.catalog_profile(str(cat)) == "full"
+    cat.write_text("# no header line\nsensor:\n# profile: minimal\n")
+    assert sr.catalog_profile(str(cat)) == "standard"
