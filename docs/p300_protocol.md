@@ -191,6 +191,10 @@ defaults stay 0), the EOT probe 2026-11-24. The settable points are YAML
 5. **There is no read-length cap below 48** (below).
 6. **An interior address of a block is refused** with error `01`; read the
    block at its base ([design_notes.md §8g](design_notes.md#8g-never-fabricate-an-address-from-byteposition)).
+   A block of records also answers at each record's start (HW sweep,
+   2026-11-30): a time program at each day's 8 bytes (`0x2008`, `0x2010`,
+   ...), the error history at each 9-byte entry (`0x7510`, `0x7519`, ...),
+   and the identification `0x00F8` at each byte up to `0x00FB`.
 7. **An answer for an earlier telegram** (same function, other address) means
    the stream is a frame behind: the engine resyncs and reports ERROR. A
    response to another function code (a write acknowledgement arriving for a
@@ -356,6 +360,48 @@ on an idle ENQ without an EOT (about 1 s slower).
 On VDensHO1 a GFA read answers `FF` in place of the value about 0.5 % of the
 time (reads about 50 ms apart; 0.18 % at 150 ms). Not seen here; the hub
 publishes the answer as it comes.
+
+## Coding addresses
+
+The codings of the control panel (the two-digit addresses of "Codierung 1"
+and "Codierung 2" in a service manual) are plain datapoints. The coding number
+is the low byte of the address and the coding group gives the page:
+
+| Group | Page |
+|---|---|
+| Allgemein | `0x77` |
+| Kessel | `0x57` |
+| Warmwasser | `0x67` |
+| Heizkreis 1 / 2 / 3 (A1, M2, M3) | `0x27` / `0x37` / `0x47` |
+| Solar (SM1) | `0xCF` |
+
+Coding 21 of the Kessel group is `0x5721`; coding D3 of Heizkreis 2 is
+`0x37D3`.
+
+Evidence:
+- **Vitosoft:** 21331 of the export's 21662 coding datapoints (`K<xx>_`) have
+  the coding as the low byte. All but about 200 of them are on these seven
+  pages, in the VScotHO1/HC1, V200/V300 GW and KW, V050HK and V333MW
+  families among others. KW devices use the same addresses.
+- **HW:** the reference unit answered at the service manual's addresses with
+  the manual's defaults: Kessel 04 = 2, Kessel 10 = 50, Allgemein 6E = 50
+  ([manual-codings_VScotHO1_72.md](manual-codings_VScotHO1_72.md)).
+
+Exceptions in the export (331 datapoints):
+- V300CM1x, V200CO1x and V100CC1x offset the low byte by `0x80`
+  (heating-circuit coding A0 at `0x8720`, coding 0B at `0x588B`).
+- An older SM1 layout keeps codings 20–28 at `0xCF13`–`0xCF1B`, the newer
+  one at `0xCF20`–`0xCF28`. VScot, VPlus and VPend revisions carry the old
+  one in part (VScotHO1_72 has both).
+
+The scheme gives the address, not the meaning:
+- The same coding number differs between families. `0x7782` is the gas type
+  on VScotHO1_72 and the summer-time month on V050HK1M. A coding is added to a
+  catalog only from a Vitosoft definition whose meaning matches the manual.
+- A coding the manual lists may not be stored. Coding 11, the access code for
+  the combustion parameters, is refused at `0x7711`.
+- A service manual lists only the codings an installer may set. A sweep also
+  answers at hidden ones, for example `0x5708` and `0x7789`.
 
 ## Engine
 

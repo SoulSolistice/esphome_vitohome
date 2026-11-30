@@ -203,6 +203,12 @@ Component side:
   union of their chips; VScotHO1_72's 104 rows become 78 entities. The
   catalog editor filters on the tag.
 
+## Coding addresses
+
+KW devices keep the control panel's codings at the same addresses as P300
+ones: the coding number is the low byte and the coding group gives the page
+([p300_protocol.md, Coding addresses](p300_protocol.md#coding-addresses)).
+
 ## Engine
 
 | Part | File |
