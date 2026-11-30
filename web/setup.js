@@ -168,7 +168,7 @@ function evaluateSetup(sidecar, values, gfa, overrides = {}) {
   for (const [tech, fact] of Object.entries(sidecar.facts || {})) {
     const read = factValue(fact, values, gfa);
     let value = read.plausible === false ? null : read.value;
-    let source = read.value === null ? null : read.source || "probe";
+    let source = value === null ? null : read.source || "probe";
     if (Object.prototype.hasOwnProperty.call(overrides, tech)) {
       const o = overrides[tech];
       value = o === "" || o === null ? null : Number(o);

@@ -438,8 +438,12 @@ each token's file and status. The [catalog finder](https://soulsolistice.github.
 (`web/` in this repository, published by `.github/workflows/pages.yml`) reads
 it, so the page carries no copy of the rules. `tests/unit/test_resolve_index.py`
 runs `web/lookup.js` under Node against `Catalog.resolve()`. It does not depend
-on the language. To preview the page locally, copy `example/catalogs/resolve.json`
-next to `web/index.html` and serve that folder (`python3 -m http.server`).
+on the language. To preview the finder and the editor locally with this
+checkout's pages and data, assemble the site as Pages does and serve it:
+`bash scripts/assemble_site.sh` writes `_site/`, then
+`python -m http.server 8000 --bind 127.0.0.1 -d _site` and open
+<http://127.0.0.1:8000/>. Without the assembled files the pages fall back to
+the copies on GitHub's `main`.
 
 Bulk mode orders entities by group (`--order group`) unless you say otherwise,
 which is how the catalogs in [`example/catalogs/`](../example/catalogs/) were

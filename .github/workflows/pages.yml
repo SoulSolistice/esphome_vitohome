@@ -15,6 +15,7 @@ on:
       - 'web/**'
       - 'example/catalogs/**'
       - 'example/vitohome-base.yaml'
+      - 'scripts/assemble_site.sh'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -34,11 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Assemble site
-        run: |
-          mkdir -p _site/catalogs
-          cp web/index.html web/index.js web/editor.html web/editor.js web/lookup.js web/setup.js _site/
-          cp example/catalogs/resolve.json example/catalogs/probes.json example/vitohome-base.yaml _site/
-          cp -r example/catalogs/de example/catalogs/en _site/catalogs/
+        run: bash scripts/assemble_site.sh _site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
