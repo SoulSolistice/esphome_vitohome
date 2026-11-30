@@ -194,7 +194,40 @@ def catalog_entities(path: str, protocol: str) -> list[dict]:
 # --- the report -----------------------------------------------------------------------
 
 
-def report(sweep: Sweep, cat, token: str | None, catalog_path: str | None) -> str:
+def left_out_reason(ev, protocol: str, profile: str = "standard") -> str:
+    """Why the generator, at `profile`, emits no entity for `ev`."""
+    from vitocatalog.constants import NON_NUMERIC_CONVERSIONS
+    from vitocatalog.emitter import build_entity_spec
+    from vitocatalog.models import CommentSpec
+    from vitocatalog.transforms import _is_lon_bound_rpc, _is_lon_input, _profile_keep
+
+    def spec_text(prof):
+        try:
+            spec = build_entity_spec(ev, prof, protocol)
+        except Exception as exc:  # noqa: BLE001 -- the report names it
+            return f"the generator fails: {exc}"
+        if isinstance(spec, CommentSpec):
+            m = re.search(r"@ 0x[0-9A-Fa-f]+: (.*)", spec.lines[0] if spec.lines else "")
+            return m.group(1).strip() if m else "a comment only"
+        if spec is None:
+            return "not emitted"
+        return ""
+
+    if _profile_keep(ev, profile):
+        return spec_text(profile) or f"the generator emits it ({profile}); not in this catalog"
+    if _is_lon_input(ev):
+        why = "LON input: without a LON module it holds LON's 'invalid' default"
+    elif _is_lon_bound_rpc(ev):
+        why = "LON procedure reading: only a LON module gives it meaning"
+    elif ev.conversion in NON_NUMERIC_CONVERSIONS:
+        why = f"{ev.conversion} is not numeric"
+    else:
+        why = f"not in profile {profile}"
+    full = spec_text("full")
+    return f"{why}; `--profile full`: " + (full or "emits it")
+
+
+def report(sweep: Sweep, cat, token: str | None, catalog_path: str | None, profile: str = "standard") -> str:
     protocol = sweep.protocol
     ident = sweep.ident[0] if sweep.ident else None
     if ident is None and token:
@@ -385,11 +418,19 @@ def report(sweep: Sweep, cat, token: str | None, catalog_path: str | None) -> st
         if len(rows[key]) > 400:
             w(f"\n{len(rows[key]) - 400} more not shown.")
 
-    table(
-        "xml_own",
-        "Served, linked to this type in Vitosoft, not in the catalog",
-        "The generator left these out; its comment in the catalog says why where it wrote one.",
-    )
+    own_at = collections.defaultdict(list)
+    for ev in own_events.values():
+        mode = read_mode(protocol, ev.fc_read) if ev.address is not None else None
+        if mode is not None:
+            own_at[(mode, ev.address)].append(ev)
+    w(f"\n## Served, linked to this type in Vitosoft, not in the catalog ({len(rows['xml_own'])})\n")
+    if rows["xml_own"]:
+        w(f"Why the generator (profile {profile}) left each one out.\n")
+        w("| Address | Read | Vitosoft datapoint | Why left out |\n|---|---|---|---|")
+    for k in rows["xml_own"][:400]:
+        for ev in own_at[k]:
+            label = f"{ev.name} [{ev.tech}]" if ev.name and ev.name != ev.tech else ev.tech
+            w(f"| {addr(k)} | `{value(k)}` | {label} | {left_out_reason(ev, protocol, profile)} |")
     table("xml_family", "Served, a datapoint of another revision with this identification only")
     table("xml_other", "Served, a datapoint of other devices only")
     w(f"\n## Served, inside a Vitosoft datapoint's block ({len(rows['xml_inside'])})\n")
@@ -428,6 +469,12 @@ def main(argv=None) -> int:
     rep.add_argument("--device", help="datapoint type token; default: resolved from the identification")
     rep.add_argument("--catalog", help="generated catalog; default: example/catalogs/de/<type>.yaml")
     rep.add_argument("--protocol", choices=("P300", "KW", "GWG"), help="default: from the log's header")
+    rep.add_argument(
+        "--profile",
+        choices=("minimal", "standard", "full"),
+        default="standard",
+        help="the catalog's gen_catalog profile, for why a datapoint is left out (default: standard)",
+    )
     rep.add_argument("-o", "--output", help="Markdown file; default: stdout")
     pag = sub.add_parser("pages", help="the pages the export has datapoints on, for sweep_pages")
     pag.add_argument("--data", required=True)
@@ -459,7 +506,7 @@ def main(argv=None) -> int:
         if not token:
             print(f"warning: identification not resolved ({why}); give --device", file=sys.stderr)
     catalog_path = args.catalog or (catalog_file(token) if token else None)
-    text = report(sweep, cat, token, catalog_path)
+    text = report(sweep, cat, token, catalog_path, args.profile)
     if args.output:
         with open(args.output, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)

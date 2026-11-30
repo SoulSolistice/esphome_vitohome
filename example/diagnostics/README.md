@@ -134,8 +134,11 @@ The report resolves the datapoint type from the identification in the log
 (`--device` overrides it) and matches every served address against the
 generated catalog, then against the export: a datapoint Vitosoft links to the
 type, one of another revision with the same identification, one of other
-devices only, or none. It also lists the catalog entities the unit does not
-serve and the one-byte values outside what the catalog decodes.
+devices only, or none. For a datapoint of the type that the catalog lacks, it
+gives the generator's reason (a LON input, a non-numeric type, a block that
+needs custom decoding); `--profile` names the catalog's profile when it is not
+`standard`. It also lists the catalog entities the unit does not serve and the
+one-byte values outside what the catalog decodes.
 
 ## Running and sending
 
