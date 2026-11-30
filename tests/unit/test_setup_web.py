@@ -126,6 +126,7 @@ def test_an_implausible_value_counts_as_unknown():
     out = _call("evaluateSetup", _SIDECAR, _values(scheme=0x99), None, {})
     assert "HK2" not in out["hidden"]
     assert out["facts"]["S"]["plausible"] is False
+    assert out["facts"]["S"]["source"] is None
 
 
 def test_kw_fill_counts_only_where_0xff_is_an_option():

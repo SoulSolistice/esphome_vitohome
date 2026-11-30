@@ -8,6 +8,9 @@
 # Ignore local secrets referenced by secrets.example.yaml
 secrets.yaml
 
+# The catalog finder's site, assembled by scripts/assemble_site.sh
+_site/
+
 # ==========================================
 # Python (Scripts & Unit Tests)
 # ==========================================
