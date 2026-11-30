@@ -94,6 +94,7 @@ struct GwgLateAnswer {
   uint32_t enq_age_ms;  // as Timing::enq_age_ms
   bool retried;         // a burst-sent read that goes out again
   uint8_t late[8];
+  uint8_t type;  // the telegram's TYPE byte; 0 for an open frame
 };
 
 template<class Port> class GwgExchange {
@@ -560,6 +561,8 @@ template<class Port> class GwgExchange {
     r.deadline_ms = answer_timeout_ms_;
     r.enq_age_ms = enq_age_ms_;
     r.retried = retried;
+    // wire_ is the 01, then the telegram.
+    r.type = frame_ || wire_.length < 2 ? 0 : wire_.bytes[1];
   }
 
   void note_late_byte_(uint8_t byte) {

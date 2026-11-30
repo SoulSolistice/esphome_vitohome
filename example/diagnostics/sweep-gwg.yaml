@@ -11,9 +11,9 @@
 # GWG has one address byte, and each access mode is its own address space
 # (gwg_protocol.md, Access modes). An address a mode does not serve answers
 # 0xFF; a silent one does not answer and costs about 250 ms. The hub's result
-# line does not name the mode, so the modes run one after another: the
-# `sweep v1 mode` line opens a mode once the previous one has drained, and the
-# analysis files each result under the last one.
+# line names the mode (`Raw: xram read, 45 ms: 0x0010: 0E`). The modes still
+# run one after another, each opened by a `sweep v1 mode` line, under which
+# the analysis files the results of firmware whose lines name no mode.
 #
 # Duration: six modes of 256 addresses, about 4 min. The KM-bus modes
 # (kmbus_eeprom, kmbus_ram) are left out by default: they never answered on

@@ -334,9 +334,12 @@ late-answer report already shows a slow answer at the default.
   | `0x67` | `03` | `0F` | `0F` |
   | `0x93` bit `0x04` | set | clear | clear |
 
-  Vitosoft defines none of these cells, and the BEM ran for 7 minutes, so they
-  are candidates, not a rule. `0x10`/`0x11` is the only one that tells a BEM
-  from no panel.
+  The BEM ran for 7 minutes, so they are candidates, not a rule.
+  `0x10`/`0x11` is the only one that tells a BEM from no panel. Vitosoft has
+  nothing on them: of its 11,582 access rows, 12 are `XRAM_READ`, all at
+  `0x00`, `0x3A`, `0x3D`, `0x40`, `0x42` and `0x88` (the external inputs, the
+  four timers and the water pressure, each with a raw twin), and none of its
+  other modes holds a panel datapoint at these addresses.
 
 **BEM and BES catalogs** share every `physical`, `xram`, `port` and most
 `eeprom` and `be` datapoints. They differ in the clock (`be`: BEM `0xF4..0xF6`,
@@ -367,8 +370,9 @@ number gives no address: the cell comes from Vitosoft's row.
   flags (BES 10-17 at `0x05`, 20-27 at `0x06`: coding x0 is `0x01`, x7 is
   `0x80`, which is Vitosoft's MSB-first BitPosition 7-x).
 - **From `0A0` up both panels name the same cell**, the BES spelling the first
-  hex digit in decimal: BEM `0A2` is BES `102`, `0C5` is `125`. The catalogs
-  name such entities both ways, `(A0⁄100)`. Below `0A0` the numbers differ and
+  hex digit in decimal: BEM `0A2` is BES `102`, `0C5` is `125`. The VBEM, VBES
+  and VWMS catalogs name such entities both ways, hex first: `(A0⁄100)`,
+  `(A2⁄102)`. Below `0A0` the numbers differ and
   so may the cell: "Heizungsanlagenschema" is BES 04 at `0x04` and BEM 000 at
   `0x08`.
 - **The VR20 keeps both panels' sets.** On #35 all 15 settings stored in both
@@ -385,7 +389,10 @@ number gives no address: the cell comes from Vitosoft's row.
   (C2) overlaps (C1) at `0x15`, and on SW `0x1E` `0x24` holds (109), not the
   (108) of the `_03` rows; (102) at `0x1B` is there too, though only `_36`
   lists it
-  ([manual-codings_GWG_VR20.md](manual-codings_GWG_VR20.md)).
+  ([manual-codings_GWG_VR20.md](manual-codings_GWG_VR20.md)). The catalogs
+  apply these as findings (`scripts/vitocatalog/confirmed.toml`): (C2) as the
+  high nibble on every GWG device, and on the `_03` panel catalogs (102) and
+  (109) read-only, (108) dropped.
 
 ## Engine
 
@@ -397,9 +404,12 @@ number gives no address: the cell comes from Vitosoft's row.
 Constants: deadline 250 ms (50-2000), burst window 80 ms, 2 burst failures,
 late watch 2500 ms, watchdog 3000 ms. Variant switches:
 `set_gwg_write_eot_before_payload()` (default off),
-`set_gwg_burst_omits_enq_ack()` (default on). DEBUG lines: `GWG timing:` (ENQ
-age, ENQ->send, `01`->rest, send->answer) for each answered read, and
-`GWG 0x.. unanswered:` for each burst-sent read retried.
+`set_gwg_burst_omits_enq_ack()` (default on). DEBUG lines: `GWG timing:
+<mode> 0x..` (ENQ age, ENQ->send, `01`->rest, send->answer) for each answered
+read, and `GWG <mode> 0x.. unanswered:` for each burst-sent read retried. Every
+GWG line names the access mode (`physical`, `eeprom`, ..., `frame` for an open
+frame), as do the raw console's: `Queued raw xram read 0x0000 len 32`, `Raw:
+xram read, 415 ms: 0x0000: ...`, `Raw: 0x0007: eeprom read FAILED (timeout)`.
 
 Proofs: `proof_gwg_exchange.cpp`, `proof_gwg_read.cpp`,
 `proof_gwg_access_mode.cpp`, `proof_gwg_burst.cpp`,

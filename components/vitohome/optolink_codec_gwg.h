@@ -128,6 +128,18 @@ constexpr bool isKnownGwgReadType(uint8_t type) {
          type == 0x43;
 }
 
+// The access mode a TYPE byte reads or writes, as `access:` names it; "" for
+// any other byte.
+constexpr const char *gwgTypeModeName(uint8_t type) {
+  constexpr const char *NAMES[] = {"physical", "virtual", "eeprom", "xram", "port", "be", "kmbus_ram", "kmbus_eeprom"};
+  for (uint8_t m = 0; m <= static_cast<uint8_t>(GWGAccessMode::KMBUS_EEPROM); ++m) {
+    const auto mode = static_cast<GWGAccessMode>(m);
+    if (type == gwgReadTypeByte(mode) || (gwgModeIsWritable(mode) && type == gwgWriteTypeByte(mode)))
+      return NAMES[m];
+  }
+  return "";
+}
+
 // The longest frame on the line: the 01, the header, MAX_PAYLOAD bytes and
 // the EOT. An open frame may be that long too.
 inline constexpr uint8_t GWG_FRAME_MAX = 5 + MAX_PAYLOAD;

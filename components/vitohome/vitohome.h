@@ -616,6 +616,11 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
     this->in_flight_ = nullptr;
     return operation;
   }
+#ifdef VITOHOME_PROTOCOL_GWG
+  // The access mode of the telegram in flight, for the GWG log lines:
+  // "physical", "eeprom", ..., "frame" for an open frame.
+  const char *gwg_mode_in_flight_() const;
+#endif
 
   // --- read-modify-write (bit fields and whole blocks) ------------------------
   //

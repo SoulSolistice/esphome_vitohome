@@ -7,7 +7,8 @@
 #   sweep v1 start protocol=P300 pages=96 length=1
 #   sweep v1 page 08 (2/96, 89 s)
 #   sweep v1 done reads=24576 s=2188
-# and for each read the hub's `Raw: 0xXXXX: ...` line (tag vitohome).
+# and for each read the hub's `Raw: 0xXXXX: ...` line (tag vitohome); under
+# GWG `Raw: <mode> read, <ms> ms: 0xXXXX: ...`.
 
 vitohome:
   id: vito
