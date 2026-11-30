@@ -14,8 +14,8 @@ Hardware run, 2026-11-29, on the reference unit (VScotHO1_72, `0x20CB` HW
 | Outcomes | 41 answered, 26 refused (error frame) | 67 answered, the same 26 as `0xFF` fill |
 | Link | one line, 82 characters of `pv` | one line, 146 characters of `pv` |
 
-Both read the same values: coding 00 = 1 (A1, one direct circuit, no DHW
-storage), HK1 direct, HK2 and HK3 absent, no solar, no extension, LON
+Both read the same values, which the owner confirmed: coding 00 = 1 (A1, one
+direct circuit, no DHW heating), HK1 direct, HK2 and HK3 absent, no solar, no extension, LON
 module. The editor hides 255 of the 387 entities the rules touch on
 `vscotho1_72`; 5 stay open. The refused reads are addresses of other
 VScotHO1 revisions in the device ID's list.
