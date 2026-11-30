@@ -66,10 +66,10 @@ manual's level-1 41-46 are not these level-2 042-046.
 | 045 | 065 | `0x0C` | 100 | differs (set from the manual's pump table) |
 | 046 | 045 | `0x0D` | 45 | default; a finding on the VBES catalogs |
 | 100 | 020 | `0x1D` | 20 | default |
-| 102 | 075 | `0x1B` (`_36` rows only) | 75 | default; **not in the `_03` catalog** |
+| 102 | 075 | `0x1B` (`_36` rows only) | 75 | default; a finding on the `_03` catalogs |
 | 107 | 060 | `0x11` | 60 | default |
-| 108 | 000, range 0-7 | `0x24` (`_03` rows) | 98 | **not 108**: 98 is outside its range |
-| 109 | 098 | `0x24` (`_36` rows) | 98 | default; **not in the `_03` catalog** |
+| 108 | 000, range 0-7 | `0x24` (`_03` rows) | 98 | **not 108**: 98 is outside its range; dropped from the `_03` catalogs |
+| 109 | 098 | `0x24` (`_36` rows) | 98 | default; a finding on the `_03` catalogs |
 | 125 | 000 | none | – | not located |
 
 ## Comfortrol (BEM)
@@ -118,7 +118,7 @@ Three hex digits, `0A2:075`.
 | 0B4 | none given | `0x23` | 40 | – |
 | 0B8 | 000 | `0x21` `0xF0` | 2 | set by the controller with a sensor; equals BES 03 |
 | 0C1 | 011 | `0x15` `0x0F` | 11 | default |
-| 0C2 | 008 | `0x15` `0x1E` (Vitosoft) | 5 | **Vitosoft's bits are wrong**: `0x1E` overlaps 0C1's `0x0F`; the high nibble `0xF0` reads 8, the default |
+| 0C2 | 008 | `0x15` `0x1E` (Vitosoft) | 5 | **Vitosoft's bits are wrong**: `0x1E` overlaps 0C1's `0x0F`; the high nibble `0xF0` reads 8, the default; a finding on every GWG catalog |
 
 No cell: 001, 012, 016, 034, 036, 048 and 0A3-0A6 (do not change), 047 (the
 cylinder temperature, display only), 0B2 and 0B3 (the fault memory), 0C5, and
@@ -126,13 +126,15 @@ cylinder temperature, display only), 0B2 and 0B3 (the fault memory), 0C5, and
 
 ## What the catalogs make of it
 
-- (102) at `0x1B` and (109) at `0x24` are missing from the `_03` catalogs,
-  which instead read (108) at `0x24`, where this unit holds (109)'s 98.
-  Vitosoft's `_36` rows have both (108) and (109) at `0x24`.
-- (C2⁄122) reads bits `0x1E`, which overlap (C1⁄121); the manual's default
-  sits in `0xF0`.
-- Both are candidates for findings. Every value they rest on is a factory
-  default, so the proof is a change on the panel and a read of the cell: set
-  (102) to 74 and (109) to 97, read `0x1B` and `0x24`, set them back.
-- Burner hours: total = 100 × (49) + (50), wrapping at 10,000 h. #35 read 94
-  and 28 in January, 0 and 29 in November: 9,428 h, then 10,029 h.
+Findings in `scripts/vitocatalog/confirmed.toml`:
+- `GWG_VBEM_03`, `GWG_VBES_03`, `GWG_VWMS_03`: (A2⁄102) at `0x1B` and
+  (A9⁄109) at `0x24` added from the `_36` rows, which list (109) at `0x24` and
+  no (108); (108) at `0x24` dropped. The two are read-only: every value they
+  rest on is a factory default. A change on the panel and a read of the cell
+  proves them: set (102) to 74 and (109) to 97, read `0x1B` and `0x24`, set
+  them back.
+- Every GWG device: (C2⁄122) is the high nibble of `0x15`, not the export's
+  bits `0x1E`, which overlap (C1⁄121).
+
+Burner hours: total = 100 × (49) + (50), wrapping at 10,000 h. #35 read 94
+and 28 in January, 0 and 29 in November: 9,428 h, then 10,029 h.

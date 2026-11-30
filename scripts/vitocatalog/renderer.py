@@ -82,11 +82,21 @@ def _bes_spelling(code: str) -> str | None:
     return None
 
 
-def _coding_numbers(events: list[Event], key, bes: bool = False) -> dict[int, list[str]]:
+def _bem_spelling(code: str) -> str | None:
+    """The BEM's spelling of a BES coding address from 100 up: (102) is (A2).
+    None for any other address."""
+    if len(code) == 3 and code.isdigit() and 100 <= int(code) <= 159:
+        return f"{'ABCDEF'[int(code) // 10 - 10]}{code[2]}"
+    return None
+
+
+def _coding_numbers(events: list[Event], key, bes: bool = False, panel: bool = False) -> dict[int, list[str]]:
     """Per event (by id()), both spellings of its coding address when another
     event of the same field carries the other one ((A0) and (100) at EEPROM
-    0x1D on the GWG Vitodens), or on a BES unit (*bes*) for every address it
-    spells in decimal. Different codings on one field are not merged."""
+    0x1D on the GWG Vitodens), on a BES unit (*bes*) for every address it
+    spells in decimal, and on a GWG panel unit (*panel*) for a BES address
+    from 100 up, hex first: (A2⁄102). Different codings on one field are not
+    merged."""
     groups: dict[tuple, set[str]] = {}
     for ev in events:
         if ev.address is not None and (m := _CODING_PREFIX.match(ev.name or "")):
@@ -102,6 +112,8 @@ def _coding_numbers(events: list[Event], key, bes: bool = False) -> dict[int, li
         if pair is None:
             hexed = next((c for c in codes if _bes_spelling(c) == own), None)
             pair = [own, hexed] if hexed else None
+        if pair is None and panel and (bem := _bem_spelling(own)):
+            pair = [bem, own]
         if pair:
             out[id(ev)] = pair
     return out
@@ -435,7 +447,13 @@ def generate(
     def _raw_companion_last(ev: Event) -> tuple:
         return (ev.address or 0, _is_raw_companion(ev))
 
-    codings = _coding_numbers(events, _field_key, bes=device.startswith("GWG_VBES"))
+    # VWMS is the BES in the wall-mounting base; VBT2's settings are S1-S7.
+    codings = _coding_numbers(
+        events,
+        _field_key,
+        bes=device.startswith(("GWG_VBES", "GWG_VWMS")),
+        panel=device.startswith(("GWG_VBES", "GWG_VWMS", "GWG_VBEM")),
+    )
 
     # A field Vitosoft defines more than once with different meanings
     # (_differs): two definition families linked to one device (NRF_* and
@@ -649,10 +667,10 @@ def generate(
             continue
 
         definition = ev
-        # Both spellings of the coding address, the row's own first.
+        # Both spellings of the coding address.
         nums = codings.get(id(ev))
         if nums:
-            ev = dataclasses.replace(ev, name=f"({'⁄'.join(nums)}) {ev.name[len(nums[0]) + 3 :]}")
+            ev = dataclasses.replace(ev, name=f"({'⁄'.join(nums)}) {ev.name[len(_coding(ev)) + 3 :]}")
         if first is not None:
             ev = dataclasses.replace(ev, access_type=1, fc_write="")
 

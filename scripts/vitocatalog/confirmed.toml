@@ -64,6 +64,68 @@ unit = "0x2053 HW=0x01 SW=0x1E (BES)"
 source = "SoulSolistice/esphome_vitohome#35"
 group_of = "GWG_K44MindestdrehzahlHKP"
 
+# ---- GWG codings against the service manual (Vitodens 200 WB2, 5681 389) ----
+# The coding cells are the VR20's: #35's 64 EEPROM cells read the same with
+# the BES, without a panel and with a BEM, so the panel families of one
+# revision share them. VBT2 (constant-temperature control, service positions
+# instead of codings) is left out. See docs/manual-codings_GWG_VR20.md.
+
+# SW 0x1E holds the _36 layout at 0x1B and 0x24: (102) and (109) read the
+# manual's defaults, and 0x24 reads 98, outside (108)'s range 0-7. _36 lists
+# (109) at 0x24 and no (108). The values are defaults: read-only. The _36
+# rows carry a stale factor 5 and offset 35 on NoConversion; the value is raw.
+[[finding]]
+tech = "GWG_K102Kesselsolltemperatur_extern"
+action = "add"
+devices = ["GWG_VBEM_03", "GWG_VBES_03", "GWG_VWMS_03"]
+checked = "read"
+what = "coding 102 (BEM 0A2) at EEPROM 0x1B: 75, the manual's default"
+from = "GWG_VBES_36"
+unit = "0x2053 HW=0x01 SW=0x1E (BES)"
+source = "SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30; service manual Vitodens 200 WB2"
+group_of = "GWG_K100Kesseloffset_bei_Speicherladung"
+set = { access_type = 1, fc_write = "", conv_factor = 1, conv_offset = 0 }
+
+[[finding]]
+tech = "GWG_K109HoechstdrehzahlSpeicherladung"
+action = "add"
+devices = ["GWG_VBEM_03", "GWG_VBES_03", "GWG_VWMS_03"]
+checked = "read"
+what = "coding 109 (BEM 0A9) at EEPROM 0x24: 98, the manual's default"
+from = "GWG_VBES_36"
+unit = "0x2053 HW=0x01 SW=0x1E (BES)"
+source = "SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30; service manual Vitodens 200 WB2"
+group_of = "GWG_K44MindestdrehzahlHKP"
+set = { access_type = 1, fc_write = "", conv_factor = 1, conv_offset = 0 }
+
+[[finding]]
+tech = "GWG_K108Wirkung_externes_Sperren"
+action = "drop"
+devices = ["GWG_VBEM_03", "GWG_VBES_03", "GWG_VWMS_03"]
+checked = "read"
+what = "EEPROM 0x24 reads 98, coding 109's default and outside 108's range 0-7"
+unit = "0x2053 HW=0x01 SW=0x1E (BES)"
+source = "SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30; service manual Vitodens 200 WB2"
+
+# The export's (C2) bits 1-4 overlap (C1)'s low nibble on every device with
+# both rows; (C2) is the high nibble: 0x8B reads C1 = 11 and C2 = 8, both the
+# manual's defaults (0C1:011, 0C2:008). One unit read it; the overlap is the
+# reason for the other tokens.
+[[finding]]
+tech = "GWG_BEMKC2VerstaerkungsfaktorRaum"
+action = "change"
+devices = [
+  "GWG_VBEM_00", "GWG_VBEM_03", "GWG_VBEM_21", "GWG_VBEM_35", "GWG_VBEM_36",
+  "GWG_VBES_00", "GWG_VBES_03", "GWG_VBES_21", "GWG_VBES_35", "GWG_VBES_36",
+  "GWG_VBT2_00", "GWG_VBT2_03", "GWG_VBT2_21", "GWG_VBT2_35", "GWG_VBT2_36",
+  "GWG_VWMS_00", "GWG_VWMS_03", "GWG_VWMS_21", "GWG_VWMS_35", "GWG_VWMS_36",
+]
+checked = "read"
+what = "coding C2 is the high nibble of EEPROM 0x15: 0x8B reads 8, the manual's default"
+unit = "0x2053 HW=0x01 SW=0x1E (BES)"
+source = "SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30; service manual Vitodens 200 WB2"
+set = { bit_position = 0 }
+
 # ---- VScotHO1_72: Vitodens 300-W, the reference unit -----------------------
 # An address sweep over P300 found these answering, defined by other 0x20CB
 # revisions only; a read check over 10 minutes (40 polls) gave the values

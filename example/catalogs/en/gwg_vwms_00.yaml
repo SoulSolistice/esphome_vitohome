@@ -52,7 +52,7 @@
 # width. They are read-only; each NOTE names the other definition and what
 # in the export tells them apart. Which one applies shows on the unit.
 #
-# Hardware findings: 1 entity carries a `# confirmed:` line. The
+# Hardware findings: 2 entities carry a `# confirmed:` line. The
 # Vitosoft data was corrected or completed there from what a real unit
 # showed; the line names it (scripts/vitocatalog/confirmed.toml).
 #
@@ -1157,15 +1157,16 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # confirmed: coding C2 is the high nibble of EEPROM 0x15: 0x8B reads 8, the manual's default [read on 0x2053 HW=0x01 SW=0x1E (BES); SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30; service manual Vitodens 200 WB2]
   # vito: quickcheck
     # NOTE: export factor/offset (5, 35) ignored (stale on NoConversion bit fields)
   - platform: vitohome
-    name: "(C2) Amplification factor RTD hook-up"
+    name: "(C2⁄122) Amplification factor RTD hook-up"
     id: GWG_BEMKC2VerstaerkungsfaktorRaum
     address: 0x0015
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
-    bit_mask: 0x1E  # Vitosoft BitPosition 3, BitLength 4 (MSB-first)
+    bit_mask: 0xF0  # Vitosoft BitPosition 0, BitLength 4 (MSB-first)
     converter: noconv
     entity_category: config
     min_value: 0
@@ -1178,7 +1179,7 @@ number:
   # vito: quickcheck
     # NOTE: export factor/offset (0.125, -5) ignored (stale on NoConversion bit fields)
   - platform: vitohome
-    name: "(C1) Frost protection point"
+    name: "(C1⁄121) Frost protection point"
     id: GWG_BEMKC1Frostschutzpunkt
     address: 0x0015
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
@@ -1264,7 +1265,7 @@ number:
   # vito: quickcheck
     # NOTE: conversion 'NoConversion': display value = raw * 5 + 35?; the borders read as raw, noconv emitted
   - platform: vitohome
-    name: "(A1) Run-on time primary pump"
+    name: "(A1⁄101) Run-on time primary pump"
     id: GWG_BEMKA1NachlaufzeitLadepumpe
     address: 0x001A
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
@@ -1354,7 +1355,7 @@ number:
   # vito: quickcheck
     # NOTE: export factor/offset (5, 35) ignored (stale on NoConversion bit fields)
   - platform: vitohome
-    name: "(B6) Differential component control unit inst. water heater"
+    name: "(B6⁄116) Differential component control unit inst. water heater"
     id: GWG_BEMKB6DAnteilRegelungDLH
     address: 0x0022
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
@@ -1372,7 +1373,7 @@ number:
   # vito: quickcheck
     # NOTE: export factor/offset (5, 35) ignored (stale on NoConversion bit fields)
   - platform: vitohome
-    name: "(B5) Integral component control unit inst. water heater"
+    name: "(B5⁄115) Integral component control unit inst. water heater"
     id: GWG_BEMKB5IAnteilRegelungDLH
     address: 0x0022
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
@@ -1390,7 +1391,7 @@ number:
   # vito: quickcheck
     # NOTE: conversion 'NoConversion': display value = raw * 5 + 35?; the borders read as raw, noconv emitted
   - platform: vitohome
-    name: "(B4) Proportional component control unit inst. water heater"
+    name: "(B4⁄114) Proportional component control unit inst. water heater"
     id: GWG_BEMKB4PAnteilRegelungDLH
     address: 0x0023
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
@@ -1730,7 +1731,7 @@ select:
 
     # NOTE: conversion 'NoConversion': display value = raw * 5 + 35?; the borders read as raw, noconv emitted
   - platform: vitohome
-    name: "(108) Effect of external blocking on"
+    name: "(A8⁄108) Effect of external blocking on"
     id: GWG_K108Wirkung_externes_Sperren
     address: 0x0024
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE

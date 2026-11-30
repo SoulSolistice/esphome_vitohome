@@ -52,7 +52,7 @@
 # width. They are read-only; each NOTE names the other definition and what
 # in the export tells them apart. Which one applies shows on the unit.
 #
-# Hardware findings: 1 entity carries a `# confirmed:` line. The
+# Hardware findings: 2 entities carry a `# confirmed:` line. The
 # Vitosoft data was corrected or completed there from what a real unit
 # showed; the line names it (scripts/vitocatalog/confirmed.toml).
 #
@@ -1195,6 +1195,7 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # confirmed: coding C2 is the high nibble of EEPROM 0x15: 0x8B reads 8, the manual's default [read on 0x2053 HW=0x01 SW=0x1E (BES); SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30; service manual Vitodens 200 WB2]
   # vito: quickcheck
     # NOTE: export factor/offset (5, 35) ignored (stale on NoConversion bit fields)
   - platform: vitohome
@@ -1203,7 +1204,7 @@ number:
     address: 0x0015
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
-    bit_mask: 0x1E  # Vitosoft BitPosition 3, BitLength 4 (MSB-first)
+    bit_mask: 0xF0  # Vitosoft BitPosition 0, BitLength 4 (MSB-first)
     converter: noconv
     entity_category: config
     min_value: 0
@@ -2001,7 +2002,7 @@ select:
 
     # NOTE: conversion 'NoConversion': display value = raw * 5 + 35?; the borders read as raw, noconv emitted
   - platform: vitohome
-    name: "(108) Effect of external blocking on"
+    name: "(A8⁄108) Effect of external blocking on"
     id: GWG_K108Wirkung_externes_Sperren
     address: 0x0024
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
