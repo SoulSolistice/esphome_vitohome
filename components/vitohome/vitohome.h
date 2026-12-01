@@ -87,6 +87,14 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
   //   id(vito).refresh_all();
   bool refresh_all();
 
+  // on_finder_link: the catalog finder link with the setup values, once the
+  // identification and the setup probe are done.
+  template<typename F> void add_on_finder_link_callback(F &&callback) {
+    this->finder_link_callback_.add(std::forward<F>(callback));
+  }
+  // Runs the on_finder_link automations again; false while there is no link.
+  bool send_finder_link();
+
   // Connectivity binary sensors do not poll; the hub publishes its view of the
   // link to them, on change only.
   //
@@ -434,6 +442,11 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
   void ident_finish_();
   void ident_probe_next_();
   void ident_log_link_();
+  // Logs the link and runs the on_finder_link automations.
+  void ident_link_ready_();
+  // The finder link with &pl= and &pv= after a setup probe; empty until the
+  // identification and the probe are done.
+  std::string ident_full_link_() const;
   std::string ident_string_() const;
   // Writes the catalog finder URL for the identification read so far. Returns
   // false, leaving the buffer untouched, when the device id is unknown.
@@ -682,6 +695,7 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
   optolink::OptolinkResult ident_error_{optolink::OptolinkResult::TIMEOUT};
   std::vector<SetupProbeList> setup_probe_lists_;
   SetupProbeRecord setup_probe_;
+  LazyCallbackManager<void(const std::string &)> finder_link_callback_;
   bool gwg_burst_disabled_{false};  // see gwg_burst_disabled()
   // Keeps the main loop from idling while the engine holds a write back on a
   // timing point (wants_fast_loop()), which would otherwise overrun by up to

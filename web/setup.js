@@ -210,6 +210,34 @@ const SETUP_BOARDS = {
   esp8266: { label: "ESP8266 (D1 mini)", esp8266: true, board: "d1_mini", rx: "GPIO13", tx: "GPIO15" },
 };
 
+// The setup firmware sends the finder link to Home Assistant as a
+// notification, once Home Assistant is connected, and again on the button.
+const FINDER_LINK_NOTIFICATION = [
+  "  # Sends the finder link to Home Assistant as a notification. Home Assistant",
+  "  # runs it only with \"Allow the device to perform Home Assistant actions\"",
+  "  # on in the ESPHome integration's options for this device; the log has",
+  "  # the link either way.",
+  "  on_finder_link:",
+  "    - wait_until:",
+  "        condition:",
+  "          api.connected:",
+  "            state_subscription_only: true",
+  "        timeout: 10min",
+  "    - homeassistant.action:",
+  "        action: persistent_notification.create",
+  "        data:",
+  "          notification_id: ${device_name}-finder-link",
+  "          title: \"Viessmann setup\"",
+  "          message: !lambda 'return \"The identification is done. [Open the catalog finder](\" + url + \") to pick the datapoints of this unit.\";'",
+  "",
+].join("\n");
+const FINDER_LINK_BUTTON = [
+  "  - platform: vitohome",
+  "    type: finder_link",
+  "    name: \"Send finder link\"",
+  "",
+].join("\n");
+
 // The setup firmware: example/vitohome-base.yaml with the wizard's choices
 // and, for P300/KW, the probe lists. opts: { unit, deviceName, protocol,
 // board (a SETUP_BOARDS key), rx, tx, ssidSecret, passwordSecret, lists:
@@ -255,10 +283,13 @@ function setupFirmwareYaml(base, opts) {
     }
     text = text.replace(/^(  raw_queue_size: .*\n)/m, (line) => line + block.join("\n") + "\n");
   }
+  text = text.replace(/\n\nbinary_sensor:\n/, "\n" + FINDER_LINK_NOTIFICATION + "\nbinary_sensor:\n");
+  text = text.replace(/^button:\n/m, "button:\n" + FINDER_LINK_BUTTON);
   const head = [
     "# Setup firmware from the vitohome catalog finder" + (opts.unit ? ` for: ${opts.unit}` : "") + ".",
-    "# Flash it, open the log, and follow the link the hub logs after the",
-    "# identification: the catalog editor then shows the datapoints of this setup.",
+    "# Flash it and follow the link it sends to Home Assistant as a notification",
+    "# (or logs) after the identification: the catalog editor then shows the",
+    "# datapoints of this setup.",
     "",
   ];
   return head.join("\n") + text;

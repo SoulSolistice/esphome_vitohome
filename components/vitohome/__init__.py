@@ -109,6 +109,7 @@ MULTI_CONF = False
 CONF_VITOHOME_ID = "vitohome_id"
 CONF_IDENTIFY_DEVICE = "identify_device"
 CONF_SETUP_PROBE = "setup_probe"
+CONF_ON_FINDER_LINK = "on_finder_link"
 CONF_LIST = "list"
 CONF_READS = "reads"
 CONF_DEVICE = "device"
@@ -1296,6 +1297,10 @@ CONFIG_SCHEMA = cv.All(
             # test and log the bytes in the finder link (setup_probe.h). The
             # catalog finder's setup firmware writes it.
             cv.Optional(CONF_SETUP_PROBE, visibility=cv.Visibility.ADVANCED): cv.ensure_list(SETUP_PROBE_LIST_SCHEMA),
+            # Runs with `url`, the finder link with the setup values, once the
+            # identification and the setup probe are done, and again on
+            # send_finder_link() (button type finder_link).
+            cv.Optional(CONF_ON_FINDER_LINK): automation.validate_automation({}),
             # Log every Optolink telegram (>>> TX / <<< RX) under the
             # 'vitohome.frames' tag. Compile-time: off costs nothing.
             cv.Optional(CONF_LOG_FRAMES, default=False, visibility=cv.Visibility.ADVANCED): cv.boolean,
@@ -1823,6 +1828,8 @@ async def to_code(config):
                 len(entry[CONF_READS]),
             )
         )
+    for conf in config.get(CONF_ON_FINDER_LINK, []):
+        await automation.build_callback_automation(var, "add_on_finder_link_callback", [(cg.std_string, "url")], conf)
 
     # Raw-lane capacity is applied before setup() reserves the lane. Emitted
     # unconditionally so the generated main.cpp states the size it runs with.

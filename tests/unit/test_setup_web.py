@@ -201,3 +201,24 @@ def test_esp8266_swaps_the_chip_block_and_gwg_reads_nothing():
     assert "\nesp32:\n" not in yaml
     assert "  baud_rate: 0" in yaml
     assert "setup_probe" not in yaml
+
+
+def test_the_setup_firmware_sends_the_link_to_home_assistant():
+    for protocol in ("P300", "GWG"):
+        yaml = _call("setupFirmwareYaml", _base(), {"protocol": protocol, "lists": []})
+        lines = yaml.splitlines()
+        link = lines.index("  on_finder_link:")
+        assert lines.index("vitohome:") < link < lines.index("binary_sensor:"), protocol
+        assert "        action: persistent_notification.create" in lines
+        assert "          notification_id: ${device_name}-finder-link" in lines
+        assert any('[Open the catalog finder](" + url + ")' in line for line in lines)
+        button = lines.index("button:")
+        assert lines[button + 1 : button + 4] == [
+            "  - platform: vitohome",
+            "    type: finder_link",
+            '    name: "Send finder link"',
+        ]
+
+
+def test_the_base_firmware_sends_no_notification():
+    assert "on_finder_link" not in _base()

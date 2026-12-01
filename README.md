@@ -205,6 +205,11 @@ continues on numbered `Setup values n/m:` lines, which the finder's paste field
 joins). The editor opened from there shows what it read, hides the entities
 Vitosoft hides for that setup, names the rule behind each, and lets you set a
 fact by hand. Every filter in effect is listed above the table.
+The setup firmware also sends the whole link to Home Assistant as a
+notification (`on_finder_link:` with `homeassistant.action`), and its *Send
+finder link* button sends it again. Home Assistant runs device actions only
+with *Allow the device to perform Home Assistant actions* ticked in the
+device's ESPHome integration options; without it the link is in the log only.
 
 **Trim the catalog before you flash it.** The hub polls every entity in the
 YAML. `disabled_by_default: true` only hides an entity in Home Assistant; the
@@ -268,6 +273,10 @@ vitohome:
   #   - device: 0x20CB      # Vitosoft's display rules test and log it in the
   #     list: 20CB-2ffdf5   # finder link. The finder's setup firmware writes
   #     reads: ["7700/1"]   # it from example/catalogs/probes.json.
+  # on_finder_link:         # runs with `url`, the finder link with the setup
+  #   - logger.log:         # values, once the identification and the probe
+  #       format: "%s"      # are done. A `type: finder_link` button, or
+  #       args: [url.c_str()]  # id(vito).send_finder_link(), runs it again
   # time_id: my_time       # optional: sync the device clock from a time source
   # time_sync:
   #   clock_address: 0x088E # device clock datapoint. NOT constant across
