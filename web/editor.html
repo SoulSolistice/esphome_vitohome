@@ -164,6 +164,9 @@
   .setup-panel th, .setup-panel td { text-align: left; padding: 0.15rem 0.6rem 0.15rem 0; border-bottom: 1px solid var(--line); }
   .setup-panel th { color: var(--muted); font-weight: 600; }
   .setup-panel select { font-size: 0.8rem; }
+  /* The rules list scrolls on its own: in the sticky header it would
+     otherwise push the table, and its scrollbar, out of the window. */
+  .setup-panel details[open] { max-height: 30vh; overflow: auto; }
   .active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.5rem; font-size: 0.78rem; }
   .active-filters .caption { color: var(--muted); }
   .filter-chip { font-size: 0.78rem; padding: 0.1rem 0.5rem; border-radius: 999px; }

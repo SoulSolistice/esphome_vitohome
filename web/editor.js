@@ -3,29 +3,22 @@
 
 const RAW_BASE = "https://raw.githubusercontent.com/SoulSolistice/esphome_vitohome/main/example/catalogs/";
 
+// What tells a user what an entity is comes first: its name, unit, options
+// and notes, then where it sits and how Home Assistant shows it, then what
+// can be set. The wire details (address, length, offsets, masks, converters)
+// come last.
 const BASE_COLUMNS = [
-  { key: "component",           label: "Component",         mono: true },
+  { key: "name",                label: "Name",              mono: false, editable: true },
+  { key: "unit_of_measurement", label: "Unit",              mono: true },
+  { key: "_map_summary",        label: "Options / Codes",   mono: false, isMap: true },
+  { key: "_notes",              label: "Notes / Comments",  mono: false },
+  { key: "_setup",              label: "Hidden by setup",   mono: false },
   { key: "group",               label: "Group",             mono: false },
   { key: "_tags",               label: "Tags",              mono: true },
-  { key: "name",                label: "Name",              mono: false, editable: true },
-  { key: "id",                  label: "ID",                mono: true },
-  { key: "address",             label: "Address",           mono: true,  numericHex: true },
-  { key: "access",              label: "Access",            mono: true },
-  { key: "length",              label: "Length",            mono: true,  numeric: true },
-  { key: "byte_offset",         label: "Byte Offset",       mono: true,  numeric: true },
-  { key: "byte_length",         label: "Byte Length",       mono: true,  numeric: true },
-  { key: "bit_mask",            label: "Bit Mask",          mono: true,  numericHex: true },
-  { key: "type",                label: "Type",              mono: true },
-  { key: "converter",           label: "Converter",         mono: true },
-  { key: "scale",               label: "Scale",             mono: true,  numeric: true },
-  { key: "value_offset",        label: "Value Offset",      mono: true,  numeric: true },
-  { key: "signed",              label: "Signed",            mono: true },
-  { key: "unit_of_measurement", label: "Unit",              mono: true },
-  { key: "accuracy_decimals",   label: "Decimals",          mono: true,  numeric: true },
-  { key: "device_class",        label: "Device Class",      mono: true },
-  { key: "state_class",         label: "State Class",       mono: true },
-  { key: "entity_category",     label: "Category",          mono: true },
+  { key: "component",           label: "Component",         mono: true },
   { key: "icon",                label: "Icon",              mono: true },
+  { key: "device_class",        label: "Device Class",      mono: true },
+  { key: "entity_category",     label: "Category",          mono: true },
   { key: "update_interval",     label: "Update Interval",   mono: true,  editable: true, interval: true },
   { key: "min_value",           label: "Min Value",         mono: true,  editable: true, numeric: true },
   { key: "max_value",           label: "Max Value",         mono: true,  editable: true, numeric: true },
@@ -33,11 +26,22 @@ const BASE_COLUMNS = [
   { key: "mode",                label: "Mode",              mono: true },
   { key: "on_value",            label: "On Value",          mono: true },
   { key: "off_value",           label: "Off Value",         mono: true },
-  { key: "_map_summary",        label: "Options / Codes",   mono: false, isMap: true },
-  { key: "_filters",            label: "Filters",           mono: true,  isMap: true },
+  { key: "accuracy_decimals",   label: "Decimals",          mono: true,  numeric: true },
+  { key: "state_class",         label: "State Class",       mono: true },
   { key: "disabled_by_default", label: "Default Disabled",  mono: true },
-  { key: "_notes",              label: "Notes / Comments",  mono: false },
-  { key: "_setup",              label: "Hidden by setup",   mono: false }
+  { key: "id",                  label: "ID",                mono: true },
+  { key: "address",             label: "Address",           mono: true,  numericHex: true },
+  { key: "access",              label: "Access",            mono: true },
+  { key: "type",                label: "Type",              mono: true },
+  { key: "length",              label: "Length",            mono: true,  numeric: true },
+  { key: "byte_offset",         label: "Byte Offset",       mono: true,  numeric: true },
+  { key: "byte_length",         label: "Byte Length",       mono: true,  numeric: true },
+  { key: "bit_mask",            label: "Bit Mask",          mono: true,  numericHex: true },
+  { key: "converter",           label: "Converter",         mono: true },
+  { key: "scale",               label: "Scale",             mono: true,  numeric: true },
+  { key: "value_offset",        label: "Value Offset",      mono: true,  numeric: true },
+  { key: "signed",              label: "Signed",            mono: true },
+  { key: "_filters",            label: "Filters",           mono: true,  isMap: true }
 ];
 
 function unquoteYaml(val) {
@@ -626,6 +630,7 @@ function initEditorUI() {
       computeActiveColumns();
       buildTableHeader();
       refreshTableBody();
+      fitTable();
     }
   }
 
@@ -1334,6 +1339,7 @@ function initEditorUI() {
 
     buildTableHeader();
     refreshTableBody();
+    fitTable();
   }
 
   async function fetchCatalog() {
@@ -1507,6 +1513,26 @@ function initEditorUI() {
     reader.readAsText(file);
     ev.target.value = ""; // allow re-loading the same file after edits on disk
   });
+
+  // The table ends at the window's bottom edge, so its horizontal scrollbar
+  // stays in view. The sticky header's height changes with the setup panel,
+  // the tag chips and the window width. A header that leaves less than
+  // MIN_TABLE_PX gives the table the window below the header; the page then
+  // scrolls to it.
+  const MIN_TABLE_PX = 240;
+  function fitTable() {
+    const wrap = $("table-container");
+    const header = document.querySelector("header");
+    const top = wrap.getBoundingClientRect().top + window.scrollY;
+    let height = window.innerHeight - top - 16;
+    if (height < MIN_TABLE_PX) height = window.innerHeight - header.offsetHeight - 16;
+    wrap.style.maxHeight = Math.max(MIN_TABLE_PX, height) + "px";
+  }
+  new ResizeObserver(fitTable).observe(document.querySelector("header"));
+  new ResizeObserver(fitTable).observe($("status-box"));
+  window.addEventListener("resize", fitTable);
+  // Opening the setup panel's rule list changes the header most.
+  document.addEventListener("toggle", fitTable, true);
 
   initParams();
   loadResolveJson();
