@@ -212,6 +212,12 @@ def test_the_setup_firmware_sends_the_link_to_home_assistant():
         assert "        action: persistent_notification.create" in lines
         assert "          notification_id: ${device_name}-finder-link" in lines
         assert any('[Open the catalog finder](" + url + ")' in line for line in lines)
+        # The text sensor gets the link first, before the wait for Home Assistant.
+        assert lines[link + 1 : link + 3] == ["    - text_sensor.template.publish:", "        id: finder_link"]
+        assert lines.index("    - text_sensor.template.publish:") < lines.index("    - wait_until:")
+        assert "          if (url.size() <= 255)" in lines
+        sensors = lines.index("text_sensor:")
+        assert lines[sensors + 1 : sensors + 4] == ["  - platform: template", "    id: finder_link", '    name: "Finder link"']
         button = lines.index("button:")
         assert lines[button + 1 : button + 4] == [
             "  - platform: vitohome",

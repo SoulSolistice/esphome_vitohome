@@ -30,11 +30,15 @@ component path):
   was connected. With "Allow the device to perform Home Assistant actions"
   off, Home Assistant rejected it and logged the call with the whole link as
   an ERROR of `homeassistant.components.esphome.manager`; the *Send finder
-  link* button sent it again.
+  link* button sent it again. With the option on, the notification is in
+  Home Assistant's Notifications panel (the bell in the sidebar, not a pop-up),
+  with "Open the catalog finder" linking the whole 177-character link, and
+  the "Finder link" text sensor holds the same link.
 - `setup_probe` from a package, merged into a hub defined in the main YAML,
   validates as one hub with both lists and gives the same link on the unit
   (section 12).
-- The serial reads: section 4.
+- The serial reads answer, but do not carry the type plate's serial
+  (section 4).
 
 A catalog lists every datapoint Vitosoft defines for a device type. An
 installation has fewer: one heating circuit instead of three, no solar, no
@@ -229,7 +233,8 @@ from the type plate, and the first 7 digits of the serial number.
 ### Serial and material numbers
 
 The 16-digit serial number on the type plate starts with the 7-digit material
-number of the product (to be confirmed by the first reports). Vitosoft's
+number of the product, the "Herstell-Nr." the service manuals list variants by
+(confirmed on the reference unit, section 4). Vitosoft's
 schema has tables for material numbers, and the export leaves them empty:
 `vsmSTDocumentDatapointTypeLink`, `vsmSTSparepartList`, `vsmSTProductCatalog`
 and `vsmEquipmentReference` have 0 rows in the SQL export and in both XML
@@ -257,9 +262,13 @@ digits, as does "Sachnummer Regelung" at `0x08E0` (7 digits). Neither serial
 starts with the Sachnummer, and the two serials start differently: the
 controller has a serial of its own. The B3HA service manual (5459 996, 2014)
 names its appliance variants by 7-digit "Herstell-Nr." in the spare-parts
-lists (7452947-7452949, 7498628, 7542556-7542559), which fits the first 7
-digits of the boiler serial being the variant. This unit's prefix is not
-among them; its type plate decides.
+lists (7452947-7452949, 7498628, 7542556-7542559). The serial on the unit's
+type plate starts with one of them, 7542557: the first 7 digits of the
+appliance serial are its variant. Neither serial read over the Optolink is
+that one, though: `0xF010` "Herstellnummer Kessel" starts 7454873 and
+`0xF000` 7539778, numbers of the parts, not of the appliance. On this unit
+the reads do not give the variant, so the hub does not read them, and the
+listing's `materials` come from the type plates in reports.
 
 ## 5. Setup probes
 
@@ -407,7 +416,7 @@ and send only the facts would need the rules on the ESP, 5 MB over all
 catalogs and a firmware per catalog revision. The raw bytes in base64url are
 4/3 characters per byte instead of 2 for hex, stay decodable by the page alone
 and hold for every catalog revision of the device ID. Home Assistant's 255
-character limit applies to text sensors, which the link does not use.
+character limit applies only to the setup firmware's text sensor (below).
 
 **To Home Assistant.** The hub's `on_finder_link:` runs with `url`, the whole
 link with `pl` and `pv`, once the identification and the probe are done; a
@@ -438,6 +447,14 @@ integration options, which is off by default; the finder's checklist says so,
 and the button sends the link again once it is on. A fixed `notification_id`
 replaces the previous notification. The base firmware has neither, so a
 final firmware built from it does not notify on every boot.
+
+The setup firmware also shows the link in a template text sensor, "Finder
+link", published first in `on_finder_link`, to copy from the entity's
+dialog. Home Assistant drops a state over 255 characters (it shows unknown),
+so a longer link publishes a note pointing to the notification and the log
+instead. With every read answered, the links of 56 of the 62 probe lists
+fit; the six heat-pump lists (`0x2048`-`0x204D`, up to 599 characters) do
+not.
 
 ## 8. Editor
 
@@ -494,18 +511,18 @@ keeping the setup datapoints in the export as diagnostic entities.
 5. Finder: the setup-firmware wizard and its YAML output. Done.
 6. The issue template for reports.
 
-Answered on hardware: a package can add `setup_probe` to a hub defined in the
-user's YAML (2026-12-01): ESPHome merges it into `vitohome:`, and the unit
-gave the same link as with the list in the hub.
+Answered on hardware (2026-12-01):
+
+- A package can add `setup_probe` to a hub defined in the user's YAML:
+  ESPHome merges it into `vitohome:`, and the unit gave the same link as
+  with the list in the hub.
+- The serial numbers are not read: the type plate's serial starts with the
+  variant's Herstell-Nr., the ones read over the Optolink do not (section 4).
 
 ## 12. Open questions
 
 - What the 28 nested groups mean; they are not evaluated.
 - Whether the final export keeps the setup datapoints by default.
-- Whether to read the serial numbers at all.
-- Whether the first 7 digits of the boiler serial are the variant's
-  Herstell-Nr. on the type plate (section 4): the reference unit's type plate
-  or reports decide. The controller's serial and its Sachnummer are not it.
 - openv says the extended identification of `0x2053` tells the operating
   units apart: 00 BEM, 02 BES, 08 BES in a wall-mounting base, 10 BT2. Which
   byte the hub reads for it is open. If it is on the wire, the finder can pick

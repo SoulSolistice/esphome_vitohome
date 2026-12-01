@@ -408,7 +408,8 @@ function startPanel() {
             "); ESPHome warns about strapping pins. The board's PlatformIO name is a generic one: change esp32_board if yours differs."),
           el("li", {}, "For the link as a notification in Home Assistant: after adopting the device, open its ESPHome integration entry, ",
             el("em", {}, "Configure"), ", and tick ", el("em", {}, "Allow the device to perform Home Assistant actions"),
-            ", then press its ", el("em", {}, "Send finder link"), " button. Without it the link is in the log only."),
+            ", then press its ", el("em", {}, "Send finder link"), " button. Its ", el("em", {}, "Finder link"),
+            " sensor shows the link to copy either way; the log has it too."),
           el("li", {}, protocol.value === "GWG"
             ? "GWG units have no display rules, so this firmware reads no setup values; the link picks the catalog."
             : lists.length
