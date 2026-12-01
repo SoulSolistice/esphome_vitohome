@@ -8,7 +8,6 @@ import re
 import units
 
 from .constants import (
-    ICON_RULES,
     _BOOLEAN_ON_OFF_PAIRS,
     _FACTOR_PRESETS,
     _STEP_TOL,
@@ -20,6 +19,7 @@ from .constants import (
     FCREAD_TO_GWG_ACCESS,
     FCWRITE_TO_GWG_ACCESS,
     GWG_UNANSWERED_FCREAD,
+    ICON_RULES,
     MAX_P300_READ_LENGTH,
     MAX_RMW_BLOCK,
     NON_NUMERIC_CONVERSIONS,

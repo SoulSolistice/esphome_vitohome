@@ -32,7 +32,7 @@ def _catalog(name, lang="de"):
 
 
 def _section(text, platform):
-    m = re.search(rf"^{platform}:\n((?:(?:  .*)?\n)+)", text, re.M)
+    m = re.search(rf"^{platform}:\n((?:(?:  .*)?\n)+)", text, re.MULTILINE)
     return m.group(1) if m else ""
 
 
@@ -41,7 +41,7 @@ def _chunk(platform, *lines):
 
 
 def _buckets(**platforms):
-    return {p: chunks for p, chunks in platforms.items()}
+    return dict(platforms)
 
 
 _SETPOINT = _chunk(

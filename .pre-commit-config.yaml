@@ -39,6 +39,34 @@ repos:
       - id: yamllint
         args: [-c, .yamllint.yaml]
 
+  # The catalog finder and editor (web/): ESLint for the scripts
+  # (eslint.config.cjs), html-validate for the pages (.htmlvalidate.json).
+  # pre-commit installs the pinned Node for them; html-validate needs 22.22 or
+  # later. Local hooks, so `pre-commit autoupdate` leaves these versions alone:
+  # bump them by hand.
+  - repo: local
+    hooks:
+      - id: eslint
+        name: eslint (web)
+        language: node
+        language_version: 26.14.0
+        additional_dependencies:
+          - eslint@10.16.0
+          - "@eslint/js@10.0.1"
+          - globals@17.15.0
+        # The whole of web/: a script's globals come from the pages' script
+        # order, so a change to a page or to another script can break it.
+        entry: eslint --max-warnings 0 web
+        files: ^(web/.*\.(js|html)|eslint\.config\.cjs)$
+        pass_filenames: false
+      - id: html-validate
+        name: html-validate (web)
+        language: node
+        language_version: 26.14.0
+        additional_dependencies: [html-validate@11.24.0]
+        entry: html-validate
+        files: ^web/.*\.html$
+
   # Authoritative ESPHome schema validation. There is no offline ESPHome
   # linter — the schema lives in the esphome package — so this shells out to
   # `esphome config`. It imports the whole framework (slow) and needs esphome

@@ -8,6 +8,7 @@ from difflib import SequenceMatcher
 import re
 import textwrap
 
+from .composite import composites
 from .constants import (
     _SCHALTZEITEN_RECORD_LEN,
     _WEEKDAYS,
@@ -22,7 +23,6 @@ from .constants import (
     RPC_PLATFORMS,
     TAG_PREFIX,
 )
-from .composite import composites
 from .emitter import _mode_select_caveat, build_entity_spec, render_entity_lines
 from .loader import Catalog
 from .models import CommentSpec, EntitySpec, Event
@@ -43,9 +43,9 @@ from .special import (
     _schaltzeiten_lines,
 )
 from .transforms import (
-    _default_icon,
     _access_for,
     _bit_field_bytes,
+    _default_icon,
     _gfa_decode_key,
     _is_destructive_action,
     _is_diagnostic,

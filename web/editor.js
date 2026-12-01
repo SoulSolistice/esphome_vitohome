@@ -530,7 +530,7 @@ function initEditorUI() {
   const ident = { id: "", hw: "", sw: "", f0: "", panel: "", pl: "", pv: "" };
   let probesData = null;
   let setupSidecar = null;
-  let setupOverrides = {};
+  const setupOverrides = {};
   let setupResult = null;
 
   function initParams() {
@@ -541,7 +541,7 @@ function initEditorUI() {
     } else {
       try {
         currentLang = langOrNull(localStorage.getItem("vitohome-lang")) || currentLang;
-      } catch (e) { /* ignore */ }
+      } catch { /* ignore */ }
     }
     $("lang-select").value = currentLang;
     currentFile = catalogFileOrEmpty(params.get("file"));
@@ -570,7 +570,7 @@ function initEditorUI() {
           computeSetup();
           return;
         }
-      } catch (e) { /* try next */ }
+      } catch { /* try next */ }
     }
   }
 
@@ -592,7 +592,7 @@ function initEditorUI() {
           setupSidecar = data;
           break;
         }
-      } catch (e) { /* try next */ }
+      } catch { /* try next */ }
     }
     computeSetup();
   }
@@ -789,7 +789,7 @@ function initEditorUI() {
           if (entities.length) buildGfaChipSelect(); // the chip names arrived after the catalog
           return;
         }
-      } catch (e) { /* try next */ }
+      } catch { /* try next */ }
     }
   }
 
@@ -1373,7 +1373,7 @@ function initEditorUI() {
           fetchSidecar(seq);
           return;
         }
-      } catch (err) { /* try next candidate */ }
+      } catch { /* try next candidate */ }
     }
 
     if (seq !== loadSeq) return;
@@ -1487,7 +1487,7 @@ function initEditorUI() {
     const picked = langOrNull($("lang-select").value);
     if (!picked) return;
     currentLang = picked;
-    try { localStorage.setItem("vitohome-lang", currentLang); } catch (e) { /* ignore */ }
+    try { localStorage.setItem("vitohome-lang", currentLang); } catch { /* ignore */ }
     const url = new URL(location.href);
     url.searchParams.set("lang", currentLang);
     history.replaceState(null, "", url);

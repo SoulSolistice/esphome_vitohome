@@ -12,8 +12,8 @@ circuit without a climate.
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
+import re
 
 from .constants import TAG_PREFIX, _ui
 from .models import Event
@@ -66,7 +66,7 @@ def _num(text: str) -> float | None:
 
 def _parse(platform: str, chunk: list[str]) -> _Entity | None:
     """The fields of one live entity chunk (two-space indented YAML)."""
-    lines = [ln[2:] if ln.startswith("  ") else ln for ln in chunk]
+    lines = [ln.removeprefix("  ") for ln in chunk]
     if not any(ln.startswith("- platform: vitohome") for ln in lines):
         return None
     ent = _Entity(platform=platform, id="", lines=lines)
@@ -165,10 +165,10 @@ def _presets(mode: _Entity, ev: Event | None) -> list[tuple[str, int, str]] | No
     order = {label: n for n, label in enumerate(HEAT_LABELS + OFF_LABELS)}
     if any(label not in order for label in german.values()):
         return None
-    rows = []
-    for value in sorted(german, key=lambda v: order[german[v]]):
-        rows.append((mode.options[value], value, "heat" if german[value] in HEAT_LABELS else "off"))
-    return rows
+    return [
+        (mode.options[value], value, "heat" if german[value] in HEAT_LABELS else "off")
+        for value in sorted(german, key=lambda v: order[german[v]])
+    ]
 
 
 def heating_climates(ents: dict[str, _Entity], events: dict[str, Event], lang: str) -> list[list[str]]:
@@ -209,7 +209,9 @@ def heating_climates(ents: dict[str, _Entity], events: dict[str, Event], lang: s
         ]
         for name, value, climate_mode in presets:
             quoted = name.replace("\\", "\\\\").replace('"', '\\"')
-            lines.append(f'      - {{name: "{quoted}", write: 0x{value:02X}, read: [0x{value:02X}], mode: "{climate_mode}"}}')
+            lines.append(
+                f'      - {{name: "{quoted}", write: 0x{value:02X}, read: [0x{value:02X}], mode: "{climate_mode}"}}'
+            )
         out.append(lines)
     return out
 
