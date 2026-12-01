@@ -253,6 +253,17 @@ sensor:
     disabled_by_default: true
     update_interval: 3600s
 
+binary_sensor:
+  # --- Diagnose / Wartung ---
+  - platform: vitohome
+    name: "Status maintenance button"
+    id: vcLanStatusWartungstaster
+    entity_category: diagnostic
+    address: 0xBA00
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
 number:
   # --- Konfiguration / Allgemein ---
   # vito: level=td quickcheck
@@ -508,20 +519,6 @@ text_sensor:
     id: device_type
     icon: "mdi:identifier"
     entity_category: diagnostic
-
-  # --- Diagnose / Wartung ---
-  - platform: vitohome
-    type: enum
-    name: "Status maintenance button"
-    id: vcLanStatusWartungstaster
-    entity_category: diagnostic
-    address: 0xBA00
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Disabled"
-      0x01: "Active"
 
   # --- Konfiguration / Allgemein ---
   # vito: level=td

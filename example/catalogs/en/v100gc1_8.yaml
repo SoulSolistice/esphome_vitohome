@@ -48,6 +48,11 @@
 # range yourself, and nothing here checks it: confirm the range on the
 # unit (or its service manual) first, and take extra care writing it.
 #
+# Built from the entities above: a DHW water_heater over its setpoint and
+# temperature, and a climate per heating circuit over its room setpoint
+# and operating mode, whose presets' heat/off come from Vitosoft's labels.
+# All disabled by default, like the rest.
+#
 # VERIFY ON HARDWARE: not every address answers on every firmware.
 # Run `esphome config` then `esphome compile`/`run` before relying
 # on any value.
@@ -1532,6 +1537,90 @@ sensor:
     update_interval: 3600s
 
 binary_sensor:
+  # --- Information / Warmwasser ---
+  # vito: circuit=dhw overview trend
+  - platform: vitohome
+    name: "Cylinder primary pump"
+    id: DigitalAusgang_Speicherladepumpe
+    address: 0x0845
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=dhw,boiler overview trend
+  - platform: vitohome
+    name: "Output 20"
+    id: DigitalAusgang_20
+    address: 0x0843
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=dhw,boiler overview
+  - platform: vitohome
+    name: "Output 52 OPEN"
+    id: DigitalAusgang_52Auf
+    address: 0x084D
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=dhw,boiler overview
+  - platform: vitohome
+    name: "OUTPUT 52 CLOSED"
+    id: DigitalAusgang_52Zu
+    address: 0x084C
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Information / Solar ---
+  # vito: overview trend
+  - platform: vitohome
+    name: "Solar, solar circuit pump"
+    id: SolarPumpe
+    address: 0x6552
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Diagnose 1 / Kessel ---
+  # vito: circuit=boiler
+  - platform: vitohome
+    name: "Enable boiler"
+    id: RKR_01Freigabe_Kessel
+    address: 0x5556
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler overview trend
+  - platform: vitohome
+    name: "Output 29"
+    id: DigitalAusgang_29
+    address: 0x0844
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler overview
+  - platform: vitohome
+    name: "BURNER STAGE 1"
+    id: DigitalAusgang_Brenner
+    address: 0x0842
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler overview
+  - platform: vitohome
+    name: "Burner stage 2"
+    id: DigitalAusgang_ModAuf_Benner2
+    address: 0x0849
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # --- Diagnose 1 / Erweiterung ---
   - platform: vitohome
     name: "DIP switch functional extension set value range set to"
@@ -1539,6 +1628,82 @@ binary_sensor:
     address: 0x757F
     length: 1
     bit_mask: 0x01
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler trend
+  - platform: vitohome
+    name: "Feed pump"
+    id: Zubringerpumpe
+    address: 0x757C
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Diagnose 2 / Eingaenge ---
+  - platform: vitohome
+    name: "Input 143 pin 1"
+    id: DigitalEingang_143_1
+    address: 0x087E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input 143 pin 3"
+    id: DigitalEingang_143_3
+    address: 0x0884
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input 146 pin 1"
+    id: DigitalEingang_146_1
+    address: 0x0963
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input 146 pin 3"
+    id: DigitalEingang_146_3
+    address: 0x0964
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input burner fault"
+    id: DigitalEingang_BrennerStoerung
+    entity_category: diagnostic
+    address: 0x0883
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input burner B4"
+    id: DigitalEingang_BZ1
+    address: 0x087F
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input SP switch"
+    id: DigitalEingang_SP
+    address: 0x0885
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Diagnose 2 / Ausgaenge ---
+  - platform: vitohome
+    name: "Output 50"
+    id: DigitalAusgang_50
+    address: 0x0847
+    length: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -3250,99 +3415,7 @@ text_sensor:
       0x03: "Heating enabled"
       0x04: "Run-on"
 
-  # vito: circuit=dhw overview trend
-  - platform: vitohome
-    type: enum
-    name: "Cylinder primary pump"
-    id: DigitalAusgang_Speicherladepumpe
-    address: 0x0845
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=dhw,boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "Output 20"
-    id: DigitalAusgang_20
-    address: 0x0843
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=dhw,boiler overview
-  - platform: vitohome
-    type: enum
-    name: "Output 52 OPEN"
-    id: DigitalAusgang_52Auf
-    address: 0x084D
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=dhw,boiler overview
-  - platform: vitohome
-    type: enum
-    name: "OUTPUT 52 CLOSED"
-    id: DigitalAusgang_52Zu
-    address: 0x084C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # --- Information / Solar ---
-  # vito: overview trend
-  - platform: vitohome
-    type: enum
-    name: "Solar, solar circuit pump"
-    id: SolarPumpe
-    address: 0x6552
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
   # --- Diagnose 1 / Kessel ---
-  # vito: circuit=boiler
-  - platform: vitohome
-    type: enum
-    name: "Enable boiler"
-    id: RKR_01Freigabe_Kessel
-    address: 0x5556
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "Output 29"
-    id: DigitalAusgang_29
-    address: 0x0844
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
   # vito: circuit=boiler overview
   - platform: vitohome
     type: enum
@@ -3357,32 +3430,6 @@ text_sensor:
       0x00: "Single stage"
       0x01: "Two-stage"
       0x02: "Modulating"
-
-  # vito: circuit=boiler overview
-  - platform: vitohome
-    type: enum
-    name: "BURNER STAGE 1"
-    id: DigitalAusgang_Brenner
-    address: 0x0842
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=boiler overview
-  - platform: vitohome
-    type: enum
-    name: "Burner stage 2"
-    id: DigitalAusgang_ModAuf_Benner2
-    address: 0x0849
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
 
   # --- Diagnose 1 / HeizkreisA1 ---
   # vito: circuit=hk1
@@ -3421,19 +3468,6 @@ text_sensor:
       5: "Night contact HCP M2"
       6: "Night contact HCP M3"
       7: "7: invalid"
-
-  # vito: circuit=boiler trend
-  - platform: vitohome
-    type: enum
-    name: "Feed pump"
-    id: Zubringerpumpe
-    address: 0x757C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
 
   # --- Diagnose 2 / Regelung ---
   - platform: vitohome
@@ -3630,91 +3664,6 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Input 143 pin 1"
-    id: DigitalEingang_143_1
-    address: 0x087E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input 143 pin 3"
-    id: DigitalEingang_143_3
-    address: 0x0884
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input 146 pin 1"
-    id: DigitalEingang_146_1
-    address: 0x0963
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input 146 pin 3"
-    id: DigitalEingang_146_3
-    address: 0x0964
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input burner fault"
-    id: DigitalEingang_BrennerStoerung
-    entity_category: diagnostic
-    address: 0x0883
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input burner B4"
-    id: DigitalEingang_BZ1
-    address: 0x087F
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input SP switch"
-    id: DigitalEingang_SP
-    address: 0x0885
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
     name: "Input HLSC fault"
     id: DigitalEingang_STB
     address: 0x0882
@@ -3736,19 +3685,6 @@ text_sensor:
     options:
       0x00: "OK"
       0x01: "Responded"
-
-  # --- Diagnose 2 / Ausgaenge ---
-  - platform: vitohome
-    type: enum
-    name: "Output 50"
-    id: DigitalAusgang_50
-    address: 0x0847
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
 
   # --- Diagnose 2 / D2 ---
   - platform: vitohome
@@ -4097,6 +4033,38 @@ text_sensor:
   #   prefix: [0x00]  # Vitosoft PrefixWrite 00
   #   entity_category: config
   #   disabled_by_default: true
+
+water_heater:
+  # vito: circuit=dhw
+  # Built from Bedien_WW_Solltemperatur (setpoint)
+  # and TiefpassTemperaturwert_STS1 (temperature); the catalog editor takes both along.
+  # optimistic: the set action reads the requested target back from it.
+  - platform: template
+    name: "Domestic hot water"
+    id: vitohome_dhw
+    optimistic: true
+    disabled_by_default: true
+    visual:
+      min_temperature: 10
+      max_temperature: 95
+      target_temperature_step: 1
+    current_temperature: |-
+      if (!id(TiefpassTemperaturwert_STS1).has_state()) return {};
+      return id(TiefpassTemperaturwert_STS1).state;
+    target_temperature: |-
+      if (!id(Bedien_WW_Solltemperatur).has_state()) return {};
+      return id(Bedien_WW_Solltemperatur).state;
+    set_action:
+      - if:
+          condition:
+            lambda: |-
+              const float t = id(vitohome_dhw).get_target_temperature();
+              if (std::isnan(t) || t < 10.0f || t > 95.0f) return false;
+              return !id(Bedien_WW_Solltemperatur).has_state() || t != id(Bedien_WW_Solltemperatur).state;
+          then:
+            - number.set:
+                id: Bedien_WW_Solltemperatur
+                value: !lambda "return id(vitohome_dhw).get_target_temperature();"
 
 # --- datapoints needing custom decode (not auto-emitted) ---
 # Reset maximum flue gas temperature @ 0x08A1: WRITE-ONLY register (Vitosoft AccessMode 'Write'); a trigger with no read-back -> not auto-emitted.

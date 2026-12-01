@@ -4588,7 +4588,49 @@ sensor:
     update_interval: 60s
 
 binary_sensor:
+  # --- Overview / Solar ---
+  # vito: overview trend
+  - platform: vitohome
+    name: "Relay solar circuit pump"
+    id: WPR_RelaisZustand_Solarpumpe
+    address: 0x0413
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # --- PlantOverview / Anlage ---
+  - platform: vitohome
+    name: "Relay control ext. heat source"
+    id: WPR_RelaisZustand_Ansteuerung_ExtWaermeerzeuger
+    address: 0x040B
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay ext. heat source mixer OPEN"
+    id: WPR_RelaisZustand_extWaermeerzeuger_MischerAUF
+    address: 0x0438
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay ext. heat source mixer CLOSED"
+    id: WPR_RelaisZustand_extWaermeerzeuger_MischerZU
+    address: 0x0439
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Cylinder primary pump"
+    id: WPR_RelaisZustand_Speicherladepumpe
+    address: 0x0416
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   - platform: vitohome
     name: "Cylinder reheating"
     id: WPR_RelaisZustand_Speichernachheizung
@@ -4598,7 +4640,350 @@ binary_sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  - platform: vitohome
+    name: "Relay solar circuit pump Vitosolic"
+    id: WPR_RelaisZustand_SolarpumpeVitosolic
+    address: 0x0420
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "DHW circulation pump"
+    id: WPR_RelaisZustand_Schaltausgang_Wtimer_ZP
+    address: 0x0410
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay DHW heating set value 2 (pasteurisation)"
+    id: WPR_RelaisZustand_WW_Ladung_2terSollwert
+    address: 0x0421
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay swimming pool valve"
+    id: WPR_RelaisZustand_Schwimmbad_Ventil
+    address: 0x0417
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay natural cooling control"
+    id: WPR_RelaisZustand_NatCooling_Ansteuerung
+    address: 0x0412
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay active cooling"
+    id: WPR_RelaisZustand_ActiveCooling
+    address: 0x040C
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay lag heat pump 1 at cascade module"
+    id: WPR_RelaisZustand_FolgeWP1_Kaskade
+    address: 0x0418
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay lag heat pump 2 at cascade module"
+    id: WPR_RelaisZustand_FolgeWP2_Kaskade
+    address: 0x0419
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay lag heat pump 3 at cascade module"
+    id: WPR_RelaisZustand_FolgeWP3_Kaskade
+    address: 0x041A
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay lag heat pump 4 at cascade module"
+    id: WPR_RelaisZustand_FolgeWP4_Kaskade
+    address: 0x041B
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "CENTRAL FAULT"
+    id: WPR_RelaisZustand_Sammelstoerung
+    entity_category: diagnostic
+    address: 0x0411
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- PlantOverview / Heizkreise ---
+  - platform: vitohome
+    name: "Heating circuit pump A1"
+    id: WPR_RelaisZustand_Heizkreispumpe_A1
+    address: 0x040D
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay remote control 1 fault LED"
+    id: WPR_RelaisZustand_Fernbed1_StoerLED
+    entity_category: diagnostic
+    address: 0x041D
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "HEATING CIRCUIT PUMP M2"
+    id: WPR_RelaisZustand_Heizkreispumpe_M2
+    address: 0x040E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay remote control 2 fault LED"
+    id: WPR_RelaisZustand_Fernbed2_StoerLED
+    entity_category: diagnostic
+    address: 0x041E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Heating circuit pump M3"
+    id: WPR_RelaisZustand_Heizkreispumpe_M3
+    address: 0x040F
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay remote control 3 fault LED"
+    id: WPR_RelaisZustand_Fernbed3_StoerLED
+    entity_category: diagnostic
+    address: 0x041F
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- PlantOverview / WP1 ---
+  - platform: vitohome
+    name: "Primary source 1 (fan or primary pump)"
+    id: WPR_RelaisZustand_Primaerquelle1
+    address: 0x0402
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Secondary pump 1"
+    id: WPR_RelaisZustand_SekPumpe1
+    address: 0x0404
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay LPG solenoid valve V1"
+    id: WPR_RelaisZustand_FLGasMagnetventil_V1
+    address: 0x0406
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay 3-way valve heating⁄DHW1"
+    id: WPR_RelaisZustand_3W_VentilHeizen_WW1
+    address: 0x0414
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV1 heating⁄cooling"
+    id: WPR_RelaisZustand_EEV1_HeizenKuehlen
+    address: 0x0426
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV1 enable EEV control"
+    id: WPR_RelaisZustand_EEV1_FreigabeEEVRegelung
+    address: 0x0422
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV1 enable EVI control"
+    id: WPR_RelaisZustand_EEV1_FreigabeEVIRegelung
+    address: 0x0424
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay compressor 2 (contactor) (WPR_RelaisZustand_Verdichter1)"
+    id: WPR_RelaisZustand_Verdichter1
+    address: 0x0400
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV1 compressor"
+    id: WPR_RelaisZustand_EEV1_Verdichter
+    address: 0x0428
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- PlantOverview / WP2 ---
+  - platform: vitohome
+    name: "Primary source 2 (primary pump)"
+    id: WPR_RelaisZustand_Primaerquelle2
+    address: 0x0403
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Secondary pump 2"
+    id: WPR_RelaisZustand_SekPumpe2
+    address: 0x0405
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay LPG solenoid valve V2"
+    id: WPR_RelaisZustand_FLGasMagnetventil_V2
+    address: 0x0407
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay 3-way valve heating⁄DHW2"
+    id: WPR_RelaisZustand_3W_VentilHeizen_WW2
+    address: 0x0415
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV2 heating⁄cooling"
+    id: WPR_RelaisZustand_EEV2_HeizenKuehlen
+    address: 0x0427
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV2 enable EEV control"
+    id: WPR_RelaisZustand_EEV2_FreigabeEEVRegelung
+    address: 0x0423
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay compressor 2 (contactor) (WPR_RelaisZustand_Verdichter2)"
+    id: WPR_RelaisZustand_Verdichter2
+    address: 0x0401
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV2 compressor"
+    id: WPR_RelaisZustand_EEV2_Verdichter
+    address: 0x0429
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay refrigerant circuit reversal"
+    id: WPR_RelaisZustand_Kaeltekreis_Umkehr
+    address: 0x041C
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # --- (ohne Gruppenzuordnung) ---
+  - platform: vitohome
+    name: "Relay EEV1 digital scroll"
+    id: WPR_RelaisZustand_EEV1_DigitalScroll
+    address: 0x042A
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV2 digital scroll"
+    id: WPR_RelaisZustand_EEV2_DigitalScroll
+    address: 0x042B
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV1 EVI valve"
+    id: WPR_RelaisZustand_EEV1_EVIVentil
+    address: 0x042C
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV2 EVI valve"
+    id: WPR_RelaisZustand_EEV2_EVIVentil
+    address: 0x042D
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV1 ECV position"
+    id: WPR_RelaisZustand_EEV1_ECVPosition
+    address: 0x042E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV2 ECV position"
+    id: WPR_RelaisZustand_EEV2_ECVPosition
+    address: 0x042F
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Relay EEV2 EVI position"
+    id: WPR_RelaisZustand_EEV2_EVIPosition
+    address: 0x0431
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   - platform: vitohome
     name: "Relay status LPG solenoid valve V1"
     id: WPR_RelaisStatus_FLGasMagnetventil_V1
@@ -4856,6 +5241,278 @@ binary_sensor:
     address: 0x04BB
     length: 1
     bit_mask: 0x40
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature brine⁄water heat pump"
+    id: WPR_Produktmerkmal_SoleWasserWP
+    address: 0x0900
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature air⁄water heat pump"
+    id: WPR_Produktmerkmal_LuftWasserWP
+    address: 0x0901
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature air⁄air heat pump"
+    id: WPR_Produktmerkmal_LuftLuftWP
+    address: 0x0902
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature two-stage heat pump"
+    id: WPR_Produktmerkmal_WP_Zweistufig
+    address: 0x0903
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature elec. heating possible"
+    id: WPR_Produktmerkmal_eHeizung_moeglich
+    address: 0x0904
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature DHW with elec. heating possible"
+    id: WPR_Produktmerkmal_WW_eHeizung_moeglich
+    address: 0x0905
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature ext. heat source possible"
+    id: WPR_Produktmerkmal_Ext_Waermeerzeuger_moeglich
+    address: 0x0906
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature cascade possible"
+    id: WPR_Produktmerkmal_Kaskade_moeglich
+    address: 0x0907
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature third party control possible"
+    id: WPR_Produktmerkmal_Fremdansteuerung_moeglich
+    address: 0x0908
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature hot gas sensor installed"
+    id: WPR_Produktmerkmal_Heissgassensor_vorhanden
+    address: 0x0909
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature oil sump heating installed"
+    id: WPR_Produktmerkmal_OelSumpfheizung_vorhanden
+    address: 0x090A
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature temp sensor prim outp"
+    id: WPR_Produktmerkmal_TempSens_Prim_Ausg
+    address: 0x090B
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature reversible operation possible"
+    id: WPR_Produktmerkmal_ReversBetrieb_moeglich
+    address: 0x090C
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature compressor output control possible"
+    id: WPR_Produktmerkmal_LeistungsregVerdichter_moeglich
+    address: 0x090D
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature PCB MB760 possible"
+    id: WPR_Produktmerkmal_LeiterplatteMB760_moeglich
+    address: 0x090E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature PCB MB770 possible"
+    id: WPR_Produktmerkmal_LeiterplatteMB770_moeglich
+    address: 0x090F
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature buffer cylinder possible"
+    id: WPR_Produktmerkmal_Heizspeicher_moeglich
+    address: 0x0910
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature DHW cylinder possible"
+    id: WPR_Produktmerkmal_WWSpeicher_moeglich
+    address: 0x0911
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature heating⁄DHW via solar installed"
+    id: WPR_Produktmerkmal_HeizenWW_ueberSolar_vorhanden
+    address: 0x0912
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature DHW circulation pump possible"
+    id: WPR_Produktmerkmal_WW_Zirkulationspumpe_moeglich
+    address: 0x0913
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature solar control_int_possible"
+    id: WPR_Produktmerkmal_Solarsteuerung_int_moeglich
+    address: 0x0914
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature Vitosolic connection possible"
+    id: WPR_Produktmerkmal_Anschluss_Vitosolic_moeglich
+    address: 0x0915
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature natural cooling possible"
+    id: WPR_Produktmerkmal_NaturalCooling_moeglich
+    address: 0x0916
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature separate natural cooling circuit possible"
+    id: WPR_Produktmerkmal_SepNatCoolingKreis_moeglich
+    address: 0x0917
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature active cooling possible"
+    id: WPR_Produktmerkmal_ActiveCooling_moeglich
+    address: 0x0918
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature communication module possible"
+    id: WPR_Produktmerkmal_KommunikModul_moeglich
+    address: 0x0919
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature LON extended function installed"
+    id: WPR_Produktmerkmal_LONFktErweitert_vorhanden
+    address: 0x091A
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature swimming pool possible"
+    id: WPR_Produktmerkmal_Schwimmbad_moeglich
+    address: 0x091B
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature elec. expansion valve1 installed"
+    id: WPR_Produktmerkmal_ElektrExpansionsventil1_vorhanden
+    address: 0x091C
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature elec. expansion valve2 installed"
+    id: WPR_Produktmerkmal_ElektrExpansionsventil2_vorhanden
+    address: 0x091D
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature evaporator sensor installed"
+    id: WPR_Produktmerkmal_Verdampfersensor_vorhanden
+    address: 0x091E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature heating circuit 1 possible"
+    id: WPR_Produktmerkmal_Heizkreis1_moeglich
+    address: 0x091F
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature heating circuit 2 possible"
+    id: WPR_Produktmerkmal_Heizkreis2_moeglich
+    address: 0x0920
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Product feature heating circuit 3 possible"
+    id: WPR_Produktmerkmal_Heizkreis3_moeglich
+    address: 0x0921
+    length: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -10742,496 +11399,6 @@ text_sensor:
       0x08: "SENSOR FAULT"
       0x09: "SENSOR COMM FAULT"
 
-  # --- Overview / Solar ---
-  # vito: overview trend
-  - platform: vitohome
-    type: enum
-    name: "Relay solar circuit pump"
-    id: WPR_RelaisZustand_Solarpumpe
-    address: 0x0413
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # --- PlantOverview / Anlage ---
-  - platform: vitohome
-    type: enum
-    name: "Relay control ext. heat source"
-    id: WPR_RelaisZustand_Ansteuerung_ExtWaermeerzeuger
-    address: 0x040B
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay ext. heat source mixer OPEN"
-    id: WPR_RelaisZustand_extWaermeerzeuger_MischerAUF
-    address: 0x0438
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay ext. heat source mixer CLOSED"
-    id: WPR_RelaisZustand_extWaermeerzeuger_MischerZU
-    address: 0x0439
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Cylinder primary pump"
-    id: WPR_RelaisZustand_Speicherladepumpe
-    address: 0x0416
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay solar circuit pump Vitosolic"
-    id: WPR_RelaisZustand_SolarpumpeVitosolic
-    address: 0x0420
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "DHW circulation pump"
-    id: WPR_RelaisZustand_Schaltausgang_Wtimer_ZP
-    address: 0x0410
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay DHW heating set value 2 (pasteurisation)"
-    id: WPR_RelaisZustand_WW_Ladung_2terSollwert
-    address: 0x0421
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay swimming pool valve"
-    id: WPR_RelaisZustand_Schwimmbad_Ventil
-    address: 0x0417
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay natural cooling control"
-    id: WPR_RelaisZustand_NatCooling_Ansteuerung
-    address: 0x0412
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay active cooling"
-    id: WPR_RelaisZustand_ActiveCooling
-    address: 0x040C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay lag heat pump 1 at cascade module"
-    id: WPR_RelaisZustand_FolgeWP1_Kaskade
-    address: 0x0418
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay lag heat pump 2 at cascade module"
-    id: WPR_RelaisZustand_FolgeWP2_Kaskade
-    address: 0x0419
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay lag heat pump 3 at cascade module"
-    id: WPR_RelaisZustand_FolgeWP3_Kaskade
-    address: 0x041A
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay lag heat pump 4 at cascade module"
-    id: WPR_RelaisZustand_FolgeWP4_Kaskade
-    address: 0x041B
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "CENTRAL FAULT"
-    id: WPR_RelaisZustand_Sammelstoerung
-    entity_category: diagnostic
-    address: 0x0411
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # --- PlantOverview / Heizkreise ---
-  - platform: vitohome
-    type: enum
-    name: "Heating circuit pump A1"
-    id: WPR_RelaisZustand_Heizkreispumpe_A1
-    address: 0x040D
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay remote control 1 fault LED"
-    id: WPR_RelaisZustand_Fernbed1_StoerLED
-    entity_category: diagnostic
-    address: 0x041D
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "HEATING CIRCUIT PUMP M2"
-    id: WPR_RelaisZustand_Heizkreispumpe_M2
-    address: 0x040E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay remote control 2 fault LED"
-    id: WPR_RelaisZustand_Fernbed2_StoerLED
-    entity_category: diagnostic
-    address: 0x041E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Heating circuit pump M3"
-    id: WPR_RelaisZustand_Heizkreispumpe_M3
-    address: 0x040F
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay remote control 3 fault LED"
-    id: WPR_RelaisZustand_Fernbed3_StoerLED
-    entity_category: diagnostic
-    address: 0x041F
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # --- PlantOverview / WP1 ---
-  - platform: vitohome
-    type: enum
-    name: "Primary source 1 (fan or primary pump)"
-    id: WPR_RelaisZustand_Primaerquelle1
-    address: 0x0402
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Secondary pump 1"
-    id: WPR_RelaisZustand_SekPumpe1
-    address: 0x0404
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay LPG solenoid valve V1"
-    id: WPR_RelaisZustand_FLGasMagnetventil_V1
-    address: 0x0406
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay 3-way valve heating⁄DHW1"
-    id: WPR_RelaisZustand_3W_VentilHeizen_WW1
-    address: 0x0414
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV1 heating⁄cooling"
-    id: WPR_RelaisZustand_EEV1_HeizenKuehlen
-    address: 0x0426
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV1 enable EEV control"
-    id: WPR_RelaisZustand_EEV1_FreigabeEEVRegelung
-    address: 0x0422
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV1 enable EVI control"
-    id: WPR_RelaisZustand_EEV1_FreigabeEVIRegelung
-    address: 0x0424
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay compressor 2 (contactor) (WPR_RelaisZustand_Verdichter1)"
-    id: WPR_RelaisZustand_Verdichter1
-    address: 0x0400
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV1 compressor"
-    id: WPR_RelaisZustand_EEV1_Verdichter
-    address: 0x0428
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # --- PlantOverview / WP2 ---
-  - platform: vitohome
-    type: enum
-    name: "Primary source 2 (primary pump)"
-    id: WPR_RelaisZustand_Primaerquelle2
-    address: 0x0403
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Secondary pump 2"
-    id: WPR_RelaisZustand_SekPumpe2
-    address: 0x0405
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay LPG solenoid valve V2"
-    id: WPR_RelaisZustand_FLGasMagnetventil_V2
-    address: 0x0407
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay 3-way valve heating⁄DHW2"
-    id: WPR_RelaisZustand_3W_VentilHeizen_WW2
-    address: 0x0415
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV2 heating⁄cooling"
-    id: WPR_RelaisZustand_EEV2_HeizenKuehlen
-    address: 0x0427
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV2 enable EEV control"
-    id: WPR_RelaisZustand_EEV2_FreigabeEEVRegelung
-    address: 0x0423
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay compressor 2 (contactor) (WPR_RelaisZustand_Verdichter2)"
-    id: WPR_RelaisZustand_Verdichter2
-    address: 0x0401
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV2 compressor"
-    id: WPR_RelaisZustand_EEV2_Verdichter
-    address: 0x0429
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay refrigerant circuit reversal"
-    id: WPR_RelaisZustand_Kaeltekreis_Umkehr
-    address: 0x041C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
   # --- ProgrammingHC / SchaltzeitenHK1 ---
   # vito: circuit=hk1
   # Vitosoft HydroCT weekly program: one 24-byte record per day, one
@@ -12633,90 +12800,6 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Relay EEV1 digital scroll"
-    id: WPR_RelaisZustand_EEV1_DigitalScroll
-    address: 0x042A
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV2 digital scroll"
-    id: WPR_RelaisZustand_EEV2_DigitalScroll
-    address: 0x042B
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV1 EVI valve"
-    id: WPR_RelaisZustand_EEV1_EVIVentil
-    address: 0x042C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV2 EVI valve"
-    id: WPR_RelaisZustand_EEV2_EVIVentil
-    address: 0x042D
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV1 ECV position"
-    id: WPR_RelaisZustand_EEV1_ECVPosition
-    address: 0x042E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV2 ECV position"
-    id: WPR_RelaisZustand_EEV2_ECVPosition
-    address: 0x042F
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Relay EEV2 EVI position"
-    id: WPR_RelaisZustand_EEV2_EVIPosition
-    address: 0x0431
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
     name: "Mixer ext. heat source status"
     id: WPR_Mischer_ext_Waermerzeuger_Status
     entity_category: diagnostic
@@ -12941,414 +13024,6 @@ text_sensor:
     length: 4
     disabled_by_default: true
     update_interval: 60s
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature brine⁄water heat pump"
-    id: WPR_Produktmerkmal_SoleWasserWP
-    address: 0x0900
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature air⁄water heat pump"
-    id: WPR_Produktmerkmal_LuftWasserWP
-    address: 0x0901
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature air⁄air heat pump"
-    id: WPR_Produktmerkmal_LuftLuftWP
-    address: 0x0902
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature two-stage heat pump"
-    id: WPR_Produktmerkmal_WP_Zweistufig
-    address: 0x0903
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "Installed"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature elec. heating possible"
-    id: WPR_Produktmerkmal_eHeizung_moeglich
-    address: 0x0904
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature DHW with elec. heating possible"
-    id: WPR_Produktmerkmal_WW_eHeizung_moeglich
-    address: 0x0905
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature ext. heat source possible"
-    id: WPR_Produktmerkmal_Ext_Waermeerzeuger_moeglich
-    address: 0x0906
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature cascade possible"
-    id: WPR_Produktmerkmal_Kaskade_moeglich
-    address: 0x0907
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature third party control possible"
-    id: WPR_Produktmerkmal_Fremdansteuerung_moeglich
-    address: 0x0908
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature hot gas sensor installed"
-    id: WPR_Produktmerkmal_Heissgassensor_vorhanden
-    address: 0x0909
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature oil sump heating installed"
-    id: WPR_Produktmerkmal_OelSumpfheizung_vorhanden
-    address: 0x090A
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature temp sensor prim outp"
-    id: WPR_Produktmerkmal_TempSens_Prim_Ausg
-    address: 0x090B
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature reversible operation possible"
-    id: WPR_Produktmerkmal_ReversBetrieb_moeglich
-    address: 0x090C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature compressor output control possible"
-    id: WPR_Produktmerkmal_LeistungsregVerdichter_moeglich
-    address: 0x090D
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature PCB MB760 possible"
-    id: WPR_Produktmerkmal_LeiterplatteMB760_moeglich
-    address: 0x090E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature PCB MB770 possible"
-    id: WPR_Produktmerkmal_LeiterplatteMB770_moeglich
-    address: 0x090F
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Not available"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature buffer cylinder possible"
-    id: WPR_Produktmerkmal_Heizspeicher_moeglich
-    address: 0x0910
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature DHW cylinder possible"
-    id: WPR_Produktmerkmal_WWSpeicher_moeglich
-    address: 0x0911
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature heating⁄DHW via solar installed"
-    id: WPR_Produktmerkmal_HeizenWW_ueberSolar_vorhanden
-    address: 0x0912
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature DHW circulation pump possible"
-    id: WPR_Produktmerkmal_WW_Zirkulationspumpe_moeglich
-    address: 0x0913
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature solar control_int_possible"
-    id: WPR_Produktmerkmal_Solarsteuerung_int_moeglich
-    address: 0x0914
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature Vitosolic connection possible"
-    id: WPR_Produktmerkmal_Anschluss_Vitosolic_moeglich
-    address: 0x0915
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature natural cooling possible"
-    id: WPR_Produktmerkmal_NaturalCooling_moeglich
-    address: 0x0916
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature separate natural cooling circuit possible"
-    id: WPR_Produktmerkmal_SepNatCoolingKreis_moeglich
-    address: 0x0917
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature active cooling possible"
-    id: WPR_Produktmerkmal_ActiveCooling_moeglich
-    address: 0x0918
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature communication module possible"
-    id: WPR_Produktmerkmal_KommunikModul_moeglich
-    address: 0x0919
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature LON extended function installed"
-    id: WPR_Produktmerkmal_LONFktErweitert_vorhanden
-    address: 0x091A
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature swimming pool possible"
-    id: WPR_Produktmerkmal_Schwimmbad_moeglich
-    address: 0x091B
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature elec. expansion valve1 installed"
-    id: WPR_Produktmerkmal_ElektrExpansionsventil1_vorhanden
-    address: 0x091C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature elec. expansion valve2 installed"
-    id: WPR_Produktmerkmal_ElektrExpansionsventil2_vorhanden
-    address: 0x091D
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature evaporator sensor installed"
-    id: WPR_Produktmerkmal_Verdampfersensor_vorhanden
-    address: 0x091E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature heating circuit 1 possible"
-    id: WPR_Produktmerkmal_Heizkreis1_moeglich
-    address: 0x091F
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature heating circuit 2 possible"
-    id: WPR_Produktmerkmal_Heizkreis2_moeglich
-    address: 0x0920
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  - platform: vitohome
-    type: enum
-    name: "Product feature heating circuit 3 possible"
-    id: WPR_Produktmerkmal_Heizkreis3_moeglich
-    address: 0x0921
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
 
   - platform: vitohome
     type: ascii

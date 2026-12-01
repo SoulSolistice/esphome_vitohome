@@ -47,6 +47,10 @@
 # screen, quick check and trend recorder), and gfa=<chips> (the burner-
 # control chips a GFA datapoint is listed for). ESPHome ignores them.
 #
+# 2 entity name(s) repeat within their platform in Vitosoft (e.g. one
+# 'Pegel' per RF participant); each such name carries its id in parentheses,
+# since ESPHome requires a unique name per platform.
+#
 # VERIFY ON HARDWARE: not every address answers on every firmware.
 # Run `esphome config` then `esphome compile`/`run` before relying
 # on any value.
@@ -254,7 +258,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Status DHW heating"
+    name: "Status DHW heating (GWG_BT2StatusWarmwasserbereitung)"
     id: GWG_BT2StatusWarmwasserbereitung
     entity_category: diagnostic
     address: 0x0023
@@ -272,6 +276,16 @@ binary_sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     bit_mask: 0x40
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Status DHW heating (GWG_BT2StatusWarmwasserbereitungByte)"
+    id: GWG_BT2StatusWarmwasserbereitungByte
+    entity_category: diagnostic
+    address: 0x0023
+    access: physical  # Vitosoft Physical_READ
+    length: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -627,21 +641,6 @@ text_sensor:
       0: "0: Standby mode"
       1: "1: Only DHW"
       2: "2: Heating and DHW"
-
-  # --- Information / Allgemein ---
-  - platform: vitohome
-    type: enum
-    name: "Status DHW heating"
-    id: GWG_BT2StatusWarmwasserbereitungByte
-    entity_category: diagnostic
-    address: 0x0023
-    access: physical  # Vitosoft Physical_READ
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Disabled"
-      0x01: "Active"
 
   # --- (ohne Gruppenzuordnung) ---
   - platform: vitohome

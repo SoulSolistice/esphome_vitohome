@@ -1294,6 +1294,21 @@ def build_entity_spec(
             leading_comments=caution,
         )
 
+    # A read-only on/off pair (relay and pump states) with off = 0 is a
+    # binary_sensor: it reads any non-zero byte as on.
+    ro_pair = _enum_bool_pair(ev, enum_opts) if enum_opts else None
+    if ro_pair and ro_pair[1] == 0 and _enum_read_length(enum_opts, num_length) == 1 and field_off == 0:
+        return EntitySpec(
+            platform="binary_sensor",
+            name=name,
+            address=addr,
+            length=1,
+            disabled_by_default=True,
+            update_interval=poll,
+            notes=notes,
+            leading_comments=caution,
+        )
+
     if enum_opts:
         enum_len = _enum_read_length(enum_opts, num_length)
         # Aligned block extraction for an interior enum field: read-only, so the

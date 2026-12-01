@@ -197,12 +197,53 @@ sensor:
 binary_sensor:
   # --- DEKATEL M / Installation ---
   - platform: vitohome
+    name: "Externe Betriebsarten-umschaltung M2"
+    id: ExtBetriebsartenumschaltung_M2
+    address: 0x3549
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
     name: "Frostgefahr des Heizkreises M2"
     id: HK_Frostgefahr_aktivM2
     address: 0x3500
     length: 22
     byte_offset: 16
     bit_mask: 0x01
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Solar Solarpumpe"
+    id: SolarPumpe
+    address: 0x6552
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "ext. Anfordern⁄ Betriebsarten-umschaltung"
+    id: AE_Eingang1
+    address: 0x0A80
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "ext. Sperren"
+    id: AE_Eingang2
+    address: 0x0A81
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Sammelstörung"
+    id: ExtAE_Sammel
+    entity_category: diagnostic
+    address: 0x0A82
+    length: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -413,18 +454,6 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Externe Betriebsarten-umschaltung M2"
-    id: ExtBetriebsartenumschaltung_M2
-    address: 0x3549
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
     name: "Aktuelle Betriebsart M2"
     id: HK_AktuelleBetriebsartM2
     address: 0x3500
@@ -451,55 +480,6 @@ text_sensor:
       0x00: "Ladung inaktiv"
       0x01: "in Ladung"
       0x02: "im Nachlauf"
-
-  - platform: vitohome
-    type: enum
-    name: "Solar Solarpumpe"
-    id: SolarPumpe
-    address: 0x6552
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "ext. Anfordern⁄ Betriebsarten-umschaltung"
-    id: AE_Eingang1
-    address: 0x0A80
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "ext. Sperren"
-    id: AE_Eingang2
-    address: 0x0A81
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Sammelstörung"
-    id: ExtAE_Sammel
-    entity_category: diagnostic
-    address: 0x0A82
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
 
   # --- DEKATEL M / Lasterror ---
   # System fault history slot 1 of 10 (ecnsysEventType~Error,

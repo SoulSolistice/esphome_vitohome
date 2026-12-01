@@ -769,6 +769,16 @@ sensor:
     update_interval: 60s
 
 binary_sensor:
+  # --- Diagnose / Wartung ---
+  - platform: vitohome
+    name: "Wartungstaster"
+    id: vlogVSAlarmZyklusWartungstaster
+    entity_category: diagnostic
+    address: 0xAC02
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # --- MBus / Status ---
   - platform: vitohome
     name: "Status Scan-Vorgang EM2"
@@ -830,6 +840,17 @@ binary_sensor:
     length: 2
     byte_offset: 1
     bit_mask: 0x02
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Funktionskontrolle / Anlage ---
+  # vito: level=td
+  - platform: vitohome
+    name: "24h Trending abgelaufen"
+    id: vlogVSAlarm24hTrending
+    entity_category: diagnostic
+    address: 0xAC12
+    length: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -1103,20 +1124,6 @@ text_sensor:
     icon: "mdi:identifier"
     entity_category: diagnostic
 
-  # --- Diagnose / Wartung ---
-  - platform: vitohome
-    type: enum
-    name: "Wartungstaster"
-    id: vlogVSAlarmZyklusWartungstaster
-    entity_category: diagnostic
-    address: 0xAC02
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
   # --- Konfiguration / Telefon ISDN ---
   # vito: level=td
   - platform: vitohome
@@ -1131,21 +1138,6 @@ text_sensor:
       0x00: "Analog-Modem"
       0x01: "ISDN-Terminaladapter"
       0x02: "GSM-Modem"
-
-  # --- Funktionskontrolle / Anlage ---
-  # vito: level=td
-  - platform: vitohome
-    type: enum
-    name: "24h Trending abgelaufen"
-    id: vlogVSAlarm24hTrending
-    entity_category: diagnostic
-    address: 0xAC12
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Nein"
-      0x01: "Ja"
 
   # --- (ohne Gruppenzuordnung) ---
   - platform: vitohome

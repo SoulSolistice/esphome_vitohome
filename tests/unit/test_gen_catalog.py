@@ -93,7 +93,7 @@ def test_routing(catalog):
     assert _platform_of(catalog, "1") == "sensor"  # div10 temp
     assert _platform_of(catalog, "2") == "sensor"  # sec2hour counter
     assert _platform_of(catalog, "3") == "binary_sensor"  # bit field
-    assert _platform_of(catalog, "4") == "text_sensor"  # read-only enum
+    assert _platform_of(catalog, "4") == "binary_sensor"  # read-only on/off enum (Aus/Ein)
     assert _platform_of(catalog, "5") == "select"  # writable enum
     assert _platform_of(catalog, "6") == "number"  # writable + borders
     assert _platform_of(catalog, "7") == "sensor"  # writable, no borders -> read-only
@@ -486,10 +486,11 @@ def test_signed_emitted_for_negative_bound_noconv_number(catalog):
 
 def test_non_virtual_write_demoted_to_readonly(catalog):
     ev = {e.id: e for e in catalog.events_for("VTestHO1_99")}
-    # Event 12: Type 3 (writable) but FCWrite=undefined -> read-only enum text_sensor.
+    # Event 12: Type 3 (writable) but FCWrite=undefined -> read-only; its
+    # Aus/Ein pair makes it a binary_sensor, not a switch.
     plat12, lines12 = emit_entity(ev["12"], "full")
-    assert plat12 == "text_sensor"
-    assert "type: enum" in "\n".join(lines12)
+    assert plat12 == "binary_sensor"
+    assert "on_value" not in "\n".join(lines12)
     # Event 5: genuinely writable enum (no FCWrite override) stays a select.
     plat5, _ = emit_entity(ev["5"], "full")
     assert plat5 == "select"
