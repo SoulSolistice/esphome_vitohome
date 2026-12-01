@@ -1,10 +1,10 @@
 # Setup identification
 
-Status: built up to a hardware run. The device listing and protocol guess
-(section 3), the rules and probe lists (5.3), the hub's `setup_probe` (5.4),
-the extended link (7), the editor's setup panel (8) and the finder's setup
-firmware wizard (2) exist; config checks, native, unit and headless tests
-pass, and an ESP32-C3 build compiles.
+Status: built and run on hardware. The device listing with the finder's
+unit list (section 3), the rules and probe lists (5.3), the hub's
+`setup_probe` (5.4), the extended link and its notification in Home Assistant
+(7), the editor's setup panel (8) and the finder's setup firmware wizard (2)
+exist; config checks, native, unit and headless tests pass.
 
 Hardware run, 2026-11-29, on the reference unit (VScotHO1_72, `0x20CB` HW
 `0x03` SW `0x51`, ESP32-C3 on Ethernet), list `20CB-2ffdf5` (67 reads):
@@ -19,6 +19,22 @@ direct circuit, no DHW heating), HK1 direct, HK2 and HK3 absent, no solar, no ex
 module. The editor hides 255 of the 387 entities the rules touch on
 `vscotho1_72`; 5 stay open. The refused reads are addresses of other
 VScotHO1 revisions in the device ID's list.
+
+Second run, 2026-12-01, same unit, with the setup firmware as the finder's
+generator writes it (adapted only for Ethernet, the device name and a local
+component path):
+
+- The probe and the link repeat the first run: 41 of 67 answered, the same
+  82 characters of `pv`.
+- `on_finder_link` sent the notification 6 s after boot, once Home Assistant
+  was connected. With "Allow the device to perform Home Assistant actions"
+  off, Home Assistant rejected it and logged the call with the whole link as
+  an ERROR of `homeassistant.components.esphome.manager`; the *Send finder
+  link* button sent it again.
+- `setup_probe` from a package, merged into a hub defined in the main YAML,
+  validates as one hub with both lists and gives the same link on the unit
+  (section 12).
+- The serial reads: section 4.
 
 A catalog lists every datapoint Vitosoft defines for a device type. An
 installation has fewer: one heating circuit instead of three, no solar, no
@@ -235,6 +251,15 @@ storage-management types. VScotHO1, VScotHO1_4 and VDensHO1 don't have them.
 They are read fail-soft like `0x7650`; a value counts only if all 16 bytes are
 ASCII digits. The full serial identifies one appliance, and links get pasted
 into issues, so the hub logs and links only the first 7 digits.
+
+On the reference unit (VScotHO1_72, 2026-12-01) both answer with 16 ASCII
+digits, as does "Sachnummer Regelung" at `0x08E0` (7 digits). Neither serial
+starts with the Sachnummer, and the two serials start differently: the
+controller has a serial of its own. The B3HA service manual (5459 996, 2014)
+names its appliance variants by 7-digit "Herstell-Nr." in the spare-parts
+lists (7452947-7452949, 7498628, 7542556-7542559), which fits the first 7
+digits of the boiler serial being the variant. This unit's prefix is not
+among them; its type plate decides.
 
 ## 5. Setup probes
 
@@ -455,8 +480,8 @@ keeping the setup datapoints in the export as diagnostic entities.
 - On KW and GWG, memory that holds another value can pass a check.
 - GWG has no rules. There the identification firmware gives the identification
   only.
-- The device listing is hand-kept and starts at openv's coverage, 38 of 93
-  device IDs.
+- The device listing is hand-kept: 56 of the 100 device IDs, 38 from openv,
+  18 with guessed protocols. Meters, gateways and CHP units are not listed.
 - The finder doesn't build binaries; the user still compiles.
 
 ## 11. Build order
@@ -469,14 +494,18 @@ keeping the setup datapoints in the export as diagnostic entities.
 5. Finder: the setup-firmware wizard and its YAML output. Done.
 6. The issue template for reports.
 
+Answered on hardware: a package can add `setup_probe` to a hub defined in the
+user's YAML (2026-12-01): ESPHome merges it into `vitohome:`, and the unit
+gave the same link as with the list in the hub.
+
 ## 12. Open questions
 
 - What the 28 nested groups mean; they are not evaluated.
-- Whether a package can add `setup_probe` to a hub defined in the user's YAML
-  (ESPHome merges packages into `vitohome:`; untested).
 - Whether the final export keeps the setup datapoints by default.
 - Whether to read the serial numbers at all.
-- The material-number prefix of the serial number, to be confirmed by reports.
+- Whether the first 7 digits of the boiler serial are the variant's
+  Herstell-Nr. on the type plate (section 4): the reference unit's type plate
+  or reports decide. The controller's serial and its Sachnummer are not it.
 - openv says the extended identification of `0x2053` tells the operating
   units apart: 00 BEM, 02 BES, 08 BES in a wall-mounting base, 10 BT2. Which
   byte the hub reads for it is open. If it is on the wire, the finder can pick
