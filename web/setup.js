@@ -210,14 +210,22 @@ const SETUP_BOARDS = {
   esp8266: { label: "ESP8266 (D1 mini)", esp8266: true, board: "d1_mini", rx: "GPIO13", tx: "GPIO15" },
 };
 
-// The setup firmware sends the finder link to Home Assistant as a
-// notification, once Home Assistant is connected, and again on the button.
+// The setup firmware shows the finder link in a text sensor and sends it to
+// Home Assistant as a notification, once Home Assistant is connected, and
+// again on the button. Home Assistant drops a state over 255 characters.
 const FINDER_LINK_NOTIFICATION = [
-  "  # Sends the finder link to Home Assistant as a notification. Home Assistant",
-  "  # runs it only with \"Allow the device to perform Home Assistant actions\"",
-  "  # on in the ESPHome integration's options for this device; the log has",
-  "  # the link either way.",
+  "  # Shows the finder link in the \"Finder link\" text sensor, and sends it to",
+  "  # Home Assistant as a notification. Home Assistant runs the notification",
+  "  # only with \"Allow the device to perform Home Assistant actions\" on in the",
+  "  # ESPHome integration's options for this device; the log has the link",
+  "  # either way.",
   "  on_finder_link:",
+  "    - text_sensor.template.publish:",
+  "        id: finder_link",
+  "        state: !lambda |-",
+  "          if (url.size() <= 255)",
+  "            return url;",
+  "          return \"Longer than Home Assistant takes (\" + std::to_string(url.size()) + \" characters): see the notification or the log\";",
   "    - wait_until:",
   "        condition:",
   "          api.connected:",
@@ -229,6 +237,14 @@ const FINDER_LINK_NOTIFICATION = [
   "          notification_id: ${device_name}-finder-link",
   "          title: \"Viessmann setup\"",
   "          message: !lambda 'return \"The identification is done. [Open the catalog finder](\" + url + \") to pick the datapoints of this unit.\";'",
+  "",
+].join("\n");
+const FINDER_LINK_TEXT = [
+  "  - platform: template",
+  "    id: finder_link",
+  "    name: \"Finder link\"",
+  "    icon: mdi:link-variant",
+  "    entity_category: diagnostic",
   "",
 ].join("\n");
 const FINDER_LINK_BUTTON = [
@@ -285,6 +301,7 @@ function setupFirmwareYaml(base, opts) {
   }
   text = text.replace(/\n\nbinary_sensor:\n/, "\n" + FINDER_LINK_NOTIFICATION + "\nbinary_sensor:\n");
   text = text.replace(/^button:\n/m, "button:\n" + FINDER_LINK_BUTTON);
+  text = text.replace(/^text_sensor:\n/m, "text_sensor:\n" + FINDER_LINK_TEXT);
   const head = [
     "# Setup firmware from the vitohome catalog finder" + (opts.unit ? ` for: ${opts.unit}` : "") + ".",
     "# Flash it and follow the link it sends to Home Assistant as a notification",
