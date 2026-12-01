@@ -94,6 +94,7 @@ sensor:
     address: 0x2009
     length: 2
     converter: noconv
+    icon: "mdi:chart-bell-curve-cumulative"
     filters:
       - multiply: 0.015625
     state_class: measurement
@@ -272,6 +273,7 @@ sensor:
     address: 0x3009
     length: 2
     converter: noconv
+    icon: "mdi:chart-bell-curve-cumulative"
     filters:
       - multiply: 0.015625
     state_class: measurement
@@ -428,6 +430,7 @@ sensor:
     address: 0x4009
     length: 2
     converter: noconv
+    icon: "mdi:chart-bell-curve-cumulative"
     filters:
       - multiply: 0.015625
     state_class: measurement
@@ -643,6 +646,7 @@ sensor:
     length: 4
     converter: noconv
     unit_of_measurement: "m³"
+    icon: "mdi:fire"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -725,6 +729,7 @@ sensor:
     length: 4
     converter: noconv
     unit_of_measurement: "m³"
+    icon: "mdi:fire"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -818,6 +823,7 @@ sensor:
     length: 4
     converter: noconv
     unit_of_measurement: "m³"
+    icon: "mdi:fire"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -903,6 +909,7 @@ sensor:
     converter: noconv
     signed: true
     unit_of_measurement: "m³"
+    icon: "mdi:fire"
     filters:
       - multiply: 0.1
     state_class: measurement
@@ -1196,6 +1203,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:pump"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1308,6 +1316,7 @@ sensor:
     length: 4
     converter: noconv
     unit_of_measurement: "m³"
+    icon: "mdi:fire"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1463,6 +1472,7 @@ sensor:
     address: 0x7009
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1474,6 +1484,7 @@ sensor:
     address: 0x7021
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1485,6 +1496,7 @@ sensor:
     address: 0x702D
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1496,6 +1508,7 @@ sensor:
     address: 0x7039
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1507,6 +1520,7 @@ sensor:
     address: 0x7045
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1518,6 +1532,7 @@ sensor:
     address: 0x7051
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1529,6 +1544,7 @@ sensor:
     address: 0x705D
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1540,6 +1556,7 @@ sensor:
     address: 0x7069
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1551,6 +1568,7 @@ sensor:
     address: 0x7075
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1567,6 +1585,7 @@ number:
     byte_offset: 0
     byte_length: 2
     scale: 0.02
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     min_value: 0.1
     max_value: 4
@@ -1586,6 +1605,7 @@ number:
     byte_offset: 0
     byte_length: 2
     scale: 0.02
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     min_value: 0.1
     max_value: 4
@@ -1625,6 +1645,7 @@ number:
     byte_offset: 0
     byte_length: 2
     scale: 0.02
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     min_value: 0.1
     max_value: 4
@@ -1682,6 +1703,7 @@ number:
     address: 0x7776
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     entity_category: config
     min_value: 1
     max_value: 5
@@ -1697,6 +1719,7 @@ number:
     address: 0x7777
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     entity_category: config
     min_value: 1
     max_value: 99
@@ -1725,6 +1748,7 @@ select:
     address: 0x2014
     length: 2
     byte_offset: 0
+    icon: "mdi:thermostat"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1742,6 +1766,7 @@ select:
     address: 0x2032
     length: 2
     byte_offset: 0
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1768,6 +1793,7 @@ select:
     address: 0x3014
     length: 2
     byte_offset: 0
+    icon: "mdi:thermostat"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1785,6 +1811,7 @@ select:
     address: 0x3032
     length: 2
     byte_offset: 0
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1811,6 +1838,7 @@ select:
     address: 0x4014
     length: 2
     byte_offset: 0
+    icon: "mdi:thermostat"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1828,6 +1856,7 @@ select:
     address: 0x4032
     length: 2
     byte_offset: 0
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1844,6 +1873,7 @@ select:
     address: 0x1002
     length: 2
     byte_offset: 0
+    icon: "mdi:fire"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1862,6 +1892,7 @@ select:
     address: 0x1030
     length: 2
     byte_offset: 0
+    icon: "mdi:fire"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1877,6 +1908,7 @@ select:
     address: 0x1032
     length: 2
     byte_offset: 0
+    icon: "mdi:fire"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2295,6 +2327,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x1082
     length: 1
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2315,6 +2348,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x1084
     length: 1
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2554,6 +2588,7 @@ text_sensor:
     id: Vitotwin_1088_Verrieg_Grund_Stirlingbrenner
     address: 0x1088
     length: 1
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2570,6 +2605,7 @@ text_sensor:
     id: Vitotwin_108A_Verrieg_Grund_Zusatzbrenner
     address: 0x108A
     length: 1
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2589,6 +2625,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x1232
     length: 1
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2800,6 +2837,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x5050
     length: 2
+    icon: "mdi:water-boiler"
     disabled_by_default: true
     update_interval: 60s
     options:

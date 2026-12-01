@@ -104,6 +104,7 @@ sensor:
     address: 0x088A
     length: 4
     converter: noconv
+    icon: "mdi:counter"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -494,6 +495,7 @@ sensor:
     byte_offset: 12
     bit_mask: 0x80  # Vitosoft BitPosition 96, BitLength 1 (MSB-first)
     converter: noconv
+    icon: "mdi:snowflake-alert"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -700,6 +702,7 @@ sensor:
     address: 0x778B
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -712,6 +715,7 @@ binary_sensor:
     id: HK_PumpenzustandA1M1
     address: 0x2906
     length: 1
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -722,6 +726,7 @@ binary_sensor:
     id: DigitalAusgang_Brenner
     address: 0x0842
     length: 1
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -731,6 +736,7 @@ binary_sensor:
     id: DigitalAusgang_Benner2
     address: 0x0849
     length: 1
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 60s
 
@@ -741,6 +747,7 @@ binary_sensor:
     id: DigitalAusgang_Speicherladepumpe
     address: 0x0845
     length: 1
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -750,6 +757,7 @@ binary_sensor:
     id: DigitalAusgang_20
     address: 0x0843
     length: 1
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 60s
 
@@ -760,6 +768,7 @@ binary_sensor:
     entity_category: diagnostic
     address: 0x0883
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -768,6 +777,7 @@ binary_sensor:
     id: DigitalEingang_SP
     address: 0x0885
     length: 1
+    icon: "mdi:import"
     disabled_by_default: true
     update_interval: 60s
 
@@ -780,6 +790,7 @@ binary_sensor:
     length: 16
     byte_offset: 8
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -791,6 +802,7 @@ binary_sensor:
     length: 16
     byte_offset: 8
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -802,6 +814,7 @@ binary_sensor:
     length: 16
     byte_offset: 8
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -813,6 +826,7 @@ binary_sensor:
     length: 16
     byte_offset: 8
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -846,6 +860,7 @@ binary_sensor:
     length: 16
     byte_offset: 9
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -857,6 +872,7 @@ binary_sensor:
     length: 16
     byte_offset: 9
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -868,6 +884,7 @@ binary_sensor:
     length: 16
     byte_offset: 9
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -879,6 +896,7 @@ binary_sensor:
     length: 16
     byte_offset: 9
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -912,6 +930,7 @@ binary_sensor:
     length: 16
     byte_offset: 10
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -923,6 +942,7 @@ binary_sensor:
     length: 16
     byte_offset: 10
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -934,6 +954,7 @@ binary_sensor:
     length: 16
     byte_offset: 10
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -945,6 +966,7 @@ binary_sensor:
     length: 16
     byte_offset: 10
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -978,6 +1000,7 @@ binary_sensor:
     length: 16
     byte_offset: 11
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -989,6 +1012,7 @@ binary_sensor:
     length: 16
     byte_offset: 11
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1000,6 +1024,7 @@ binary_sensor:
     length: 16
     byte_offset: 11
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1011,6 +1036,7 @@ binary_sensor:
     length: 16
     byte_offset: 11
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1044,6 +1070,7 @@ binary_sensor:
     length: 16
     byte_offset: 12
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1055,6 +1082,7 @@ binary_sensor:
     length: 16
     byte_offset: 12
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1066,6 +1094,7 @@ binary_sensor:
     length: 16
     byte_offset: 12
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1077,6 +1106,7 @@ binary_sensor:
     length: 16
     byte_offset: 12
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1110,6 +1140,7 @@ binary_sensor:
     length: 16
     byte_offset: 13
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1121,6 +1152,7 @@ binary_sensor:
     length: 16
     byte_offset: 13
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1132,6 +1164,7 @@ binary_sensor:
     length: 16
     byte_offset: 13
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1143,6 +1176,7 @@ binary_sensor:
     length: 16
     byte_offset: 13
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1176,6 +1210,7 @@ binary_sensor:
     length: 16
     byte_offset: 14
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1187,6 +1222,7 @@ binary_sensor:
     length: 16
     byte_offset: 14
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1198,6 +1234,7 @@ binary_sensor:
     length: 16
     byte_offset: 14
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1209,6 +1246,7 @@ binary_sensor:
     length: 16
     byte_offset: 14
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1262,6 +1300,7 @@ binary_sensor:
     length: 16
     byte_offset: 10
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1272,6 +1311,7 @@ binary_sensor:
     length: 16
     byte_offset: 9
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1282,6 +1322,7 @@ binary_sensor:
     length: 16
     byte_offset: 9
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1292,6 +1333,7 @@ binary_sensor:
     length: 16
     byte_offset: 14
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1302,6 +1344,7 @@ binary_sensor:
     length: 16
     byte_offset: 12
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1312,6 +1355,7 @@ binary_sensor:
     length: 16
     byte_offset: 11
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1322,6 +1366,7 @@ binary_sensor:
     length: 16
     byte_offset: 13
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1332,6 +1377,7 @@ binary_sensor:
     length: 16
     byte_offset: 8
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1342,6 +1388,7 @@ binary_sensor:
     length: 16
     byte_offset: 14
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1352,6 +1399,7 @@ binary_sensor:
     length: 16
     byte_offset: 8
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1362,6 +1410,7 @@ binary_sensor:
     length: 16
     byte_offset: 10
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1372,6 +1421,7 @@ binary_sensor:
     length: 16
     byte_offset: 11
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1422,6 +1472,7 @@ binary_sensor:
     length: 16
     byte_offset: 8
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1432,6 +1483,7 @@ binary_sensor:
     length: 16
     byte_offset: 10
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1462,6 +1514,7 @@ binary_sensor:
     length: 16
     byte_offset: 11
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1472,6 +1525,7 @@ binary_sensor:
     length: 16
     byte_offset: 11
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1482,6 +1536,7 @@ binary_sensor:
     length: 16
     byte_offset: 13
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1492,6 +1547,7 @@ binary_sensor:
     length: 16
     byte_offset: 9
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1522,6 +1578,7 @@ binary_sensor:
     length: 16
     byte_offset: 13
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1532,6 +1589,7 @@ binary_sensor:
     length: 16
     byte_offset: 12
     bit_mask: 0x20
+    icon: "mdi:chart-bell-curve-cumulative"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1542,6 +1600,7 @@ binary_sensor:
     length: 16
     byte_offset: 8
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1552,6 +1611,7 @@ binary_sensor:
     length: 16
     byte_offset: 10
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1592,6 +1652,7 @@ binary_sensor:
     length: 16
     byte_offset: 14
     bit_mask: 0x80
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1602,6 +1663,7 @@ binary_sensor:
     length: 16
     byte_offset: 12
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1622,6 +1684,7 @@ binary_sensor:
     length: 16
     byte_offset: 13
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1632,6 +1695,7 @@ binary_sensor:
     length: 16
     byte_offset: 9
     bit_mask: 0x10
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1642,6 +1706,7 @@ binary_sensor:
     length: 16
     byte_offset: 14
     bit_mask: 0x40
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1672,6 +1737,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "K·s"
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 199
@@ -1688,6 +1754,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "K·s"
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 199
@@ -1704,6 +1771,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "K·s"
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 199
@@ -1720,6 +1788,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 20
@@ -1787,6 +1856,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 10
     max_value: 50
@@ -1853,6 +1923,7 @@ number:
     address: 0x57F6
     length: 1
     converter: noconv
+    icon: "mdi:pump"
     entity_category: config
     min_value: 0
     max_value: 25
@@ -1868,6 +1939,7 @@ number:
     address: 0x57F7
     length: 1
     converter: noconv
+    icon: "mdi:pump"
     entity_category: config
     min_value: 0
     max_value: 25
@@ -1935,6 +2007,7 @@ number:
     address: 0x778C
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -1949,6 +2022,7 @@ number:
     address: 0x778D
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -1964,6 +2038,7 @@ select:
     id: RelaistestV100KC2_NR1
     address: 0x7500
     length: 1
+    icon: "mdi:electric-switch"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1982,6 +2057,7 @@ select:
     id: K00_KonfiAnlagenschemaV100KC2
     address: 0x7700
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1995,6 +2071,7 @@ select:
     id: K01_KonfiDirekteBrennerschaltung
     address: 0x7701
     length: 1
+    icon: "mdi:fire"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2009,6 +2086,7 @@ select:
     id: K02_KonfiBrennertyp1
     address: 0x5702
     length: 1
+    icon: "mdi:fire"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2022,6 +2100,7 @@ select:
     id: K03_KonfiOelGasBetrieb
     address: 0x5703
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2036,6 +2115,7 @@ select:
     id: K04_KonfiKesselSchalthysterese
     address: 0x5704
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2050,6 +2130,7 @@ select:
     id: K55_KonfiWW_Algorithmus_NR1
     address: 0x6755
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2064,6 +2145,7 @@ select:
     id: K56_KonfiWW_SolltemperaturBereich
     address: 0x6756
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2077,6 +2159,7 @@ select:
     id: K61_KonfiLpumpeKTabhaengig_NR1
     address: 0x6761
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2090,6 +2173,7 @@ select:
     id: K63_KonfiWWAL_Haeufigkeit
     address: 0x6763
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2117,6 +2201,7 @@ select:
     id: K88_KonfiCelsiusFahrenheit
     address: 0x7788
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2130,6 +2215,7 @@ select:
     id: KA2_KonfiSpeichervorrangA1M1
     address: 0x27A2
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2168,6 +2254,7 @@ select:
     id: BedienBetriebsartA1M1
     address: 0x2301
     length: 1
+    icon: "mdi:thermostat"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2185,6 +2272,7 @@ select:
     id: KesselinFehlerbetrieb
     address: 0x551B
     length: 1
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2199,6 +2287,7 @@ select:
     id: K7C_KonfiResetAktiv1
     address: 0x777C
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -2214,6 +2303,7 @@ switch:
     id: K28_KonfiIntervallzuendung
     address: 0x5728
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     # on 0x01 = 1: aktiv; off 0x00 = 0: inaktiv
     disabled_by_default: true
@@ -2225,6 +2315,7 @@ switch:
     id: K92_KonfiModulM4
     address: 0x7792
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     # on 0x01 = 1: vorhanden; off 0x00 = 0: nicht vorhanden
     disabled_by_default: true
@@ -2237,6 +2328,7 @@ switch:
     id: DigitalEingang_143_3_UT
     address: 0x0884
     length: 1
+    icon: "mdi:import"
     entity_category: config
     # on 0x01 = EIN; off 0x00 = AUS
     disabled_by_default: true
@@ -2248,6 +2340,7 @@ switch:
     id: DigitalAusgang_ModulationZu
     address: 0x0848
     length: 1
+    icon: "mdi:electric-switch"
     entity_category: config
     # on 0x01 = EIN; off 0x00 = AUS
     disabled_by_default: true
@@ -2258,6 +2351,7 @@ switch:
     id: K8A_KonfiAnzeigebedingungenAktiv
     address: 0x778A
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     on_value: 0xAF  # aktiv
     off_value: 0xB0  # inaktiv
@@ -2281,6 +2375,7 @@ text_sensor:
     address: 0x2500
     length: 22
     byte_offset: 1
+    icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2313,6 +2408,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x083B
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2331,6 +2427,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x083C
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2348,6 +2445,7 @@ text_sensor:
     id: DigitalEingang_STB
     address: 0x0882
     length: 1
+    icon: "mdi:import"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2360,6 +2458,7 @@ text_sensor:
     id: DigitalEingang_ExtSicherheit
     address: 0x0881
     length: 1
+    icon: "mdi:import"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2373,6 +2472,7 @@ text_sensor:
     id: Sachnummer_GWG_Codierstecker
     address: 0x1010
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   # --- V100KC2 / Lasterror ---
@@ -2573,6 +2673,7 @@ text_sensor:
     address: 0x2500
     length: 22
     byte_offset: 10
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2634,6 +2735,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x7779
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
     options:

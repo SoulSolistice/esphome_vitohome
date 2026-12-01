@@ -98,6 +98,7 @@ number:
     address: 0x088A
     length: 4
     converter: noconv
+    icon: "mdi:counter"
     entity_category: config
     min_value: 0
     max_value: 1193045
@@ -114,6 +115,7 @@ select:
     id: K79_KonfiFehlerManagerV100_V050
     address: 0x7779
     length: 1
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -136,6 +138,7 @@ text_sensor:
     id: Umschaltventil
     address: 0x0A10
     length: 1
+    icon: "mdi:valve"
     disabled_by_default: true
     update_interval: 60s
     options:

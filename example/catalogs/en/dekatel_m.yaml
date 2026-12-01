@@ -201,6 +201,7 @@ binary_sensor:
     id: ExtBetriebsartenumschaltung_M2
     address: 0x3549
     length: 1
+    icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s
 
@@ -211,6 +212,7 @@ binary_sensor:
     length: 22
     byte_offset: 16
     bit_mask: 0x01
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -219,6 +221,7 @@ binary_sensor:
     id: SolarPumpe
     address: 0x6552
     length: 1
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -227,6 +230,7 @@ binary_sensor:
     id: AE_Eingang1
     address: 0x0A80
     length: 1
+    icon: "mdi:import"
     disabled_by_default: true
     update_interval: 60s
 
@@ -235,6 +239,7 @@ binary_sensor:
     id: AE_Eingang2
     address: 0x0A81
     length: 1
+    icon: "mdi:import"
     disabled_by_default: true
     update_interval: 60s
 
@@ -309,6 +314,7 @@ number:
     length: 1
     converter: div10
     signed: false  # Vitosoft ParameterType Byte, borders 0.2..3.5
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     min_value: 0.2
     max_value: 3.5
@@ -325,6 +331,7 @@ number:
     converter: noconv
     signed: true
     unit_of_measurement: "K"
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     min_value: -13
     max_value: 40
@@ -381,6 +388,7 @@ switch:
     id: SolarNachlade
     address: 0x6551
     length: 1
+    icon: "mdi:solar-power-variant"
     entity_category: config
     # on 0x01 = Active; off 0x00 = Disabled
     disabled_by_default: true
@@ -401,6 +409,7 @@ text_sensor:
     id: DigitalAusgang_InternePumpe
     address: 0x7660
     length: 1
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -415,6 +424,7 @@ text_sensor:
     id: Ausgang_HKP_A1
     address: 0x7663
     length: 1
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -430,6 +440,7 @@ text_sensor:
     address: 0x2500
     length: 22
     byte_offset: 1
+    icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -444,6 +455,7 @@ text_sensor:
     id: Ausgang_HKP_M2
     address: 0x7665
     length: 1
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -459,6 +471,7 @@ text_sensor:
     address: 0x3500
     length: 22
     byte_offset: 1
+    icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s
     options:

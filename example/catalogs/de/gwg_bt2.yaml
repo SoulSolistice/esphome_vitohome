@@ -254,6 +254,7 @@ binary_sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     bit_mask: 0x80
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -265,6 +266,7 @@ binary_sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     bit_mask: 0x04
+    icon: "mdi:water-boiler"
     disabled_by_default: true
     update_interval: 60s
 
@@ -276,6 +278,7 @@ binary_sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     bit_mask: 0x40
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -286,6 +289,7 @@ binary_sensor:
     address: 0x0023
     access: physical  # Vitosoft Physical_READ
     length: 1
+    icon: "mdi:water-boiler"
     disabled_by_default: true
     update_interval: 60s
 
@@ -297,6 +301,7 @@ binary_sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     bit_mask: 0x01
+    icon: "mdi:valve"
     disabled_by_default: true
     update_interval: 60s
 
@@ -444,6 +449,7 @@ select:
     address: 0x0015
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
+    icon: "mdi:water-boiler"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -463,6 +469,7 @@ select:
     address: 0x0016
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
+    icon: "mdi:snowflake-alert"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -519,6 +526,7 @@ select:
     address: 0x0014
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
+    icon: "mdi:water-boiler"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -651,6 +659,7 @@ text_sensor:
     address: 0x004A
     access: physical  # Vitosoft Physical_READ
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -736,6 +745,7 @@ text_sensor:
     address: 0x0051
     access: physical  # Vitosoft Physical_READ
     length: 1
+    icon: "mdi:water-boiler"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -753,6 +763,7 @@ text_sensor:
     address: 0x0052
     access: physical  # Vitosoft Physical_READ
     length: 1
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -823,5 +834,6 @@ text_sensor:
     address: 0x007C
     access: physical  # Vitosoft Physical_READ
     length: 3
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s

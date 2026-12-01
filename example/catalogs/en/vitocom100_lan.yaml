@@ -45,6 +45,7 @@ sensor:
     address: 0x7776
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -61,6 +62,7 @@ sensor:
     address: 0x7777
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s

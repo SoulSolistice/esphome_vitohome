@@ -64,6 +64,7 @@ sensor:
     address: 0x7777
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -79,6 +80,7 @@ sensor:
     address: 0x7776
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -305,6 +307,7 @@ sensor:
     address: 0xBA01
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -392,6 +395,7 @@ binary_sensor:
     entity_category: diagnostic
     address: 0xBA00
     length: 1
+    icon: "mdi:wrench-clock"
     disabled_by_default: true
     update_interval: 60s
 
@@ -481,6 +485,7 @@ number:
     length: 2
     byte_offset: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -498,6 +503,7 @@ number:
     length: 2
     byte_offset: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -515,6 +521,7 @@ number:
     length: 2
     byte_offset: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -532,6 +539,7 @@ number:
     length: 2
     byte_offset: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -549,6 +557,7 @@ number:
     length: 2
     byte_offset: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
