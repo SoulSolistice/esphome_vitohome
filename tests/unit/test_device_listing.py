@@ -28,6 +28,20 @@ def test_the_committed_listing_loads():
     assert all(entry["source"] for entry in listing.values())
 
 
+def test_every_listed_id_has_a_catalog_and_a_name():
+    with open(os.path.join(_REPO_ROOT, "example", "catalogs", "resolve.json"), encoding="utf-8") as fh:
+        idents = json.load(fh)["idents"]
+    for key, entry in devices.load().items():
+        assert key in idents, f"0x{key} has no catalog"
+        assert entry.get("products") or entry.get("controller"), f"0x{key} has no name for the finder's list"
+
+
+def test_a_guessed_entry_says_so_and_confirms_nothing():
+    guessed = {k: v for k, v in devices.load().items() if v["source"] == devices.GUESS}
+    assert "20A6" in guessed and "2053" not in guessed
+    assert not any("confirmed" in v for v in guessed.values())
+
+
 def test_the_committed_lookup_carries_the_listing():
     with open(os.path.join(_REPO_ROOT, "example", "catalogs", "resolve.json"), encoding="utf-8") as fh:
         resolve = json.load(fh)
@@ -56,6 +70,7 @@ def test_an_entry_keeps_its_fields_without_the_id():
         ([_row(protocols=["KW", "KW"])], "protocols must"),
         ([_row(confirmed=["GWG"], reports=["#1"])], "protocols does not"),
         ([_row(confirmed=["KW"])], "needs the reports"),
+        ([_row(confirmed=["KW"], reports=["#1"], source="guess")], "no guess"),
         ([_row(id=0x10000)], "16-bit"),
         ([_row(colour="red")], "unknown field"),
         ([{"id": 1, "protocols": ["KW"]}], "missing source"),

@@ -154,8 +154,11 @@ function protocolNote(key) {
   const confirmed = d.confirmed || [];
   const first = d.protocols[0];
   const parts = [el("strong", {}, "Protocol: "), d.protocols.map((p) => p + (confirmed.includes(p) ? " (confirmed)" : "")).join(", then ")];
+  const guessed = d.guess || d.source === "guess";
   if (d.guess) {
     parts.push(". The device listing does not know this id; this is the usual order, not a fact about the unit.");
+  } else if (d.source === "guess") {
+    parts.push(". A guess from the controller's generation: no unit or table backs it yet." + (d.note ? " " + d.note : ""));
   } else {
     parts.push(". Source: " + d.source + (d.reports ? "; confirmed by " + d.reports.join(", ") : "") + ".");
     if (d.note) parts.push(" " + d.note);
@@ -167,7 +170,26 @@ function protocolNote(key) {
       d.protocols.slice(1).join(", then "), ", and report what linked.")
     : el("p", {}, "Set ", el("code", {}, "viessmann_protocol: \"" + first + "\""), " in the ",
       el("a", { href: BASE_FIRMWARE }, "base firmware"), ".");
-  return note(d.guess ? "warn-note" : "", p, next);
+  return note(guessed ? "warn-note" : "", p, next);
+}
+
+// The device listing as the finder's list: one group per product family
+// (Vitodens, Vitocal, Vitotronic, ...), one entry per device id, labelled
+// with its products and the protocol it starts with.
+function deviceGroups() {
+  const groups = new Map();
+  for (const [id, d] of Object.entries((data && data.devices) || {})) {
+    const products = d.products || [];
+    const family = (products[0] || "").match(/^Vito[a-z]+/i);
+    const group = family ? family[0] : "Other";
+    const first = d.protocols[0];
+    const mark = (d.confirmed || []).includes(first) ? " (confirmed)" : d.source === "guess" ? " (guess)" : "";
+    const unit = products.join(" / ") || d.controller || "0x" + id;
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push({ id, unit, label: unit + " · 0x" + id + " → " + first + mark });
+  }
+  for (const entries of groups.values()) entries.sort((a, b) => a.label.localeCompare(b.label));
+  return [...groups.entries()].sort(([a], [b]) => (a === "Other") - (b === "Other") || a.localeCompare(b));
 }
 
 // Every token a resolve.json ident entry leads to.
@@ -180,6 +202,17 @@ function tokensOf(entry, out = new Set()) {
     }
   }
   return out;
+}
+
+// A listed id's names: its products, then Vitosoft's names of its catalogs.
+function vitosoftNames(id) {
+  const own = (data.devices[id] && data.devices[id].products) || [];
+  const names = new Set(own);
+  for (const token of tokensOf(data.idents[id] || {})) {
+    const t = data.tokens[token];
+    if (t && t.product) names.add(t.product);
+  }
+  return [...names];
 }
 
 // What a unit can be looked up by: Vitosoft's product names per catalog and
@@ -234,6 +267,16 @@ const BASE_SOURCES = ["vitohome-base.yaml", "../example/vitohome-base.yaml",
 // the probe lists of the unit's device ids.
 function startPanel() {
   const rows = unitIndex();
+  const listed = new Map();
+  const pick = el("select", { id: "unit-pick" }, el("option", { value: "" }, "Pick your unit, or search below"));
+  for (const [group, entries] of deviceGroups()) {
+    const options = el("optgroup", { label: group });
+    for (const entry of entries) {
+      options.append(el("option", { value: entry.id }, entry.label));
+      listed.set(entry.id, entry);
+    }
+    pick.append(options);
+  }
   const query = el("input", { id: "unit", type: "search", placeholder: "Vitodens 300, HO1, Vitocal 222-S, …", autocomplete: "off" });
   const unknown = el("input", { id: "unit-unknown", type: "checkbox" });
   const matches = el("div");
@@ -278,8 +321,8 @@ function startPanel() {
       updateProtocol();
       return;
     }
-    const found = matchUnits(rows, query.value);
-    if (!query.value.trim()) {
+    const found = pick.value ? new Map([[pick.value, vitosoftNames(pick.value)]]) : matchUnits(rows, query.value);
+    if (!pick.value && !query.value.trim()) {
       updateProtocol();
       return;
     }
@@ -308,9 +351,17 @@ function startPanel() {
     rx.value = SETUP_BOARDS[board.value].rx;
     tx.value = SETUP_BOARDS[board.value].tx;
   });
-  query.addEventListener("input", updateMatches);
+  pick.addEventListener("change", () => {
+    if (pick.value) query.value = "";
+    updateMatches();
+  });
+  query.addEventListener("input", () => {
+    if (query.value.trim()) pick.value = "";
+    updateMatches();
+  });
   unknown.addEventListener("change", () => {
     query.disabled = unknown.checked;
+    pick.disabled = unknown.checked;
     updateMatches();
   });
 
@@ -329,7 +380,8 @@ function startPanel() {
     }
     const fallback = probeListFor("any");
     if (fallback) lists.push({ device: null, id: fallback.id, reads: fallback.reads });
-    const unit = unknown.checked ? "unknown unit" : (query.value.trim() + (ids.length ? " (0x" + ids.join(", 0x") + ")" : ""));
+    const named = pick.value ? listed.get(pick.value).unit : query.value.trim();
+    const unit = unknown.checked ? "unknown unit" : (named + (ids.length ? " (0x" + ids.join(", 0x") + ")" : ""));
     const yaml = setupFirmwareYaml(base, {
       unit, deviceName: name.value.trim(), protocol: protocol.value, board: board.value,
       rx: rx.value.trim(), tx: tx.value.trim(), ssidSecret: ssid.value.trim(), passwordSecret: password.value.trim(), lists,
@@ -367,8 +419,8 @@ function startPanel() {
     el("h2", {}, "No identification yet? Write the setup firmware"),
     el("p", {}, "The setup firmware is the ", el("a", { href: BASE_FIRMWARE }, "base firmware"),
       " for your board and network, with the protocol set and, for P300 and KW, the reads that tell the editor which heating circuits, solar or extensions your unit has. It logs the identification and a link back here."),
-    el("label", { for: "unit" }, "1. Your unit: product name from the boiler or the controller type from its type plate"),
-    query, el("label", { class: "inline" }, unknown, " I don't know"), matches,
+    el("label", { for: "unit-pick" }, "1. Your unit: pick it from the list, or search for the product name from the boiler or the controller type from its type plate"),
+    pick, query, el("label", { class: "inline" }, unknown, " I don't know"), matches,
     el("label", { for: "protocol" }, "Protocol"), protocol, protocolHelp,
     el("label", { for: "board" }, "2. ESP board"), board,
     el("div", { class: "fields two" },

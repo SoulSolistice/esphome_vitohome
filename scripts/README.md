@@ -252,8 +252,8 @@ finder link; `web/setup.js` evaluates the rules in the editor.
 
 ### Device listing
 
-Vitosoft records no protocol. `vitocatalog/devices.toml` lists, per device
-id, the protocols to try, for the catalog finder's protocol guess:
+Vitosoft records no protocol. `vitocatalog/devices.toml` lists the
+controllers the catalog finder offers in its list, with the protocols to try:
 
 ```toml
 [[device]]
@@ -263,13 +263,16 @@ products = ["Vitodens 200 / 300 with Vitotronic 200 (HO1)"]
 protocols = ["P300", "KW"]        # in the order to try
 confirmed = ["P300", "KW"]        # linked on a unit; needs `reports`
 reports = ["reference unit, VScotHO1_72"]
-source = "openv"                  # where `protocols` comes from
+source = "openv"                  # where `protocols` comes from, or "guess"
 note = ".."                       # what is unsure
 ```
 
-The seed is the openv device table, 38 ids. A report of a unit that linked
-adds its protocol to `confirmed` and its issue to `reports`; a new id gets an
-entry with the report as its source. The export copies the listing into
+The seed is the openv device table, 38 ids; 18 controllers openv lacks are
+added from Vitosoft's product names with `source = "guess"`. A report of a
+unit that linked adds its protocol to `confirmed` and its issue to `reports`
+(and replaces a guess as the source); a new id gets an entry with the report
+as its source. Ids without an entry (meters, gateways, CHP units) stay out
+of the finder's list; its search still finds them. The export copies the listing into
 `resolve.json` (`devices`). For an id the listing lacks, the finder says P300,
 then KW (GWG for `0x2053` and `0x2054`), and marks it as a guess. The checks
 are in `vitocatalog/devices.py`.
