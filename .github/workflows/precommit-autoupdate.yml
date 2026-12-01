@@ -1,7 +1,8 @@
 name: pre-commit autoupdate
 
 # Refreshes the pinned hook revs in .pre-commit-config.yaml (clang-format, ruff,
-# yamllint, pre-commit-hooks) on a schedule and opens a PR. Dependabot has no
+# yamllint, pre-commit-hooks) on a schedule and opens a PR. The local web hooks
+# (eslint, html-validate) pin npm versions, which autoupdate does not touch. Dependabot has no
 # pre-commit ecosystem, so this fills the one gap it cannot: keeping the lint
 # toolchain current without letting it silently fossilize.
 #

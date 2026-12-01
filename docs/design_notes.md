@@ -2016,7 +2016,7 @@ host C++ : simulators, field traces      tests/native/proof_sim*.cpp
 host C++ : recorder, link trace          tests/native/proof_recorder.cpp, proof_link_trace.cpp
 host C++ : fuzz corpora (replay)         tests/native/fuzz_*.cpp  (libFuzzer via fuzz.sh)
 python   : validators + catalog generator tests/unit/  (pytest)
-lint     : ruff check / ruff format, clang-tidy
+lint     : ruff check / ruff format, clang-tidy, eslint and html-validate (web/)
 format   : clang-format  (pinned v22.1.8)
 config   : esphome config   (every tests/test.*.yaml)
 compile  : esphome compile  (esp-idf AND arduino, PlatformIO and the native ESP-IDF toolchain, ESP8266)

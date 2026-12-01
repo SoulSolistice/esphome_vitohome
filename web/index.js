@@ -29,7 +29,7 @@ function pickLanguage() {
   try {
     const kept = localStorage.getItem("vitohome-lang");
     if (LANGS.includes(kept)) return kept;
-  } catch (error) { /* storage unavailable: fall through */ }
+  } catch { /* storage unavailable: fall through */ }
   return (navigator.language || "").toLowerCase().startsWith("de") ? "de" : "en";
 }
 
@@ -257,7 +257,7 @@ async function fetchFirst(urls, asJson) {
     try {
       const response = await fetch(url);
       if (response.ok) return asJson ? await response.json() : await response.text();
-    } catch (error) { /* try the next source */ }
+    } catch { /* try the next source */ }
   }
   return null;
 }
@@ -339,10 +339,10 @@ function startPanel() {
       const box = el("input", { type: "checkbox", id: "id-" + id });
       box.checked = true;
       box.addEventListener("change", updateProtocol);
-      const listed = probeListFor(id);
+      const probeList = probeListFor(id);
       list.append(el("label", { class: "unit-row", for: "id-" + id }, box, " ",
         el("code", {}, "0x" + id), " ", texts.join(" | "),
-        listed ? el("span", { class: "product" }, " · " + listed.reads.length + " setup reads") : ""));
+        probeList ? el("span", { class: "product" }, " · " + probeList.reads.length + " setup reads") : ""));
       picked.push({ id, box });
     }
     if (found.size > 24) list.append(el("p", { class: "hint" }, found.size - 24 + " more device ids match; narrow the search."));
@@ -668,7 +668,7 @@ async function loadData() {
     try {
       const response = await fetch(url);
       if (response.ok) return await response.json();
-    } catch (error) { /* try the next source */ }
+    } catch { /* try the next source */ }
   }
   return null;
 }
@@ -677,7 +677,7 @@ for (const radio of document.querySelectorAll('input[name="lang"]')) {
   radio.checked = radio.value === lang;
   radio.addEventListener("change", () => {
     lang = radio.value;
-    try { localStorage.setItem("vitohome-lang", lang); } catch (error) { /* not persisted */ }
+    try { localStorage.setItem("vitohome-lang", lang); } catch { /* not persisted */ }
     render();
   });
 }

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -39,6 +39,13 @@
     display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.65rem;
   }
   .toolbar-spacer { flex: 1 1 auto; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .control-label { font-size: 0.8rem; color: var(--muted); }
+  .toggle-label { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; color: var(--muted); }
+  #show-empty-cols-label { cursor: pointer; }
+  #catalog-select { max-width: 14rem; }
+  #global-search { min-width: 16rem; }
+  .modal-actions { display: flex; gap: 0.5rem; }
   .tag-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.5rem; }
   .tag-caption { font-size: 0.8rem; color: var(--muted); margin-right: 0.2rem; }
   .tag-chip { font-size: 0.78rem; padding: 0.15rem 0.6rem; border-radius: 999px; }
@@ -183,16 +190,16 @@
       <span id="catalog-title" class="subtitle">Loading…</span>
       <span id="stats-badge" class="badge muted-badge">0 entries</span>
       <span id="selected-badge" class="badge ok">0 selected</span>
-      <a id="gfa-companion-link" class="badge warn hidden" href="#" target="_blank" rel="noopener"></a>
+      <a id="gfa-companion-link" class="badge warn hidden" href="#" target="_blank" rel="noopener">GFA companion</a>
     </div>
-    <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-      <label style="font-size:0.8rem; color:var(--muted);">
+    <div class="controls">
+      <label class="control-label">
         Catalog:
-        <select id="catalog-select" style="max-width:14rem;">
+        <select id="catalog-select">
           <option value="">— Select catalog —</option>
         </select>
       </label>
-      <label style="font-size:0.8rem; color:var(--muted);">
+      <label class="control-label">
         Lang:
         <select id="lang-select">
           <option value="de">de (Deutsch)</option>
@@ -201,7 +208,7 @@
       </label>
       <label class="btn" title="Open a local catalog YAML file from disk">
         Load local YAML
-        <input id="file-input" type="file" accept=".yaml,.yml" style="display:none;">
+        <input id="file-input" type="file" accept=".yaml,.yml" class="hidden">
       </label>
       <a id="raw-link" class="btn" href="#" target="_blank" rel="noopener">Raw YAML</a>
       <a id="finder-link" class="btn" href="index.html" title="The catalog finder, with this unit's identification">Catalog finder</a>
@@ -209,12 +216,12 @@
   </div>
 
   <div class="toolbar">
-    <input id="global-search" type="search" placeholder="Global search across all columns…" style="min-width:16rem;">
+    <input id="global-search" type="search" placeholder="Global search across all columns…">
     <button id="clear-filters-btn" type="button" title="Reset global search, all column filters and tag chips">Clear Filters</button>
-    <label style="display:inline-flex; align-items:center; gap:0.3rem; font-size:0.82rem; color:var(--muted); cursor:pointer;">
+    <label id="show-empty-cols-label" class="toggle-label">
       <input id="show-empty-cols" type="checkbox"> Show empty columns
     </label>
-    <label id="gfa-chip-label" class="hidden" style="display:inline-flex; align-items:center; gap:0.3rem; font-size:0.82rem; color:var(--muted);"
+    <label id="gfa-chip-label" class="toggle-label hidden"
            title="The burner-control chip of your unit: the byte the hub logs at boot as GFA=0x... Hides the burner-control datapoints (access: gfa) that Vitosoft lists for other chips only; everything else stays.">
       Burner-control chip:
       <select id="gfa-chip-select"></select>
@@ -265,7 +272,7 @@
 <dialog id="export-dialog">
   <div class="modal-head">
     <h2 id="modal-title">Exported YAML (disabled_by_default omitted, kept on action buttons)</h2>
-    <div style="display:flex; gap:0.5rem;">
+    <div class="modal-actions">
       <button id="copy-yaml-btn" type="button">Copy to Clipboard</button>
       <button id="modal-download-btn" type="button" class="btn-accent">Download .yaml</button>
       <button id="close-modal-btn" type="button">Close</button>

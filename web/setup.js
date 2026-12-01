@@ -269,8 +269,8 @@ function setupFirmwareYaml(base, opts) {
   sub("optolink_rx_pin", opts.rx || board.rx);
   sub("optolink_tx_pin", opts.tx || board.tx);
   if (board.esp8266) {
-    text = text.replace(/^esp32:\n(?:  .*\n)+\n# esp8266:\n#   board: d1_mini\n/m, `esp8266:\n  board: ${board.board}\n`);
-    text = text.replace(/^  hardware_uart: \$\{logger_uart\}\n/m, "  baud_rate: 0 # the ESP8266's UART drives the Optolink\n");
+    text = text.replace(/^esp32:\n(?: {2}.*\n)+\n# esp8266:\n# {3}board: d1_mini\n/m, `esp8266:\n  board: ${board.board}\n`);
+    text = text.replace(/^ {2}hardware_uart: \$\{logger_uart\}\n/m, "  baud_rate: 0 # the ESP8266's UART drives the Optolink\n");
   } else {
     sub("esp32_variant", board.variant);
     sub("esp32_board", board.board);
@@ -297,7 +297,7 @@ function setupFirmwareYaml(base, opts) {
       if (row.length) rows.push(row.join(", "));
       block.push(rows.length === 1 ? `      reads: [${rows[0]}]` : `      reads: [\n        ${rows.join(",\n        ")},\n      ]`);
     }
-    text = text.replace(/^(  raw_queue_size: .*\n)/m, (line) => line + block.join("\n") + "\n");
+    text = text.replace(/^( {2}raw_queue_size: .*\n)/m, (line) => line + block.join("\n") + "\n");
   }
   text = text.replace(/\n\nbinary_sensor:\n/, "\n" + FINDER_LINK_NOTIFICATION + "\nbinary_sensor:\n");
   text = text.replace(/^button:\n/m, "button:\n" + FINDER_LINK_BUTTON);
