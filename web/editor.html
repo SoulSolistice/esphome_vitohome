@@ -112,12 +112,12 @@
     width: 100%; font-weight: 600; color: var(--ink);
   }
   .sort-ind { color: var(--accent); font-size: 0.7rem; }
-  .col-filter { width: 100%; min-width: 4.2rem; font-size: 0.76rem; padding: 0.2rem 0.35rem; }
+  .col-filter { width: 100%; min-width: 4.2rem; box-sizing: border-box; font-size: 0.76rem; padding: 0.2rem 0.35rem; }
   tbody tr:hover td { background: var(--row-hover); }
   tbody tr.selected td { background: var(--row-sel); }
   td.mono { font-family: var(--mono); white-space: nowrap; }
   .cell-edit {
-    width: 100%; min-width: 5rem; font: inherit; color: inherit; background: transparent;
+    width: 100%; min-width: 5rem; box-sizing: border-box; field-sizing: content; font: inherit; color: inherit; background: transparent;
     border: 1px solid transparent; border-radius: 4px; padding: 0.1rem 0.25rem;
   }
   .cell-edit:hover { border-color: var(--line); background: var(--bg); }
@@ -201,6 +201,7 @@
         <input id="file-input" type="file" accept=".yaml,.yml" style="display:none;">
       </label>
       <a id="raw-link" class="btn" href="#" target="_blank" rel="noopener">Raw YAML</a>
+      <a id="finder-link" class="btn" href="index.html" title="The catalog finder, with this unit's identification">Catalog finder</a>
     </div>
   </div>
 

@@ -188,7 +188,9 @@ software-index range covers several variants (the Vitodens/Vitocrossal
 above) and ignores it everywhere else.
 
 Open the link, or paste the `Device` line into the finder, to get the catalog
-file for that controller. The device id alone is not enough: most ids cover
+file for that controller. When the link names one catalog for sure, it opens
+the catalog editor right away, where you trim the catalog to what you use;
+its *Catalog finder* button leads back. The device id alone is not enough: most ids cover
 several catalogs that differ by software index. The finder runs in the browser
 from a generated table; the ESP does not need internet access. Opening the link
 sends the identification bytes in the URL to GitHub Pages, like any page
@@ -209,7 +211,10 @@ The setup firmware also sends the whole link to Home Assistant as a
 notification (`on_finder_link:` with `homeassistant.action`), and its *Send
 finder link* button sends it again. Home Assistant runs device actions only
 with *Allow the device to perform Home Assistant actions* ticked in the
-device's ESPHome integration options; without it the link is in the log only.
+device's ESPHome integration options; the notification is then in the
+Notifications panel. Its *Finder link* sensor holds the link to copy; a link
+longer than Home Assistant's 255 characters (the heat-pump lists) is in the
+device log only.
 
 **Trim the catalog before you flash it.** The hub polls every entity in the
 YAML. `disabled_by_default: true` only hides an entity in Home Assistant; the

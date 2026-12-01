@@ -400,7 +400,14 @@ The hub logs
 `pv` is base64url without padding over two bits per read (0 answered, 1
 refused, 2 silent; four reads per byte, the first in the top bits) followed by
 the answered reads' bytes in list order. The list gives each read's length,
-so nothing else separates them. `dump_config` repeats the link, for a log
+so nothing else separates them. Opened, the link goes straight to the
+editor, where the user trims the catalog, when it names one catalog for sure:
+the software index in a listed range and F0 matched where it decides (an
+unlisted hardware index does not matter, the software index picks). Otherwise
+the finder stays: an unlisted software index, several candidates, no
+catalog, or a link logged without `pv` whose value lines still need pasting.
+The editor's *Catalog finder* button returns with `finder=1`, which keeps
+the finder. `dump_config` repeats the link, for a log
 client that connects later.
 
 The median list encodes to 67 characters, the largest (`204D`, 151 reads, 334
@@ -451,7 +458,7 @@ final firmware built from it does not notify on every boot.
 The setup firmware also shows the link in a template text sensor, "Finder
 link", published first in `on_finder_link`, to copy from the entity's
 dialog. Home Assistant drops a state over 255 characters (it shows unknown),
-so a longer link publishes a note pointing to the notification and the log
+so a longer link publishes a note pointing to the device log
 instead. With every read answered, the links of 56 of the 62 probe lists
 fit; the six heat-pump lists (`0x2048`-`0x204D`, up to 599 characters) do
 not.

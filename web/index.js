@@ -621,8 +621,28 @@ function fromQuery() {
   }
 }
 
+// A link from the hub (id= in the URL) opens the editor directly when it
+// names one catalog for sure: the software index in a listed range, and F0
+// matched where it decides. An unlisted hardware index does not stop it: the
+// software index picks the catalog either way. Anything to read or choose
+// first, and finder=1 (the editor's way back), keeps the finder.
+function linkedCatalog() {
+  const params = new URLSearchParams(location.search);
+  if (!params.has("id") || params.get("finder") === "1") return null;
+  // A long link is logged without pv: the finder asks for the value lines.
+  if (params.get("pl") && !params.get("pv")) return null;
+  const v = {};
+  for (const key of Object.keys(fields)) v[key] = readField(key, fields[key].value);
+  if (v.id === null) return null;
+  const r = lookup(data, v.id, v.hw, v.sw, v.f0);
+  const entry = r.kind === "family" ? (r.tokens.length === 1 ? r.tokens[0] : null)
+    : r.kind === "unknown" || r.kind === "need-sw" ? null
+    : r.how === "range" && (r.f0 === null || r.f0 === "matched") ? r : null;
+  return entry && entry.catalog && entry.catalog.status === "ok" ? entry : null;
+}
+
 async function loadData() {
-  for (const url of ["resolve.json", RAW + "resolve.json"]) {
+  for (const url of ["resolve.json", "../example/catalogs/resolve.json", RAW + "resolve.json"]) {
     try {
       const response = await fetch(url);
       if (response.ok) return await response.json();
@@ -649,9 +669,14 @@ loadData().then((loaded) => {
     return;
   }
   data = loaded;
+  const direct = linkedCatalog();
+  if (direct) {
+    location.replace(editorUrl(direct.catalog.file, direct.token));
+    return;
+  }
   render();
 });
-fetchFirst(["probes.json", RAW + "probes.json"], true).then((loaded) => {
+fetchFirst(["probes.json", "../example/catalogs/probes.json", RAW + "probes.json"], true).then((loaded) => {
   probes = loaded;
   render();
 });
