@@ -225,7 +225,7 @@ const FINDER_LINK_NOTIFICATION = [
   "        state: !lambda |-",
   "          if (url.size() <= 255)",
   "            return url;",
-  "          return \"Longer than Home Assistant takes (\" + std::to_string(url.size()) + \" characters): see the notification or the log\";",
+  "          return \"Too long for this field (\" + std::to_string(url.size()) + \" characters): copy the link from the device log\";",
   "    - wait_until:",
   "        condition:",
   "          api.connected:",

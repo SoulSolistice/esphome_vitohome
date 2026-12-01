@@ -503,6 +503,13 @@ function initEditorUI() {
     currentFile = catalogFileOrEmpty(params.get("file"));
     currentGfa = (params.get("gfa") || "").toUpperCase();
     for (const key of Object.keys(ident)) ident[key] = (params.get(key) || "").trim();
+    // Back to the finder with the unit's identification; finder=1 keeps it
+    // from forwarding here again.
+    if (ident.id) {
+      const back = new URLSearchParams({ lang: currentLang, finder: "1" });
+      for (const key of ["id", "hw", "sw", "f0", "gfa", "pl", "pv"]) if (params.get(key)) back.set(key, params.get(key));
+      $("finder-link").href = "index.html?" + back.toString();
+    }
     // set=tech:value;tech:value -- facts set by hand ("" forces unknown).
     for (const pair of (params.get("set") || "").split(";")) {
       const at = pair.lastIndexOf(":");
@@ -965,6 +972,8 @@ function initEditorUI() {
       const input = document.createElement("input");
       input.type = "search";
       input.className = "col-filter";
+      // The column's content sets its width, not the input's default size.
+      input.size = 1;
       input.placeholder = "Filter…";
       input.title = "Substring match, =exact, !exclude, * (non-empty), empty";
       input.value = columnFilters[col.key] || "";
@@ -1008,6 +1017,8 @@ function initEditorUI() {
       inp.type = "text";
       inp.className = "cell-edit" + (ent.modifiedProps[col.key] !== undefined ? " modified" : "");
       inp.value = val ?? "";
+      // Wide enough for the value, so a name is not cut.
+      inp.size = Math.max(4, inp.value.length + 1);
       inp.placeholder = "—";
       inp.addEventListener("change", () => {
         if (!Object.prototype.hasOwnProperty.call(ent.originalProps, col.key)) {
