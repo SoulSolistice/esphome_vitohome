@@ -44,6 +44,7 @@ sensor:
     address: 0x779D
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -85,6 +86,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:electric-switch"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -97,6 +99,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:electric-switch"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -189,6 +192,7 @@ number:
     address: 0x7777
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     entity_category: config
     min_value: 1
     max_value: 99
@@ -221,6 +225,7 @@ number:
     address: 0x7798
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     entity_category: config
     min_value: 1
     max_value: 5
@@ -237,6 +242,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:valve"
     entity_category: config
     min_value: 0
     max_value: 40
@@ -254,6 +260,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:fire"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -286,6 +293,7 @@ number:
     address: 0x5707
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 1
     max_value: 4
@@ -301,6 +309,7 @@ number:
     address: 0x5708
     length: 1
     converter: noconv
+    icon: "mdi:fire"
     entity_category: config
     min_value: 0
     max_value: 199
@@ -316,6 +325,7 @@ number:
     address: 0x5709
     length: 1
     converter: mult100
+    icon: "mdi:fire"
     entity_category: config
     min_value: 0
     max_value: 19900
@@ -332,6 +342,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:fire"
     entity_category: config
     min_value: 0
     max_value: 100
@@ -365,6 +376,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 20
@@ -415,6 +427,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:fire"
     entity_category: config
     min_value: 0
     max_value: 15
@@ -499,6 +512,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "months"
+    icon: "mdi:wrench-clock"
     entity_category: config
     min_value: 0
     max_value: 24
@@ -714,6 +728,7 @@ select:
     id: K01_KonfiAnlagentyp
     address: 0x7701
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -728,6 +743,7 @@ select:
     id: K4C_KonfiVerwendungAusgang20V300
     address: 0x774C
     length: 1
+    icon: "mdi:electric-switch"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -743,6 +759,7 @@ select:
     id: K4D_KonfiVerwendungAusgang29
     address: 0x774D
     length: 1
+    icon: "mdi:electric-switch"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -757,6 +774,7 @@ select:
     id: K4E_NRx_KonfiVerwendungAusgang52
     address: 0x774E
     length: 1
+    icon: "mdi:electric-switch"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -772,6 +790,7 @@ select:
     id: NRx_K53_KonfiHydrWeicheKKPumpe
     address: 0x7753
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -786,6 +805,7 @@ select:
     id: K76_KonfiKommunikationsmodul_mitHV
     address: 0x7776
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -800,6 +820,7 @@ select:
     id: K79_KonfiFehlerManagerV100_V050
     address: 0x7779
     length: 1
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -813,6 +834,7 @@ select:
     id: K97_Konfi_Aussentemperatur
     address: 0x7797
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -827,6 +849,7 @@ select:
     id: K9C_KonfiReceiveHeartBeat
     address: 0x779C
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -900,6 +923,7 @@ select:
     id: K02_KonfiBrennertyp_G
     address: 0x5702
     length: 1
+    icon: "mdi:fire"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -914,6 +938,7 @@ select:
     id: K03_KonfiOelGasBetrieb
     address: 0x5703
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -928,6 +953,7 @@ select:
     id: K04_KonfiKesselSchalthysterese
     address: 0x5704
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -942,6 +968,7 @@ select:
     id: K0C_KonfiDKRLFunktionV100GC1
     address: 0x570C
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -959,6 +986,7 @@ select:
     id: K0D_KonfiTSA_FunktionV100GC1
     address: 0x570D
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -973,6 +1001,7 @@ select:
     id: K24_KonfiStatusWartung
     address: 0x5724
     length: 1
+    icon: "mdi:wrench-clock"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -986,6 +1015,7 @@ select:
     id: K2D_KonfiBeimischpumpeFunktion
     address: 0x572D
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1044,6 +1074,7 @@ select:
     id: SR13_EA2_FktDrehzahlPumpe
     address: 0x5743
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1060,6 +1091,7 @@ select:
     id: K00_KonfiAnlagenschemaV100GC1
     address: 0x7700
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1074,6 +1106,7 @@ select:
     id: K88_KonfiCelsiusFahrenheit
     address: 0x7788
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1087,6 +1120,7 @@ select:
     id: K7C_KonfiResetAktiv
     address: 0x777C
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1103,6 +1137,7 @@ switch:
     id: SR13_K4A_KonfiKennungSensoreingang1
     address: 0x774A
     length: 1
+    icon: "mdi:identifier"
     entity_category: config
     # on 0x01 = Yes; off 0x00 = No
     disabled_by_default: true
@@ -1114,6 +1149,7 @@ switch:
     id: SR13_K4B_KonfiKennungSensoreingang2
     address: 0x774B
     length: 1
+    icon: "mdi:identifier"
     entity_category: config
     # on 0x01 = Yes; off 0x00 = No
     disabled_by_default: true
@@ -1124,6 +1160,7 @@ switch:
     id: K78_KonfiNVKommunikationLONV100GC1
     address: 0x7778
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     # on 0x01 = 1: Enabled; off 0x00 = 0: Blocked
     disabled_by_default: true
@@ -1135,6 +1172,7 @@ switch:
     id: K7B_KonfiFunktionUhrSenden
     address: 0x777B
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     # on 0x01 = 1: Send; off 0x00 = 0: Do not send
     disabled_by_default: true
@@ -1146,6 +1184,7 @@ switch:
     id: K8B_KennungKMFeuerungsautomat
     address: 0x778B
     length: 1
+    icon: "mdi:identifier"
     entity_category: config
     # on 0x01 = 1: Available; off 0x00 = 0: Not available
     disabled_by_default: true
@@ -1158,6 +1197,7 @@ switch:
     id: K1D_KonfiPumpenbeiBrennerein
     address: 0x571D
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     # on 0x01 = Active; off 0x00 = Disabled
     disabled_by_default: true
@@ -1169,6 +1209,7 @@ switch:
     id: K28_KonfiIntervallzuendung
     address: 0x5728
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true

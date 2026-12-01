@@ -357,6 +357,7 @@ sensor:
     address: 0xF01C
     length: 4
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -369,6 +370,7 @@ binary_sensor:
     entity_category: diagnostic
     address: 0xAC02
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -444,6 +446,7 @@ binary_sensor:
     entity_category: diagnostic
     address: 0xAC12
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -454,6 +457,7 @@ binary_sensor:
     entity_category: diagnostic
     address: 0xAC10
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -464,6 +468,7 @@ binary_sensor:
     entity_category: diagnostic
     address: 0xAC11
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -476,6 +481,7 @@ number:
     address: 0x7777
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     entity_category: config
     min_value: 1
     max_value: 99
@@ -491,6 +497,7 @@ number:
     address: 0x7776
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     entity_category: config
     min_value: 1
     max_value: 5
@@ -524,6 +531,7 @@ number:
     address: 0xAEDB
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -539,6 +547,7 @@ number:
     address: 0xAEDD
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -554,6 +563,7 @@ number:
     address: 0xAEDF
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -569,6 +579,7 @@ number:
     address: 0xAEE1
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -584,6 +595,7 @@ number:
     address: 0xAEE3
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -714,6 +726,7 @@ number:
     address: 0xAEDA
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -729,6 +742,7 @@ number:
     address: 0xAEDC
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -744,6 +758,7 @@ number:
     address: 0xAEDE
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -759,6 +774,7 @@ number:
     address: 0xAEE0
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -774,6 +790,7 @@ number:
     address: 0xAEE2
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99

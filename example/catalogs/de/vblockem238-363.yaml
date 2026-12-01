@@ -48,6 +48,7 @@ sensor:
     address: 0xE000
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -78,6 +79,7 @@ sensor:
     address: 0xE002
     length: 1
     converter: noconv
+    icon: "mdi:clock-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -93,6 +95,7 @@ sensor:
     address: 0xE003
     length: 1
     converter: noconv
+    icon: "mdi:clock-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -154,6 +157,7 @@ sensor:
     address: 0xE100
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -216,6 +220,7 @@ sensor:
     address: 0x082C
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -227,6 +232,7 @@ sensor:
     address: 0x0830
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -238,6 +244,7 @@ sensor:
     address: 0x0832
     length: 4
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -249,6 +256,7 @@ sensor:
     address: 0x0836
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -260,6 +268,7 @@ sensor:
     address: 0x0838
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -271,6 +280,7 @@ sensor:
     address: 0x0839
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -282,6 +292,7 @@ sensor:
     address: 0x083A
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -293,6 +304,7 @@ sensor:
     address: 0x083B
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -304,6 +316,7 @@ sensor:
     address: 0x083C
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -315,6 +328,7 @@ sensor:
     address: 0x083D
     length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -326,6 +340,7 @@ sensor:
     address: 0x083F
     length: 4
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -468,6 +483,7 @@ sensor:
     length: 2
     converter: noconv
     unit_of_measurement: "rpm"
+    icon: "mdi:speedometer"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -671,6 +687,7 @@ sensor:
     address: 0x100A
     length: 2
     converter: noconv
+    icon: "mdi:counter"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -969,6 +986,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x082E
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -996,6 +1014,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x082F
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -1050,6 +1069,7 @@ text_sensor:
     id: modulbetriebsart
     address: 0x1004
     length: 1
+    icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s
     options:

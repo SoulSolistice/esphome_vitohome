@@ -90,6 +90,7 @@ sensor:
     byte_offset: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:pump"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -146,6 +147,7 @@ sensor:
     byte_offset: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:pump"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -276,6 +278,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "months"
+    icon: "mdi:wrench-clock"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -303,6 +306,7 @@ sensor:
     length: 4
     converter: noconv
     unit_of_measurement: "months"
+    icon: "mdi:wrench-clock"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -411,6 +415,7 @@ sensor:
     length: 4
     byte_offset: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -453,6 +458,7 @@ sensor:
     address: 0x7650
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -465,6 +471,7 @@ sensor:
     length: 4
     byte_offset: 3
     converter: noconv
+    icon: "mdi:solar-power-variant"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -476,6 +483,7 @@ sensor:
     length: 4
     byte_offset: 3
     converter: noconv
+    icon: "mdi:solar-power-variant"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -487,6 +495,7 @@ sensor:
     length: 4
     byte_offset: 3
     converter: noconv
+    icon: "mdi:pump"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -520,6 +529,7 @@ sensor:
     address: 0x7798
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -675,6 +685,7 @@ sensor:
     address: 0x5708
     length: 1
     converter: noconv
+    icon: "mdi:fire"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -708,6 +719,7 @@ sensor:
     address: 0x1050
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -776,6 +788,7 @@ sensor:
     length: 16
     byte_offset: 4
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -788,6 +801,7 @@ sensor:
     length: 16
     byte_offset: 3
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -800,6 +814,7 @@ sensor:
     length: 16
     byte_offset: 2
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -811,6 +826,7 @@ sensor:
     address: 0x1040
     length: 2
     converter: rotatebytes
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -825,6 +841,7 @@ sensor:
     byte_offset: 2
     converter: div10
     unit_of_measurement: "%/K"
+    icon: "mdi:cog-outline"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
@@ -839,6 +856,7 @@ sensor:
     byte_offset: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -851,6 +869,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -864,6 +883,7 @@ sensor:
     byte_offset: 12
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -877,6 +897,7 @@ sensor:
     byte_offset: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -890,6 +911,7 @@ sensor:
     byte_offset: 4
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -917,6 +939,7 @@ sensor:
     byte_offset: 2
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -929,6 +952,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -983,6 +1007,7 @@ sensor:
     byte_offset: 13
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -996,6 +1021,7 @@ sensor:
     byte_offset: 5
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1009,6 +1035,7 @@ sensor:
     byte_offset: 4
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1022,6 +1049,7 @@ sensor:
     byte_offset: 6
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1035,6 +1063,7 @@ sensor:
     byte_offset: 2
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1077,6 +1106,7 @@ sensor:
     byte_offset: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1090,6 +1120,7 @@ sensor:
     byte_offset: 2
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1103,6 +1134,7 @@ sensor:
     byte_offset: 3
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1116,6 +1148,7 @@ sensor:
     byte_offset: 4
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1129,6 +1162,7 @@ sensor:
     byte_offset: 5
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1142,6 +1176,7 @@ sensor:
     byte_offset: 6
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1155,6 +1190,7 @@ sensor:
     byte_offset: 7
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1168,6 +1204,7 @@ sensor:
     byte_offset: 8
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1181,6 +1218,7 @@ sensor:
     byte_offset: 9
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1194,6 +1232,7 @@ sensor:
     byte_offset: 10
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1207,6 +1246,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1220,6 +1260,7 @@ sensor:
     byte_offset: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1261,6 +1302,7 @@ sensor:
     byte_offset: 4
     converter: div10
     unit_of_measurement: "%/K"
+    icon: "mdi:cog-outline"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
@@ -1303,6 +1345,7 @@ sensor:
     byte_offset: 7
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1315,6 +1358,7 @@ sensor:
     address: 0x10A0
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1327,6 +1371,7 @@ sensor:
     length: 16
     byte_offset: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1339,6 +1384,7 @@ sensor:
     length: 16
     byte_offset: 2
     converter: mult2
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1351,6 +1397,7 @@ sensor:
     length: 16
     byte_offset: 3
     converter: mult2
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1363,6 +1410,7 @@ sensor:
     length: 16
     byte_offset: 4
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1375,6 +1423,7 @@ sensor:
     length: 16
     byte_offset: 5
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1387,6 +1436,7 @@ sensor:
     length: 16
     byte_offset: 6
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1399,6 +1449,7 @@ sensor:
     length: 16
     byte_offset: 7
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1411,6 +1462,7 @@ sensor:
     length: 16
     byte_offset: 8
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1423,6 +1475,7 @@ sensor:
     length: 16
     byte_offset: 9
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1435,6 +1488,7 @@ sensor:
     length: 16
     byte_offset: 10
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1447,6 +1501,7 @@ sensor:
     address: 0x10B0
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1459,6 +1514,7 @@ sensor:
     length: 16
     byte_offset: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1471,6 +1527,7 @@ sensor:
     length: 16
     byte_offset: 2
     converter: mult2
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1483,6 +1540,7 @@ sensor:
     length: 16
     byte_offset: 3
     converter: mult2
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1495,6 +1553,7 @@ sensor:
     length: 16
     byte_offset: 4
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1507,6 +1566,7 @@ sensor:
     length: 16
     byte_offset: 5
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1519,6 +1579,7 @@ sensor:
     length: 16
     byte_offset: 6
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1531,6 +1592,7 @@ sensor:
     length: 16
     byte_offset: 7
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1543,6 +1605,7 @@ sensor:
     length: 16
     byte_offset: 8
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1555,6 +1618,7 @@ sensor:
     length: 16
     byte_offset: 9
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1567,6 +1631,7 @@ sensor:
     length: 16
     byte_offset: 10
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1579,6 +1644,7 @@ sensor:
     address: 0x10C0
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1591,6 +1657,7 @@ sensor:
     length: 16
     byte_offset: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1603,6 +1670,7 @@ sensor:
     length: 16
     byte_offset: 2
     converter: mult2
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1615,6 +1683,7 @@ sensor:
     length: 16
     byte_offset: 3
     converter: mult2
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1627,6 +1696,7 @@ sensor:
     length: 16
     byte_offset: 4
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1639,6 +1709,7 @@ sensor:
     length: 16
     byte_offset: 5
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1651,6 +1722,7 @@ sensor:
     length: 16
     byte_offset: 6
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1663,6 +1735,7 @@ sensor:
     length: 16
     byte_offset: 7
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1675,6 +1748,7 @@ sensor:
     length: 16
     byte_offset: 8
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1687,6 +1761,7 @@ sensor:
     length: 16
     byte_offset: 9
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1699,6 +1774,7 @@ sensor:
     length: 16
     byte_offset: 10
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1711,6 +1787,7 @@ sensor:
     address: 0x0A34
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1722,6 +1799,7 @@ sensor:
     address: 0x0A31
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1733,6 +1811,7 @@ sensor:
     address: 0x0A32
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1750,6 +1829,7 @@ sensor:
     address: 0x778B
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -1761,6 +1841,7 @@ sensor:
     address: 0x0A33
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1773,6 +1854,7 @@ sensor:
     address: 0x778E
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1784,6 +1866,7 @@ sensor:
     address: 0x0A36
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1795,6 +1878,7 @@ sensor:
     address: 0x0A35
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1806,6 +1890,7 @@ sensor:
     address: 0x6550
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -1818,6 +1903,7 @@ sensor:
     address: 0x5738
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2310,6 +2396,7 @@ sensor:
     access: gfa  # Vitosoft GFA_READ
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2323,6 +2410,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2336,6 +2424,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "pts"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2349,6 +2438,7 @@ sensor:
     length: 1
     converter: mult2
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2363,6 +2453,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     filters:
       - multiply: 0.1953
     state_class: measurement
@@ -2392,6 +2483,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2422,6 +2514,7 @@ sensor:
     access: gfa  # Vitosoft GFA_READ
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2434,6 +2527,7 @@ sensor:
     access: gfa  # Vitosoft GFA_READ
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2447,6 +2541,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "pts"
+    icon: "mdi:cog-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2801,6 +2896,7 @@ sensor:
     byte_offset: 14
     bit_mask: 0x0F  # Vitosoft BitPosition 116, BitLength 4 (MSB-first)
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2814,6 +2910,7 @@ sensor:
     length: 29
     byte_offset: 22
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2838,6 +2935,7 @@ sensor:
     length: 29
     byte_offset: 27
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2851,6 +2949,7 @@ sensor:
     length: 29
     byte_offset: 20
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2876,6 +2975,7 @@ sensor:
     length: 29
     byte_offset: 15
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2889,6 +2989,7 @@ sensor:
     length: 29
     byte_offset: 18
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2902,6 +3003,7 @@ sensor:
     length: 29
     byte_offset: 19
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2927,6 +3029,7 @@ sensor:
     length: 29
     byte_offset: 28
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2977,6 +3080,7 @@ sensor:
     length: 29
     byte_offset: 21
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -2991,6 +3095,7 @@ sensor:
     byte_offset: 16
     byte_length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -3137,6 +3242,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:pump"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -3198,6 +3304,7 @@ binary_sensor:
     id: Speicherladepumpe
     address: 0x6513
     length: 1
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3216,6 +3323,7 @@ binary_sensor:
     id: Zirkulationspumpe
     address: 0x6515
     length: 1
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3226,6 +3334,7 @@ binary_sensor:
     id: SolarPumpe
     address: 0x6552
     length: 1
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3236,6 +3345,7 @@ binary_sensor:
     id: AE_Eingang1
     address: 0x0A80
     length: 1
+    icon: "mdi:import"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3245,6 +3355,7 @@ binary_sensor:
     id: AE_Eingang2
     address: 0x0A81
     length: 1
+    icon: "mdi:import"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3264,6 +3375,7 @@ binary_sensor:
     id: RelaisK12
     address: 0x0842
     length: 1
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3274,6 +3386,7 @@ binary_sensor:
     id: AM1_Relais0
     address: 0x0AA0
     length: 1
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3283,6 +3396,7 @@ binary_sensor:
     id: AM1_Relais1
     address: 0x0AA1
     length: 1
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3320,6 +3434,7 @@ binary_sensor:
     id: EA1_Relais0
     address: 0x0A95
     length: 1
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3388,6 +3503,7 @@ binary_sensor:
     length: 10
     byte_offset: 2
     bit_mask: 0x04
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3411,6 +3527,7 @@ binary_sensor:
     address: 0xA152
     length: 2
     bit_mask: 0x01
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3421,6 +3538,7 @@ binary_sensor:
     address: 0xA152
     length: 2
     bit_mask: 0x10
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3431,6 +3549,7 @@ binary_sensor:
     address: 0xA152
     length: 2
     bit_mask: 0x04
+    icon: "mdi:water-boiler"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3441,6 +3560,7 @@ binary_sensor:
     address: 0xA152
     length: 2
     bit_mask: 0x02
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3452,6 +3572,7 @@ binary_sensor:
     length: 2
     byte_offset: 1
     bit_mask: 0x04
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3462,6 +3583,7 @@ binary_sensor:
     address: 0xA152
     length: 2
     bit_mask: 0x20
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3472,6 +3594,7 @@ binary_sensor:
     address: 0xA152
     length: 2
     bit_mask: 0x08
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3482,6 +3605,7 @@ binary_sensor:
     address: 0xA152
     length: 2
     bit_mask: 0x40
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3493,6 +3617,7 @@ binary_sensor:
     length: 2
     byte_offset: 1
     bit_mask: 0x08
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3504,6 +3629,7 @@ binary_sensor:
     length: 2
     byte_offset: 1
     bit_mask: 0x01
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3515,6 +3641,7 @@ binary_sensor:
     length: 2
     byte_offset: 1
     bit_mask: 0x80
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3525,6 +3652,7 @@ binary_sensor:
     address: 0xA152
     length: 2
     bit_mask: 0x80
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3536,6 +3664,7 @@ binary_sensor:
     length: 2
     byte_offset: 1
     bit_mask: 0x20
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3547,6 +3676,7 @@ binary_sensor:
     length: 2
     byte_offset: 1
     bit_mask: 0x02
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3558,6 +3688,7 @@ binary_sensor:
     length: 2
     byte_offset: 1
     bit_mask: 0x10
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3569,6 +3700,7 @@ binary_sensor:
     length: 2
     byte_offset: 1
     bit_mask: 0x40
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3582,6 +3714,7 @@ binary_sensor:
     length: 29
     byte_offset: 14
     bit_mask: 0x20
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3594,6 +3727,7 @@ binary_sensor:
     length: 29
     byte_offset: 14
     bit_mask: 0x10
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3640,6 +3774,7 @@ binary_sensor:
     length: 4
     byte_offset: 2
     bit_mask: 0x04
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3650,6 +3785,7 @@ binary_sensor:
     id: ExtBetriebsartenumschaltung_A1M1
     address: 0x2549
     length: 1
+    icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3661,6 +3797,7 @@ binary_sensor:
     length: 22
     byte_offset: 16
     bit_mask: 0x01
+    icon: "mdi:snowflake-alert"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3670,6 +3807,7 @@ binary_sensor:
     id: HK_PumpenzustandA1M1
     address: 0x2906
     length: 1
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -3734,6 +3872,7 @@ number:
     address: 0x088A
     length: 4
     converter: noconv
+    icon: "mdi:counter"
     entity_category: config
     min_value: 0
     max_value: 1193045
@@ -3749,6 +3888,7 @@ number:
     address: 0x5707
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 1
     max_value: 4
@@ -3799,6 +3939,7 @@ number:
     address: 0x5726
     length: 1
     converter: noconv
+    icon: "mdi:fire"
     entity_category: config
     min_value: 0
     max_value: 255
@@ -3814,6 +3955,7 @@ number:
     address: 0x5731
     length: 1
     converter: noconv
+    icon: "mdi:pump"
     entity_category: config
     min_value: 0
     max_value: 100
@@ -3847,6 +3989,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 5
     max_value: 25
@@ -3879,6 +4022,7 @@ number:
     address: 0x6767
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 95
@@ -3895,6 +4039,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:speedometer"
     entity_category: config
     min_value: 0
     max_value: 100
@@ -3910,6 +4055,7 @@ number:
     address: 0x676D
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 15
@@ -3926,6 +4072,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 100
@@ -3941,6 +4088,7 @@ number:
     address: 0x7777
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     entity_category: config
     min_value: 1
     max_value: 99
@@ -4009,6 +4157,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:valve"
     entity_category: config
     min_value: 0
     max_value: 40
@@ -4076,6 +4225,7 @@ number:
     address: 0x27B2
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 31
@@ -4091,6 +4241,7 @@ number:
     address: 0x27B5
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 8
@@ -4140,6 +4291,7 @@ number:
     address: 0x27E2
     length: 1
     converter: noconv
+    icon: "mdi:remote"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -4156,6 +4308,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:speedometer"
     entity_category: config
     min_value: 0
     max_value: 100
@@ -4172,6 +4325,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:speedometer"
     entity_category: config
     min_value: 0
     max_value: 100
@@ -4188,6 +4342,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:speedometer"
     entity_category: config
     min_value: 0
     max_value: 100
@@ -4257,6 +4412,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 50
@@ -4290,6 +4446,7 @@ number:
     address: 0x778F
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -4323,6 +4480,7 @@ number:
     address: 0x27F6
     length: 1
     converter: noconv
+    icon: "mdi:pump"
     entity_category: config
     min_value: 0
     max_value: 25
@@ -4338,6 +4496,7 @@ number:
     address: 0x27F7
     length: 1
     converter: noconv
+    icon: "mdi:pump"
     entity_category: config
     min_value: 0
     max_value: 25
@@ -4355,6 +4514,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:pump"
     entity_category: config
     min_value: 2
     max_value: 30
@@ -4371,6 +4531,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "K"
+    icon: "mdi:pump"
     entity_category: config
     min_value: 1
     max_value: 29
@@ -4419,6 +4580,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:pump"
     entity_category: config
     min_value: 2
     max_value: 100
@@ -4435,6 +4597,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:pump"
     entity_category: config
     min_value: 2
     max_value: 100
@@ -4635,6 +4798,7 @@ number:
     address: 0x778C
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -4650,6 +4814,7 @@ number:
     address: 0x778D
     length: 1
     converter: noconv
+    icon: "mdi:cog-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -4744,6 +4909,7 @@ select:
     id: K54_Solar_GWG_2010_Info
     address: 0x7754
     length: 1
+    icon: "mdi:solar-power-variant"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4761,6 +4927,7 @@ select:
     id: K32_GWG_Kennung_AM1
     address: 0x7732
     length: 1
+    icon: "mdi:identifier"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4774,6 +4941,7 @@ select:
     id: K33_GWG_FunktionAusgang1_AM1
     address: 0x7733
     length: 1
+    icon: "mdi:electric-switch"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4788,6 +4956,7 @@ select:
     id: K34_GWG_FunktionAusgang2_AM1
     address: 0x7734
     length: 1
+    icon: "mdi:electric-switch"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4802,6 +4971,7 @@ select:
     id: K01_KonfiAnlagentyp_D
     address: 0x7701
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4816,6 +4986,7 @@ select:
     id: RelaistestGWG2010_Konstant
     address: 0x7500
     length: 1
+    icon: "mdi:electric-switch"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4845,6 +5016,7 @@ select:
     id: K24_KonfiStatusWartung
     address: 0x5724
     length: 1
+    icon: "mdi:wrench-clock"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4858,6 +5030,7 @@ select:
     id: K2E_KonfiKennungAnschluss
     address: 0x572E
     length: 1
+    icon: "mdi:identifier"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4871,6 +5044,7 @@ select:
     id: K2F_KonfiEntlueftung
     address: 0x572F
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4885,6 +5059,7 @@ select:
     id: K30_KennungIntPumpe
     address: 0x5730
     length: 1
+    icon: "mdi:identifier"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4899,6 +5074,7 @@ select:
     id: K35_GWG_Kennung_EA1
     address: 0x7735
     length: 1
+    icon: "mdi:identifier"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4912,6 +5088,7 @@ select:
     id: K36_GWG_FunktionAusgang1_EA1
     address: 0x7736
     length: 1
+    icon: "mdi:electric-switch"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4927,6 +5104,7 @@ select:
     id: K3A_GWG_FunktionEingang1_EA1
     address: 0x773A
     length: 1
+    icon: "mdi:import"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4945,6 +5123,7 @@ select:
     id: K3B_GWG_FunktionEingang2_EA1
     address: 0x773B
     length: 1
+    icon: "mdi:import"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4963,6 +5142,7 @@ select:
     id: K3C_GWG_FunktionEingang3_EA1
     address: 0x773C
     length: 1
+    icon: "mdi:import"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -4996,6 +5176,7 @@ select:
     id: K56_KonfiWW_SolltempBereichGWG
     address: 0x6756
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5009,6 +5190,7 @@ select:
     id: K59_KonfiWW_EinschaltOffset
     address: 0x6759
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5031,6 +5213,7 @@ select:
     id: K5B_KonfiAnbindungSpeicher
     address: 0x675B
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5044,6 +5227,7 @@ select:
     id: K65_KonfibauartUmschaltventil
     address: 0x6765
     length: 1
+    icon: "mdi:valve"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5059,6 +5243,7 @@ select:
     id: K71_KonfiZpumpeBeiWW_Soll1
     address: 0x6771
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5073,6 +5258,7 @@ select:
     id: K72_KonfiZpumpeBeiWW_Soll2
     address: 0x6772
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5087,6 +5273,7 @@ select:
     id: K73_KonfiZpumpeIntervallFreigabe
     address: 0x6773
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5121,6 +5308,7 @@ select:
     id: K7F_KonfiEinfamilienhaus
     address: 0x777F
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5134,6 +5322,7 @@ select:
     id: K81_KonfiFunktionUhr
     address: 0x7781
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5149,6 +5338,7 @@ select:
     id: K88_KonfiCelsiusFahrenheit
     address: 0x7788
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5162,6 +5352,7 @@ select:
     id: K97_Konfi_Aussentemperatur
     address: 0x7797
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5176,6 +5367,7 @@ select:
     id: K9C_KonfiReceiveHeartBeat
     address: 0x779C
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5248,6 +5440,7 @@ select:
     id: KA0_KonfiKennungFernbedienungA1M1
     address: 0x27A0
     length: 1
+    icon: "mdi:identifier"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5262,6 +5455,7 @@ select:
     id: KA2_KonfiSpeichervorrangA1M1
     address: 0x27A2
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5289,6 +5483,7 @@ select:
     id: KA4_KonfiKeineFrostschutzfunktionA1M1
     address: 0x27A4
     length: 1
+    icon: "mdi:snowflake-alert"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5329,6 +5524,7 @@ select:
     id: KA7_KonfiMischersparfunktionM1
     address: 0x27A7
     length: 1
+    icon: "mdi:valve"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5342,6 +5538,7 @@ select:
     id: KB0_KonfiRaumaufschaltungA1M1
     address: 0x27B0
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5357,6 +5554,7 @@ select:
     id: KD5_KonfiWirkungExtBA_UmschaltungA1M1
     address: 0x27D5
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5370,6 +5568,7 @@ select:
     id: KE1_KonfiOffsetRT_SolltemperaturA1M1
     address: 0x27E1
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5384,6 +5583,7 @@ select:
     id: KE5_KonfiKennung_D_PumpeA1_GWG
     address: 0x27E5
     length: 1
+    icon: "mdi:identifier"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5397,6 +5597,7 @@ select:
     id: KE8_KonfiNebenbetriebA1M1_GWG
     address: 0x27E8
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5410,6 +5611,7 @@ select:
     id: KF1_KonfiTemperaturprogrammM1
     address: 0x27F1
     length: 1
+    icon: "mdi:calendar-clock"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5438,6 +5640,7 @@ select:
     id: K00_KonfiAnlagenschemaGWG_Konstant
     address: 0x7700
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5452,6 +5655,7 @@ select:
     id: K51_KonfiHydrWeicheIntPumpe
     address: 0x7751
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5466,6 +5670,7 @@ select:
     id: K7E_KonfiAbgaskaskade
     address: 0x777E
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5480,6 +5685,7 @@ select:
     id: K63_KonfiWWAL_Haeufigkeit
     address: 0x6763
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5508,6 +5714,7 @@ select:
     id: SM1_K02_Drehzahlsteuerung
     address: 0xCF02
     length: 1
+    icon: "mdi:speedometer"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5522,6 +5729,7 @@ select:
     id: SM1_K0E_Funktionskontrolle_Solarertrag
     address: 0xCF0E
     length: 1
+    icon: "mdi:solar-power-variant"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5587,6 +5795,7 @@ select:
     id: KD6_GWG_HKP1_Funktion_ExtSperren
     address: 0x27D6
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5601,6 +5810,7 @@ select:
     id: KD7_GWG_HKP1_Funktion_ExtAnforderung
     address: 0x27D7
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5615,6 +5825,7 @@ select:
     id: KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang
     address: 0x27D8
     length: 1
+    icon: "mdi:import"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5643,6 +5854,7 @@ select:
     id: KD6_GWG_HKP2_Funktion_ExtSperren
     address: 0x37D6
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5657,6 +5869,7 @@ select:
     id: KD7_GWG_HKP2_Funktion_ExtAnforderung
     address: 0x37D7
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5671,6 +5884,7 @@ select:
     id: KD8_GWG_HK2_Zuordnung_BA_auf_DigEingang
     address: 0x37D8
     length: 1
+    icon: "mdi:import"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5699,6 +5913,7 @@ select:
     id: KD6_GWG_HKP3_Funktion_ExtSperren
     address: 0x47D6
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5713,6 +5928,7 @@ select:
     id: KD7_GWG_HKP3_Funktion_ExtAnforderung
     address: 0x47D7
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5727,6 +5943,7 @@ select:
     id: KD8_GWG_HK3_Zuordnung_BA_auf_DigEingang
     address: 0x47D8
     length: 1
+    icon: "mdi:import"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5742,6 +5959,7 @@ select:
     id: K5E_GWG_Ext_Sperren_SLP
     address: 0x675E
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5756,6 +5974,7 @@ select:
     id: K5F_GWG_Ext_Anfordern_SLP
     address: 0x675F
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5769,6 +5988,7 @@ select:
     id: K3E_GWG_Funktion_intPumpe_ExtSperren
     address: 0x773E
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5782,6 +6002,7 @@ select:
     id: K3F_GWG_Funktion_intPumpe_ExtAnforder
     address: 0x773F
     length: 1
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -5798,6 +6019,7 @@ switch:
     id: DigitalEingang_143_3_UT
     address: 0x0884
     length: 1
+    icon: "mdi:import"
     entity_category: config
     # on 0x01 = ON; off 0x00 = OFF
     disabled_by_default: true
@@ -5810,6 +6032,7 @@ switch:
     id: SolarNachlade
     address: 0x6551
     length: 1
+    icon: "mdi:solar-power-variant"
     entity_category: config
     # on 0x01 = Active; off 0x00 = Disabled
     disabled_by_default: true
@@ -5821,6 +6044,7 @@ switch:
     id: K95_KennungVitocom100
     address: 0x7795
     length: 1
+    icon: "mdi:identifier"
     entity_category: config
     # on 0x01 = AVAILABLE; off 0x00 = NOT AVAILABLE
     disabled_by_default: true
@@ -5844,6 +6068,7 @@ switch:
     id: K28_KonfiIntervallzuendung
     address: 0x5728
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     # on 0x01 = 1: Enabled; off 0x00 = 0: Disabled
     disabled_by_default: true
@@ -5855,6 +6080,7 @@ switch:
     id: K52_KonfiWeiche
     address: 0x7752
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     # on 0x01 = 1: Available; off 0x00 = 0: Not available
     disabled_by_default: true
@@ -5866,6 +6092,7 @@ switch:
     id: K78_KonfiNVKommunikationLONV100GC1
     address: 0x7778
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     # on 0x01 = 1: Enabled; off 0x00 = 0: Blocked
     disabled_by_default: true
@@ -5877,6 +6104,7 @@ switch:
     id: K7B_KonfiFunktionUhrSenden_3
     address: 0x777B
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     # on 0x01 = 1: Send; off 0x00 = 0: Do not send
     disabled_by_default: true
@@ -5912,6 +6140,7 @@ switch:
     id: SM1_K0B_Kollektorfrostschutzfunktion
     address: 0xCF0B
     length: 1
+    icon: "mdi:snowflake-alert"
     entity_category: config
     # on 0x01 = ON; off 0x00 = OFF
     disabled_by_default: true
@@ -5956,6 +6185,7 @@ switch:
     id: K8A_KonfiAnzeigebedingungenAktiv
     address: 0x778A
     length: 1
+    icon: "mdi:cog-outline"
     entity_category: config
     on_value: 0xAF  # Active
     off_value: 0xB0  # Disabled
@@ -5978,6 +6208,7 @@ text_sensor:
     id: BauartWarmwasser
     address: 0x8851
     length: 1
+    icon: "mdi:water-boiler"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -5993,6 +6224,7 @@ text_sensor:
     id: Sachnummer
     address: 0x08E0
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   - platform: vitohome
@@ -6001,6 +6233,7 @@ text_sensor:
     id: HWHerstellNrRegelung
     address: 0xF000
     length: 16
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   - platform: vitohome
@@ -6009,6 +6242,7 @@ text_sensor:
     id: HWHerstellNrKessel
     address: 0xF010
     length: 16
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   # --- Information / Kessel ---
@@ -6019,6 +6253,7 @@ text_sensor:
     id: DigitalAusgang_InternePumpe
     address: 0x7660
     length: 1
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -6036,6 +6271,7 @@ text_sensor:
     address: 0x2500
     length: 22
     byte_offset: 1
+    icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -6051,6 +6287,7 @@ text_sensor:
     id: Ausgang_HKP_A1
     address: 0x7663
     length: 1
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -6083,6 +6320,7 @@ text_sensor:
     id: GWG_8853_Brennertyp
     address: 0x8853
     length: 1
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -6135,6 +6373,7 @@ text_sensor:
     id: Sachnummer_GWG_Codierstecker
     address: 0x1010
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   # --- Diagnose 2 / KM Bus ---
@@ -6162,6 +6401,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x7779
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -6190,6 +6430,7 @@ text_sensor:
     address: 0x1030
     length: 16
     byte_offset: 4
+    icon: "mdi:cog-outline"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -6206,6 +6447,7 @@ text_sensor:
     address: 0x1050
     length: 16
     byte_offset: 1
+    icon: "mdi:cog-outline"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -6223,6 +6465,7 @@ text_sensor:
     address: 0x1050
     length: 16
     byte_offset: 3
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -6239,6 +6482,7 @@ text_sensor:
     address: 0x1080
     length: 16
     byte_offset: 8
+    icon: "mdi:cog-outline"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -6745,6 +6989,7 @@ text_sensor:
     id: Sachnummer_LON
     address: 0xA011
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   # vito: level=td
@@ -6754,6 +6999,7 @@ text_sensor:
     id: Sachnummer_87c652
     address: 0xA03D
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   # --- LON Objekte / CFDMObjekt ---
@@ -7043,6 +7289,7 @@ text_sensor:
     id: Umschaltventil
     address: 0x0A10
     length: 1
+    icon: "mdi:valve"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -7057,6 +7304,7 @@ text_sensor:
     id: GWG_KM_Sachnr_Solarmodul
     address: 0xC000
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   - platform: vitohome
@@ -7065,6 +7313,7 @@ text_sensor:
     id: GWG_KM_Sachnr_EA1
     address: 0xC007
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   - platform: vitohome
@@ -7073,6 +7322,7 @@ text_sensor:
     id: GWG_KM_Sachnr_AM1
     address: 0xC00E
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   - platform: vitohome
@@ -7081,6 +7331,7 @@ text_sensor:
     id: GWG_KM_Sachnr_DAP1
     address: 0xC015
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   - platform: vitohome
@@ -7089,6 +7340,7 @@ text_sensor:
     id: GWG_KM_Sachnr_Mischer_HK2
     address: 0xC023
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   - platform: vitohome
@@ -7097,6 +7349,7 @@ text_sensor:
     id: GWG_KM_Sachnr_Mischer_HK3
     address: 0xC02A
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
 # button:

@@ -397,6 +397,17 @@ burner-stage states. Other two-option enums are choices ("individuell / autom.
 nach Heizzeiten", "REGELBETRIEB / AUS" as the effect of an external block) and
 stay selects or enum text sensors.
 
+### Icons
+
+Home Assistant picks the icon of an entity with a `device_class`. The others
+get one from their Vitosoft token through `ICON_RULES` (constants.py), the
+first match winning: pumps `mdi:pump`, burners `mdi:fire`, compressors
+`mdi:heat-pump`, mixers and valves `mdi:valve`, counters of starts and cycles
+`mdi:counter`, faults `mdi:alert-circle-outline`, identification numbers
+`mdi:identifier`, codings `mdi:cog-outline`, and so on. Tokens are the same in
+every catalog language, so a German and an English catalog carry the same
+icons. An entity no rule matches has none.
+
 ### Composite entities
 
 After the datapoints, `vitocatalog/composite.py` builds entities from the

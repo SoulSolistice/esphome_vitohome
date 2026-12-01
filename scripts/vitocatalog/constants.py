@@ -281,6 +281,37 @@ FCWRITE_TO_GWG_ACCESS = {
 }
 
 # On/off label pairs _boolean_pair accepts, compared after _norm_bool_label.
+# Default icons for entities without a device_class (Home Assistant picks one
+# for those): (pattern on the Vitosoft token, lower case, icon); the first
+# match wins. Tokens are language-independent ("HK_PumpenzustandA1M1"), so a
+# German and an English catalog get the same icon.
+ICON_RULES = (
+    (r"schaltzeit|tagesprogramm|zeitprogramm|temperaturprogramm", "mdi:calendar-clock"),
+    (r"uhrzeit|systemzeit|(^|_)uhr(_|$)", "mdi:clock-outline"),
+    (r"starts|zyklen", "mdi:counter"),
+    (r"betriebsstunden", "mdi:timer-outline"),
+    (r"fehler|stoerung|alarm|error", "mdi:alert-circle-outline"),
+    (r"sachnummer|sachnr|kennung|produktmerkmal|anlagennummer|teilnehmernummer|herstellnr", "mdi:identifier"),
+    (r"frostgefahr|frostschutz", "mdi:snowflake-alert"),
+    (r"wartung", "mdi:wrench-clock"),
+    (r"pumpe|hkp|(^|_)slp", "mdi:pump"),
+    (r"verdichter", "mdi:heat-pump"),
+    (r"brenner", "mdi:fire"),
+    (r"mischer|ventil(?!ator)", "mdi:valve"),
+    (r"luefter|(?<!ent)lueftung|ventilator", "mdi:fan"),
+    (r"solar", "mdi:solar-power-variant"),
+    (r"warmwasser|trinkwasser", "mdi:water-boiler"),
+    (r"partybetrieb", "mdi:party-popper"),
+    (r"sparbetrieb", "mdi:leaf"),
+    (r"betriebsart", "mdi:thermostat"),
+    (r"neigung|niveau|heizkurve", "mdi:chart-bell-curve-cumulative"),
+    (r"drehzahl", "mdi:speedometer"),
+    (r"relais|relay|ausgang", "mdi:electric-switch"),
+    (r"eingang", "mdi:import"),
+    (r"fernbedienung", "mdi:remote"),
+    (r"konfi|codier", "mdi:cog-outline"),
+)
+
 _BOOLEAN_ON_OFF_PAIRS = [
     ("ein", "aus"),
     ("an", "aus"),

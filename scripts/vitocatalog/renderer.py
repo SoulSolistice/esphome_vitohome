@@ -43,6 +43,7 @@ from .special import (
     _schaltzeiten_lines,
 )
 from .transforms import (
+    _default_icon,
     _access_for,
     _bit_field_bytes,
     _gfa_decode_key,
@@ -747,6 +748,11 @@ def generate(
         elif access and spec.platform in ACCESS_PLATFORMS:
             spec.access = access
             spec.access_source = f"{ev.fc_read} / {ev.fc_write}" if _is_writable(ev, protocol) else ev.fc_read
+
+        # Home Assistant picks the icon of a device_class; the others get one
+        # from their Vitosoft token (ICON_RULES).
+        if spec.icon is None and spec.device_class is None:
+            spec.icon = _default_icon(ev.tech or "")
 
         _add_chunk(spec.platform, ev, render_entity_lines(spec))
         kept += 1

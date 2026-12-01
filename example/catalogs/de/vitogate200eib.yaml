@@ -47,6 +47,7 @@ number:
     address: 0x7776
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     entity_category: config
     min_value: 1
     max_value: 5
@@ -63,6 +64,7 @@ number:
     address: 0x7777
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     entity_category: config
     min_value: 1
     max_value: 99

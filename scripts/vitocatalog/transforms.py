@@ -8,6 +8,7 @@ import re
 import units
 
 from .constants import (
+    ICON_RULES,
     _BOOLEAN_ON_OFF_PAIRS,
     _FACTOR_PRESETS,
     _STEP_TOL,
@@ -605,6 +606,15 @@ def _enum_read_length(enum_opts: list[tuple[int, str]], fallback: int) -> int:
         return fallback
     hi = max(v for v, _ in enum_opts)
     return 1 if hi < 0x100 else (2 if hi < 0x10000 else fallback)
+
+
+_ICON_RULES = tuple((re.compile(pattern), icon) for pattern, icon in ICON_RULES)
+
+
+def _default_icon(tech: str) -> str | None:
+    """The icon ICON_RULES give a Vitosoft token, or None."""
+    token = (tech or "").lower()
+    return next((icon for pattern, icon in _ICON_RULES if pattern.search(token)), None)
 
 
 def _device_class_for(unit: str) -> str | None:

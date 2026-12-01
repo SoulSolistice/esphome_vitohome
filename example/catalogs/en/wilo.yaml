@@ -26,6 +26,7 @@ binary_sensor:
     length: 6
     byte_offset: 4
     bit_mask: 0x01
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 

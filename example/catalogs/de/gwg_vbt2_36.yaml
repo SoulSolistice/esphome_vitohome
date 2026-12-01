@@ -271,6 +271,7 @@ sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     converter: noconv
+    icon: "mdi:fire"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -416,6 +417,7 @@ sensor:
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
     converter: noconv
+    icon: "mdi:pump"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -617,6 +619,7 @@ sensor:
     converter: noconv
     signed: true
     unit_of_measurement: "K"
+    icon: "mdi:chart-bell-curve-cumulative"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -628,6 +631,7 @@ sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     converter: div10
+    icon: "mdi:chart-bell-curve-cumulative"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
@@ -640,6 +644,7 @@ sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     converter: noconv
+    icon: "mdi:electric-switch"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -688,6 +693,7 @@ sensor:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:speedometer"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -699,6 +705,7 @@ sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     converter: div10
+    icon: "mdi:chart-bell-curve-cumulative"
     state_class: measurement
     accuracy_decimals: 1
     disabled_by_default: true
@@ -713,6 +720,7 @@ sensor:
     converter: noconv
     signed: true
     unit_of_measurement: "K"
+    icon: "mdi:chart-bell-curve-cumulative"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -737,6 +745,7 @@ binary_sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     bit_mask: 0x80
+    icon: "mdi:water-boiler"
     disabled_by_default: true
     update_interval: 60s
 
@@ -757,6 +766,7 @@ binary_sensor:
     access: xram  # Vitosoft XRAM_READ
     length: 1
     bit_mask: 0x01
+    icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s
 
@@ -779,6 +789,7 @@ binary_sensor:
     access: port  # Vitosoft Port_READ
     length: 1
     bit_mask: 0x40
+    icon: "mdi:valve"
     disabled_by_default: true
     update_interval: 60s
 
@@ -790,6 +801,7 @@ binary_sensor:
     access: port  # Vitosoft Port_READ
     length: 1
     bit_mask: 0x20
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -801,6 +813,7 @@ binary_sensor:
     access: port  # Vitosoft Port_READ
     length: 1
     bit_mask: 0x80
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -813,6 +826,7 @@ binary_sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     bit_mask: 0x04
+    icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
 
@@ -875,6 +889,7 @@ binary_sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     bit_mask: 0x04
+    icon: "mdi:valve"
     disabled_by_default: true
     update_interval: 60s
 
@@ -895,6 +910,7 @@ binary_sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     bit_mask: 0x20
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -915,6 +931,7 @@ binary_sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     bit_mask: 0x01
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -926,6 +943,7 @@ binary_sensor:
     access: port  # Vitosoft Port_READ
     length: 1
     bit_mask: 0x08
+    icon: "mdi:import"
     disabled_by_default: true
     update_interval: 60s
 
@@ -937,6 +955,7 @@ binary_sensor:
     access: port  # Vitosoft Port_READ
     length: 1
     bit_mask: 0x80
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -947,6 +966,7 @@ binary_sensor:
     access: physical  # Vitosoft Physical_READ
     length: 1
     bit_mask: 0x10
+    icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
 
@@ -958,6 +978,7 @@ binary_sensor:
     access: port  # Vitosoft Port_READ
     length: 1
     bit_mask: 0x04
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1077,6 +1098,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:pump"
     entity_category: config
     min_value: 1
     max_value: 100
@@ -1169,6 +1191,7 @@ number:
     length: 1
     bit_mask: 0x0F  # Vitosoft BitPosition 4, BitLength 4 (MSB-first)
     converter: noconv
+    icon: "mdi:snowflake-alert"
     entity_category: config
     min_value: 0
     max_value: 15
@@ -1204,6 +1227,7 @@ number:
     converter: noconv
     signed: true
     unit_of_measurement: "K"
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     min_value: -13
     max_value: 40
@@ -1220,6 +1244,7 @@ number:
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
     converter: noconv
+    icon: "mdi:fire"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -1238,6 +1263,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:pump"
     entity_category: config
     min_value: 1
     max_value: 100
@@ -1255,6 +1281,7 @@ number:
     converter: noconv
     signed: true
     unit_of_measurement: "K"
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     min_value: -13
     max_value: 40
@@ -1366,6 +1393,7 @@ number:
     length: 1
     converter: div10
     signed: false  # Vitosoft ParameterType Byte, borders 0.2..3.5
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     min_value: 0.2
     max_value: 3.5
@@ -1381,6 +1409,7 @@ number:
     access: be  # Vitosoft BE_READ / BE_WRITE
     length: 1
     converter: div10
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     min_value: 0.2
     max_value: 3.5
@@ -1451,6 +1480,7 @@ number:
     length: 1
     converter: noconv
     unit_of_measurement: "%"
+    icon: "mdi:speedometer"
     entity_category: config
     min_value: 1
     max_value: 100
@@ -1536,6 +1566,7 @@ select:
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
     bit_mask: 0xF0  # Vitosoft BitPosition 0, BitLength 4 (MSB-first)
+    icon: "mdi:chart-bell-curve-cumulative"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1564,6 +1595,7 @@ select:
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
     bit_mask: 0x0F  # Vitosoft BitPosition 4, BitLength 4 (MSB-first)
+    icon: "mdi:water-boiler"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1598,6 +1630,7 @@ select:
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
     bit_mask: 0x40  # Vitosoft BitPosition 1, BitLength 1 (MSB-first)
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1626,6 +1659,7 @@ select:
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
     bit_mask: 0x02  # Vitosoft BitPosition 6, BitLength 1 (MSB-first)
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1640,6 +1674,7 @@ select:
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
     bit_mask: 0x04  # Vitosoft BitPosition 5, BitLength 1 (MSB-first)
+    icon: "mdi:pump"
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
@@ -1789,6 +1824,7 @@ switch:
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
     length: 1
     bit_mask: 0x01  # Vitosoft BitPosition 7, BitLength 1 (MSB-first)
+    icon: "mdi:remote"
     entity_category: config
     # on 1 = 1: vorhanden; off 0 = 0: nicht vorhanden (field values)
     disabled_by_default: true
@@ -1963,6 +1999,7 @@ text_sensor:
     address: 0x003F
     access: physical  # Vitosoft Physical_READ
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2050,5 +2087,6 @@ text_sensor:
     address: 0x009B
     access: physical  # Vitosoft Physical_READ
     length: 3
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s

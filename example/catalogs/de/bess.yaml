@@ -126,6 +126,7 @@ sensor:
     address: 0x7605
     length: 4
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 3600s
@@ -808,6 +809,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E7F
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -854,6 +856,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E81
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -900,6 +903,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E83
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -946,6 +950,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E85
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -992,6 +997,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E87
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1038,6 +1044,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E89
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1106,6 +1113,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E8B
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1152,6 +1160,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E8D
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1198,6 +1207,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E8F
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1244,6 +1254,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E91
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1290,6 +1301,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E93
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1336,6 +1348,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E95
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1404,6 +1417,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E97
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1450,6 +1464,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E99
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1496,6 +1511,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E9B
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1542,6 +1558,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E9D
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1588,6 +1605,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9E9F
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1634,6 +1652,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0x9EA1
     length: 2
+    icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
     options:

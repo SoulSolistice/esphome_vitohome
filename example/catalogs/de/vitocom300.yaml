@@ -398,6 +398,7 @@ sensor:
     length: 4
     byte_offset: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -409,6 +410,7 @@ sensor:
     length: 4
     byte_offset: 2
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -420,6 +422,7 @@ sensor:
     length: 4
     byte_offset: 3
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -430,6 +433,7 @@ sensor:
     address: 0xA018
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -441,6 +445,7 @@ sensor:
     length: 4
     byte_offset: 2
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -452,6 +457,7 @@ sensor:
     length: 4
     byte_offset: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -463,6 +469,7 @@ sensor:
     length: 4
     byte_offset: 3
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -473,6 +480,7 @@ sensor:
     address: 0xA020
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -485,6 +493,7 @@ sensor:
     byte_offset: 2
     byte_length: 2
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -496,6 +505,7 @@ sensor:
     length: 4
     byte_offset: 1
     converter: noconv
+    icon: "mdi:identifier"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -584,6 +594,7 @@ sensor:
     byte_offset: 14
     bit_mask: 0x0F  # Vitosoft BitPosition 116, BitLength 4 (MSB-first)
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -597,6 +608,7 @@ sensor:
     byte_offset: 12
     byte_length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -609,6 +621,7 @@ sensor:
     length: 29
     byte_offset: 15
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -621,6 +634,7 @@ sensor:
     length: 29
     byte_offset: 21
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -633,6 +647,7 @@ sensor:
     length: 29
     byte_offset: 22
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -645,6 +660,7 @@ sensor:
     length: 29
     byte_offset: 27
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -657,6 +673,7 @@ sensor:
     length: 29
     byte_offset: 19
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -669,6 +686,7 @@ sensor:
     length: 29
     byte_offset: 18
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -681,6 +699,7 @@ sensor:
     length: 29
     byte_offset: 20
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -693,6 +712,7 @@ sensor:
     length: 29
     byte_offset: 28
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -706,6 +726,7 @@ sensor:
     byte_offset: 16
     byte_length: 2
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -717,6 +738,7 @@ sensor:
     address: 0xAEDA
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -729,6 +751,7 @@ sensor:
     address: 0xAEDC
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -740,6 +763,7 @@ sensor:
     address: 0xAEDE
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -752,6 +776,7 @@ sensor:
     address: 0xAEE0
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -764,6 +789,7 @@ sensor:
     address: 0xAEE2
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     state_class: measurement
     disabled_by_default: true
     update_interval: 60s
@@ -776,6 +802,7 @@ binary_sensor:
     entity_category: diagnostic
     address: 0xAC02
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -851,6 +878,7 @@ binary_sensor:
     entity_category: diagnostic
     address: 0xAC12
     length: 1
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -863,6 +891,7 @@ binary_sensor:
     length: 29
     byte_offset: 14
     bit_mask: 0x20
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -874,6 +903,7 @@ binary_sensor:
     length: 29
     byte_offset: 14
     bit_mask: 0x10
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -886,6 +916,7 @@ number:
     address: 0x7777
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     entity_category: config
     min_value: 1
     max_value: 99
@@ -901,6 +932,7 @@ number:
     address: 0x7776
     length: 1
     converter: noconv
+    icon: "mdi:identifier"
     entity_category: config
     min_value: 1
     max_value: 5
@@ -934,6 +966,7 @@ number:
     address: 0xAEDB
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -949,6 +982,7 @@ number:
     address: 0xAEDD
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -964,6 +998,7 @@ number:
     address: 0xAEDF
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -979,6 +1014,7 @@ number:
     address: 0xAEE1
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -994,6 +1030,7 @@ number:
     address: 0xAEE3
     length: 1
     converter: noconv
+    icon: "mdi:alert-circle-outline"
     entity_category: config
     min_value: 0
     max_value: 99
@@ -1146,6 +1183,7 @@ text_sensor:
     id: Sachnummer_LON
     address: 0xA011
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   - platform: vitohome
@@ -1154,6 +1192,7 @@ text_sensor:
     id: Sachnummer_87c652
     address: 0xA03D
     length: 7
+    icon: "mdi:identifier"
     entity_category: diagnostic
 
   - platform: vitohome
@@ -1178,6 +1217,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0xAEDC
     length: 2
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 3600s
 
@@ -1190,6 +1230,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0xAEE0
     length: 2
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
 
@@ -1202,6 +1243,7 @@ text_sensor:
     entity_category: diagnostic
     address: 0xAEE2
     length: 2
+    icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 3600s
 
