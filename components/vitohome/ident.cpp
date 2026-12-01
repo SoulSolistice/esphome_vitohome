@@ -355,7 +355,7 @@ void VitoHomeComponent::ident_finish_() {
     ESP_LOGI(TAG, "Setup probe: list %s, %u reads", list->id, list->count);
     this->ident_dispatch_(IdentState::PROBE);
   } else {
-    this->ident_log_link_();
+    this->ident_link_ready_();
   }
 
   if (this->ident_sw_ < 0 && this->ident_group_ >= 0) {
@@ -379,7 +379,41 @@ void VitoHomeComponent::ident_probe_next_() {
   this->ident_state_ = IdentState::DONE;
   ESP_LOGI(TAG, "Setup probe: %u of %u reads answered", static_cast<unsigned>(this->setup_probe_.answered()),
            this->setup_probe_.list()->count);
+  this->ident_link_ready_();
+}
+
+void VitoHomeComponent::ident_link_ready_() {
   this->ident_log_link_();
+  const std::string link = this->ident_full_link_();
+  if (!link.empty())
+    this->finder_link_callback_.call(link);
+}
+
+std::string VitoHomeComponent::ident_full_link_() const {
+  char url[CATALOG_FINDER_URL_SIZE];
+  if (this->ident_state_ != IdentState::DONE || !this->ident_finder_url_(url, sizeof(url)))
+    return {};
+  std::string link = url;
+  const SetupProbeList *list = this->setup_probe_.list();
+  if (list == nullptr)
+    return link;
+  if (!this->setup_probe_.done())
+    return {};
+  link += "&pl=";
+  link += list->id;
+  link += "&pv=";
+  link += this->setup_probe_.encode();
+  return link;
+}
+
+bool VitoHomeComponent::send_finder_link() {
+  const std::string link = this->ident_full_link_();
+  if (link.empty()) {
+    ESP_LOGW(TAG, "No finder link yet: the identification or the setup probe is not done");
+    return false;
+  }
+  this->finder_link_callback_.call(link);
+  return true;
 }
 
 // The catalog finder link; after a setup probe with &pl= (the list) and &pv=

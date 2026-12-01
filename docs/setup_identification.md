@@ -384,6 +384,36 @@ catalogs and a firmware per catalog revision. The raw bytes in base64url are
 and hold for every catalog revision of the device ID. Home Assistant's 255
 character limit applies to text sensors, which the link does not use.
 
+**To Home Assistant.** The hub's `on_finder_link:` runs with `url`, the whole
+link with `pl` and `pv`, once the identification and the probe are done; a
+`type: finder_link` button (`send_finder_link()`) runs it again. The setup
+firmware uses it for a persistent notification, whose Markdown makes the link
+clickable and has no length limit:
+
+```yaml
+vitohome:
+  on_finder_link:
+    - wait_until:
+        condition:
+          api.connected:
+            state_subscription_only: true
+        timeout: 10min
+    - homeassistant.action:
+        action: persistent_notification.create
+        data:
+          notification_id: ${device_name}-finder-link
+          title: "Viessmann setup"
+          message: !lambda 'return "... [Open the catalog finder](" + url + ") ...";'
+```
+
+The probe usually ends before Home Assistant connects; an action sent then is
+lost, hence the wait. Home Assistant runs device actions only with "Allow the
+device to perform Home Assistant actions" ticked in the device's ESPHome
+integration options, which is off by default; the finder's checklist says so,
+and the button sends the link again once it is on. A fixed `notification_id`
+replaces the previous notification. The base firmware has neither, so a
+final firmware built from it does not notify on every boot.
+
 ## 8. Editor
 
 Built (`web/editor.js`, `web/setup.js`). With `id`, `hw`, `sw`, `f0`, `gfa`,
