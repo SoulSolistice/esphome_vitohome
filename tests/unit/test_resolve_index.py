@@ -263,6 +263,8 @@ _LOG_LINES = [
     "[I][vitohome:1828]: Device identification: 0x20CB (VScotHO1) HW=0x01 SW=0xC8 GFA=0x24 (NEC) F0=0x1E00",
     # Two hex digits are neither form: not taken.
     "Device: 0x20CB HW=0x01 SW=0xC8 F0=0x1E",
+    # GWG 0x2053: the operating unit's bytes, as ident_string_ appends them.
+    "[I][vitohome:345]: Device identification: 0x2053 (GWG_VBES) HW=0x01 SW=0x1E PANEL=0x0E0E03 (BES)",
 ]
 
 
@@ -288,19 +290,58 @@ def test_javascript_lookup_matches_resolve(catalog):
     expected = [catalog.resolve(*case)[0] for case in cases]
     assert out["answers"] == expected
     assert out["parsed"] == [
-        {"id": 0x2053, "hw": 0x01, "sw": 0x7A, "f0": None, "gfa": None},
-        {"id": 0x20CB, "hw": 0x03, "sw": 0x51, "f0": None, "gfa": None},
+        {"id": 0x2053, "hw": 0x01, "sw": 0x7A, "f0": None, "gfa": None, "panel": None},
+        {"id": 0x20CB, "hw": 0x03, "sw": 0x51, "f0": None, "gfa": None, "panel": None},
         # F0 comes back as text: up to three digits are the decimal value.
-        {"id": 0x20CB, "hw": 0x03, "sw": 0x51, "f0": "30", "gfa": None},
-        {"id": 0x20A3, "hw": None, "sw": None, "f0": None, "gfa": None},
-        {"id": None, "hw": None, "sw": None, "f0": None, "gfa": None},
-        {"id": None, "hw": None, "sw": None, "f0": None, "gfa": None},
-        {"id": 0x20CB, "hw": 0x03, "sw": 0x51, "f0": None, "gfa": 0x24},
-        {"id": 0x20CB, "hw": 0x03, "sw": 0x51, "f0": None, "gfa": 0x41},
-        {"id": 0x20CB, "hw": 0x01, "sw": 0xC8, "f0": "1E00", "gfa": 0x24},
-        {"id": 0x20CB, "hw": 0x01, "sw": 0xC8, "f0": None, "gfa": None},
+        {"id": 0x20CB, "hw": 0x03, "sw": 0x51, "f0": "30", "gfa": None, "panel": None},
+        {"id": 0x20A3, "hw": None, "sw": None, "f0": None, "gfa": None, "panel": None},
+        {"id": None, "hw": None, "sw": None, "f0": None, "gfa": None, "panel": None},
+        {"id": None, "hw": None, "sw": None, "f0": None, "gfa": None, "panel": None},
+        {"id": 0x20CB, "hw": 0x03, "sw": 0x51, "f0": None, "gfa": 0x24, "panel": None},
+        {"id": 0x20CB, "hw": 0x03, "sw": 0x51, "f0": None, "gfa": 0x41, "panel": None},
+        {"id": 0x20CB, "hw": 0x01, "sw": 0xC8, "f0": "1E00", "gfa": 0x24, "panel": None},
+        {"id": 0x20CB, "hw": 0x01, "sw": 0xC8, "f0": None, "gfa": None, "panel": None},
+        {"id": 0x2053, "hw": 0x01, "sw": 0x1E, "f0": None, "gfa": None, "panel": "0E0E03"},
     ]
     assert out["unknown_without_id"] == {"kind": "unknown", "ident": None}
+
+
+_PANEL_DRIVER = """
+const { gwgPanel, panelHw } = require(process.argv[1]);
+const cases = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+process.stdout.write(JSON.stringify({
+  panel: cases.panel.map(gwgPanel),
+  hw: cases.hw.map(([id, hw, panel]) => panelHw(id, hw, panel)),
+}));
+"""
+
+
+@pytest.mark.skipif(_NODE is None, reason="node is not installed")
+def test_javascript_gwg_panel_picks_the_hardware_index():
+    # The same rule as the hub's gwg_panel_name / gwg_panel_hw (setup_probe.h).
+    cases = {
+        "panel": ["0E0E03", "0x0f0f0f", "0A050F", "0E0E0F", "BES", "bem", "0E0E", "", None],
+        "hw": [
+            [0x2053, 0x01, "BES"],
+            [0x2053, 0x02, "BEM"],
+            [0x2053, None, "BES"],
+            [0x2053, 0x08, "BES"],
+            [0x2053, 0x01, "none"],
+            [0x2053, 0x01, None],
+            [0x20CB, 0x01, "BES"],
+        ],
+    }
+    done = subprocess.run(
+        [_NODE, "-e", _PANEL_DRIVER, _LOOKUP_JS],
+        input=json.dumps(cases),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    out = json.loads(done.stdout)
+    assert out["panel"] == ["BES", "BEM", "none", "none", "BES", "BEM", None, None, None]
+    assert out["hw"] == [0x02, 0x01, 0x02, 0x08, 0x01, 0x01, 0x01]
 
 
 # --- bulk export ------------------------------------------------------------

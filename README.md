@@ -187,6 +187,13 @@ software-index range covers several variants (the Vitodens/Vitocrossal
 `VScotHO1_200*` and `VScotHC1_200*` families at software index `0xC8` and
 above) and ignores it everywhere else.
 
+`PANEL=0x0E0E03 (BES)` appears on GWG units with id `0x2053` (`&panel=` in the
+link): three bytes of the VR20's XRAM that tell the operating unit, `0E 0E 03`
+with a BES and `0F 0F 0F` with a BEM. The VR20 reports hardware index 0x01
+with either panel, so the finder picks the VBES or VBEM catalog by these
+bytes. They come from one unit ([#35](https://github.com/SoulSolistice/esphome_vitohome/issues/35));
+a report from another helps.
+
 Open the link, or paste the `Device` line into the finder, to get the catalog
 file for that controller. When the link names one catalog for sure, it opens
 the catalog editor right away, where you trim the catalog to what you use;

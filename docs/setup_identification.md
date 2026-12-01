@@ -244,9 +244,41 @@ nothing about the setup, which the installer sets by coding.
 
 ## 4. Identification
 
-Unchanged: `0x00F8`-`0x00FB`, on P300 and KW also `0x7650` (burner-control
-chip) and `0x00F0` (F0), each fail-soft
+`0x00F8`-`0x00FB`, on P300 and KW also `0x7650` (burner-control chip) and
+`0x00F0` (F0), each fail-soft
 ([design_notes.md](design_notes.md), section 6).
+
+### GWG operating unit
+
+On `0x2053` Vitosoft tells VBEM, VBES, VWMS and VBT2 apart by the hardware
+index at `0xFA` (0x01, 0x02, 0x08, 0x10). The VR20 reports 0x01 with a BES as
+well: two BES units on #35 do, and one of them reported 0x01 again with a BEM
+fitted. The finder offered them `gwg_vbem_*`. `be` reads `0xFF` with either
+panel, and the EEPROM is the same with BES, BEM and none: the VR20 keeps both
+coding sets.
+
+The XRAM tells the panels apart. Two logs from one unit (#35, 2026-11-30 and
+2026-12-01: BES, none, BEM, BES; 208 dumps over ten hours, three power
+cycles):
+
+| XRAM | BES | none | BEM |
+|---|---|---|---|
+| `0x10`, `0x11` | `0E 0E` | counts down | `0F 0F` |
+| `0x67` | `03` | `0F` | `0F` |
+
+Bytes that differed in one log only (`0x93`, `0x2E`, `0x6B`, `0x8E`) follow
+the operating state or the restart. Vitosoft's export has 12 XRAM rows, at
+`0x00`, `0x3A`, `0x3D`, `0x40`, `0x42` and `0x88`; none reads these
+addresses.
+
+For `0x2053` the hub reads XRAM `0x0010` length 2 and `0x0067` length 1 after
+`0xF8`, fail-soft, and adds the three bytes raw: `PANEL=0x0E0E03 (BES)` in
+the identification line, `&panel=0E0E03` in the link. `0E 0E 03` is a BES,
+`0F 0F 0F` a BEM, anything else names none. The finder then looks up by the
+panel's hardware index (0x02 VBES, 0x01 VBEM) where the read one is 0x01 or
+0x02, and says so; the hub's log name follows the same rule
+(`gwg_panel_hw`, `setup_probe.h`). One unit, no BEM report from another: the
+finder asks for a report if the catalog does not fit.
 
 Optional addition: the serial numbers at `0xF000` (controller,
 `HWHerstellNrRegelung`) and `0xF010` (boiler, `HWHerstellNrKessel`), 16 bytes
@@ -465,7 +497,7 @@ not.
 
 ## 8. Editor
 
-Built (`web/editor.js`, `web/setup.js`). With `id`, `hw`, `sw`, `f0`, `gfa`,
+Built (`web/editor.js`, `web/setup.js`). With `id`, `hw`, `sw`, `f0`, `gfa`, `panel`,
 `pl` and `pv` in its URL (the finder passes them on) and the catalog's setup
 data:
 
@@ -530,8 +562,5 @@ Answered on hardware (2026-12-01):
 
 - What the 28 nested groups mean; they are not evaluated.
 - Whether the final export keeps the setup datapoints by default.
-- openv says the extended identification of `0x2053` tells the operating
-  units apart: 00 BEM, 02 BES, 08 BES in a wall-mounting base, 10 BT2. Which
-  byte the hub reads for it is open. If it is on the wire, the finder can pick
-  the VBES catalog instead of the VBEM one; on #35 a BES unit was offered
-  `gwg_vbem_03`.
+- Whether XRAM `0x10`/`0x11` and `0x67` tell BES and BEM apart on other
+  VR20 units (section 4). A VWMS or VBT2 unit has not reported.

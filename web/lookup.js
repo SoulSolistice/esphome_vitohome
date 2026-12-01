@@ -38,12 +38,38 @@ function f0Value(value) {
   return /^[0-9]{1,3}$/.test(text) ? parseInt(text, 10) : null;
 }
 
+// GWG 0x2053: the operating unit, from the hub's PANEL=0xXXXXXX / &panel=
+// (XRAM 0x10, 0x11, 0x67; components/vitohome/setup_probe.h). The VR20 reports
+// hardware index 0x01 with a BES as well (#35). 0E 0E 03 is a BES, 0F 0F 0F a
+// BEM; anything else, e.g. 0x10/0x11 counting down without a panel, names
+// none. "BES" and "BEM" as text are taken as given. Returns "BES", "BEM",
+// "none" (valid bytes, no panel) or null (not given or not readable).
+const GWG_PANEL_ID = 0x2053;
+const PANEL_HW = { BEM: 0x01, BES: 0x02 };
+function gwgPanel(text) {
+  if (text === null || text === undefined) return null;
+  const value = String(text).trim().replace(/^0x/i, "").toUpperCase();
+  if (value === "BES" || value === "BEM") return value;
+  if (!/^[0-9A-F]{6}$/.test(value)) return null;
+  return value === "0E0E03" ? "BES" : value === "0F0F0F" ? "BEM" : "none";
+}
+
+// The hardware index to look up by: the panel's family (0x01 VBEM, 0x02 VBES)
+// where the read index is unread or one of those two, as the hub's
+// gwg_panel_hw.
+function panelHw(id, hw, panel) {
+  if (id !== GWG_PANEL_ID || !Object.prototype.hasOwnProperty.call(PANEL_HW, panel)) return hw;
+  if (hw !== null && hw !== undefined && hw !== 0x01 && hw !== 0x02) return hw;
+  return PANEL_HW[panel];
+}
+
 // Reads the identification out of anything the hub prints, e.g.
 //   "Device: 0x2053 (GWG_VBEM) HW=0x01 SW=0x7A"
 // plus an optional "GFA=0x24": the burner-control chip, which selects the GFA
 // fault-text companion, and "F0=0x1E00": the raw bytes at 0x00F0. Missing
 // fields come back as null; f0 comes back as text -- four hex digits are the
 // hub's raw bytes, up to three decimal digits the value itself (f0Value).
+// "PANEL=0x0E0E03" (GWG 0x2053, gwgPanel) comes back as its six hex digits.
 function parseIdentification(text) {
   // Prefer the hub's own "Device:" / "Device identification:" line when a whole
   // log was pasted, so an unrelated 0xNNNN address earlier in it is not taken.
@@ -53,19 +79,21 @@ function parseIdentification(text) {
   const pasted = String(text || "");
   const line = /^.*\bDevice(?: identification)?:.*\b0x[0-9a-f]{4}\b.*$/im.exec(pasted);
   const trimmed = pasted.trim();
-  if (!line && /[\r\n]/.test(trimmed)) return { id: null, hw: null, sw: null, f0: null, gfa: null };
+  if (!line && /[\r\n]/.test(trimmed)) return { id: null, hw: null, sw: null, f0: null, gfa: null, panel: null };
   const source = line ? line[0].slice(line[0].search(/\bDevice(?: identification)?:/i)) : trimmed;
   const pick = (pattern, max) => {
     const match = pattern.exec(source);
     return match ? parseHex(match[1], max) : null;
   };
   const f0 = /\bF0\s*[=:]\s*(?:(?:0x)?([0-9a-f]{4})|([0-9]{1,3}))\b/i.exec(source);
+  const panel = /\bPANEL\s*[=:]\s*(?:0x)?([0-9a-f]{6})\b/i.exec(source);
   return {
     id: pick(/\b0x([0-9a-f]{4})\b/i, 0xffff),
     hw: pick(/\bHW\s*[=:]\s*(?:0x)?([0-9a-f]{1,2})\b/i, 0xff),
     sw: pick(/\bSW\s*[=:]\s*(?:0x)?([0-9a-f]{1,2})\b/i, 0xff),
     f0: f0 ? (f0[1] || f0[2]).toUpperCase() : null,
     gfa: pick(/\bGFA\s*[=:]\s*(?:0x)?([0-9a-f]{1,2})\b/i, 0xff),
+    panel: panel ? panel[1].toUpperCase() : null,
   };
 }
 
@@ -133,5 +161,5 @@ function lookup(data, id, hw, sw, f0) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { lookup, parseIdentification, parseHex, f0Value };
+  module.exports = { lookup, parseIdentification, parseHex, f0Value, gwgPanel, panelHw };
 }

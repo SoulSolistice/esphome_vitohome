@@ -13,7 +13,8 @@ static const char *const TAG = "vitohome";
 
 // Names for the identification at 0xF8/0xF9, for the log: only units seen on
 // the wire; the catalog finder does the matching. `hw` is the hardware index
-// (0xFA), negative when unread; only GWG needs it.
+// (0xFA), or the operating unit's (gwg_panel_hw), negative when unread; only
+// GWG needs it.
 static const char *ident_family_name(uint16_t ident, int hw = -1) {
   switch (ident) {
     case 0x20CB:
@@ -87,6 +88,7 @@ static const char *const CATALOG_FINDER_URL = "https://soulsolistice.github.io/e
 // ---------------------------------------------------------------------------
 
 void VitoHomeComponent::ident_start_() {
+  this->ident_panel_ = -1;
   this->ident_state_ = IdentState::READ4;
   this->ident_dispatch_(IdentState::READ4);
 }
@@ -121,6 +123,14 @@ void VitoHomeComponent::ident_dispatch_(IdentState state) {
 
     case IdentState::READ_F0:
       this->ident_dp_ = Datapoint("ident", 0x00F0, 2);
+      break;
+
+    case IdentState::READ_PANEL:
+      this->ident_dp_ = Datapoint("ident", GWG_PANEL_ADDRESS, 2);
+      break;
+
+    case IdentState::READ_PANEL_TYPE:
+      this->ident_dp_ = Datapoint("ident", GWG_PANEL_TYPE_ADDRESS, 1);
       break;
 
     case IdentState::PROBE: {
@@ -224,6 +234,20 @@ void VitoHomeComponent::ident_handle_response_(const ResponseView &response) {
       this->ident_finish_();
       return;
 
+    case IdentState::READ_PANEL:
+      if (length >= 2) {
+        this->ident_panel_ = (data[0] << 16) | (data[1] << 8);
+        this->ident_dispatch_(IdentState::READ_PANEL_TYPE);
+      } else {
+        this->ident_finish_();
+      }
+      return;
+
+    case IdentState::READ_PANEL_TYPE:
+      this->ident_panel_ = length >= 1 ? this->ident_panel_ | data[0] : -1;
+      this->ident_finish_();
+      return;
+
     case IdentState::PROBE:
       this->setup_probe_.answer(data, length);
       this->ident_probe_next_();
@@ -268,6 +292,12 @@ void VitoHomeComponent::ident_handle_error_() {
       this->ident_finish_();
       return;
 
+    case IdentState::READ_PANEL:
+    case IdentState::READ_PANEL_TYPE:
+      this->ident_panel_ = -1;
+      this->ident_finish_();
+      return;
+
     case IdentState::PROBE:
       this->setup_probe_.fail(this->ident_error_ == optolink::OptolinkResult::DEVICE_ERROR ? ProbeOutcome::REFUSED
                                                                                            : ProbeOutcome::SILENT);
@@ -283,6 +313,11 @@ void VitoHomeComponent::ident_handle_error_() {
 void VitoHomeComponent::ident_after_sw_() {
 #ifdef VITOHOME_PROTOCOL_GWG
   // GWG addresses a single byte: 0x7650 does not exist there.
+  if (this->ident_group_ >= 0 && this->ident_controller_ >= 0 &&
+      ((this->ident_group_ << 8) | this->ident_controller_) == GWG_PANEL_DEVICE) {
+    this->ident_dispatch_(IdentState::READ_PANEL);
+    return;
+  }
   this->ident_finish_();
 #else
   this->ident_dispatch_(IdentState::READ_GFA);
@@ -295,7 +330,7 @@ std::string VitoHomeComponent::ident_string_() const {
   if (this->ident_group_ >= 0 && this->ident_controller_ >= 0) {
     const uint16_t ident = static_cast<uint16_t>((this->ident_group_ << 8) | this->ident_controller_);
 
-    const char *family = ident_family_name(ident, this->ident_hw_);
+    const char *family = ident_family_name(ident, gwg_panel_hw(this->ident_panel_, this->ident_hw_));
 
     int offset = snprintf(buffer, sizeof(buffer), "0x%04X%s%s%s", ident, family != nullptr ? " (" : "",
                           family != nullptr ? family : "", family != nullptr ? ")" : "");
@@ -311,7 +346,12 @@ std::string VitoHomeComponent::ident_string_() const {
                          chip != nullptr ? " (" : "", chip != nullptr ? chip : "", chip != nullptr ? ")" : "");
     }
     if (this->ident_f0_ >= 0 && offset > 0 && offset < static_cast<int>(sizeof(buffer)))
-      snprintf(buffer + offset, sizeof(buffer) - offset, " F0=0x%04X", this->ident_f0_);
+      offset += snprintf(buffer + offset, sizeof(buffer) - offset, " F0=0x%04X", this->ident_f0_);
+    if (this->ident_panel_ >= 0 && offset > 0 && offset < static_cast<int>(sizeof(buffer))) {
+      const char *panel = gwg_panel_name(this->ident_panel_);
+      snprintf(buffer + offset, sizeof(buffer) - offset, " PANEL=0x%06" PRIX32 "%s%s%s", static_cast<uint32_t>(this->ident_panel_),
+               panel != nullptr ? " (" : "", panel != nullptr ? panel : "", panel != nullptr ? ")" : "");
+    }
 
     return std::string(buffer);
   }
@@ -332,7 +372,9 @@ bool VitoHomeComponent::ident_finder_url_(char *buffer, size_t size) const {
   if (this->ident_gfa_ >= 0 && offset > 0 && offset < static_cast<int>(size))
     offset += snprintf(buffer + offset, size - offset, "&gfa=%02X", this->ident_gfa_);
   if (this->ident_f0_ >= 0 && offset > 0 && offset < static_cast<int>(size))
-    snprintf(buffer + offset, size - offset, "&f0=%04X", this->ident_f0_);
+    offset += snprintf(buffer + offset, size - offset, "&f0=%04X", this->ident_f0_);
+  if (this->ident_panel_ >= 0 && offset > 0 && offset < static_cast<int>(size))
+    snprintf(buffer + offset, size - offset, "&panel=%06" PRIX32, static_cast<uint32_t>(this->ident_panel_));
 
   return true;
 }

@@ -358,6 +358,10 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
   //   what it selects. A unit without it answers with an error frame (P300) or
   //   FF FF (KW).
   //
+  //   GWG 0x2053: XRAM 0x0010 length 2 and 0x0067 length 1, the operating
+  //   unit (PANEL=0xXXXXXX, &panel=XXXXXX). The finder picks VBES or VBEM by
+  //   it; the hardware index reads 0x01 with either panel.
+  //
   // Every step fails soft. The result is logged, shown in dump_config() and
   // published to device_id text sensors.
   //
@@ -372,6 +376,8 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
     READ_FB,
     READ_GFA,
     READ_F0,
+    READ_PANEL,
+    READ_PANEL_TYPE,
     PROBE,
     DONE,
   };
@@ -451,8 +457,9 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
   // Writes the catalog finder URL for the identification read so far. Returns
   // false, leaving the buffer untouched, when the device id is unknown.
   bool ident_finder_url_(char *buffer, size_t size) const;
-  // URL (49) + "?id=XXXX&hw=XX&sw=XX" (20) + "&gfa=XX" (7) + "&f0=XXXX" (8) + NUL = 85.
-  static constexpr size_t CATALOG_FINDER_URL_SIZE = 88;
+  // URL (49) + "?id=XXXX&hw=XX&sw=XX" (20) + "&gfa=XX" (7) + "&f0=XXXX" (8) +
+  // "&panel=XXXXXX" (13) + NUL = 98.
+  static constexpr size_t CATALOG_FINDER_URL_SIZE = 100;
 
   // --- raw scan console -----------------------------------------------------
   void raw_handle_response_(const ResponseView &response);
@@ -690,6 +697,9 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
   // The two bytes at 0x00F0/0x00F1 (READ_F0), 0xF0 byte high; -1 = not read or
   // absent (error frame on P300, FF FF on KW). Uninterpreted on the device.
   int ident_f0_{-1};
+  // GWG 0x2053: XRAM 0x10, 0x11 and 0x67 as (0x10 << 16) | (0x11 << 8) | 0x67;
+  // -1 = not read. Uninterpreted but for the log's family name.
+  int32_t ident_panel_{-1};
   // How the last identification read failed: a P300 error frame is a refusal
   // (the unit lacks the address), anything else silence (setup_probe.h).
   optolink::OptolinkResult ident_error_{optolink::OptolinkResult::TIMEOUT};

@@ -10,11 +10,14 @@ let lang = pickLanguage();
 const catalogPath = (file) => "example/catalogs/" + lang + "/" + file;
 
 const $ = (id) => document.getElementById(id);
-const fields = { id: $("id"), hw: $("hw"), sw: $("sw"), f0: $("f0"), gfa: $("gfa") };
-// F0 is not a hex byte like the others: f0Value (lookup.js) reads it.
+const fields = { id: $("id"), hw: $("hw"), sw: $("sw"), f0: $("f0"), gfa: $("gfa"), panel: $("panel") };
+// F0 and the panel are not hex bytes like the others: f0Value and gwgPanel
+// (lookup.js) read them.
 const limits = { id: 0xffff, hw: 0xff, sw: 0xff, gfa: 0xff };
 const widths = { id: 4, hw: 2, sw: 2, gfa: 2 };
-const readField = (key, text) => key === "f0" ? f0Value(text) : parseHex(text, limits[key]);
+const readField = (key, text) => key === "f0" ? f0Value(text) : key === "panel" ? gwgPanel(text) : parseHex(text, limits[key]);
+// Fields kept as typed: F0's digits and the panel's bytes or name.
+const KEEP_TEXT = new Set(["f0", "panel"]);
 let data = null;
 let probes = null;
 // pl= and pv= from the link or the pasted log: the setup firmware's values.
@@ -35,7 +38,7 @@ function editorUrl(file, token = "") {
   if (token) params.set("token", token);
   // The identification and the setup values: the editor shows them and hides
   // what the setup excludes.
-  for (const key of ["id", "hw", "sw", "f0"]) if (fields[key].value.trim()) params.set(key, fields[key].value.trim().toUpperCase());
+  for (const key of ["id", "hw", "sw", "f0", "panel"]) if (fields[key].value.trim()) params.set(key, fields[key].value.trim().toUpperCase());
   if (setup.pl) params.set("pl", setup.pl);
   if (setup.pl && setup.pv) params.set("pv", setup.pv);
   const gfaVal = parseHex(fields.gfa.value, limits.gfa);
@@ -411,7 +414,7 @@ function startPanel() {
             ", then press its ", el("em", {}, "Send finder link"), " button. Its ", el("em", {}, "Finder link"),
             " sensor shows the link to copy either way; the log has it too."),
           el("li", {}, protocol.value === "GWG"
-            ? "GWG units have no display rules, so this firmware reads no setup values; the link picks the catalog."
+            ? "GWG units have no display rules, so this firmware reads no setup values; the link picks the catalog, on 0x2053 by the operating unit (BES or BEM) as well."
             : lists.length
               ? "After the identification the hub reads " + lists.map((l) => l.reads.length).join(" / ") +
                 " setup values and logs the finder link with them; open it, and the editor shows the datapoints of this setup."
@@ -512,7 +515,7 @@ function render() {
     return;
   }
 
-  const r = lookup(data, v.id, v.hw, v.sw, v.f0);
+  const r = lookup(data, v.id, panelHw(v.id, v.hw, v.panel), v.sw, v.f0);
   const panel = el("div", { class: "panel" });
   out.append(panel);
   const idText = hexOf(v.id, 4);
@@ -554,6 +557,8 @@ function render() {
   panel.append(badges, el("div", { class: "token" }, r.token));
   if (productOf(r.catalog)) panel.append(el("div", { class: "product" }, "Vitosoft: " + productOf(r.catalog)));
   panel.append(protocol);
+  const unit = panelNote(v);
+  if (unit) panel.append(unit);
 
   if (r.how !== "range") {
     panel.append(note("warn-note", el("p", {},
@@ -586,6 +591,23 @@ function render() {
   }
 }
 
+// What the operating unit did to the lookup (GWG 0x2053 only).
+function panelNote(v) {
+  if (v.id !== 0x2053 || v.panel === null) return null;
+  if (v.panel === "none") {
+    return note("warn-note", el("p", {}, "The panel bytes ", el("code", {}, fields.panel.value.trim().toUpperCase()),
+      " name no operating unit (with a BES they read 0E 0E 03, with a BEM 0F 0F 0F; without a panel the first two count down). The hardware index decides."));
+  }
+  const family = v.panel === "BES" ? "VBES" : "VBEM";
+  if (panelHw(v.id, v.hw, v.panel) !== (v.panel === "BES" ? 0x02 : 0x01)) {
+    return note("warn-note", el("p", {}, "Operating unit " + v.panel + ", but hardware index " + hexOf(v.hw, 2) +
+      " is neither VBEM (0x01) nor VBES (0x02), so it decides."));
+  }
+  const read = v.hw === null ? "" : " The unit reports hardware index " + hexOf(v.hw, 2) + "; the VR20 reports 0x01 with either panel.";
+  return note("", el("p", {}, "Operating unit " + v.panel + ", from the VR20's memory: the " + family + " catalogs." + read +
+    " Seen on one unit so far; if the catalog does not fit your panel, please report it."));
+}
+
 function fromLine() {
   const pasted = $("line").value;
   let parsed = parseIdentification(pasted);
@@ -594,7 +616,7 @@ function fromLine() {
   if (parsed.id === null && link) {
     const params = new URLSearchParams(link[0].slice(link[0].indexOf("?") >= 0 ? link[0].indexOf("?") : 0).replace(/^[?&]/, ""));
     parsed = { id: parseHex(params.get("id"), 0xffff), hw: parseHex(params.get("hw"), 0xff), sw: parseHex(params.get("sw"), 0xff),
-      f0: params.get("f0"), gfa: parseHex(params.get("gfa"), 0xff) };
+      f0: params.get("f0"), gfa: parseHex(params.get("gfa"), 0xff), panel: params.get("panel") };
   }
   const values = parseSetupLines(pasted);
   if (values.pl) {
@@ -602,8 +624,8 @@ function fromLine() {
     setup.pv = values.pv || "";
   }
   for (const key of Object.keys(fields)) {
-    if (parsed[key] === null) continue;
-    fields[key].value = key === "f0" ? parsed.f0 : parsed[key].toString(16).toUpperCase().padStart(widths[key], "0");
+    if (parsed[key] === null || parsed[key] === undefined) continue;
+    fields[key].value = KEEP_TEXT.has(key) ? parsed[key] : parsed[key].toString(16).toUpperCase().padStart(widths[key], "0");
   }
   render();
 }
@@ -616,7 +638,7 @@ function fromQuery() {
     const value = readField(key, params.get(key));
     if (value === null) continue;
     // F0 keeps its digits: four are the hub's two raw bytes (f0Value).
-    fields[key].value = key === "f0" ? params.get(key).trim().replace(/^0x/i, "").toUpperCase()
+    fields[key].value = KEEP_TEXT.has(key) ? params.get(key).trim().replace(/^0x/i, "").toUpperCase()
       : value.toString(16).toUpperCase().padStart(widths[key], "0");
   }
 }
@@ -634,7 +656,7 @@ function linkedCatalog() {
   const v = {};
   for (const key of Object.keys(fields)) v[key] = readField(key, fields[key].value);
   if (v.id === null) return null;
-  const r = lookup(data, v.id, v.hw, v.sw, v.f0);
+  const r = lookup(data, v.id, panelHw(v.id, v.hw, v.panel), v.sw, v.f0);
   const entry = r.kind === "family" ? (r.tokens.length === 1 ? r.tokens[0] : null)
     : r.kind === "unknown" || r.kind === "need-sw" ? null
     : r.how === "range" && (r.f0 === null || r.f0 === "matched") ? r : null;

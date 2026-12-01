@@ -135,4 +135,29 @@ inline const SetupProbeList *pick_setup_probe_list(const std::vector<SetupProbeL
   return fallback;
 }
 
+// GWG 0x2053: the operating unit. The VR20 reports hardware index 0x01 (VBEM)
+// with a BES as well (#35), so the identification reads XRAM 0x10/0x11 and
+// 0x67: 0E 0E 03 with a BES, 0F 0F 0F with a BEM; without a panel 0x10/0x11
+// count down. From one unit; Vitosoft reads none of these addresses.
+static constexpr uint16_t GWG_PANEL_DEVICE = 0x2053;
+static constexpr uint16_t GWG_PANEL_ADDRESS = 0x0010;
+static constexpr uint16_t GWG_PANEL_TYPE_ADDRESS = 0x0067;
+
+// `panel` is (0x10 << 16) | (0x11 << 8) | 0x67, negative when unread.
+inline const char *gwg_panel_name(int32_t panel) {
+  if (panel == 0x0E0E03)
+    return "BES";
+  if (panel == 0x0F0F0F)
+    return "BEM";
+  return nullptr;
+}
+
+// The hardware index Vitosoft's tables give the panel's family (0x01 VBEM,
+// 0x02 VBES), where the read one is unread or one of those two; else `hw`.
+inline int gwg_panel_hw(int32_t panel, int hw) {
+  if (gwg_panel_name(panel) == nullptr || (hw >= 0 && hw != 0x01 && hw != 0x02))
+    return hw;
+  return panel == 0x0E0E03 ? 0x02 : 0x01;
+}
+
 }  // namespace esphome::vitohome
