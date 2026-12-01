@@ -67,8 +67,9 @@ flowchart TD
 
 1. The finder (`web/index.html`) without parameters offers an identification
    firmware next to its paste field.
-2. The user picks the controller type from the Vitotronic's type plate (HO1,
-   KW2, WO1C, ...), a product name that narrows the choice, or "don't know".
+2. The user picks the unit from the list (section 3), searches for a product
+   name or the controller type from the Vitotronic's type plate (HO1, KW2,
+   WO1C, ...), or ticks "don't know".
 3. The finder shows the protocol from the device listing (section 3), with its
    source and whether a unit confirmed it on hardware.
 4. The finder writes the YAML: the base firmware (section 2.1) with the
@@ -179,14 +180,31 @@ facts with openv as the source, not its text. Its rows fall into three groups:
 
 Two heat-pump rows (`0x2048` V200WO1, `0x2049`) list P300 only; another
 `0x2048` row lists both. Some rows are unresolved ("(KW??)", "300,KW2", rows
-without an ID). The table covers 38 of the 93 device IDs in the catalogs.
+without an ID). The table covers 38 of the 100 device IDs in the catalogs.
+
+Of the other 62, 18 are controllers: the Vitotronic B, C and E/I types
+(`0x209D`, `0x20A1`, `0x20A2`, `0x20A6`, `0x20A7`, `0x20A9`, `0x20AE`,
+`0x20BB`-`0x20BF`), the heat pumps `0x204A` and `0x204C`, the Vitovalor
+`0x20E3`, the wood boiler `0x2032` (in openv without a protocol) and the
+Ecotronic `0x2034`/`0x2035`. Vitosoft names them, with the type-plate code
+("Vitotronic 100 (Typ KC2B / KC4B)"); their protocols are guessed from the
+generation, P300 first, then KW, with `source = "guess"`. The remaining 44
+are not offered: M-Bus meters, WILO pumps, Vitocom and Vitogate gateways,
+Vitotwin, Vitobloc CHP units, OpenTherm, BESS, the EA2 extension, ids
+without a Vitosoft product name (Dekamatik, Dekatel, VBC701) and virtual ids.
 
 Built as `scripts/vitocatalog/devices.toml` (fields as above, plus
-`reports`, the issues or units behind `confirmed`, and `note`). The export
-copies it into `resolve.json` as `devices`. The finder shows the protocol on
-every match and, without an identification, offers a controller-type picker
-that names the protocol for the base firmware. An id the listing lacks gets
-P300, then KW (GWG for `0x2053` and `0x2054`), marked as a guess.
+`reports`, the issues or units behind `confirmed`, and `note`), 56 entries.
+The export copies it into `resolve.json` as `devices`. The finder shows the
+protocol on every match and, without an identification, offers the listing
+as a list grouped by product family (Vitocal, Vitodens, Vitotronic, ...):
+each entry names its products, its id and the protocol it starts with,
+marked "confirmed" or "guess". Picking one sets the id, its probe list and
+the protocol, and shows Vitosoft's product names of the id's catalogs (for
+`0x20CB` "Vitodens 2xx-W/F B2HA/...", "Vitocrossal 100 ...", "Vitosorp
+200-F ...") so the user can check the choice. The search finds the same
+names. An id the listing lacks gets P300, then KW (GWG for `0x2053` and
+`0x2054`), marked as a guess.
 
 The listing grows from reports. An issue template asks for the hub's `Device
 identification` line, the protocol that linked, the controller type and product

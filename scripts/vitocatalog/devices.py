@@ -3,7 +3,8 @@
 Vitosoft records no protocol. ``devices.toml`` next to this module holds one
 ``[[device]]`` per device id, seeded from the openv device table and
 confirmed by reports from units. The export copies it into ``resolve.json``
-(``devices``), where the catalog finder reads its protocol guess.
+(``devices``), where the catalog finder lists the controllers and reads their
+protocols.
 
 stdlib only (tomllib), like the rest of the generator.
 """
@@ -16,6 +17,7 @@ import tomllib
 DEFAULT_PATH = os.path.join(os.path.dirname(__file__), "devices.toml")
 
 PROTOCOLS = ("P300", "KW", "GWG")
+GUESS = "guess"  # the source of protocols no unit or table backs
 _REQUIRED = ("id", "protocols", "source")
 _OPTIONAL = ("controller", "products", "confirmed", "reports", "note")
 
@@ -50,6 +52,8 @@ def parse(data: dict, origin: str = "devices.toml") -> dict[str, dict]:
             raise ListingError(f"{where}: confirmed names a protocol that protocols does not")
         if confirmed and not row.get("reports"):
             raise ListingError(f"{where}: confirmed needs the reports behind it")
+        if confirmed and row["source"] == GUESS:
+            raise ListingError(f"{where}: a confirmed protocol is no guess; name the report as the source")
         entry = {k: row[k] for k in (*_OPTIONAL, "protocols", "source") if row.get(k)}
         out[key] = dict(sorted(entry.items()))
     return out

@@ -1,18 +1,21 @@
-# The protocols a device id talks, for the catalog finder's protocol guess.
+# The controllers the catalog finder offers, with the protocols each talks.
 #
 # Vitosoft records no protocol. The seed is the openv device table
 # (https://github.com/openv/openv/wiki/Ger%C3%A4te): its ids, controller
-# types, product names and protocols, with openv as the source. Reports from
-# units add to it and confirm entries.
+# types, product names and protocols, with openv as the source. The
+# Vitotronic controllers openv lacks are added from Vitosoft's product names,
+# with the protocols guessed. Reports from units add to it and confirm
+# entries. Ids not listed here (meters, gateways, CHP units, extensions) are
+# not offered in the finder's list; its search still finds them.
 #
 # One [[device]] per device id:
 #   id          the identification at 0x00F8 (0x20CB)
 #   controller  the controller type on the type plate (HO1)
-#   products    product names
+#   products    product names; the finder adds Vitosoft's from the catalogs
 #   protocols   in the order to try: P300, KW, GWG
 #   confirmed   protocols a unit linked with, each backed by `reports`
 #   reports     the issues or units behind `confirmed`
-#   source      where `protocols` comes from
+#   source      where `protocols` comes from: openv, a report, or "guess"
 #   note        what is unsure
 
 # ---- GWG gas wall units ----------------------------------------------------
@@ -30,6 +33,7 @@ note = "openv: the extended identification tells the panels apart (00 BEM, 02 BE
 [[device]]
 id = 0x2054
 controller = "BT2"
+products = ["Gas wall unit with BT2 panel and LGM29 burner control"]
 protocols = ["GWG"]
 source = "openv"
 
@@ -297,3 +301,132 @@ confirmed = ["P300"]
 reports = ["#19"]
 source = "openv"
 note = "openv writes the protocols as \"300,KW2\"."
+
+# ---- not in openv: products from Vitosoft, protocols guessed -------------------
+#
+# Same generations as the openv rows above (the B and C revisions, the WO1x
+# heat pumps, HO1E) or newer (the E/I types): P300 first, then KW.
+
+[[device]]
+id = 0x209D
+controller = "KC2B, KC4B"
+products = ["Vitotronic 100 (KC2B / KC4B)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x20A1
+controller = "GC1B, GC4B"
+products = ["Vitotronic 100 (GC1B / GC4B)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x20A2
+controller = "GC1C, GC4C"
+products = ["Vitotronic 100 (GC1C / GC4C)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x20A6
+controller = "GW1B, GW2B, GW4B, GW5B"
+products = ["Vitotronic 200 (GW1B)", "Vitotronic 300 (GW2B / GW4B / GW5B)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x20A7
+controller = "CC1E, CC1I"
+products = ["Vitotronic 100 (CC1E / CC1I)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x20A9
+controller = "CO1E, CO1I"
+products = ["Vitotronic 200 (CO1E / CO1I)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x20AE
+controller = "HK1B, HK3B"
+products = ["Vitotronic 200-H (HK1B / HK3B)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x20BB
+controller = "MW1B"
+products = ["Vitotronic 300-K (MW1B)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x20BC
+controller = "MW2B, MW2C"
+products = ["Vitotronic 300-K (MW2B / MW2C)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x20BD
+controller = "MW3B"
+products = ["Vitotronic 300-K (MW3B)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x20BE
+controller = "GW6B, GW6C"
+products = ["Vitotronic 300 (GW6B / GW6C)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x20BF
+controller = "CM1E, CM1I"
+products = ["Vitotronic 300 (CM1E / CM1I)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x20E3
+controller = "HO1E"
+products = ["Vitovalor 300-P with Vitotronic 200 (HO1E)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x204A
+controller = "WO1A, WO1B"
+products = ["Vitocal 200-S with Vitotronic 200 (WO1A / WO1B)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x204C
+controller = "WO1C"
+products = ["Vitocal xxx-A with Vitotronic 200 (WO1C)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x2032
+products = ["Vitolig wood log boiler"]
+protocols = ["P300", "KW"]
+source = "guess"
+note = "openv lists the id without a protocol."
+
+[[device]]
+id = 0x2034
+products = ["Ecotronic (VL300-C, VL300-H, VL200-S)"]
+protocols = ["P300", "KW"]
+source = "guess"
+
+[[device]]
+id = 0x2035
+products = ["Ecotronic 100 (VL150-S)"]
+protocols = ["P300", "KW"]
+source = "guess"
