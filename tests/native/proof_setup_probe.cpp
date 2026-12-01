@@ -19,7 +19,23 @@ static void check(const char *what, bool cond) {
     failures++;
 }
 
+static void gwg_panel() {
+  printf("proof_setup_probe: GWG operating unit\n");
+  check("0E 0E 03 is a BES", gwg_panel_name(0x0E0E03) != nullptr && std::string(gwg_panel_name(0x0E0E03)) == "BES");
+  check("0F 0F 0F is a BEM", gwg_panel_name(0x0F0F0F) != nullptr && std::string(gwg_panel_name(0x0F0F0F)) == "BEM");
+  check("a counter without a panel names none", gwg_panel_name(0x0A050F) == nullptr);
+  check("0E 0E with 0x67 0F names none", gwg_panel_name(0x0E0E0F) == nullptr);
+  check("unread names none", gwg_panel_name(-1) == nullptr);
+  check("a BES turns hardware index 0x01 into 0x02", gwg_panel_hw(0x0E0E03, 0x01) == 0x02);
+  check("a BEM keeps 0x01", gwg_panel_hw(0x0F0F0F, 0x01) == 0x01);
+  check("a BEM turns 0x02 into 0x01", gwg_panel_hw(0x0F0F0F, 0x02) == 0x01);
+  check("an unread index takes the panel's", gwg_panel_hw(0x0E0E03, -1) == 0x02);
+  check("0x08 (VWMS) stays", gwg_panel_hw(0x0E0E03, 0x08) == 0x08);
+  check("no panel keeps the index", gwg_panel_hw(0x0A050F, 0x01) == 0x01 && gwg_panel_hw(-1, -1) == -1);
+}
+
 int main() {
+  gwg_panel();
   printf("proof_setup_probe: record and encoding\n");
 
   check("base64url of 'Man' is TWFu",

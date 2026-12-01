@@ -562,8 +562,10 @@ void VitoHomeComponent::dispatch_next_() {
     // On GWG the identification is in the virtual space: Vitosoft's tables put
     // `SystemIdent` 0xF8..0xFB under Virtual_READ, and vcontrold reads 0xF8
     // length 4 with GETVADDR (0xC7). The physical space holds other bytes
-    // there.
-    constexpr AddressSpace ident_space = IS_GWG ? AddressSpace::GWG_VIRTUAL : AddressSpace::OWN;
+    // there. The operating unit's bytes are XRAM.
+    AddressSpace ident_space = IS_GWG ? AddressSpace::GWG_VIRTUAL : AddressSpace::OWN;
+    if (this->ident_state_ == IdentState::READ_PANEL || this->ident_state_ == IdentState::READ_PANEL_TYPE)
+      ident_space = AddressSpace::GWG_XRAM;
     const bool ident_dispatched = this->send_read_(this->ident_dp_.address(), this->ident_dp_.length(), ident_space);
     if (ident_dispatched) {
       this->set_in_flight_(OpType::IDENT);

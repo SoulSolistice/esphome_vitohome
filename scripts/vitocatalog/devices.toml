@@ -28,7 +28,7 @@ protocols = ["GWG"]
 confirmed = ["GWG"]
 reports = ["#13", "#21", "#35"]
 source = "openv"
-note = "openv: the extended identification tells the panels apart (00 BEM, 02 BES, 08 BES in WMS, 10 BT2); which byte that is on the wire is open."
+note = "openv: the extended identification tells the panels apart (00 BEM, 02 BES, 08 BES in WMS, 10 BT2). On the wire the hardware index reads 0x01 with a BES as well (#35); the hub reads the panel from XRAM 0x10/0x11 and 0x67."
 
 [[device]]
 id = 0x2054

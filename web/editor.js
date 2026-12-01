@@ -527,7 +527,7 @@ function initEditorUI() {
   let activeTags = new Set(); // tag chips switched on: an entity must carry all of them
   // Setup (setup.js): the link's identification and probe values, the
   // catalog's rules, values set by hand, and what they hide.
-  const ident = { id: "", hw: "", sw: "", f0: "", pl: "", pv: "" };
+  const ident = { id: "", hw: "", sw: "", f0: "", panel: "", pl: "", pv: "" };
   let probesData = null;
   let setupSidecar = null;
   let setupOverrides = {};
@@ -551,7 +551,7 @@ function initEditorUI() {
     // from forwarding here again.
     if (ident.id) {
       const back = new URLSearchParams({ lang: currentLang, finder: "1" });
-      for (const key of ["id", "hw", "sw", "f0", "gfa", "pl", "pv"]) if (params.get(key)) back.set(key, params.get(key));
+      for (const key of ["id", "hw", "sw", "f0", "gfa", "panel", "pl", "pv"]) if (params.get(key)) back.set(key, params.get(key));
       $("finder-link").href = "index.html?" + back.toString();
     }
     // set=tech:value;tech:value -- facts set by hand ("" forces unknown).
@@ -652,7 +652,7 @@ function initEditorUI() {
     const device = [];
     if (ident.id) {
       device.push(`Device 0x${ident.id}` + (ident.hw ? ` HW 0x${ident.hw}` : "") + (ident.sw ? ` SW 0x${ident.sw}` : "") +
-        (ident.f0 ? ` F0 ${ident.f0}` : ""));
+        (ident.f0 ? ` F0 ${ident.f0}` : "") + (ident.panel ? ` panel ${ident.panel}` : ""));
       const listing = resolveData && resolveData.devices && resolveData.devices[ident.id.toUpperCase()];
       if (listing) {
         const confirmed = listing.confirmed || [];
