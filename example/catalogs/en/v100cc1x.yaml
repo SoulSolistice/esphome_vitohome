@@ -2512,7 +2512,45 @@ sensor:
     update_interval: 3600s
 
 binary_sensor:
+  # --- Information / Warmwasser ---
+  # vito: circuit=dhw overview trend
+  - platform: vitohome
+    name: "Cylinder primary pump"
+    id: NRP_DigitalAusgang_Speicherladepumpe
+    address: 0x0603
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=dhw overview trend
+  - platform: vitohome
+    name: "DHW circulation pump"
+    id: NRP_DigitalAusgang_Zirkulationspumpe
+    address: 0x0604
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Information / Solar ---
+  # vito: circuit=solar overview trend
+  - platform: vitohome
+    name: "Solar, solar circuit pump"
+    id: SolarPumpe
+    address: 0x6552
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # --- Information / Solarmodul SM1 ---
+  # vito: trend
+  - platform: vitohome
+    name: "SM1 output 22"
+    id: NRP_SM1_DigitalAusgang_22
+    address: 0x0432
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   - platform: vitohome
     name: "Heating suppression HW"
     id: NRP_BDE_Solar_Heizunterdrueckung_WW
@@ -2531,7 +2569,83 @@ binary_sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # --- Diagnose 1 / Warmwasser ---
+  # vito: circuit=dhw,boiler overview trend
+  - platform: vitohome
+    name: "Output 20"
+    id: NRP_DigitalAusgang_20
+    address: 0x0601
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Diagnose 1 / Erweiterung AM1 ---
+  # vito: circuit=boiler overview trend
+  - platform: vitohome
+    name: "Output 1 AM1"
+    id: NRP_Ausgang1_AM1
+    address: 0x0860
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler overview trend
+  - platform: vitohome
+    name: "Output 2 AM1"
+    id: NRP_Ausgang2_AM1
+    address: 0x0861
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Diagnose 1 / Erweiterung EA1 ---
+  # vito: circuit=boiler overview trend
+  - platform: vitohome
+    name: "Output EA1"
+    id: NRP_Ausgang_EA1
+    address: 0x0855
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler overview trend
+  - platform: vitohome
+    name: "EA1 Input 1"
+    id: NRP_EA1_Eingang1
+    address: 0x0850
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler overview trend
+  - platform: vitohome
+    name: "EA1 Input 2"
+    id: NRP_EA1_Eingang2
+    address: 0x0851
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler overview trend
+  - platform: vitohome
+    name: "EA1 Input 3"
+    id: NRP_EA1_Eingang3
+    address: 0x0852
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # --- Diagnose 2 / Eingaenge ---
+  # vito: circuit=boiler overview
+  - platform: vitohome
+    name: "PM1 fault message input"
+    id: PM1_Status_FaultInput
+    entity_category: diagnostic
+    address: 0x5F14
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   - platform: vitohome
     name: "Status Kesselsensor"
     id: NRP_TemperaturFehler_KTS
@@ -2539,6 +2653,35 @@ binary_sensor:
     address: 0x5400
     length: 16
     bit_mask: 0x01
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Diagnose 2 / Ausgaenge ---
+  # vito: circuit=boiler overview trend
+  - platform: vitohome
+    name: "Output 29"
+    id: NRP_DigitalAusgang_29
+    address: 0x0602
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler overview trend
+  - platform: vitohome
+    name: "CENTRAL FAULT MESSAGE"
+    id: NRP_DigitalAusgang_Sammelstoerung
+    entity_category: diagnostic
+    address: 0x0605
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler overview trend
+  - platform: vitohome
+    name: "BURNER"
+    id: NRP_DigitalAusgang_Brennerstufe1
+    address: 0x0720
+    length: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -2926,7 +3069,151 @@ binary_sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # --- DiagnosisDiagnosis1 / Kessel ---
+  # vito: circuit=boiler
+  - platform: vitohome
+    name: "Enable boiler"
+    id: RKR_01Freigabe_Kessel
+    address: 0x5556
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler overview trend
+  - platform: vitohome
+    name: "Feed pump"
+    id: Zubringerpumpe
+    address: 0x757C
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler overview
+  - platform: vitohome
+    name: "PM1 pump mains voltage behaviour"
+    id: PM1_Status_RelaiK1
+    entity_category: diagnostic
+    address: 0x5F04
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=boiler overview
+  - platform: vitohome
+    name: "PM1 pump floating contact"
+    id: PM1_Status_RelaiK2
+    entity_category: diagnostic
+    address: 0x5F05
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # --- (ohne Gruppenzuordnung) ---
+  - platform: vitohome
+    name: "Output 21"
+    id: DigitalAusgang_21
+    address: 0x0845
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Burner stage 2 (DigitalAusgang_ModAuf_Benner2)"
+    id: DigitalAusgang_ModAuf_Benner2
+    address: 0x0849
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input 143 pin 1"
+    id: DigitalEingang_143_1
+    address: 0x087E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input burner B4"
+    id: DigitalEingang_BZ1
+    address: 0x087F
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input burner fault"
+    id: DigitalEingang_BrennerStoerung
+    entity_category: diagnostic
+    address: 0x0883
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input 143 pin 3"
+    id: DigitalEingang_143_3
+    address: 0x0884
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input SP switch"
+    id: DigitalEingang_SP
+    address: 0x0885
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input 146 pin 1"
+    id: DigitalEingang_146_1
+    address: 0x0963
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Input 146 pin 3"
+    id: DigitalEingang_146_3
+    address: 0x0964
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Burner stage 1"
+    id: NRx_Brennerstufe1
+    address: 0x0980
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Burner stage 2 (NRx_Brennerstufe2)"
+    id: NRx_Brennerstufe2
+    address: 0x0981
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "AM1 relay 0"
+    id: AM1_Relais0
+    address: 0x0AA0
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "AM1 relay 1"
+    id: AM1_Relais1
+    address: 0x0AA1
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   - platform: vitohome
     name: "DIP switch functional extension set value range set to"
     id: DIPSchalterKAE0_10V_Bereich
@@ -6080,60 +6367,7 @@ text_sensor:
       0x03: "Heating enabled"
       0x04: "Run-on"
 
-  # vito: circuit=dhw overview trend
-  - platform: vitohome
-    type: enum
-    name: "Cylinder primary pump"
-    id: NRP_DigitalAusgang_Speicherladepumpe
-    address: 0x0603
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=dhw overview trend
-  - platform: vitohome
-    type: enum
-    name: "DHW circulation pump"
-    id: NRP_DigitalAusgang_Zirkulationspumpe
-    address: 0x0604
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # --- Information / Solar ---
-  # vito: circuit=solar overview trend
-  - platform: vitohome
-    type: enum
-    name: "Solar, solar circuit pump"
-    id: SolarPumpe
-    address: 0x6552
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
   # --- Information / Solarmodul SM1 ---
-  # vito: trend
-  - platform: vitohome
-    type: enum
-    name: "SM1 output 22"
-    id: NRP_SM1_DigitalAusgang_22
-    address: 0x0432
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
   # vito: trend
   - platform: vitohome
     type: enum
@@ -6148,19 +6382,6 @@ text_sensor:
 
   # --- Diagnose 1 / Warmwasser ---
   # vito: circuit=dhw,boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "Output 20"
-    id: NRP_DigitalAusgang_20
-    address: 0x0601
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=dhw,boiler overview trend
     # NOTE: 1 negative enum option value(s) from the export omitted (raw bytes compare unsigned; a negative option can never match)
   - platform: vitohome
     type: enum
@@ -6173,86 +6394,6 @@ text_sensor:
     options:
       0x00: "Control mode"
       0x01: "OPEN"
-
-  # --- Diagnose 1 / Erweiterung AM1 ---
-  # vito: circuit=boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "Output 1 AM1"
-    id: NRP_Ausgang1_AM1
-    address: 0x0860
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "Output 2 AM1"
-    id: NRP_Ausgang2_AM1
-    address: 0x0861
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # --- Diagnose 1 / Erweiterung EA1 ---
-  # vito: circuit=boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "Output EA1"
-    id: NRP_Ausgang_EA1
-    address: 0x0855
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "EA1 Input 1"
-    id: NRP_EA1_Eingang1
-    address: 0x0850
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "EA1 Input 2"
-    id: NRP_EA1_Eingang2
-    address: 0x0851
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "EA1 Input 3"
-    id: NRP_EA1_Eingang3
-    address: 0x0852
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
 
   # --- Diagnose 2 / Regelung ---
   - platform: vitohome
@@ -6602,61 +6743,6 @@ text_sensor:
       0x00: "0: Sensor OK"
       0x01: "1: Sensor fault"
 
-  # vito: circuit=boiler overview
-  - platform: vitohome
-    type: enum
-    name: "PM1 fault message input"
-    id: PM1_Status_FaultInput
-    entity_category: diagnostic
-    address: 0x5F14
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # --- Diagnose 2 / Ausgaenge ---
-  # vito: circuit=boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "Output 29"
-    id: NRP_DigitalAusgang_29
-    address: 0x0602
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "CENTRAL FAULT MESSAGE"
-    id: NRP_DigitalAusgang_Sammelstoerung
-    entity_category: diagnostic
-    address: 0x0605
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "BURNER"
-    id: NRP_DigitalAusgang_Brennerstufe1
-    address: 0x0720
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
   # --- Diagnose 2 / Solardaten ---
   - platform: vitohome
     type: enum
@@ -6739,61 +6825,6 @@ text_sensor:
     address: 0xA38F
     length: 2
     byte_offset: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # --- DiagnosisDiagnosis1 / Kessel ---
-  # vito: circuit=boiler
-  - platform: vitohome
-    type: enum
-    name: "Enable boiler"
-    id: RKR_01Freigabe_Kessel
-    address: 0x5556
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=boiler overview trend
-  - platform: vitohome
-    type: enum
-    name: "Feed pump"
-    id: Zubringerpumpe
-    address: 0x757C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=boiler overview
-  - platform: vitohome
-    type: enum
-    name: "PM1 pump mains voltage behaviour"
-    id: PM1_Status_RelaiK1
-    entity_category: diagnostic
-    address: 0x5F04
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=boiler overview
-  - platform: vitohome
-    type: enum
-    name: "PM1 pump floating contact"
-    id: PM1_Status_RelaiK2
-    entity_category: diagnostic
-    address: 0x5F05
-    length: 1
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -7309,163 +7340,6 @@ text_sensor:
     codes: *letzter_fehler_codes  # same map as above
 
   # --- (ohne Gruppenzuordnung) ---
-  - platform: vitohome
-    type: enum
-    name: "Output 21"
-    id: DigitalAusgang_21
-    address: 0x0845
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Burner stage 2 (DigitalAusgang_ModAuf_Benner2)"
-    id: DigitalAusgang_ModAuf_Benner2
-    address: 0x0849
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input 143 pin 1"
-    id: DigitalEingang_143_1
-    address: 0x087E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input burner B4"
-    id: DigitalEingang_BZ1
-    address: 0x087F
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input burner fault"
-    id: DigitalEingang_BrennerStoerung
-    entity_category: diagnostic
-    address: 0x0883
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input 143 pin 3"
-    id: DigitalEingang_143_3
-    address: 0x0884
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input SP switch"
-    id: DigitalEingang_SP
-    address: 0x0885
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input 146 pin 1"
-    id: DigitalEingang_146_1
-    address: 0x0963
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Input 146 pin 3"
-    id: DigitalEingang_146_3
-    address: 0x0964
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Burner stage 1"
-    id: NRx_Brennerstufe1
-    address: 0x0980
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Burner stage 2 (NRx_Brennerstufe2)"
-    id: NRx_Brennerstufe2
-    address: 0x0981
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "AM1 relay 0"
-    id: AM1_Relais0
-    address: 0x0AA0
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "AM1 relay 1"
-    id: AM1_Relais1
-    address: 0x0AA1
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
   - platform: vitohome
     type: enum
     name: "Controller version A1M1"

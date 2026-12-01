@@ -197,12 +197,53 @@ sensor:
 binary_sensor:
   # --- DEKATEL M / Installation ---
   - platform: vitohome
+    name: "External operating mode changeover M2"
+    id: ExtBetriebsartenumschaltung_M2
+    address: 0x3549
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
     name: "Frost risk of heating circuit M2"
     id: HK_Frostgefahr_aktivM2
     address: 0x3500
     length: 22
     byte_offset: 16
     bit_mask: 0x01
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Solar, solar circuit pump"
+    id: SolarPumpe
+    address: 0x6552
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Ext. demand⁄operating mode changeover"
+    id: AE_Eingang1
+    address: 0x0A80
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Ext. blocking"
+    id: AE_Eingang2
+    address: 0x0A81
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "CENTRAL FAULT"
+    id: ExtAE_Sammel
+    entity_category: diagnostic
+    address: 0x0A82
+    length: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -413,18 +454,6 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "External operating mode changeover M2"
-    id: ExtBetriebsartenumschaltung_M2
-    address: 0x3549
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
     name: "Current operating mode M2"
     id: HK_AktuelleBetriebsartM2
     address: 0x3500
@@ -451,55 +480,6 @@ text_sensor:
       0x00: "Heating disabled"
       0x01: "In heating"
       0x02: "In run-on"
-
-  - platform: vitohome
-    type: enum
-    name: "Solar, solar circuit pump"
-    id: SolarPumpe
-    address: 0x6552
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Ext. demand⁄operating mode changeover"
-    id: AE_Eingang1
-    address: 0x0A80
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Ext. blocking"
-    id: AE_Eingang2
-    address: 0x0A81
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "CENTRAL FAULT"
-    id: ExtAE_Sammel
-    entity_category: diagnostic
-    address: 0x0A82
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
 
   # --- DEKATEL M / Lasterror ---
   # System fault history slot 1 of 10 (ecnsysEventType~Error,

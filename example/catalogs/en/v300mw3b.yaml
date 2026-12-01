@@ -48,6 +48,11 @@
 # range yourself, and nothing here checks it: confirm the range on the
 # unit (or its service manual) first, and take extra care writing it.
 #
+# Built from the entities above: a DHW water_heater over its setpoint and
+# temperature, and a climate per heating circuit over its room setpoint
+# and operating mode, whose presets' heat/off come from Vitosoft's labels.
+# All disabled by default, like the rest.
+#
 # VERIFY ON HARDWARE: not every address answers on every firmware.
 # Run `esphome config` then `esphome compile`/`run` before relying
 # on any value.
@@ -2237,6 +2242,24 @@ binary_sensor:
   # --- Information / Heizkreis A1 ---
   # vito: circuit=hk1 overview trend
   - platform: vitohome
+    name: "External operating mode changeover A1M1"
+    id: ExtBetriebsartenumschaltung_A1M1
+    address: 0x2549
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=hk1 overview trend
+  - platform: vitohome
+    name: "Heating circuit pump A1M1"
+    id: HK_PumpenzustandA1M1
+    address: 0x2906
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=hk1 overview trend
+  - platform: vitohome
     name: "Frost risk of heating circuit A1M1"
     id: HK_Frostgefahr_aktivA1M1
     address: 0x2500
@@ -2257,6 +2280,15 @@ binary_sensor:
     update_interval: 60s
 
   # --- Information / Heizkreis M2 ---
+  # vito: circuit=hk2 overview trend
+  - platform: vitohome
+    name: "External operating mode changeover M2"
+    id: ExtBetriebsartenumschaltung_M2
+    address: 0x3549
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # vito: circuit=hk2 overview trend
   - platform: vitohome
     name: "Frost risk of heating circuit M2"
@@ -2281,6 +2313,24 @@ binary_sensor:
   # --- Information / Heizkreis M3 ---
   # vito: circuit=hk3 overview trend
   - platform: vitohome
+    name: "External operating mode changeover M3"
+    id: ExtBetriebsartenumschaltung_M3
+    address: 0x4549
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=hk3 overview
+  - platform: vitohome
+    name: "Heating circuit pump M3"
+    id: HK_PumpenzustandM3
+    address: 0x4906
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=hk3 overview trend
+  - platform: vitohome
     name: "Frost risk of heating circuit M3"
     id: HK_Frostgefahr_aktivM3
     address: 0x4500
@@ -2297,6 +2347,130 @@ binary_sensor:
     address: 0x4535
     length: 1
     bit_mask: 0x01
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Information / Warmwasser ---
+  # vito: circuit=dhw overview trend
+  - platform: vitohome
+    name: "Cylinder primary pump"
+    id: SR13_DigitalAusgang_Speicherladepumpe
+    address: 0x0852
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=dhw overview trend
+  - platform: vitohome
+    name: "DHW circulation pump"
+    id: SR13_DigitalAusgang_Zirkulationspumpe
+    address: 0x0853
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Information / Solar ---
+  # vito: circuit=solar overview trend
+  - platform: vitohome
+    name: "Solar, solar circuit pump"
+    id: SolarPumpe
+    address: 0x6552
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Information / Solarmodul SM1 ---
+  # vito: overview trend
+  - platform: vitohome
+    name: "Ausgang 22"
+    id: SM1_DigitalAusgang_22
+    address: 0x0F11
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Information / Kaskade ---
+  # vito: circuit=cascade overview trend
+  - platform: vitohome
+    name: "Output 29"
+    id: SR13_Ausgang_29
+    address: 0x0851
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=cascade overview trend
+  - platform: vitohome
+    name: "OUTPUT 52 CLOSED"
+    id: SR13_DigitalAusgang_52Zu
+    address: 0x0857
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=cascade overview trend
+  - platform: vitohome
+    name: "Output 52 OPEN"
+    id: SR13_DigitalAusgang_52Auf
+    address: 0x0858
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=cascade overview trend
+  - platform: vitohome
+    name: "CENTRAL FAULT MESSAGE"
+    id: SR13_Sammelstoerung
+    entity_category: diagnostic
+    address: 0x0854
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=cascade overview trend
+  - platform: vitohome
+    name: "EA1: Contact 0"
+    id: EA1_Kontakt0
+    address: 0x0A90
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=cascade overview trend
+  - platform: vitohome
+    name: "EA1: Contact 1"
+    id: EA1_Kontakt1
+    address: 0x0A91
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=cascade overview trend
+  - platform: vitohome
+    name: "EA1: Contact 2"
+    id: EA1_Kontakt2
+    address: 0x0A92
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Diagnose 1 / Kaskade ---
+  # vito: circuit=cascade trend
+  - platform: vitohome
+    name: "Feed pump"
+    id: Zubringerpumpe
+    address: 0x757C
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Diagnose 1 / Erweiterung EA1 ---
+  # vito: trend
+  - platform: vitohome
+    name: "EA1: Relay 0"
+    id: EA1_Relais0
+    address: 0x0A95
+    length: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -2538,6 +2712,33 @@ binary_sensor:
     length: 4
     byte_offset: 2
     bit_mask: 0x04
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Diagnose 2 / Ausgaenge ---
+  # vito: trend
+  - platform: vitohome
+    name: "Output 20 M2"
+    id: D_Ausgang20_M2
+    address: 0x3906
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- (ohne Gruppenzuordnung) ---
+  - platform: vitohome
+    name: "Burner stage 1"
+    id: NRx_Brennerstufe1
+    address: 0x0980
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Burner stage 2"
+    id: NRx_Brennerstufe2
+    address: 0x0981
+    length: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -8281,32 +8482,6 @@ text_sensor:
       0x02: "Standard mode"
       0x03: "Standard mode (0x03)"
 
-  # vito: circuit=hk1 overview trend
-  - platform: vitohome
-    type: enum
-    name: "External operating mode changeover A1M1"
-    id: ExtBetriebsartenumschaltung_A1M1
-    address: 0x2549
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=hk1 overview trend
-  - platform: vitohome
-    type: enum
-    name: "Heating circuit pump A1M1"
-    id: HK_PumpenzustandA1M1
-    address: 0x2906
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
   # --- Information / Heizkreis M2 ---
   # vito: circuit=hk2 overview trend
   - platform: vitohome
@@ -8323,19 +8498,6 @@ text_sensor:
       0x01: "Reduced mode"
       0x02: "Standard mode"
       0x03: "Standard mode (0x03)"
-
-  # vito: circuit=hk2 overview trend
-  - platform: vitohome
-    type: enum
-    name: "External operating mode changeover M2"
-    id: ExtBetriebsartenumschaltung_M2
-    address: 0x3549
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
 
   # --- Information / Heizkreis M3 ---
   # vito: circuit=hk3 overview trend
@@ -8354,32 +8516,6 @@ text_sensor:
       0x02: "Standard mode"
       0x03: "Standard mode (0x03)"
 
-  # vito: circuit=hk3 overview trend
-  - platform: vitohome
-    type: enum
-    name: "External operating mode changeover M3"
-    id: ExtBetriebsartenumschaltung_M3
-    address: 0x4549
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=hk3 overview
-  - platform: vitohome
-    type: enum
-    name: "Heating circuit pump M3"
-    id: HK_PumpenzustandM3
-    address: 0x4906
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
   # --- Information / Warmwasser ---
   # vito: circuit=dhw overview trend
   - platform: vitohome
@@ -8397,60 +8533,6 @@ text_sensor:
       0x02: "Start pump kick"
       0x03: "Heating enabled"
       0x04: "Run-on"
-
-  # vito: circuit=dhw overview trend
-  - platform: vitohome
-    type: enum
-    name: "Cylinder primary pump"
-    id: SR13_DigitalAusgang_Speicherladepumpe
-    address: 0x0852
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=dhw overview trend
-  - platform: vitohome
-    type: enum
-    name: "DHW circulation pump"
-    id: SR13_DigitalAusgang_Zirkulationspumpe
-    address: 0x0853
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # --- Information / Solar ---
-  # vito: circuit=solar overview trend
-  - platform: vitohome
-    type: enum
-    name: "Solar, solar circuit pump"
-    id: SolarPumpe
-    address: 0x6552
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # --- Information / Solarmodul SM1 ---
-  # vito: overview trend
-  - platform: vitohome
-    type: enum
-    name: "Ausgang 22"
-    id: SM1_DigitalAusgang_22
-    address: 0x0F11
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
 
   # --- Information / Kaskade ---
   # vito: circuit=cascade overview
@@ -8472,98 +8554,6 @@ text_sensor:
       0x07: "7"
       0x08: "8"
 
-  # vito: circuit=cascade overview trend
-  - platform: vitohome
-    type: enum
-    name: "Output 29"
-    id: SR13_Ausgang_29
-    address: 0x0851
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=cascade overview trend
-  - platform: vitohome
-    type: enum
-    name: "OUTPUT 52 CLOSED"
-    id: SR13_DigitalAusgang_52Zu
-    address: 0x0857
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=cascade overview trend
-  - platform: vitohome
-    type: enum
-    name: "Output 52 OPEN"
-    id: SR13_DigitalAusgang_52Auf
-    address: 0x0858
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=cascade overview trend
-  - platform: vitohome
-    type: enum
-    name: "CENTRAL FAULT MESSAGE"
-    id: SR13_Sammelstoerung
-    entity_category: diagnostic
-    address: 0x0854
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=cascade overview trend
-  - platform: vitohome
-    type: enum
-    name: "EA1: Contact 0"
-    id: EA1_Kontakt0
-    address: 0x0A90
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=cascade overview trend
-  - platform: vitohome
-    type: enum
-    name: "EA1: Contact 1"
-    id: EA1_Kontakt1
-    address: 0x0A91
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  # vito: circuit=cascade overview trend
-  - platform: vitohome
-    type: enum
-    name: "EA1: Contact 2"
-    id: EA1_Kontakt2
-    address: 0x0A92
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
   # vito: circuit=cascade overview
   - platform: vitohome
     type: enum
@@ -8578,20 +8568,6 @@ text_sensor:
       0x01: "Do not accept (0x01)"
       0x02: "Do not accept (0x02)"
       0x03: "Accept"
-
-  # --- Diagnose 1 / Kaskade ---
-  # vito: circuit=cascade trend
-  - platform: vitohome
-    type: enum
-    name: "Feed pump"
-    id: Zubringerpumpe
-    address: 0x757C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
 
   # --- Diagnose 1 / Heizkreis A1 ---
   # vito: circuit=hk1
@@ -8682,20 +8658,6 @@ text_sensor:
     disabled_by_default: true
     # aligned block read: 42 bytes at the block base. The widest read
     # proven on P300 hardware is 22 bytes; verify before enabling.
-
-  # --- Diagnose 1 / Erweiterung EA1 ---
-  # vito: trend
-  - platform: vitohome
-    type: enum
-    name: "EA1: Relay 0"
-    id: EA1_Relais0
-    address: 0x0A95
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
 
   # --- Diagnose 1 / Heizkreis M3 ---
   # vito: circuit=hk3
@@ -9322,20 +9284,6 @@ text_sensor:
       0x0A: "HVAC_FREE_COOL"
       0x0B: "HVAC_ICE"
       0xFF: "HVAC_NUL"
-
-  # --- Diagnose 2 / Ausgaenge ---
-  # vito: trend
-  - platform: vitohome
-    type: enum
-    name: "Output 20 M2"
-    id: D_Ausgang20_M2
-    address: 0x3906
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
 
   # --- Diagnose 2 / Eingaenge ---
   # vito: trend
@@ -9987,30 +9935,6 @@ text_sensor:
   # --- (ohne Gruppenzuordnung) ---
   - platform: vitohome
     type: enum
-    name: "Burner stage 1"
-    id: NRx_Brennerstufe1
-    address: 0x0980
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
-    name: "Burner stage 2"
-    id: NRx_Brennerstufe2
-    address: 0x0981
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "OFF"
-      0x01: "ON"
-
-  - platform: vitohome
-    type: enum
     name: "Status butterfly valve boiler 5"
     id: NRx_Status_Drosselklappe5
     entity_category: diagnostic
@@ -10597,6 +10521,73 @@ text_sensor:
   #   prefix: [0x00]  # Vitosoft FunctionValue 0x00
   #   entity_category: config
   #   disabled_by_default: true
+
+climate:
+  # vito: circuit=hk1
+  # Reads and writes the room setpoint (BedienRTSolltemperaturA1M1, 0x2306) and
+  # the operating mode (BedienteilBA_GWGA1, 0x2323) itself. The mode
+  # each preset sets comes from Vitosoft's label: check it on the unit.
+  - platform: vitohome
+    name: "Heating circuit 1"
+    id: vitohome_hk1
+    target_address: 0x2306
+    disabled_by_default: true
+    visual:
+      min_temperature: 3
+      max_temperature: 37
+      temperature_step: 1
+    operating_mode:
+      address: 0x2323
+      presets:
+        - {name: "Heating + DHW", write: 0x02, read: [0x02], mode: "heat"}
+        - {name: "Continuous standard", write: 0x04, read: [0x04], mode: "heat"}
+        - {name: "Continuous reduced", write: 0x03, read: [0x03], mode: "heat"}
+        - {name: "Only DHW", write: 0x01, read: [0x01], mode: "off"}
+        - {name: "Standby", write: 0x00, read: [0x00], mode: "off"}
+
+  # vito: circuit=hk2
+  # Reads and writes the room setpoint (BedienRTSolltemperaturM2, 0x3306) and
+  # the operating mode (BedienteilBA_GWGM2, 0x3323) itself. The mode
+  # each preset sets comes from Vitosoft's label: check it on the unit.
+  - platform: vitohome
+    name: "Heating circuit 2"
+    id: vitohome_hk2
+    target_address: 0x3306
+    disabled_by_default: true
+    visual:
+      min_temperature: 3
+      max_temperature: 37
+      temperature_step: 1
+    operating_mode:
+      address: 0x3323
+      presets:
+        - {name: "Heating + DHW", write: 0x02, read: [0x02], mode: "heat"}
+        - {name: "Continuous standard", write: 0x04, read: [0x04], mode: "heat"}
+        - {name: "Continuous reduced", write: 0x03, read: [0x03], mode: "heat"}
+        - {name: "Only DHW", write: 0x01, read: [0x01], mode: "off"}
+        - {name: "Standby", write: 0x00, read: [0x00], mode: "off"}
+
+  # vito: circuit=hk3
+  # Reads and writes the room setpoint (BedienRTSolltemperaturM3, 0x4306) and
+  # the operating mode (BedienteilBA_GWGM3, 0x4323) itself. The mode
+  # each preset sets comes from Vitosoft's label: check it on the unit.
+  - platform: vitohome
+    name: "Heating circuit 3"
+    id: vitohome_hk3
+    target_address: 0x4306
+    disabled_by_default: true
+    visual:
+      min_temperature: 3
+      max_temperature: 37
+      temperature_step: 1
+    operating_mode:
+      address: 0x4323
+      presets:
+        - {name: "Heating + DHW", write: 0x02, read: [0x02], mode: "heat"}
+        - {name: "Continuous standard", write: 0x04, read: [0x04], mode: "heat"}
+        - {name: "Continuous reduced", write: 0x03, read: [0x03], mode: "heat"}
+        - {name: "Only DHW", write: 0x01, read: [0x01], mode: "off"}
+        - {name: "Standby", write: 0x00, read: [0x00], mode: "off"}
 
 # --- datapoints needing custom decode (not auto-emitted) ---
 # Reset hours run burner @ 0x08A7: WRITE-ONLY register (Vitosoft AccessMode 'Write'); a trigger with no read-back -> not auto-emitted.

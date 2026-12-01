@@ -385,6 +385,16 @@ sensor:
     update_interval: 3600s
 
 binary_sensor:
+  # --- Diagnose / Wartung ---
+  - platform: vitohome
+    name: "Status Wartungstaster"
+    id: vcLanStatusWartungstaster
+    entity_category: diagnostic
+    address: 0xBA00
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # --- MBus / Status ---
   - platform: vitohome
     name: "Status Scan-Vorgang EM2"
@@ -716,20 +726,6 @@ text_sensor:
     id: device_type
     icon: "mdi:identifier"
     entity_category: diagnostic
-
-  # --- Diagnose / Wartung ---
-  - platform: vitohome
-    type: enum
-    name: "Status Wartungstaster"
-    id: vcLanStatusWartungstaster
-    entity_category: diagnostic
-    address: 0xBA00
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Inaktiv"
-      0x01: "Aktiv"
 
   # --- Konfiguration / Allgemein ---
   # vito: level=td

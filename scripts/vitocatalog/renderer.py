@@ -22,6 +22,7 @@ from .constants import (
     RPC_PLATFORMS,
     TAG_PREFIX,
 )
+from .composite import composites
 from .emitter import _mode_select_caveat, build_entity_spec, render_entity_lines
 from .loader import Catalog
 from .models import CommentSpec, EntitySpec, Event
@@ -812,6 +813,7 @@ def generate(
             real_entities += 1
 
     renamed = _make_names_unique(buckets, added_ids)
+    built = composites(buckets, entity_events, lang) if protocol != PROTO_GWG else {}
 
     out: list[str] = []
     out.append("# ============================================================")
@@ -970,6 +972,12 @@ def generate(
         out.append("# range yourself, and nothing here checks it: confirm the range on the")
         out.append("# unit (or its service manual) first, and take extra care writing it.")
         out.append("#")
+    if built:
+        out.append("# Built from the entities above: a DHW water_heater over its setpoint and")
+        out.append("# temperature, and a climate per heating circuit over its room setpoint")
+        out.append("# and operating mode, whose presets' heat/off come from Vitosoft's labels.")
+        out.append("# All disabled by default, like the rest.")
+        out.append("#")
     out.append("# VERIFY ON HARDWARE: not every address answers on every firmware.")
     out.append("# Run `esphome config` then `esphome compile`/`run` before relying")
     out.append("# on any value.")
@@ -998,6 +1006,14 @@ def generate(
                 last_label = label
                 out.extend(_share_codes_blocks(chunk, code_anchors))
             out.append("")
+
+    for platform, chunks in built.items():
+        out.append(f"{platform}:")
+        for n, chunk in enumerate(chunks):
+            if n:
+                out.append("")
+            out.extend("  " + ln for ln in chunk)
+        out.append("")
 
     if comments:
         out.append("# --- datapoints needing custom decode (not auto-emitted) ---")

@@ -190,10 +190,9 @@ TAG_PREFIX = "# vito: "
 CONFIRMED_PREFIX = "# confirmed: "
 
 # Platforms this generator emits `access:` on: a subset of the component's
-# _ACCESS_DOMAINS (components/vitohome/__init__.py). `climate` is absent because
-# the generator emits no climate blocks -- a climate entity combines several
-# datapoints and a preset table, which is not derivable per XML row. `event` is
-# the error-history archive.
+# _ACCESS_DOMAINS (components/vitohome/__init__.py). `climate` is absent: the
+# climates composite.py builds are for P300/KW catalogs only, which take no
+# `access:`. `event` is the error-history archive.
 ACCESS_PLATFORMS = ("sensor", "binary_sensor", "text_sensor", "number", "select", "switch", "text")
 # The subset that takes `access: rpc` (the component's _RPC_DOMAINS): the
 # read-only platforms. A remote procedure reading is never written.
@@ -365,6 +364,8 @@ _UI_TEXT = {
         "device_type": "Geraete-Typ",
         "switching_time": "Schaltzeit",
         "weekdays": tuple(day for day, _sfx in _WEEKDAYS),
+        "dhw": "Warmwasser",
+        "heating_circuit": "Heizkreis",
     },
     "en": {
         "last_fault": "Last fault",
@@ -372,6 +373,8 @@ _UI_TEXT = {
         "device_type": "Device type",
         "switching_time": "Switching times",
         "weekdays": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+        "dhw": "Domestic hot water",
+        "heating_circuit": "Heating circuit",
     },
 }
 

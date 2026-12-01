@@ -42,7 +42,7 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 33 entity name(s) repeat within their platform in Vitosoft (e.g. one
+# 37 entity name(s) repeat within their platform in Vitosoft (e.g. one
 # 'Pegel' per RF participant); each such name carries its id in parentheses,
 # since ESPHome requires a unique name per platform.
 #
@@ -4116,6 +4116,44 @@ sensor:
     update_interval: 60s
 
 binary_sensor:
+  # --- Diagnose / Allgemein ---
+  # vito: overview
+  - platform: vitohome
+    name: "Überwärme Abführen Aktiv"
+    id: Ecotronic_W_rme_Abf_hren_Aktiv
+    address: 0x5160
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: overview
+  - platform: vitohome
+    name: "Zusätzlicher Kessel (Ecotronic_Zus_tzlicher_Kessel)"
+    id: Ecotronic_Zus_tzlicher_Kessel
+    address: 0x5130
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: overview
+  - platform: vitohome
+    name: "Ausgang Sammelstörung"
+    id: NRF_DigitalAusgang_SSM
+    address: 0x0847
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Information / Allgemein ---
+  # vito: circuit=dhw overview trend
+  - platform: vitohome
+    name: "Ausgang Zirkulationspumpe"
+    id: NRF_DigitalAusgang_ZP
+    address: 0x0846
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # --- Information / HeizkreisA1 ---
   # vito: circuit=hk1 overview quickcheck trend
   - platform: vitohome
@@ -4124,6 +4162,15 @@ binary_sensor:
     address: 0x2535
     length: 1
     bit_mask: 0x01
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=hk1 overview trend
+  - platform: vitohome
+    name: "Heizkreispumpe HK1"
+    id: Ecotronic_Pumpe_HK1
+    address: 0x2600
+    length: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -4138,6 +4185,15 @@ binary_sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # vito: circuit=hk2 overview trend
+  - platform: vitohome
+    name: "Heizkreispumpe HK2"
+    id: Ecotronic_Pumpe_HK2
+    address: 0x3600
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # --- Information / HeizkreisM3 ---
   # vito: circuit=hk3 overview quickcheck trend
   - platform: vitohome
@@ -4149,6 +4205,15 @@ binary_sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # vito: circuit=hk3 overview trend
+  - platform: vitohome
+    name: "Heizkreispumpe HK3"
+    id: Ecotronic_Pumpe_HK3
+    address: 0x4600
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # --- Information / HeizkreisM4 ---
   # vito: circuit=hk4 overview quickcheck trend
   - platform: vitohome
@@ -4157,6 +4222,15 @@ binary_sensor:
     address: 0x8535
     length: 1
     bit_mask: 0x01
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: circuit=hk4 overview trend
+  - platform: vitohome
+    name: "Heizkreispumpe HK4"
+    id: Ecotronic_Pumpe_HK4
+    address: 0x8600
+    length: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -4528,7 +4602,7 @@ binary_sensor:
 
   # vito: trend
   - platform: vitohome
-    name: "Zusätzlicher Kessel"
+    name: "Zusätzlicher Kessel (Ecotronic_DA_Zus_Kessel)"
     id: Ecotronic_DA_Zus_Kessel
     address: 0x5210
     length: 2
@@ -4759,6 +4833,22 @@ binary_sensor:
     update_interval: 60s
 
   # --- Diagnose 1 / Erweiterung ---
+  - platform: vitohome
+    name: "Nachtkontakt Heizkreispumpe A1"
+    id: Nachtkontakt_HKPA1
+    address: 0x254E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Nachtkontakt Heizkreispumpe M2"
+    id: Nachtkontakt_HKPM2
+    address: 0x354E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   - platform: vitohome
     name: "DIP-Schalter Funktionserweiterung Sollwertbereich eingestellt auf"
     id: DIPSchalterKAE0_10V_Bereich
@@ -5080,6 +5170,62 @@ binary_sensor:
 
   # --- (ohne Gruppenzuordnung) ---
   - platform: vitohome
+    name: "Ausgang 29"
+    id: DigitalAusgang_29
+    address: 0x0844
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Multifunktionsausgang M2 Zu"
+    id: NRF_DigitalAusgang_M2Zu
+    address: 0x0848
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Brenner 2. Stufe"
+    id: DigitalAusgang_ModAuf_Benner2
+    address: 0x0849
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Ausgang 52 ZU"
+    id: DigitalAusgang_52Zu
+    address: 0x084C
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Multifunktionsausgang M1 Auf"
+    id: NRF_DigitalAusgang_M1Auf
+    address: 0x084D
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Eingang 143 Pin 1"
+    id: DigitalEingang_143_1
+    address: 0x087E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Zustand des Digitaleingangs"
+    id: NRF_DigitalEingang_Extern_Sperren
+    address: 0x087F
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
     name: "Sommersparfunktion über festen Grenzwert"
     id: NRF_Sparschaltung_AbsSommerspar
     address: 0x2524
@@ -5182,6 +5328,22 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
+    name: "Externe Betriebsarten-umschaltung A1M1"
+    id: ExtBetriebsartenumschaltung_A1M1
+    address: 0x2549
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Heizkreispumpe A1M1 (HK_PumpenzustandA1M1)"
+    id: HK_PumpenzustandA1M1
+    address: 0x2906
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
     name: "Pumpenstillstand M2 bei Übergang auf reduziert"
     id: HK_Sparschaltung_PumpenstillstandM2
     address: 0x3524
@@ -5227,6 +5389,46 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
+    name: "Externe Betriebsarten-umschaltung M2"
+    id: ExtBetriebsartenumschaltung_M2
+    address: 0x3549
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "extern Mischer AUF M2"
+    id: ExtMischerauf_M2
+    address: 0x354A
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "extern Mischer ZU M2"
+    id: ExtMischerzu_M2
+    address: 0x354B
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Heizkreispumpe M2"
+    id: HK_PumpenzustandM2
+    address: 0x3906
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Kesselfreigabe"
+    id: RKR_01Freigabe_Kessel
+    address: 0x5556
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
     name: "(5F) Lambdaregelung Aktiv"
     id: Ecotronic_Lambdaregelung_Aktiv
     address: 0x578E
@@ -5236,7 +5438,15 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Heizkreispumpe A1M1"
+    name: "Zubringerpumpe"
+    id: Zubringerpumpe
+    address: 0x757C
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Heizkreispumpe A1M1 (nvoRelayState_Heizkreispumpe)"
     id: nvoRelayState_Heizkreispumpe
     address: 0xA152
     length: 2
@@ -11743,60 +11953,6 @@ text_sensor:
       0x24: "36°C - Ein"
       0x25: "37°C - Ein"
 
-  # --- Diagnose / Allgemein ---
-  # vito: overview
-  - platform: vitohome
-    type: enum
-    name: "Überwärme Abführen Aktiv"
-    id: Ecotronic_W_rme_Abf_hren_Aktiv
-    address: 0x5160
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Aus"
-      0x01: "Ein"
-
-  # vito: overview
-  - platform: vitohome
-    type: enum
-    name: "Zusätzlicher Kessel"
-    id: Ecotronic_Zus_tzlicher_Kessel
-    address: 0x5130
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Aus"
-      0x01: "Ein"
-
-  # vito: overview
-  - platform: vitohome
-    type: enum
-    name: "Ausgang Sammelstörung"
-    id: NRF_DigitalAusgang_SSM
-    address: 0x0847
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  # --- Information / Allgemein ---
-  # vito: circuit=dhw overview trend
-  - platform: vitohome
-    type: enum
-    name: "Ausgang Zirkulationspumpe"
-    id: NRF_DigitalAusgang_ZP
-    address: 0x0846
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
   # --- Information / Kessel ---
   # vito: circuit=boiler overview trend
   - platform: vitohome
@@ -11942,19 +12098,6 @@ text_sensor:
       0x08: "Estrichfunktion"
       0x09: "Mischersparfunktion"
 
-  # vito: circuit=hk1 overview trend
-  - platform: vitohome
-    type: enum
-    name: "Heizkreispumpe HK1"
-    id: Ecotronic_Pumpe_HK1
-    address: 0x2600
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
   # --- Information / HeizkreisM2 ---
   # vito: circuit=hk2 overview trend
   - platform: vitohome
@@ -11977,19 +12120,6 @@ text_sensor:
       0x07: "Boilervorrang aktiv"
       0x08: "Estrichfunktion"
       0x09: "Mischersparfunktion"
-
-  # vito: circuit=hk2 overview trend
-  - platform: vitohome
-    type: enum
-    name: "Heizkreispumpe HK2"
-    id: Ecotronic_Pumpe_HK2
-    address: 0x3600
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
 
   # --- Information / HeizkreisM3 ---
   # vito: circuit=hk3 overview trend
@@ -12014,19 +12144,6 @@ text_sensor:
       0x08: "Estrichfunktion"
       0x09: "Mischersparfunktion"
 
-  # vito: circuit=hk3 overview trend
-  - platform: vitohome
-    type: enum
-    name: "Heizkreispumpe HK3"
-    id: Ecotronic_Pumpe_HK3
-    address: 0x4600
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
   # --- Information / HeizkreisM4 ---
   # vito: circuit=hk4 overview trend
   - platform: vitohome
@@ -12050,19 +12167,6 @@ text_sensor:
       0x08: "Estrichfunktion"
       0x09: "Mischersparfunktion"
 
-  # vito: circuit=hk4 overview trend
-  - platform: vitohome
-    type: enum
-    name: "Heizkreispumpe HK4"
-    id: Ecotronic_Pumpe_HK4
-    address: 0x8600
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
   # --- Information / Solar ---
   # vito: circuit=solar overview trend
   - platform: vitohome
@@ -12085,31 +12189,6 @@ text_sensor:
       0x07: "7: Warten"
       0x08: "8: Spülen"
       0x09: "9: Überhitzung Puffer"
-
-  # --- Diagnose 1 / Erweiterung ---
-  - platform: vitohome
-    type: enum
-    name: "Nachtkontakt Heizkreispumpe A1"
-    id: Nachtkontakt_HKPA1
-    address: 0x254E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Nachtkontakt Heizkreispumpe M2"
-    id: Nachtkontakt_HKPM2
-    address: 0x354E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
 
   # --- Diagnose 2 / Regelung ---
     # NOTE: conversion 'HexByte2Version' has no preset; raw noconv emitted
@@ -12894,90 +12973,6 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Ausgang 29"
-    id: DigitalAusgang_29
-    address: 0x0844
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Multifunktionsausgang M2 Zu"
-    id: NRF_DigitalAusgang_M2Zu
-    address: 0x0848
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Brenner 2. Stufe"
-    id: DigitalAusgang_ModAuf_Benner2
-    address: 0x0849
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Ausgang 52 ZU"
-    id: DigitalAusgang_52Zu
-    address: 0x084C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Multifunktionsausgang M1 Auf"
-    id: NRF_DigitalAusgang_M1Auf
-    address: 0x084D
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Eingang 143 Pin 1"
-    id: DigitalEingang_143_1
-    address: 0x087E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Zustand des Digitaleingangs"
-    id: NRF_DigitalEingang_Extern_Sperren
-    address: 0x087F
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
     name: "Raumtemperatursensor M1"
     id: NRF_TemperaturFehler_RTS_M1
     entity_category: diagnostic
@@ -13091,18 +13086,6 @@ text_sensor:
       0x04: "Estrichprogramm aktiv"
       0x05: "Heizkreis nicht vorhanden"
 
-  - platform: vitohome
-    type: enum
-    name: "Externe Betriebsarten-umschaltung A1M1"
-    id: ExtBetriebsartenumschaltung_A1M1
-    address: 0x2549
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
   # vito: quickcheck
     # NOTE: Vitosoft also defines this field as '(F3) Wärme abführen HK1' (Ecotronic_Wärme_Abführen_HK1); only that one is in this device's menus. Read-only
   - platform: vitohome
@@ -13116,18 +13099,6 @@ text_sensor:
     options:
       0x00: "0: keine Reaktion der Verbraucher auf Force-Signal"
       0x01: "1: Reaktion der Verbraucher auf Force-Signal"
-
-  - platform: vitohome
-    type: enum
-    name: "Heizkreispumpe A1M1"
-    id: HK_PumpenzustandA1M1
-    address: 0x2906
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
 
   - platform: vitohome
     type: enum
@@ -13187,42 +13158,6 @@ text_sensor:
       0x04: "Estrichprogramm aktiv"
       0x05: "Heizkreis nicht vorhanden"
 
-  - platform: vitohome
-    type: enum
-    name: "Externe Betriebsarten-umschaltung M2"
-    id: ExtBetriebsartenumschaltung_M2
-    address: 0x3549
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "extern Mischer AUF M2"
-    id: ExtMischerauf_M2
-    address: 0x354A
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "extern Mischer ZU M2"
-    id: ExtMischerzu_M2
-    address: 0x354B
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
   # vito: quickcheck
     # NOTE: Vitosoft also defines this field as '(F3) Wärme abführen HK2' (Ecotronic_Wärme_Abführen_HK2); only that one is in this device's menus. Read-only
   - platform: vitohome
@@ -13254,18 +13189,6 @@ text_sensor:
       0x04: "Referenzfehler (0x04)"
       0x05: "Referenzfehler (0x05)"
       0x06: "nicht vorhanden (0x06)"
-
-  - platform: vitohome
-    type: enum
-    name: "Heizkreispumpe M2"
-    id: HK_PumpenzustandM2
-    address: 0x3906
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
 
   - platform: vitohome
     type: enum
@@ -13357,18 +13280,6 @@ text_sensor:
       0x05: "6 DKRL_AUF"
       0x06: "7 DKRL_NACHLAUF"
 
-  - platform: vitohome
-    type: enum
-    name: "Kesselfreigabe"
-    id: RKR_01Freigabe_Kessel
-    address: 0x5556
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
   # vito: quickcheck
     # NOTE: Vitosoft also defines this field as 'Beschickungsschema' (Ecotronic_Beschickungsschema); only that one is in this device's menus. Read-only
   - platform: vitohome
@@ -13453,18 +13364,6 @@ text_sensor:
       0x08: "Aktuell_AbgasIsttemperatur"
       0x09: "Aktuell_Uhrzeit"
       0x0A: "Aktuell_Datum"
-
-  - platform: vitohome
-    type: enum
-    name: "Zubringerpumpe"
-    id: Zubringerpumpe
-    address: 0x757C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
 
   - platform: vitohome
     type: enum

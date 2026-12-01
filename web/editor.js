@@ -74,6 +74,10 @@ function splitValAndComment(rawVal) {
 // "gfa=20,24" names the burner-control chips a GFA datapoint is listed for;
 // those go to the chip filter (gfaChips), not to the tags.
 const TAG_LINE = /^\s*#\s*vito:\s*(.*)$/;
+// Sections whose entities the generator builds from others (composite.py).
+const COMPOSITE_DOMAINS = new Set(["water_heater", "climate"]);
+// Entity keys whose nested lines are exported as written and not parsed.
+const RAW_BLOCK_KEYS = new Set(["set_action", "operating_mode"]);
 const TAG_LABELS = {
   hk1: "HK1", hk2: "HK2", hk3: "HK3", hk4: "HK4", hk5: "HK5", hk6: "HK6",
   dhw: "DHW", solar: "Solar", boiler: "Boiler", cascade: "Cascade", mbus: "M-Bus",
@@ -131,6 +135,8 @@ function parseCatalogYaml(yamlText) {
   let inNestedMap = null;
   // A blank line was seen inside the current entity (see the loop).
   let blankInEntity = false;
+  // Inside a block kept as raw lines (RAW_BLOCK_KEYS, `|-` lambdas).
+  let rawBlock = false;
 
   const finalizeEntity = () => {
     if (!currentEntity) return;
@@ -164,6 +170,7 @@ function parseCatalogYaml(yamlText) {
     currentEntity = null;
     inNestedMap = null;
     blankInEntity = false;
+    rawBlock = false;
   };
 
   for (let i = 0; i < lines.length; i++) {
@@ -272,6 +279,13 @@ function parseCatalogYaml(yamlText) {
     blankInEntity = false;
     currentEntity.rawLines.push(line);
 
+    // Lambdas (`|-` blocks) and automations (set_action, operating_mode) are
+    // exported as written; their lines are no options or filters.
+    if (rawBlock) {
+      if (/^\s*/.exec(line)[0].length > 4) continue;
+      rawBlock = false;
+    }
+
     // A block list (`filters:` and its `- multiply: 0.1` items) is not a map of
     // options or codes; it gets its own column.
     if (inNestedMap && /^\s{6,}-\s+/.test(line)) {
@@ -300,6 +314,11 @@ function parseCatalogYaml(yamlText) {
       const { value: valPart, comment: inlineComm } = splitValAndComment(rawRest);
       if (inlineComm) {
         currentEntity.notes.push(key + ": " + inlineComm);
+      }
+      if (RAW_BLOCK_KEYS.has(key) || /^[|>][-+]?$/.test(valPart)) {
+        if (valPart !== "") currentEntity.props[key] = valPart;
+        rawBlock = true;
+        continue;
       }
 
       if (valPart === "" || valPart.startsWith("&") || valPart.startsWith("*")) {
@@ -331,9 +350,27 @@ function parseCatalogYaml(yamlText) {
 // Generates a new ESPHome YAML containing only the selected entities,
 // omitting `disabled_by_default: true` (except on action buttons) and
 // promoting YAML anchors if needed.
+// The entities an entity names in its lambdas (`id(x)`): a composite such as
+// the DHW water_heater needs them in the same config.
+function dependencyIds(ent) {
+  const ids = new Set();
+  for (const line of ent.rawLines) for (const m of line.matchAll(/\bid\(([A-Za-z0-9_]+)\)/g)) ids.add(m[1]);
+  ids.delete(ent.props.id);
+  return ids;
+}
+
 function buildExportYaml(allEntities, anchorRegistry, meta = {}) {
-  const selected = allEntities.filter((e) => e.selected).sort((a, b) => a.index - b.index);
-  if (selected.length === 0) return "";
+  const chosen = allEntities.filter((e) => e.selected);
+  if (chosen.length === 0) return "";
+  const byId = new Map(allEntities.filter((e) => e.props.id).map((e) => [e.props.id, e]));
+  const takenAlong = [];
+  for (const ent of chosen) {
+    for (const id of dependencyIds(ent)) {
+      const dep = byId.get(id);
+      if (dep && !dep.selected && !takenAlong.includes(dep)) takenAlong.push(dep);
+    }
+  }
+  const selected = [...chosen, ...takenAlong].sort((a, b) => a.index - b.index);
 
   const fileLabel = meta.file || "local YAML";
   const langLabel = meta.lang || "de";
@@ -347,6 +384,9 @@ function buildExportYaml(allEntities, anchorRegistry, meta = {}) {
     "# Note: 'disabled_by_default: true' has been omitted so all",
     "# selected entities are enabled by default in Home Assistant."
   ];
+  if (takenAlong.length > 0) {
+    out.push(`# Taken along, used by a selected entity: ${takenAlong.map((e) => e.props.id).join(", ")}.`);
+  }
   if (actionCount > 0) {
     out.push(
       `# Except: ${actionCount} action button(s) (type: action) keep it. Pressing`,
@@ -565,6 +605,20 @@ function initEditorUI() {
     for (const ent of entities) {
       const id = ent.props.id;
       ent.setupHidden = setupResult && id ? setupResult.hidden.get(id) || null : null;
+    }
+    // A composite (water_heater, climate) goes with the entities it is built
+    // from: hidden when one of them is.
+    const byId = new Map(entities.filter((e) => e.props.id).map((e) => [e.props.id, e]));
+    for (const ent of entities) {
+      if (ent.setupHidden || !COMPOSITE_DOMAINS.has(ent.component)) continue;
+      const parts = new Set();
+      for (const line of [...ent.preComments, ...ent.rawLines]) {
+        for (const m of line.matchAll(/[A-Za-z][A-Za-z0-9_]+/g)) if (m[0] !== ent.props.id && byId.has(m[0])) parts.add(m[0]);
+      }
+      const hiddenPart = [...parts].find((p) => byId.get(p).setupHidden);
+      if (hiddenPart) ent.setupHidden = [`built from ${hiddenPart}: ${byId.get(hiddenPart).setupHidden.join("; ")}`];
+    }
+    for (const ent of entities) {
       if (ent.setupHidden) ent.props._setup = ent.setupHidden.join("\n"); else delete ent.props._setup;
     }
     renderSetupPanel(list, values);

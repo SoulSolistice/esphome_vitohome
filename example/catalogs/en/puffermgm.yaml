@@ -2425,6 +2425,74 @@ sensor:
     disabled_by_default: true
     update_interval: 3600s
 
+binary_sensor:
+  # --- Overview / Allgemein ---
+  # vito: overview trend
+  - platform: vitohome
+    name: "Selection module"
+    id: AnwahlModul
+    address: 0x1024
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: overview trend
+  - platform: vitohome
+    name: "Selection boiler"
+    id: AnwahlKessel
+    address: 0x1025
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: overview trend
+  - platform: vitohome
+    name: "Selection boiler pump"
+    id: AnwahlKesselpumpe
+    address: 0x1028
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # vito: overview trend
+  - platform: vitohome
+    name: "Selection CHP module pump"
+    id: AnwahlBHKWPumpe
+    address: 0x1027
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Overview / MBusZaehler1 ---
+  # vito: overview
+  - platform: vitohome
+    name: "Meter 1 connected"
+    id: Zaehler1angeschlossen
+    address: 0x1500
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Overview / MBusZaehler2 ---
+  # vito: overview
+  - platform: vitohome
+    name: "Meter 2 connected"
+    id: Zaehler2angeschlossen
+    address: 0x1532
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Overview / MBusZaehler3 ---
+  # vito: overview
+  - platform: vitohome
+    name: "Meter 3 connected"
+    id: Zaehler3angeschlossen
+    address: 0x1564
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
 number:
   # --- Functionscontroll / nciNetConfig ---
   - platform: vitohome
@@ -2572,32 +2640,6 @@ text_sensor:
   # vito: overview trend
   - platform: vitohome
     type: enum
-    name: "Selection module"
-    id: AnwahlModul
-    address: 0x1024
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Not selected"
-      0x01: "Selected"
-
-  # vito: overview trend
-  - platform: vitohome
-    type: enum
-    name: "Selection boiler"
-    id: AnwahlKessel
-    address: 0x1025
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Not selected"
-      0x01: "Selected"
-
-  # vito: overview trend
-  - platform: vitohome
-    type: enum
     name: "Selection butterfly valve"
     id: AnwahlDrosselklappe
     address: 0x1026
@@ -2607,32 +2649,6 @@ text_sensor:
     options:
       0x00: "Vorlaufanhebung"
       0x01: "Offen"
-
-  # vito: overview trend
-  - platform: vitohome
-    type: enum
-    name: "Selection boiler pump"
-    id: AnwahlKesselpumpe
-    address: 0x1028
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Not selected"
-      0x01: "Selected"
-
-  # vito: overview trend
-  - platform: vitohome
-    type: enum
-    name: "Selection CHP module pump"
-    id: AnwahlBHKWPumpe
-    address: 0x1027
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Not selected"
-      0x01: "Selected"
 
   # vito: overview trend
   - platform: vitohome
@@ -2648,19 +2664,6 @@ text_sensor:
       0x00: "Winter mode"
 
   # --- Overview / MBusZaehler1 ---
-  # vito: overview
-  - platform: vitohome
-    type: enum
-    name: "Meter 1 connected"
-    id: Zaehler1angeschlossen
-    address: 0x1500
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
   # vito: overview
   - platform: vitohome
     type: enum
@@ -2684,19 +2687,6 @@ text_sensor:
   # vito: overview
   - platform: vitohome
     type: enum
-    name: "Meter 2 connected"
-    id: Zaehler2angeschlossen
-    address: 0x1532
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
-  # vito: overview
-  - platform: vitohome
-    type: enum
     name: "Meter 2 detail error number"
     id: Zaehler2Detailfehlernummer
     entity_category: diagnostic
@@ -2714,19 +2704,6 @@ text_sensor:
       0x6A: "send_error"
 
   # --- Overview / MBusZaehler3 ---
-  # vito: overview
-  - platform: vitohome
-    type: enum
-    name: "Meter 3 connected"
-    id: Zaehler3angeschlossen
-    address: 0x1564
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "NOT AVAILABLE"
-      0x01: "AVAILABLE"
-
   # vito: overview
   - platform: vitohome
     type: enum

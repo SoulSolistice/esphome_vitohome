@@ -101,6 +101,17 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+binary_sensor:
+  # --- Diagnosis / Erweiterung EA2 ---
+  # vito: overview trend
+  - platform: vitohome
+    name: "Digitaler Eingang"
+    id: SR13_DI1
+    address: 0x0888
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
 number:
   # --- Codierungen / Allgemein ---
   # vito: quickcheck
@@ -1215,20 +1226,6 @@ text_sensor:
     id: device_type
     icon: "mdi:identifier"
     entity_category: diagnostic
-
-  # --- Diagnosis / Erweiterung EA2 ---
-  # vito: overview trend
-  - platform: vitohome
-    type: enum
-    name: "Digitaler Eingang"
-    id: SR13_DI1
-    address: 0x0888
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Aus"
-      0x01: "Ein"
 
   # --- EA2 / Lasterror ---
   # System fault history slot 1 of 10 (ecnsysEventType~Error,

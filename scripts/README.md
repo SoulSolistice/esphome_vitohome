@@ -387,6 +387,41 @@ a comment: `SM1_Sensor_*_Status_GWG` declares 7 bits but lists `128` ("Nicht
 verwendet", the sibling `0x80` flag), and decoding it as 7 bits showed
 "Unterbrechung" on a unit with no SM1 module installed.
 
+### On/off states
+
+A two-option enum whose labels are an on/off pair (Ein/Aus, an/aus,
+aktiv/inaktiv, Ja/Nein, freigegeben/gesperrt, vorhanden/nicht vorhanden)
+becomes a `switch` when writable. Read-only with off = 0, it becomes a
+`binary_sensor`, which reads any non-zero byte as on: the relay, pump and
+burner-stage states. Other two-option enums are choices ("individuell / autom.
+nach Heizzeiten", "REGELBETRIEB / AUS" as the effect of an external block) and
+stay selects or enum text sensors.
+
+### Composite entities
+
+After the datapoints, `vitocatalog/composite.py` builds entities from the
+catalog's own (P300 and KW catalogs):
+
+- `water_heater:` a template water heater over the DHW setpoint number and a
+  DHW temperature sensor, picked by id in a fixed order
+  (`Bedien_WW_Solltemperatur` before the codings; `TiefpassTemperaturwert_STS1`,
+  `TiefpassTemperaturwertWW1`, ...). Its lambdas name both by `id()`; the
+  catalog editor exports them with it. 122 catalogs.
+- `climate:` the component's climate per heating circuit with a whole-degree
+  room setpoint (`BedienRTSolltemperatur<circuit>`) and an operating-mode
+  select (`BedienteilBA_GWG<circuit>`). The presets are the select's options,
+  read and written at its address. Heat or off comes from Vitosoft's German
+  label (Heizen + WW, Dauernd Normal, Dauernd Reduziert: heat; Nur WW,
+  Abschalt: off), in that order, so a bare mode call from Home Assistant writes
+  the first; a label the rules do not know leaves the circuit without one. 35
+  catalogs, 93 circuits.
+
+The editor hides a composite when its setup hides an entity it is built from
+(no DHW heating, no second circuit). On the reference unit (VScotHO1_72,
+2026-12-01) Heizkreis 1 read setpoint 20 °C and "Heizen + WW"; the water heater
+read its setpoint, and its tank sensors 20.0 °C, the value of a unit without a
+cylinder, which the setup hides.
+
 ### Examples
 
 List what the export contains:

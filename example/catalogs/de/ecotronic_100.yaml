@@ -41,7 +41,7 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 23 entity name(s) repeat within their platform in Vitosoft (e.g. one
+# 25 entity name(s) repeat within their platform in Vitosoft (e.g. one
 # 'Pegel' per RF participant); each such name carries its id in parentheses,
 # since ESPHome requires a unique name per platform.
 #
@@ -3116,6 +3116,25 @@ sensor:
     update_interval: 60s
 
 binary_sensor:
+  # --- Diagnose / Allgemein ---
+  - platform: vitohome
+    name: "Ausgang Sammelstörung"
+    id: NRF_DigitalAusgang_SSM
+    address: 0x0847
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  # --- Information / Allgemein ---
+  # vito: overview
+  - platform: vitohome
+    name: "Zusätzlicher Kessel (Ecotronic_Zus_tzlicher_Kessel)"
+    id: Ecotronic_Zus_tzlicher_Kessel
+    address: 0x5130
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   # --- Diagnose 1 / StatusDigitalEingaenge ---
   # vito: trend
   - platform: vitohome
@@ -3160,7 +3179,7 @@ binary_sensor:
 
   # vito: trend
   - platform: vitohome
-    name: "Zusätzlicher Kessel"
+    name: "Zusätzlicher Kessel (Ecotronic_DA_Zus_Kessel)"
     id: Ecotronic_DA_Zus_Kessel
     address: 0x5210
     length: 2
@@ -3180,6 +3199,22 @@ binary_sensor:
     update_interval: 60s
 
   # --- Diagnose 1 / Erweiterung ---
+  - platform: vitohome
+    name: "Nachtkontakt Heizkreispumpe A1"
+    id: Nachtkontakt_HKPA1
+    address: 0x254E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Nachtkontakt Heizkreispumpe M2"
+    id: Nachtkontakt_HKPM2
+    address: 0x354E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
   - platform: vitohome
     name: "DIP-Schalter Funktionserweiterung Sollwertbereich eingestellt auf"
     id: DIPSchalterKAE0_10V_Bereich
@@ -4037,6 +4072,70 @@ binary_sensor:
 
   # --- (ohne Gruppenzuordnung) ---
   - platform: vitohome
+    name: "Ausgang 29"
+    id: DigitalAusgang_29
+    address: 0x0844
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Zirkulationspumpe"
+    id: DigitalAusgang_Zirkulationspumpe
+    address: 0x0846
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Multifunktionsausgang M2 Zu"
+    id: NRF_DigitalAusgang_M2Zu
+    address: 0x0848
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Brenner 2. Stufe"
+    id: DigitalAusgang_ModAuf_Benner2
+    address: 0x0849
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Ausgang 52 ZU"
+    id: DigitalAusgang_52Zu
+    address: 0x084C
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Multifunktionsausgang M1 Auf"
+    id: NRF_DigitalAusgang_M1Auf
+    address: 0x084D
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Eingang 143 Pin 1"
+    id: DigitalEingang_143_1
+    address: 0x087E
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Zustand des Digitaleingangs"
+    id: NRF_DigitalEingang_Extern_Sperren
+    address: 0x087F
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
     name: "Sommersparfunktion über festen Grenzwert"
     id: NRF_Sparschaltung_AbsSommerspar
     address: 0x2524
@@ -4139,11 +4238,35 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
+    name: "Überwärme Abführen Aktiv"
+    id: Ecotronic_W_rme_Abf_hren_Aktiv
+    address: 0x5160
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Kesselfreigabe"
+    id: RKR_01Freigabe_Kessel
+    address: 0x5556
+    length: 1
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
     name: "(5F) Lambdaregelung Aktiv"
     id: Ecotronic_Lambdaregelung_Aktiv
     address: 0x578E
     length: 1
     bit_mask: 0x80
+    disabled_by_default: true
+    update_interval: 60s
+
+  - platform: vitohome
+    name: "Zubringerpumpe"
+    id: Zubringerpumpe
+    address: 0x757C
+    length: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -8291,33 +8414,6 @@ text_sensor:
     icon: "mdi:identifier"
     entity_category: diagnostic
 
-  # --- Diagnose / Allgemein ---
-  - platform: vitohome
-    type: enum
-    name: "Ausgang Sammelstörung"
-    id: NRF_DigitalAusgang_SSM
-    address: 0x0847
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  # --- Information / Allgemein ---
-  # vito: overview
-  - platform: vitohome
-    type: enum
-    name: "Zusätzlicher Kessel"
-    id: Ecotronic_Zus_tzlicher_Kessel
-    address: 0x5130
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Aus"
-      0x01: "Ein"
-
   # --- Information / Kessel ---
   # vito: circuit=boiler overview trend
   - platform: vitohome
@@ -8439,31 +8535,6 @@ text_sensor:
       0x0803: "VL150S 30kW"
       0x0804: "VL150S 34kW"
       0x0805: "VL150S 45kW"
-
-  # --- Diagnose 1 / Erweiterung ---
-  - platform: vitohome
-    type: enum
-    name: "Nachtkontakt Heizkreispumpe A1"
-    id: Nachtkontakt_HKPA1
-    address: 0x254E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Nachtkontakt Heizkreispumpe M2"
-    id: Nachtkontakt_HKPM2
-    address: 0x354E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
 
   # --- Diagnose 2 / Regelung ---
     # NOTE: conversion 'HexByte2Version' has no preset; raw noconv emitted
@@ -9081,102 +9152,6 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Ausgang 29"
-    id: DigitalAusgang_29
-    address: 0x0844
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Zirkulationspumpe"
-    id: DigitalAusgang_Zirkulationspumpe
-    address: 0x0846
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Multifunktionsausgang M2 Zu"
-    id: NRF_DigitalAusgang_M2Zu
-    address: 0x0848
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Brenner 2. Stufe"
-    id: DigitalAusgang_ModAuf_Benner2
-    address: 0x0849
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Ausgang 52 ZU"
-    id: DigitalAusgang_52Zu
-    address: 0x084C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Multifunktionsausgang M1 Auf"
-    id: NRF_DigitalAusgang_M1Auf
-    address: 0x084D
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Eingang 143 Pin 1"
-    id: DigitalEingang_143_1
-    address: 0x087E
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
-    name: "Zustand des Digitaleingangs"
-    id: NRF_DigitalEingang_Extern_Sperren
-    address: 0x087F
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
-
-  - platform: vitohome
-    type: enum
     name: "Raumtemperatursensor M1"
     id: NRF_TemperaturFehler_RTS_M1
     entity_category: diagnostic
@@ -9314,18 +9289,6 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Überwärme Abführen Aktiv"
-    id: Ecotronic_W_rme_Abf_hren_Aktiv
-    address: 0x5160
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "Aus"
-      0x01: "Ein"
-
-  - platform: vitohome
-    type: enum
     name: "Funktion Drosselklappe lokaler Kessel"
     id: NRF_Status_Drosselklappe0
     entity_category: diagnostic
@@ -9413,18 +9376,6 @@ text_sensor:
       0x04: "5 DKRL_REGEL_AUF"
       0x05: "6 DKRL_AUF"
       0x06: "7 DKRL_NACHLAUF"
-
-  - platform: vitohome
-    type: enum
-    name: "Kesselfreigabe"
-    id: RKR_01Freigabe_Kessel
-    address: 0x5556
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
 
   # vito: quickcheck
     # NOTE: Vitosoft also defines this field as '(17) Art der Fördertechnik' (NRF_K17_KonfiFoerdertechnik); nothing in the export says which applies. Read-only
@@ -9519,18 +9470,6 @@ text_sensor:
       0x08: "Aktuell_AbgasIsttemperatur"
       0x09: "Aktuell_Uhrzeit"
       0x0A: "Aktuell_Datum"
-
-  - platform: vitohome
-    type: enum
-    name: "Zubringerpumpe"
-    id: Zubringerpumpe
-    address: 0x757C
-    length: 1
-    disabled_by_default: true
-    update_interval: 60s
-    options:
-      0x00: "AUS"
-      0x01: "EIN"
 
   - platform: vitohome
     type: enum
