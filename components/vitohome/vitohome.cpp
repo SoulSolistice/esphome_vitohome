@@ -147,11 +147,18 @@ void VitoHomeComponent::setup() {
     const char *mode = late.type == 0 ? "frame" : optolink::gwgTypeModeName(late.type);
     if (*mode == 0)
       mode = "raw";
-    // A silent burst-sent read, retried on the next ENQ: a TIMEOUT follows
-    // only if the retry goes unanswered too.
+    // A silent read, retried on the next ENQ: a TIMEOUT follows only if the
+    // retry goes unanswered too.
     if (late.retried && late.received == 0 && late.late_count == 0) {
-      ESP_LOGD(TAG, "GWG %s 0x%04X unanswered: enq age <=%" PRIu32 " ms (burst); retrying on the next ENQ", mode,
-               late.address, late.enq_age_ms);
+      if (late.burst) {
+        ESP_LOGD(TAG, "GWG %s 0x%04X unanswered: enq age <=%" PRIu32 " ms (burst); retrying on the next ENQ", mode,
+                 late.address, late.enq_age_ms);
+      } else {
+        ESP_LOGD(TAG,
+                 "GWG %s 0x%04X unanswered: enq age <=%" PRIu32 " ms, enq->send %" PRIu32
+                 " ms; retrying on the next ENQ",
+                 mode, late.address, late.enq_age_ms, late.enq_to_send_ms);
+      }
       return;
     }
     char hex[3 * sizeof(late.late) + 1] = "";
@@ -160,15 +167,14 @@ void VitoHomeComponent::setup() {
     if (late.late_count == 0) {
       ESP_LOGW(TAG, "GWG %s 0x%04X: %u of %u byte(s) within the %" PRIu32 " ms deadline, nothing after it%s", mode,
                late.address, late.received, late.expected, late.deadline_ms,
-               late.retried ? " (burst-sent; retrying on a fresh ENQ)" : "");
+               late.retried ? " (retrying on the next ENQ)" : "");
       return;
     }
     ESP_LOGW(TAG,
              "GWG %s 0x%04X: %u of %u byte(s) within the %" PRIu32 " ms deadline; %u late byte(s), the first %" PRIu32
              " ms after the request:%s%s%s",
              mode, late.address, late.received, late.expected, late.deadline_ms, late.late_count, late.first_late_ms,
-             hex, late.late_count > late.late_stored ? " ..." : "",
-             late.retried ? " (burst-sent; retrying on a fresh ENQ)" : "");
+             hex, late.late_count > late.late_stored ? " ..." : "", late.retried ? " (retrying on the next ENQ)" : "");
   });
 #endif
 

@@ -403,8 +403,9 @@ injectable one on the host, §10). The KW exchange is `Exchange` over the KW
 codec and `EnqLink`. P300 and GWG keep their own state machines in their
 exchanges: P300 has a session and a nested KW detour, and GWG drops an ENQ read
 while idle, rides its burst window from an ENQ as well as from an answer,
-drains the line at the deadline and retries only burst-sent reads, each of
-which `EnqLink` would need a switch for. The state flows are drawn in the
+drains the line at the deadline and counts a retried read against bursting
+only when it was burst-sent, each of which `EnqLink` would need a switch
+for. The state flows are drawn in the
 protocol documents.
 
 **One request, one result.** The hub submits a `Request` (a protocol's

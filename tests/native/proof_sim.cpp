@@ -411,13 +411,17 @@ void gwg() {
     gwg_calls::Engine<sim::SimGwg> e(&dev);
     Outcome o;
     int late = 0;
+    int reports = 0;
     wire(e, o);
-    e.onLateAnswer([&late](const optolink::GwgLateAnswer &report) { late += report.late_count; });
+    e.onLateAnswer([&late, &reports](const optolink::GwgLateAnswer &report) {
+      late += report.late_count;
+      ++reports;
+    });
     e.read(0x05, 2);
     finish(e, o, 10000);
     idle(e, optolink::GWG_LATE_WATCH_MS + 200);  // the report comes when the watch closes
     check(o.errors == 1 && o.error == OptolinkResult::TIMEOUT, "G7: an answer past the deadline times out");
-    check(late == 2, "G7:   and the late-answer report holds its two bytes");
+    check(reports == 2 && late == 4, "G7:   the read and its retry, each report with its two bytes");
   }
   {
     // #35's finding B as a model: the device takes the 01 only within 20 ms of

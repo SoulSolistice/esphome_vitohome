@@ -6,8 +6,8 @@
 //      carries the answer and its timing;
 //   B) a read within GWG_BURST_WINDOW_MS of an answer goes out at once,
 //      without its 01; one past it waits for the ENQ;
-//   C) no ENQ for the watchdog: TIMEOUT, never_sent; sent and unanswered:
-//      TIMEOUT, not never_sent;
+//   C) no ENQ for the watchdog: TIMEOUT, never_sent; sent on an ENQ and
+//      unanswered: sent again on the next, then TIMEOUT, not never_sent;
 //   D) an EEPROM run, one cell per telegram: FF FF is FF with
 //      unserved_eeprom; a pair that does not sum to FF is CRC;
 //   E) refusals: the P300 and KW lanes, a second request while busy, one
@@ -21,7 +21,7 @@
 //   J) ENQ_TO_SEND and ACK_TO_TELEGRAM hold the write, and the Result states
 //      them;
 //   K) a byte buffered when the deadline is found passed is stale: it goes
-//      to the late-answer report, and the next read waits for a fresh ENQ;
+//      to the late-answer report, and the retry waits for a fresh ENQ;
 //   L) the settings: the two timing points clamped to 100 ms, the other
 //      points refused, the answer deadline clamped to 50..2000 ms, all 0 and
 //      250 ms by default; the variant switches.
@@ -183,7 +183,11 @@ int main() {
     read(e, 0x11, 1);
     enq(e, io);
     advance(e, optolink::GWG_ANSWER_TIMEOUT_MS + 1);
-    check(seen.count == 2 && seen.last.status == OptolinkResult::TIMEOUT, "C: sent, unanswered: TIMEOUT");
+    check(seen.count == 1 && e.busy(), "C: sent, unanswered: no TIMEOUT yet");
+    check(enq(e, io) == Bytes({0x01, 0xCB, 0x11, 0x01, 0x04}), "C: 01 CB 11 01 04 again on the next ENQ");
+    check(seen.lates == 1 && seen.late.retried && !seen.late.burst, "C: reported as a retried read sent on an ENQ");
+    advance(e, optolink::GWG_ANSWER_TIMEOUT_MS + 1);
+    check(seen.count == 2 && seen.last.status == OptolinkResult::TIMEOUT, "C: the retry unanswered too: TIMEOUT");
     check(!seen.last.never_sent, "C: not never_sent");
   }
 
@@ -293,12 +297,18 @@ int main() {
     read(e, 0x20, 2);
     check(pass(e, io).empty(), "H: after begin() a read in the window waits for the ENQ");
     check(enq(e, io) == Bytes({0x01, 0xCB, 0x20, 0x02, 0x04}), "H: 01 CB 20 02 04 on the ENQ");
-    io.feed({0x01});
-    pump(e);
-    advance(e, optolink::GWG_ANSWER_TIMEOUT_MS + 1);
-    check(seen.last.status == OptolinkResult::TIMEOUT && seen.lates == 0, "H: one byte of two: TIMEOUT");
+    for (int telegram = 0; telegram < 2; ++telegram) {
+      if (telegram == 1)
+        enq(e, io);
+      io.feed({0x01});
+      pump(e);
+      advance(e, optolink::GWG_ANSWER_TIMEOUT_MS + 1);
+    }
+    check(seen.last.status == OptolinkResult::TIMEOUT && seen.lates == 1,
+          "H: one byte of two, and on the retry: TIMEOUT");
     e.begin();
-    check(seen.lates == 1 && seen.late.received == 1, "H: begin() reports the open late answer");
+    check(seen.lates == 2 && seen.late.received == 1 && !seen.late.retried,
+          "H: begin() reports the retry's open late answer");
   }
 
   // --- I ------------------------------------------------------------------
@@ -356,11 +366,9 @@ int main() {
     optolink::optolink_test_clock_advance(optolink::GWG_ANSWER_TIMEOUT_MS + 1);
     io.feed({0x05});
     e.loop();
-    check(seen.count == 1 && seen.last.status == OptolinkResult::TIMEOUT,
-          "K: an ENQ buffered past the deadline: TIMEOUT");
-    read(e, 0x11, 1);
-    check(pass(e, io).empty(), "K: the next read does not go out on it");
-    check(enq(e, io) == Bytes({0x01, 0xCB, 0x11, 0x01, 0x04}), "K: 01 CB 11 01 04 on a fresh ENQ");
+    check(seen.count == 0 && e.busy(), "K: an ENQ buffered past the deadline: not the answer");
+    check(pass(e, io).empty(), "K: the retry does not go out on it");
+    check(enq(e, io) == Bytes({0x01, 0xCB, 0x10, 0x01, 0x04}), "K: 01 CB 10 01 04 again on a fresh ENQ");
     check(seen.lates == 1 && seen.late.late_count == 1 && seen.late.late[0] == 0x05, "K: the stale 05 reported late");
     check(seen.late.first_late_ms == optolink::GWG_ANSWER_TIMEOUT_MS + 1, "K: at GWG_ANSWER_TIMEOUT_MS + 1");
   }

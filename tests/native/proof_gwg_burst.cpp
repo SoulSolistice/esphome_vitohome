@@ -23,11 +23,13 @@
 //   (9) a datapoint that never answers does NOT trip the fallback: a
 //       burst-sent read that times out is retried once on a fresh ENQ, and
 //       only an answer there counts as a burst failure (issue #35);
-//  (10) bytes that arrive after the deadline are reported, not lost;
+//  (10) bytes that arrive after the deadline are reported, not lost; a read
+//       sent on an ENQ is retried on the next one as well;
 //  (11) the response deadline can be lengthened at runtime for a test;
 //  (12) the window ends where the device stops listening, about 100 ms
 //       after its answer;
-//  (13) a silent burst-sent read is reported when it is retried.
+//  (13) a silent burst-sent read is reported when it is retried;
+//  (14) a read sent on an ENQ and answered on its retry leaves bursting on.
 //
 // On the GWG exchange through gwg_calls::Engine; built by
 // build_and_run_protocols.sh.
@@ -406,14 +408,14 @@ int main() {
     a10.onLateAnswer([&](const optolink::GwgLateAnswer &l) { reports.push_back(l); });
     a10.begin();
 
-    // ENQ-paced (cold), so the TIMEOUT comes straight away, without a retry.
+    // Late: the byte comes 600 ms after the request.
     a10.read(0x006E, 1);
     u10.feed({0x05});
     a10.loop();
     u10.clear_written();
     optolink::optolink_test_clock_advance(300);
     pump(a10);
-    check(timeouts == 1, "ENQ-paced read unanswered -> TIMEOUT");
+    check(timeouts == 0, "a read unanswered on its ENQ: no TIMEOUT, it is retried");
     optolink::optolink_test_clock_advance(300);
     u10.feed({0x3C});
     pump(a10);
@@ -427,47 +429,61 @@ int main() {
       check(r.address == 0x6E && r.received == 0 && r.expected == 1, "  address, nothing before the deadline, 1 due");
       check(r.late_count == 1 && r.late_stored == 1 && r.late[0] == 0x3C, "  the late byte itself");
       check(r.first_late_ms == 600, "  600 ms after the request: the deadline it needed");
-      check(r.deadline_ms == 250 && !r.retried, "  against the 250 ms default, not a retry");
+      check(r.deadline_ms == 250 && r.retried && !r.burst, "  against the 250 ms default, sent on an ENQ, retried");
     }
+    u10.feed({0x05});
+    a10.loop();
+    u10.feed({0x3D});
+    pump(a10);
+    check(timeouts == 0, "  the retry on the next ENQ is answered");
+    optolink::optolink_test_clock_advance(optolink::GWG_BURST_WINDOW_MS + 100);  // no burst
+    pump(a10);
 
-    // Silent: a TIMEOUT and nothing else.
+    // Silent: reported once, as retried, then a TIMEOUT.
     a10.read(0x006F, 1);
     u10.feed({0x05});
     a10.loop();
     optolink::optolink_test_clock_advance(300);
     pump(a10);
-    optolink::optolink_test_clock_advance(optolink::GWG_LATE_WATCH_MS + 1);
-    pump(a10);
-    check(reports.size() == 1, "a silent datapoint: TIMEOUT only, no report");
-
-    // Short: one of two bytes before the deadline.
-    a10.read(0x0088, 2);
     u10.feed({0x05});
     a10.loop();
-    u10.feed({0x01});
-    pump(a10);
     optolink::optolink_test_clock_advance(300);
     pump(a10);
     optolink::optolink_test_clock_advance(optolink::GWG_LATE_WATCH_MS + 1);
     pump(a10);
-    check(reports.size() == 2 && reports[1].received == 1 && reports[1].expected == 2 && reports[1].late_count == 0,
-          "a short answer: 1 of 2 bytes reported");
+    check(timeouts == 1 && reports.size() == 2 && reports[1].retried && reports[1].late_count == 0,
+          "a silent datapoint: reported once, as retried, then TIMEOUT");
 
-    // The next telegram closes the report: whatever follows its ENQ is its own.
+    // Short: one of two bytes before the deadline, on the read and its retry.
+    a10.read(0x0088, 2);
+    for (int i = 0; i < 2; ++i) {
+      u10.feed({0x05});
+      a10.loop();
+      u10.feed({0x01});
+      pump(a10);
+      optolink::optolink_test_clock_advance(300);
+      pump(a10);
+    }
+    optolink::optolink_test_clock_advance(optolink::GWG_LATE_WATCH_MS + 1);
+    pump(a10);
+    check(timeouts == 2 && reports.size() == 4 && reports[2].received == 1 && reports[2].expected == 2 &&
+              reports[2].late_count == 0 && reports[2].retried && reports[3].received == 1 && !reports[3].retried,
+          "a short answer: 1 of 2 bytes reported, for the read and its retry");
+
+    // The retry's ENQ closes the report: whatever follows it is the retry's.
     a10.read(0x006E, 1);
     u10.feed({0x05});
     a10.loop();
     u10.clear_written();
     optolink::optolink_test_clock_advance(300);
     pump(a10);
-    a10.read(0x006F, 1);  // the hub queues the next poll at once
     optolink::optolink_test_clock_advance(200);
     u10.feed({0x3C, 0x05});
     pump(a10);
-    check(reports.size() == 3 && reports[2].late_count == 1 && reports[2].first_late_ms == 500,
-          "the next request's ENQ closes the report (late byte before it kept)");
-    const std::vector<uint8_t> next6f = {0x01, 0xCB, 0x6F, 0x01, 0x04};
-    check(u10.written() == next6f, "  and that request goes out on it");
+    check(reports.size() == 5 && reports[4].late_count == 1 && reports[4].first_late_ms == 500,
+          "the retry's ENQ closes the report (late byte before it kept)");
+    const std::vector<uint8_t> retry6e = {0x01, 0xCB, 0x6E, 0x01, 0x04};
+    check(u10.written() == retry6e, "  and the retry goes out on it");
     u10.feed({0x26});
     pump(a10);
   }
@@ -593,6 +609,40 @@ int main() {
     u14.feed({0x2C});
     pump(a14);
     check(timeouts == 0 && reports.size() == 1, "  the retry is answered: no TIMEOUT, no second report");
+  }
+
+  // --- (14) a read sent on an ENQ and answered on its retry is no burst ----
+  // failure: the burst was not involved (#35, ESP32-S2).
+  {
+    FakeOptolink u15;
+    Engine a15(&u15);
+    int responses = 0;
+    int fallbacks = 0;
+    a15.onResponse([&](const uint8_t *, uint8_t, uint16_t) { responses++; });
+    a15.onError([](optolink::OptolinkResult, uint16_t) {});
+    a15.onBurstFallback([&](uint8_t) { fallbacks++; });
+    a15.begin();
+    for (uint8_t addr : {0x70, 0x71, 0x72}) {
+      optolink::optolink_test_clock_advance(optolink::GWG_BURST_WINDOW_MS + 100);  // no burst
+      pump(a15);
+      a15.read(addr, 1);
+      u15.feed({0x05});
+      a15.loop();
+      optolink::optolink_test_clock_advance(400);
+      pump(a15);
+      u15.feed({0x05});
+      a15.loop();
+      u15.feed({0x2C});
+      pump(a15);
+    }
+    check(responses == 3 && fallbacks == 0, "(14) three reads answered on their retry: no fallback");
+    u15.clear_written();
+    a15.read(0x0073, 1);
+    pump(a15);
+    const std::vector<uint8_t> burst73 = {0xCB, 0x73, 0x01, 0x04};
+    check(u15.written() == burst73, "(14)   the next read is still burst-sent");
+    u15.feed({0x2D});
+    pump(a15);
   }
 
   std::printf("gwg burst: %d failure(s)\n", failures);

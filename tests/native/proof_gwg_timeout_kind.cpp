@@ -67,16 +67,19 @@ int main() {
   check(g_last_unsynced, "(1) ... and it is unsynced (counts against the link)");
   check(!adapter.isBusy(), "(1) engine free again");
 
-  // (2) An ENQ, the request goes out, no answer inside the response deadline:
-  // a datapoint that is not served. The link is fine.
+  // (2) An ENQ, the request goes out, no answer inside the response deadline,
+  // nor to its retry on the next ENQ: a datapoint that is not served. The link
+  // is fine.
   check(adapter.read(0xA0, 1, optolink::GWGAccessMode::KMBUS_EEPROM), "(2) read accepted");
   check(!adapter.lastTimeoutWasUnsynced(), "(2) a new request clears the flag");
-  uart.feed({0x05});
-  pump(adapter);
-  check(uart.written().size() == 5, "(2) request sent on the ENQ");
-  uart.clear_written();
-  optolink::optolink_test_clock_advance(adapter.responseTimeoutMs() + 100);
-  pump(adapter);
+  for (int telegram = 0; telegram < 2; ++telegram) {
+    uart.feed({0x05});
+    pump(adapter);
+    check(uart.written().size() == 5, telegram == 0 ? "(2) request sent on the ENQ" : "(2) retry sent on the next");
+    uart.clear_written();
+    optolink::optolink_test_clock_advance(adapter.responseTimeoutMs() + 100);
+    pump(adapter);
+  }
   check(g_errors == 2 && g_last_error == optolink::OptolinkResult::TIMEOUT, "(2) TIMEOUT reported");
   check(!g_last_unsynced, "(2) ... and it is NOT unsynced (link untouched)");
 

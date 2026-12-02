@@ -335,12 +335,33 @@ void gwg_cases() {
     const char *what = "TIMEOUT before any ENQ: never sent";
     check(t.ended(what, {kTimeout}) && t.events[0].never_sent, what);
   }
+  // Past the 250 ms deadline: eight chunks of 40 passes, 1 ms each.
+  const std::vector<Bytes> silent_read = {{0x05}, {}, {}, {}, {}, {}, {}, {}};
   {
     Hub t;
-    gwg_read(t, AddressSpace::OWN, 0x55, 1, {{0x05}});
+    auto script = silent_read;
+    script.push_back({0x05});
+    gwg_read(t, AddressSpace::OWN, 0x55, 1, script);
     t.settle();
-    const char *what = "TIMEOUT after an ENQ: sent, ENQ-paced";
+    const char *what = "TIMEOUT after an ENQ and the retry's: sent, ENQ-paced";
     check(t.ended(what, {kTimeout}) && !t.events[0].never_sent && t.events[0].enq_paced, what);
+  }
+  {
+    Hub t;
+    auto script = silent_read;
+    script.push_back({0x05});
+    script.push_back({0x42});
+    gwg_read(t, AddressSpace::OWN, 0x55, 1, script);
+    t.settle();
+    const char *what = "unanswered on its ENQ, answered on the retry's: OK";
+    check(t.ended(what, {kOk}) && t.events[0].data == Bytes{0x42}, what);
+  }
+  {
+    Hub t;
+    gwg_read(t, AddressSpace::OWN, 0x55, 1, silent_read);
+    t.settle();
+    const char *what = "unanswered, no ENQ for the retry: TIMEOUT, never sent";
+    check(t.ended(what, {kTimeout}) && t.events[0].never_sent, what);
   }
   {
     Hub t;

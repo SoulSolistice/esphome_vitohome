@@ -47,11 +47,22 @@ idle x40
 accepted
 wrote -
 timeout 0x0055 never_sent=1 unserved=0 paced=0 age=0 to_send=0 gap=0 timed=0 answer=0 data=- code=-
-== TIMEOUT after an ENQ: sent, ENQ-paced
+== TIMEOUT after an ENQ and the retry's: sent, ENQ-paced
+accepted
+wrote 01 CB 55 01 04 01 CB 55 01 04
+timeout 0x0055 never_sent=0 unserved=0 paced=1 age=1 to_send=0 gap=0 timed=0 answer=0 data=- code=-
+busy x360
+== unanswered on its ENQ, answered on the retry's: OK
+accepted
+wrote 01 CB 55 01 04 01 CB 55 01 04
+ok 0x0055 never_sent=0 unserved=0 paced=1 age=1 to_send=0 gap=0 timed=1 answer=40 data=42 code=-
+busy x360
+idle x40
+== unanswered, no ENQ for the retry: TIMEOUT, never sent
 accepted
 wrote 01 CB 55 01 04
-timeout 0x0055 never_sent=0 unserved=0 paced=1 age=0 to_send=0 gap=0 timed=0 answer=0 data=- code=-
-busy x40
+timeout 0x0055 never_sent=1 unserved=0 paced=1 age=0 to_send=0 gap=0 timed=0 answer=0 data=- code=-
+busy x320
 == an ENQ-to-send delay: held, the hold agrees
 accepted
 wrote 01 CB 55 01 04

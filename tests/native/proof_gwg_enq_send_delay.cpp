@@ -97,7 +97,8 @@ int main() {
   check(!adapter.lastSendWasEnqPaced(), "(3) its result: not ENQ-paced");
   uart.clear_written();
 
-  // (4) Unanswered after the hold: an ordinary TIMEOUT, enq->send still set.
+  // (4) Unanswered after the hold, and its retry on the next ENQ after the
+  // hold too: an ordinary TIMEOUT, the retry's enq->send still set.
   optolink::optolink_test_clock_advance(optolink::GWG_BURST_WINDOW_MS + 100);
   check(adapter.read(0x18, 1), "(4) read accepted");
   uart.feed({0x05});
@@ -105,12 +106,22 @@ int main() {
   optolink::optolink_test_clock_advance(30);
   adapter.loop();
   check(uart.written().size() == 5, "(4) sent after the hold");
+  uart.clear_written();
+  optolink::optolink_test_clock_advance(adapter.responseTimeoutMs() + 100);
+  pump(adapter);
+  check(g_errors == 0, "(4) no TIMEOUT yet: waiting to retry on an ENQ");
+  optolink::optolink_test_clock_advance(400);
+  uart.feed({0x05});
+  adapter.loop();
+  check(uart.written().empty() && adapter.isHoldingEnq(), "(4) the retry holds as well");
+  optolink::optolink_test_clock_advance(30);
+  adapter.loop();
+  check(uart.written().size() == 5, "(4) the retry sent after the hold");
   optolink::optolink_test_clock_advance(adapter.responseTimeoutMs() + 100);
   pump(adapter);
   check(g_errors == 1, "(4) TIMEOUT reported");
   check(adapter.lastSendWasEnqPaced() && adapter.lastEnqToSendMs() == 30, "(4) enq->send readable after it");
-  check(adapter.lastEnqAgeMs() == optolink::GWG_BURST_WINDOW_MS + 100,
-        "(4) enq age (loop gap that read the ENQ) readable after it");
+  check(adapter.lastEnqAgeMs() == 400, "(4) enq age (loop gap that read the retry's ENQ) readable after it");
 
   std::printf("gwg enq send delay: %d failure(s)\n", failures);
   return failures == 0 ? 0 : 1;

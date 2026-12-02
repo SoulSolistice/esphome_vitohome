@@ -78,9 +78,9 @@ parser is exercised across the boundary it crosses on every poll. Both pass.
 - `proof_gwg_exchange.cpp` — the GWG exchange (`optolink_gwg.h`) through
   `Request` and `Result`: the timing it reports, `never_sent` and
   `unserved_eeprom`, the lanes and requests it refuses, the EEPROM pair on
-  the GWG lane, the burst retry and fallback, `begin()`, the watchdog with a
-  longer deadline, the held write, and a byte left stale by the deadline,
-  which no scripted harness can reach.
+  the GWG lane, the read retry and the burst fallback, `begin()`, the
+  watchdog with a longer deadline, the held write, and a byte left stale by
+  the deadline, which no scripted harness can reach.
 - `proof_codec_equality.cpp` — the codecs (`optolink_codec_*.h`) against
   the packet classes they replaced, kept in `reference/`: every TYPE byte or
   function code, every length, boundary addresses, with and without payload,
