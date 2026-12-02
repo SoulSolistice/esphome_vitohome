@@ -69,7 +69,7 @@ jobs:
           -fsanitize=address,undefined -fno-sanitize-recover=all
           -o /tmp/test_decode tests/native/test_decode.cpp
       - run: /tmp/test_decode
-      - name: VS2 transaction harness (vendored optolink engine)
+      - name: native proofs and fuzz corpora (build_and_run.sh)
         working-directory: tests/native
         # Chains build_and_run_protocols.sh. Every g++ line in both scripts
         # carries -Wall -Wextra -Werror and the $SAN sanitizer set; see the

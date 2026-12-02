@@ -1,11 +1,17 @@
-# P300 transaction harness — fixture folded from live vitohome capture
+# Native tests
 
-Host-side regression gate for the part of the engine upstream never unit-tested:
-the request/ACK/response/fragment-reassembly choreography. It composes with the
-existing 400-check `decode.h` tests — this harness covers wire→payload; those cover
-payload→value.
+The host C++ suite: `build_and_run.sh` builds and runs every proof and
+replays every fuzz corpus, each binary with ASan and UBSan; CI runs it, and
+`build_and_run_wsl.sh` runs it from Windows. The engines are header-only and
+build here; of the hub, what lives in headers (`identify.h`,
+`setup_probe.h`, `parts_read.h`, `poll_schedule.h`, `decode.h`,
+`address_space.h`) does too. The files are listed under "Files" below.
 
-## Status: built and run against the in-tree optolink engine — 8/8 pass
+## The P300 transaction harness
+
+The request/ACK/response/fragment-reassembly choreography on vectors from a
+live capture: wire to payload, where `test_decode.cpp` covers payload to
+value.
 
 The fixture was **not** asserted on faith. It is compiled against the actual
 Optolink engine (`components/vitohome/optolink_p300.h`, P300 path) on the host

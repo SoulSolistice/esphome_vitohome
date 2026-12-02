@@ -4,12 +4,12 @@
 # WHY ONLY decode.h
 # -----------------
 # This is deliberately NOT a repo-wide coverage number, and that is the whole
-# design. The component's own C++ is ~4600 lines, of which ~3600 (the hub's .cpp files,
-# vito_*.cpp) is bound to esphome::Component and CANNOT execute on a build host
-# by construction. A repo-wide percentage would therefore be dominated by code
-# that is intentionally unexecutable here, and would create exactly two bad
-# incentives: test the untestable, or add exclusions until the number is a
-# fiction. A misleading metric is worse than no metric.
+# design. The component's own C++ is ~12,900 lines; ~3,900 of them (the hub's
+# .cpp files, vito_*.cpp) are bound to esphome::Component and CANNOT execute on
+# a build host by construction. A repo-wide percentage would count that code
+# against the host tests and create exactly two bad incentives: test the
+# untestable, or add exclusions until the number is a fiction. A misleading
+# metric is worse than no metric.
 #
 # decode.h is the opposite case, and the one file that earns a gate:
 #   * pure C++ (includes only <cmath> <cstddef> <cstdint> <cstdio> <cstring>) --
