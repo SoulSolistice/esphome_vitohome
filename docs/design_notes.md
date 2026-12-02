@@ -446,9 +446,11 @@ null by default; the recorder takes them (§9b).
 stages. Each exchange has its proofs on a frozen clock, against scripted
 devices and the simulators, and a session fuzz target (§10):
 
-- `proof_codec_equality.cpp` holds the codecs to the outputs of the packet
-  classes they replaced, 7.4 million cases; `proof_hub_requests.cpp` holds
-  the hub's requests to their recorded outcomes.
+- `proof_codecs.cpp` states the codecs as rules: an exact frame per kind of
+  telegram, the openv wiki's examples where it has one, each limit accepted
+  and one past refused; every accepted request reads or parses back to its
+  fields. `proof_hub_requests.cpp` holds the hub's requests to their
+  recorded outcomes.
 - A deliberate change to the wire is re-recorded (`VITOHOME_RECORD=1`) and
   reviewed as the fixture's diff.
 

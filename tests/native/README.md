@@ -86,10 +86,12 @@ parser is exercised across the boundary it crosses on every poll. Both pass.
   `proof_gwg_eeprom_pairs.cpp`, `proof_gwg_write_access.cpp`,
   `proof_gwg_frame.cpp` — the burst window and its fallback, the access
   modes' TYPE bytes, EEPROM cells as pairs, the write layouts, open frames.
-- `proof_codec_equality.cpp` — the codecs (`optolink_codec_*.h`) against
-  the packet classes they replaced, kept in `reference/`: every TYPE byte or
-  function code, every length, boundary addresses, with and without payload,
-  both GWG EOT positions; the P300 parser byte by byte on generated streams.
+- `proof_codecs.cpp` — the codecs (`optolink_codec_*.h`) as rules: an
+  exact frame per kind of telegram (the openv wiki's examples where it has
+  one), each limit accepted and one past refused, the access modes' TYPE
+  bytes; and round trips: every accepted P300 request parses back to its
+  fields, every KW and GWG telegram reads back by position, and streams of
+  answers, broken frames and noise complete exactly the well-formed answers.
 - `build_and_run.sh` — host compile + run. Optional `$1` is the component root
   (default `../../components/vitohome`); it compiles the P300 harnesses with
   the header-only P300 exchange.
@@ -217,7 +219,7 @@ difference between that oracle working and merely appearing to.
 **Coverage.** A gcov build replayed over a campaign corpus reached 100% of
 the parser's 42 branches (95.2% taken at least once) and 90.4% of lines, when
 it was `parser_vs2.cpp`; the state machine moved unchanged into the codec
-(`proof_codec_equality.cpp`). libFuzzer's edge count plateaus at 80, so the
+(`proof_codecs.cpp`). libFuzzer's edge count plateaus at 80, so the
 search saturates this parser quickly. The uncovered remainder is `reset()`,
 which is engine-driven and covered by `proof_p300_guards.cpp`.
 
@@ -320,11 +322,9 @@ deliberate change to the wire is re-recorded and reviewed as the file's
 diff. A case with no recording, and a recording no run checked, both fail.
 
 - `hub_requests_p300.txt`, `hub_requests_gwg.txt`: `proof_hub_requests.cpp`.
-- `codecs.txt`: `proof_codec_equality.cpp`, per codec family the number of
-  cases and a hash over their outcomes (7.4 million cases).
 
 The first recordings are the outputs of the engines before the redesign:
-the hub requests and codecs were equal to them case by case when recorded.
+the hub requests were equal to them case by case when recorded.
 
 ### Device simulators
 
