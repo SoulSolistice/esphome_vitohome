@@ -350,8 +350,8 @@ has the access modes, EEPROM pairs and the burst window. Quirks (`Quirks` in
 the ENQ window, refused chains, extra or missing answer bytes, the P300 ACK
 swallowed, dead phases, one telegram in N ignored.
 
-The defaults come from frame logs: the VScotHO1_72's P300 logs and timed
-frames, and #35's GWG logs. Each default names its measurement in the
+The defaults come from frame logs: the VScotHO1_72's KW and P300 logs and
+timed frames, and #35's GWG logs. Each default names its measurement in the
 config struct.
 
 `proof_sim_traces.cpp` checks the simulators against those logs. It replays
@@ -362,15 +362,19 @@ check is the protocol: ACKs, framing, lengths, checksums, EEPROM pairs, the
 ENQs in between. Times are not compared; the frame log merges bytes within
 30 ms. The P300 trace found the error frame's DL byte (the code's length,
 not the request's), its 125 ms pause after `41 LL`, and the `06` the device
-gives an EOT while that frame is unacknowledged.
+gives an EOT while that frame is unacknowledged. The KW trace (17 minutes
+from boot: identification, polling, chained reads, idle ENQs, five writes
+and their read-backs) holds an answer `05` that is data, not an ENQ
+(0x27D3).
 
 To add a trace:
 
 ```
-python sim/import_frames.py LOG NAME --source "what the log is" [--start 04] [--lines N] > sim/trace_NAME.h
+python sim/import_frames.py LOG NAME --source "what the log is" [--start 04 | --start-device 05] [--blank F7F00010]... [--lines N] > sim/trace_NAME.h
 ```
 
-It keeps bytes and times only. Add a replay for it in `proof_sim_traces.cpp`.
+It keeps bytes and times only; `--blank` zeroes the answer to a request,
+for serial numbers. Add a replay for it in `proof_sim_traces.cpp`.
 
 `fuzz_sim_session.cpp` drives up to six operations against a simulator whose
 quirks come from the input. Without quirks every operation must succeed and
