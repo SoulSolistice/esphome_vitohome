@@ -80,6 +80,19 @@ sensor:
     converter: noconv
     unit_of_measurement: "h"
     state_class: total_increasing
+  # parts: the codings (49) hundreds at 0x18 and (50) units at 0x17 as one
+  # value, read together (VitoPartsSensor). Registers a second entity for the
+  # units, which the hub's entity count must allow for.
+  - platform: vitohome
+    name: "GWG Brennerstunden"
+    access: eeprom
+    parts:
+      - {address: 0x18, factor: 100}
+      - {address: 0x17}
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+    update_interval: 600s
   # getTempKist -> addr 00, len 1
   - platform: vitohome
     name: "GWG Temp Kessel"

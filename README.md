@@ -485,6 +485,39 @@ What each mode did on which unit, and what is still open, is in
 the reasoning are in
 [`docs/gwg_protocol.md`](docs/gwg_protocol.md#access-modes).
 
+### A value in several cells: `parts:`
+
+Some values sit in more than one cell, such as the GWG burner hours: hundreds
+at EEPROM `0x18`, units at `0x17`. Two entities would read the cells at
+different times, and a carry between the reads shows a wrong value (94|99 to
+95|00 reads as 9400 or 9599). A sensor with `parts:` reads them together:
+
+```yaml
+sensor:
+  - platform: vitohome
+    name: "Brennerstunden"
+    access: eeprom
+    parts:
+      - {address: 0x18, factor: 100}   # most significant first
+      - {address: 0x17}                # factor 1, length 1 by default
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+    update_interval: 600s
+```
+
+The sensor reads every part, then the parts but the last once more, and
+publishes the sum of value × factor only when both reads agree. On a mismatch
+it starts again, at most three times. A part must be below the factor of the
+part above it (units 0-99 here), or the read counts as failed. Two to four
+parts of one to four bytes each, unsigned, all in the sensor's `access:`
+mode (`rpc` excepted). Each part after the first is one more entry in the
+hub's read queue.
+
+The GWG catalogs carry this sensor as `vitohome_burner_hours`. The
+controller counts to 9999 h and starts again at 0; once yours has, add
+`filters: [offset: 10000]` for the total.
+
 ### P300 only: `access: rpc`
 
 Under `protocol: P300`, `access: rpc` reads a datapoint as a **remote procedure

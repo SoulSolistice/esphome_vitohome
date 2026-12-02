@@ -60,12 +60,35 @@
 # 'Pegel' per RF participant); each such name carries its id in parentheses,
 # since ESPHome requires a unique name per platform.
 #
+# Built from the codings (49) and (50): a burner hours sensor that reads
+# both cells together, first in its section. Disabled by default, like
+# the rest.
+#
 # VERIFY ON HARDWARE: not every address answers on every firmware.
 # Run `esphome config` then `esphome compile`/`run` before relying
 # on any value.
 # ============================================================
 
 sensor:
+  # 100 x GWG_BEMK49Brennerlaufzeit100 (0x0018) + GWG_BEMK50Brennerlaufzeit (0x0017),
+  # read together: a carry between the two cells is never published. The
+  # controller counts to 9999 h and starts again at 0; once it has, add
+  # `filters: [offset: 10000]` for the total.
+  - platform: vitohome
+    name: "Brennerstunden"
+    id: vitohome_burner_hours
+    access: eeprom
+    parts:
+      - {address: 0x0018, factor: 100}
+      - {address: 0x0017}
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 0
+    icon: "mdi:fire"
+    disabled_by_default: true
+    update_interval: 600s
+
   # --- Bedienung / AmGeraet ---
     # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome

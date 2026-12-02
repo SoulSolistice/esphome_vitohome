@@ -73,6 +73,11 @@ g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -I"$ROOT" proof_extract
 g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -I"$ROOT" proof_setup_probe.cpp -o proof_setup_probe
 ./proof_setup_probe
 
+# A value in several cells (parts_read.h): the second reads that keep a carry
+# between two telegrams from being published.
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -I"$ROOT" proof_parts_read.cpp -o proof_parts_read
+./proof_parts_read
+
 # String-offset proof: ascii/utf16 fields at BytePosition > 0 must be sliced out
 # of an aligned block read, never addressed at base+offset (P300 errors on the
 # interior address at any width; KW returns 0xFF fill, which decodes to "").

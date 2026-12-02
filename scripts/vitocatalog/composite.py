@@ -8,6 +8,9 @@ circuit's room setpoint and operating-mode addresses. Its presets come from
 the operating-mode select's options; the mode each preset gets comes from
 Vitosoft's German label, and a label these rules do not know leaves the
 circuit without a climate.
+
+GWG catalogs get the burner hours instead: one sensor that reads the two
+codings holding hundreds and units (`parts:`).
 """
 
 from __future__ import annotations
@@ -40,6 +43,11 @@ HEAT_LABELS = ("heizen + ww", "dauernd normal", "dauernd reduziert")
 OFF_LABELS = ("nur ww", "abschalt")
 
 DHW_ID = "vitohome_dhw"
+
+# GWG codings (49) and (50): burner hours, hundreds and units.
+BURNER_HUNDREDS_ID = "GWG_BEMK49Brennerlaufzeit100"
+BURNER_UNITS_ID = "GWG_BEMK50Brennerlaufzeit"
+BURNER_HOURS_ID = "vitohome_burner_hours"
 
 
 @dataclass
@@ -214,6 +222,45 @@ def heating_climates(ents: dict[str, _Entity], events: dict[str, Event], lang: s
             )
         out.append(lines)
     return out
+
+
+def gwg_burner_hours(ents: dict[str, _Entity], lang: str) -> list[str] | None:
+    """One sensor over the GWG codings (49) and (50), burner hours in hundreds
+    and units (docs/gwg_protocol.md), or None when the catalog lacks either."""
+    hundreds, units = ents.get(BURNER_HUNDREDS_ID), ents.get(BURNER_UNITS_ID)
+    if hundreds is None or units is None or hundreds.address is None or units.address is None:
+        return None
+    if hundreds.access != "eeprom" or units.access != "eeprom" or hundreds.length != 1 or units.length != 1:
+        return None
+    if hundreds.max_value != 99 or units.max_value != 99:
+        return None
+    return [
+        f"# 100 x {hundreds.id} (0x{hundreds.address:04X}) + {units.id} (0x{units.address:04X}),",
+        "# read together: a carry between the two cells is never published. The",
+        "# controller counts to 9999 h and starts again at 0; once it has, add",
+        "# `filters: [offset: 10000]` for the total.",
+        "- platform: vitohome",
+        f'  name: "{_ui(lang, "burner_hours")}"',
+        f"  id: {BURNER_HOURS_ID}",
+        "  access: eeprom",
+        "  parts:",
+        f"    - {{address: 0x{hundreds.address:04X}, factor: 100}}",
+        f"    - {{address: 0x{units.address:04X}}}",
+        '  unit_of_measurement: "h"',
+        "  device_class: duration",
+        "  state_class: total_increasing",
+        "  accuracy_decimals: 0",
+        '  icon: "mdi:fire"',
+        "  disabled_by_default: true",
+        "  update_interval: 600s",
+    ]
+
+
+def gwg_composites(buckets: dict, lang: str) -> dict[str, list[list[str]]]:
+    """{"sensor": [chunk]} for a GWG catalog; the sensor platform already has
+    a section, so the renderer files these into it."""
+    burner_hours = gwg_burner_hours(_entities(buckets), lang)
+    return {"sensor": [burner_hours]} if burner_hours else {}
 
 
 def composites(buckets: dict, events: dict[str, Event], lang: str) -> dict[str, list[list[str]]]:

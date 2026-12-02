@@ -2000,6 +2000,25 @@ ESPHome's `uart/event` takes the bytes off the line itself, and
 `add_debug_callback()` sees them at the same moment as the port, one
 `std::function` call per byte. No hook gives the time a byte arrived.
 
+### 9c. A value in several cells (`parts:`)
+
+The GWG burner hours are two EEPROM cells, hundreds and units. As two
+entities they poll on their own schedules, and once every 100 h a carry
+falls between the two reads: 94|99 to 95|00 reads as 9400 or 9599. Under
+`state_class: total_increasing` the drop that follows looks like a meter
+reset to Home Assistant's statistics.
+
+`VitoPartsSensor` polls the first part. Its answer queues the next part at
+the head of the read lane (`request_priority_read()`, the read-back path),
+and so on; then the parts but the last are read once more. The sum goes out
+only when the second reads match the first: a carry between them shows up as
+a changed higher part, and the round starts again (`PartsSequence`,
+`parts_read.h`, proven in `tests/native/proof_parts_read.cpp`). The parts
+after the first are `VitoSensorPart` entities that do not poll and take no
+shared answers (`take_waiting_on_same_read_()` skips entities that do not
+poll), so each answer the sequence sees is one it asked for, or a poll of
+the first part, which starts it over.
+
 ---
 
 ## 10. Testing and the gate model

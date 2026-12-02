@@ -4,13 +4,17 @@ import esphome.config_validation as cv
 from esphome.const import CONF_ADDRESS, CONF_NAME, CONF_UPDATE_INTERVAL
 
 from . import (
+    ACCESS_GFA,
+    ACCESS_RPC,
     BIT_MASK_SCHEMA,
     CONF_ACCESS,
     CONF_BIT_MASK,
     CONF_BYTE_LENGTH,
     CONF_BYTE_OFFSET,
     CONF_CONVERTER,
+    CONF_FACTOR,
     CONF_LENGTH,
+    CONF_PARTS,
     CONF_PREFIX,
     CONF_SIGNED,
     CONF_VITOHOME_ID,
@@ -37,6 +41,9 @@ DEPENDENCIES = ["vitohome"]
 
 
 VitoSensor = vitohome_ns.class_("VitoSensor", sensor.Sensor, cg.Component)
+VitoPartsSensor = vitohome_ns.class_("VitoPartsSensor", sensor.Sensor, cg.Component)
+# PartsSequence::MAX_PARTS (parts_read.h).
+PARTS_MAX = 4
 
 
 def _validate_byte_offset(config):
@@ -105,7 +112,7 @@ def _validate_converter_length_effective(config):
     return validate_converter_length(config)
 
 
-CONFIG_SCHEMA = cv.All(
+_SINGLE_SCHEMA = cv.All(
     sensor.sensor_schema(VitoSensor)
     .extend(
         {
@@ -137,11 +144,74 @@ CONFIG_SCHEMA = cv.All(
 )
 
 
+def _parts_access(value):
+    """`access:` of a parts sensor: one read per part, so no procedure call."""
+    value = read_access(value)
+    if str(value) == ACCESS_RPC:
+        raise cv.Invalid(f"'{ACCESS_RPC}' cannot read parts: use a GWG access mode or '{ACCESS_GFA}'")
+    return value
+
+
+_PART_SCHEMA = cv.Schema(
+    {
+        cv.Required(CONF_ADDRESS): cv.hex_uint16_t,
+        cv.Optional(CONF_LENGTH, default=1): cv.int_range(min=1, max=4),
+        cv.Optional(CONF_FACTOR, default=1): cv.int_range(min=1, max=0xFFFFFFFF),
+    }
+)
+
+
+def _validate_parts(config):
+    # parts_read.h checks each part below the first against the factor above
+    # it, and the second reads assume the most significant part comes first.
+    factors = [part[CONF_FACTOR] for part in config[CONF_PARTS]]
+    for i in range(1, len(factors)):
+        if factors[i] >= factors[i - 1]:
+            raise cv.Invalid(
+                f"part {i + 1}'s factor ({factors[i]}) must be below part {i}'s ({factors[i - 1]}): "
+                "list the parts most significant first",
+                path=[CONF_PARTS, i, CONF_FACTOR],
+            )
+    return config
+
+
+_PARTS_SCHEMA = cv.All(
+    sensor.sensor_schema(VitoPartsSensor)
+    .extend(
+        {
+            cv.GenerateID(CONF_VITOHOME_ID): cv.use_id(VitoHomeComponent),
+            cv.Required(CONF_PARTS): cv.All(cv.ensure_list(_PART_SCHEMA), cv.Length(min=2, max=PARTS_MAX)),
+            cv.Optional(CONF_UPDATE_INTERVAL): poll_update_interval,
+            cv.Optional(CONF_ACCESS): _parts_access,
+        }
+    )
+    .extend(cv.COMPONENT_SCHEMA),
+    _validate_parts,
+)
+
+
+def CONFIG_SCHEMA(config):  # noqa: N802 -- ESPHome looks the schema up by this name
+    """`parts:` makes a VitoPartsSensor, otherwise a VitoSensor reads one datapoint."""
+    if isinstance(config, dict) and CONF_PARTS in config:
+        return _PARTS_SCHEMA(config)
+    return _SINGLE_SCHEMA(config)
+
+
 async def to_code(config):
     parent = await cg.get_variable(config[CONF_VITOHOME_ID])
     poll_ms = pop_poll_interval(config)
     var = await sensor.new_sensor(config)
     await cg.register_component(var, config)
+
+    if CONF_PARTS in config:
+        # Access first: add_part() gives each part the sensor's space.
+        emit_access(var, config)
+        for part in config[CONF_PARTS]:
+            dp = datapoint_expression(config[CONF_NAME], part[CONF_ADDRESS], part[CONF_LENGTH])
+            cg.add(var.add_part(parent, dp, part[CONF_FACTOR]))
+        emit_poll_interval(var, poll_ms)
+        cg.add(parent.register_entity(var))
+        return
 
     cg.add(var.set_datapoint(datapoint_expression(config[CONF_NAME], config[CONF_ADDRESS], config[CONF_LENGTH])))
     # scale_literal emits a C++ *double* literal; passing the Python float here
