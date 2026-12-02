@@ -61,7 +61,7 @@ manual's level-1 41-46 are not these level-2 042-046.
 | Coding | Manual default | Cell | Read | Verdict |
 |---|---|---|---|---|
 | 038 | 040 | `0x0E` | 20 | differs; the Comfortrol's default for 038 is 020 |
-| 042 | 075 | `0x1C` (VBEM rows only) | 75 | default |
+| 042 | 075 | `0x1C` (VBEM rows only) | 75 | default; a finding on the VBES catalogs |
 | 044 | 020 | `0x19` | 30 | differs (installer setting) |
 | 045 | 065 | `0x0C` | 100 | differs (set from the manual's pump table) |
 | 046 | 045 | `0x0D` | 45 | default; a finding on the VBES catalogs |
@@ -133,6 +133,8 @@ Findings in `scripts/vitocatalog/confirmed.toml`:
   rest on is a factory default. A change on the panel and a read of the cell
   proves them: set (102) to 74 and (109) to 97, read `0x1B` and `0x24`, set
   them back.
+- Every VBES device: (42) at `0x1C` added from the VBEM rows, read-only for
+  the same reason. A panel change of 042 to 74 and a read of `0x1C` proves it.
 - Every GWG device: (C2⁄122) is the high nibble of `0x15`, not the export's
   bits `0x1E`, which overlap (C1⁄121).
 
