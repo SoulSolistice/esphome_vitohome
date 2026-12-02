@@ -2022,9 +2022,12 @@ The gates are **sequential and non-substituting** — passing an earlier gate do
 not vouch for a later one:
 
 ```
-host C++ : decode/encode tests           tests/native/test_decode.cpp   (916,696 checks)
+host C++ : decode/encode tests           tests/native/test_decode.cpp   (916,817 checks)
 host C++ : P300 transaction harness      tests/native/test_p300_transaction.cpp (8/8)
+host C++ : codecs, rules and round trips tests/native/proof_codecs.cpp
 host C++ : engine proofs, per protocol   tests/native/proof_{kw,p300,gwg}_*.cpp, proof_hub_requests.cpp
+host C++ : hub logic in headers          tests/native/proof_identify.cpp, proof_setup_probe.cpp,
+                                         proof_parts_read.cpp, proof_scheduler.cpp
 host C++ : simulators, field traces      tests/native/proof_sim*.cpp
 host C++ : recorder, link trace          tests/native/proof_recorder.cpp, proof_link_trace.cpp
 host C++ : fuzz corpora (replay)         tests/native/fuzz_*.cpp  (libFuzzer via fuzz.sh)
@@ -2066,7 +2069,7 @@ would break the differences every reading is used for.
 Two coverage layers compose to give wire→decode→value end-to-end without the
 ESPHome framework:
 
-- **`test_decode.cpp` (916,696 checks, most of them exhaustive sweeps)** locks down the *value* layer — the
+- **`test_decode.cpp` (916,817 checks, most of them exhaustive sweeps)** locks down the *value* layer — the
   precision fix, BCD/datetime, sign-extend, encode round-trips, `raw_fits`
   boundaries.
 - **The P300 transaction harness (8/8)** locks down the *transaction* layer:
@@ -2086,8 +2089,12 @@ in the whole ESPHome component surface (`Component`, `uart`, `binary_sensor`,
 stubs for all of it — a separate piece of test infrastructure, not an extra
 proof file.
 
-The consequence is a real, named boundary rather than an accident. The hub layer
-is covered by:
+The consequence is a real, named boundary rather than an accident. What of
+the hub is pure lives in headers and has host proofs: the identification
+(`identify.h`), the setup probe, a value read in parts, the poll schedule,
+the requests per space (`address_space.h`), and the read-modify-write merge
+and its read-back verdict (`decode.h`). The rest of the hub layer is covered
+by:
 
 - the compile gate (every `components/vitohome/` translation unit, under
   each protocol build),
@@ -2116,8 +2123,9 @@ elsewhere in this file as obligations rather than as tested facts:
    `dispatch_next_()` dispatches nothing else (`rmw_pending_` is checked
    first), and every `RMW_READ` completion path either arms `rmw_pending_` or
    ends in `rmw_abort_()`. The merged block (`rmw_buf_`) is written whole,
-   never a prefix of it. The merge itself is host-tested (`merge_bit_field`,
-   `merge_block_field`); its use by the hub is not.
+   never a prefix of it. The merge and the read-back verdict are host-tested
+   (`merge_bit_field`, `merge_block_field`, `check_read_back`); their use by
+   the hub is not.
    Guaranteed by the structure of `dispatch_next_()` and stated as an editing
    contract next to `rmw_pending_` in `vitohome.h`.
 
@@ -2131,8 +2139,8 @@ elsewhere in this file as obligations rather than as tested facts:
 
 `proof_hub_requests.cpp` covers the requests the hub builds for each space
 and protocol, against the recorded outcomes of the engine calls they replaced.
-If hub-level host testing
-is ever taken on, these four are the first things to point it at.
+When more of the hub moves into headers, these four are the first things to
+move.
 
 Two limits worth re-stating because they are recurring footguns:
 
