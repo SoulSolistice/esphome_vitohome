@@ -84,10 +84,10 @@ g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
   fuzz_sim_session.cpp -o fuzz_sim_session
 ./fuzz_sim_session
 
-echo "== the codecs against their recorded outputs (fixtures/codecs.txt) =="
+echo "== the codecs: rules and round trips =="
 g++ -std=c++17 -O1 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
-  proof_codec_equality.cpp -o proof_codec_equality
-./proof_codec_equality
+  proof_codecs.cpp -o proof_codecs
+./proof_codecs
 
 echo "== GWG burst: reuse a valid sync instead of waiting for the next ENQ =="
 g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
