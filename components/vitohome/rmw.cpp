@@ -88,33 +88,20 @@ void VitoHomeComponent::rmw_verify_read_back_(VitoEntityBase *entity, const Resp
   const uint8_t len = this->rmw_verify_len_;
   if (response.data == nullptr || response.data_length < len)
     return;  // the entity's own decode path reports a short read
-  // Per byte: which bits belong to the field this entity wrote. Everything else
-  // must read back exactly as written.
   const bool block_mode = entity->block_field_width() != 0;
-  const uint8_t offset = block_mode ? entity->block_field_offset() : 0;
-  const uint8_t width = block_mode ? entity->block_field_width() : 1;
-  const uint8_t mask = entity->field_mask();
-  bool outside_changed = false;
-  bool field_changed = false;
-  for (uint8_t i = 0; i < len; i++) {
-    const bool in_field = i >= offset && i < offset + width;
-    const uint8_t field_bits = in_field ? (mask != 0 ? mask : 0xFF) : 0x00;
-    const uint8_t diff = static_cast<uint8_t>(response.data[i] ^ this->rmw_verify_buf_[i]);
-    if (diff & static_cast<uint8_t>(~field_bits))
-      outside_changed = true;
-    if (diff & field_bits)
-      field_changed = true;
-  }
+  const ReadBack verdict =
+      check_read_back(response.data, this->rmw_verify_buf_, len, block_mode ? entity->block_field_offset() : 0,
+                      block_mode ? entity->block_field_width() : 1, entity->field_mask());
   char got_hex[format_hex_pretty_size(MAX_RMW_BLOCK)];
   char put_hex[format_hex_pretty_size(MAX_RMW_BLOCK)];
   format_hex_pretty_to(got_hex, response.data, len, ' ');
   format_hex_pretty_to(put_hex, this->rmw_verify_buf_, len, ' ');
-  if (outside_changed) {
+  if (verdict == ReadBack::OUTSIDE_CHANGED) {
     ESP_LOGW(TAG,
              "%s: read-back %s differs from the written %s OUTSIDE the field -- another datapoint in this block "
              "changed between the read and the write, or the device did not take the write as sent",
              entity->get_datapoint().name(), got_hex, put_hex);
-  } else if (field_changed) {
+  } else if (verdict == ReadBack::FIELD_NOT_TAKEN) {
     ESP_LOGW(TAG, "%s: device reports %s after writing %s -- the field did not take", entity->get_datapoint().name(),
              got_hex, put_hex);
   } else {

@@ -73,6 +73,11 @@ g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -I"$ROOT" proof_extract
 g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -I"$ROOT" proof_setup_probe.cpp -o proof_setup_probe
 ./proof_setup_probe
 
+# The device identification (identify.h): its reads, their fallbacks, the log
+# line and the finder link, on the answers of units in the field.
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -I"$ROOT" proof_identify.cpp -o proof_identify
+./proof_identify
+
 # A value in several cells (parts_read.h): the second reads that keep a carry
 # between two telegrams from being published.
 g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -I"$ROOT" proof_parts_read.cpp -o proof_parts_read

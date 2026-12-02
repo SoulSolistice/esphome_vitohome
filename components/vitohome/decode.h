@@ -130,6 +130,31 @@ inline bool merge_block_field(const uint8_t *old, uint8_t block_len, uint8_t off
   return true;
 }
 
+// A merged write's read-back against the bytes written: the field is `mask`
+// in the byte at `offset`, or with mask 0 the `width` bytes from it.
+enum class ReadBack : uint8_t {
+  CONFIRMED,
+  // Only the field differs: the device did not take it.
+  FIELD_NOT_TAKEN,
+  // A byte or bit outside the field differs: another datapoint in the block
+  // changed between the read and the write, or the write did not go as sent.
+  OUTSIDE_CHANGED,
+};
+inline ReadBack check_read_back(const uint8_t *got, const uint8_t *put, uint8_t len, uint8_t offset, uint8_t width,
+                                uint8_t mask) {
+  bool field_changed = false;
+  for (uint8_t i = 0; i < len; i++) {
+    const bool in_field = i >= offset && i < offset + width;
+    const uint8_t field_bits = in_field ? (mask != 0 ? mask : 0xFF) : 0x00;
+    const auto diff = static_cast<uint8_t>(got[i] ^ put[i]);
+    if ((diff & static_cast<uint8_t>(~field_bits)) != 0)
+      return ReadBack::OUTSIDE_CHANGED;
+    if ((diff & field_bits) != 0)
+      field_changed = true;
+  }
+  return field_changed ? ReadBack::FIELD_NOT_TAKEN : ReadBack::CONFIRMED;
+}
+
 // ---------------------------------------------------------------------------
 // numeric decode/encode
 // ---------------------------------------------------------------------------

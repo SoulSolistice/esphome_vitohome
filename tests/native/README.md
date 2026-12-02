@@ -113,7 +113,14 @@ parser is exercised across the boundary it crosses on every poll. Both pass.
   masks against a brute-force contiguity reference, and for each of the 36
   contiguous masks every old byte and every field value up to one past the
   mask's capacity. Pinned with the issue #21 bytes (`0xA8`, `0x91`) decoding to
-  the export's factory defaults.
+  the export's factory defaults. `check_read_back()`, the verdict on a merged
+  write's read-back, on the VScotHO1's Neptun block and every single-bit flip
+  of a 4-byte block.
+- `proof_identify.cpp` — the device identification (`identify.h`): its reads
+  in order, the fallback to single bytes, what each answer or failure
+  leaves, GWG's operating-unit reads, a second identification, and the log
+  line and finder link, on the answers and log lines of units in the field
+  (a VScotHO1 on P300, the GWG 0x2053 units of issue #35).
 - `proof_gwg_eeprom_pairs.cpp` case (8) pins `Result::unserved_eeprom`:
   set exactly when an `FF FF` pair was part of the read,
   never for PHYSICAL.

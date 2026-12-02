@@ -564,25 +564,25 @@ void VitoHomeComponent::dispatch_next_() {
 
   // Identification goes before regular traffic, so the device shows in the
   // first seconds of the log.
-  if (this->ident_state_ != IdentState::IDLE && this->ident_state_ != IdentState::DONE) {
+  if (this->ident_running_()) {
     // On GWG the identification is in the virtual space: Vitosoft's tables put
     // `SystemIdent` 0xF8..0xFB under Virtual_READ, and vcontrold reads 0xF8
     // length 4 with GETVADDR (0xC7). The physical space holds other bytes
     // there. The operating unit's bytes are XRAM.
     AddressSpace ident_space = IS_GWG ? AddressSpace::GWG_VIRTUAL : AddressSpace::OWN;
-    if (this->ident_state_ == IdentState::READ_PANEL || this->ident_state_ == IdentState::READ_PANEL_TYPE)
+    if (!this->probing_ && this->ident_.xram())
       ident_space = AddressSpace::GWG_XRAM;
-    const bool ident_dispatched = this->send_read_(this->ident_dp_.address(), this->ident_dp_.length(), ident_space);
+    const IdentSequence::Read read = this->ident_read_();
+    const bool ident_dispatched = this->send_read_(read.address, read.length, ident_space);
     if (ident_dispatched) {
       this->set_in_flight_(OpType::IDENT);
 
-      ESP_LOGV(TAG, "Dispatched identification read 0x%04X len %u", this->ident_dp_.address(),
-               this->ident_dp_.length());
+      ESP_LOGV(TAG, "Dispatched identification read 0x%04X len %u", read.address, read.length);
     } else if (!this->vito_.busy()) {
       // A permanent refusal (unreachable for these addresses) would spin here
       // with nothing in flight for the watchdog. Treat it as a failed step,
       // as the watchdog would.
-      ESP_LOGE(TAG, "Engine refused identification read 0x%04X (permanent); skipping", this->ident_dp_.address());
+      ESP_LOGE(TAG, "Engine refused identification read 0x%04X (permanent); skipping", read.address);
       this->ident_handle_error_();
     }
 
@@ -864,10 +864,10 @@ void VitoHomeComponent::dump_config() {
       this->vito_.window(LinkWindow::ANSWER_DEADLINE));
 #endif
 
-  if (this->ident_state_ == IdentState::DONE) {
-    ESP_LOGCONFIG(TAG, "  Device: %s", this->ident_string_().c_str());
+  if (this->ident_done_()) {
+    ESP_LOGCONFIG(TAG, "  Device: %s", ident_text(this->ident_.ident()).c_str());
     char url[CATALOG_FINDER_URL_SIZE];
-    if (this->ident_finder_url_(url, sizeof(url))) {
+    if (ident_finder_url(this->ident_.ident(), url, sizeof(url))) {
       ESP_LOGCONFIG(TAG, "  Catalog finder: %s", url);
     }
     // A log client that connects later still gets the setup values.
@@ -1355,8 +1355,7 @@ void VitoHomeComponent::link_note_alive_() {
   // addresses is asked once per link-up. Safe inside the engine callback: it
   // only moves the state machine, and what is in flight is not identification
   // (it was DONE).
-  if (!was_online && this->identify_device_ && this->ident_state_ == IdentState::DONE &&
-      (this->ident_group_ < 0 || this->ident_controller_ < 0)) {
+  if (!was_online && this->identify_device_ && this->ident_done_() && !this->ident_.ident().known()) {
     ESP_LOGI(TAG, "Link is up; repeating the device identification that failed earlier");
     this->ident_start_();
   }
@@ -1448,8 +1447,7 @@ void VitoHomeComponent::on_error_(const optolink::Result &result) {
   const OpType operation = this->take_in_flight_(entity);
 
   if (operation == OpType::IDENT) {
-    ESP_LOGD(TAG, "%s read 0x%04X failed (%s)",
-             this->ident_state_ == IdentState::PROBE ? "Setup probe" : "Identification", request_address,
+    ESP_LOGD(TAG, "%s read 0x%04X failed (%s)", this->probing_ ? "Setup probe" : "Identification", request_address,
              optolink::errorToString(error));
 
     this->ident_error_ = error;
