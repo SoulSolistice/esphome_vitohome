@@ -9,14 +9,15 @@
 // as the KW exchange has them (optolink_exchange.h).
 //
 //   RESET        the parser reset, the line drained; once it has been quiet
-//                for QuietMs after a byte other than the 05, 04 -> RESET_ACK
+//                for P300_QUIET_MS after a byte other than the 05, 04 ->
+//                RESET_ACK
 //   RESET_ACK    05 -> INIT, or a KW telegram pending goes out on it; 15 ->
 //                RESET; 3 s without -> RESET
 //   INIT         16 00 00, ENQ_TO_SYNC after the 05 -> INIT_ACK
 //   INIT_ACK     06 -> IDLE; any other byte, or 3 s -> RESET
 //   IDLE         3 s since the last activity -> INIT (the keepalive); a KW
 //                telegram -> KW_DROP, an open frame -> FRAME_SEND, a
-//                telegram -> the line drained, quiet for QuietMs after a
+//                telegram -> the line drained, quiet for P300_QUIET_MS after a
 //                NACK, 41 .. CS in this pass; ANSWER_TO_NEXT after our 06
 //   SEND_ACK     one byte per pass: 06 -> RECEIVE, 15 -> IDLE and NACK; the
 //                first telegram after a SYNC goes again from IDLE, once
@@ -29,8 +30,8 @@
 //                telegram
 //   KW_RECEIVE   <len> bytes, or one acknowledgement byte after a payload;
 //                1 s of silence, or nothing but an ENQ, checked before the
-//                drain -> KW_ENQ for the telegram again, SilenceRetries
-//                times, then RESET and TIMEOUT; 1 s after a partial answer
+//                drain -> KW_ENQ for the telegram again,
+//                P300_KW_SILENCE_RETRIES times, then RESET and TIMEOUT; 1 s after a partial answer
 //                -> RESET and TIMEOUT
 //   KW_CHAIN     the next KW telegram (a GFA read 25 ms after the answer), a
 //                05 opens it or the handshake; any other byte, other work or
@@ -45,7 +46,7 @@
 // last byte it received; an EOT or a telegram that comes before that 15 is
 // lost, one after it is taken (2026-11-24: EOTs 1-255 ms after a NACKed
 // timed frame, the recorder's dumps, the telegrams after a NACK). So the
-// next write after a 15 waits until the line has been quiet for QuietMs:
+// next write after a 15 waits until the line has been quiet for P300_QUIET_MS:
 // the EOT, instead of 3 s later, in which a request waiting meanwhile ran
 // into its watchdog, and the next telegram, which was NACKed too.
 //
@@ -53,7 +54,7 @@
 // device serves (2026-11-25: 2 in about 14,900 SYNCs after a KW detour, the
 // 15 150-190 ms after the checksum instead of 30-40 ms; the telegram after
 // it answered). That one goes out once more, after the quiet; a NACK
-// otherwise, or of the second try, is the result. Not with QuietMs 0.
+// otherwise, or of the second try, is the result.
 //
 // The timing points (TimingPoint) are 0 by default: the pacing without them,
 // the next pass for ENQ_TO_SYNC, FRAME_TO_ACK and ANSWER_TO_NEXT, the ENQ's
@@ -94,9 +95,7 @@ inline constexpr uint8_t P300_ERROR_CODE_MAX = 4;
 // The quiet before an EOT after the device's bytes: past its late 15.
 inline constexpr uint32_t P300_QUIET_MS = 300;
 
-// `QuietMs` 0: the EOT at once and a 15 ignored.
-template<class Port, uint8_t SilenceRetries = P300_KW_SILENCE_RETRIES, uint32_t QuietMs = P300_QUIET_MS>
-class P300Exchange {
+template<class Port> class P300Exchange {
  public:
   using ResultCallback = std::function<void(const Result &)>;
 
@@ -294,7 +293,7 @@ class P300Exchange {
       std::memcpy(kw_payload_, data, length);
     this->start_(address, length);
     kw_ = true;
-    kw_retries_left_ = SilenceRetries;
+    kw_retries_left_ = P300_KW_SILENCE_RETRIES;
     return true;
   }
 
@@ -357,10 +356,10 @@ class P300Exchange {
   // A byte from the device the next EOT must wait out.
   void note_heard_() {
     heard_ms_ = now_;
-    heard_ = QuietMs != 0;
+    heard_ = true;
   }
 
-  // The line drained; whether it has not been quiet for QuietMs since a byte
+  // The line drained; whether it has not been quiet for P300_QUIET_MS since a byte
   // other than the device's 05.
   bool line_busy_() {
     uint16_t drained = 0;
@@ -371,7 +370,7 @@ class P300Exchange {
     }
     if (drained != 0)
       sink_.fact(LinkFact::DRAINED, drained);
-    if (heard_ && now_ - heard_ms_ < QuietMs)
+    if (heard_ && now_ - heard_ms_ < P300_QUIET_MS)
       return true;
     heard_ = false;
     return false;
@@ -390,7 +389,7 @@ class P300Exchange {
   void reset_ack_() {
     if (port_->available()) {
       const uint8_t b = port_->read();
-      if (b == NACK && QuietMs != 0) {
+      if (b == NACK) {
         sink_.fact(LinkFact::EOT_REFUSED);
         this->note_heard_();
         this->set_state_(State::RESET);
@@ -509,7 +508,7 @@ class P300Exchange {
       sink_.fact(LinkFact::NACK);
       this->note_heard_();
       this->set_state_(State::IDLE);
-      if (QuietMs != 0 && after_sync_ && !nack_retried_) {
+      if (after_sync_ && !nack_retried_) {
         // IDLE sends it again once the line is quiet; a fresh watchdog.
         sink_.fact(LinkFact::RETRY);
         nack_retried_ = true;
@@ -603,7 +602,7 @@ class P300Exchange {
       // A 15 refuses the EOT; anything else but the ENQ is left over from
       // P300 and dropped.
       const uint8_t b = port_->read();
-      if (b == NACK && QuietMs != 0) {
+      if (b == NACK) {
         sink_.fact(LinkFact::EOT_REFUSED);
         this->note_heard_();
         this->set_state_(State::KW_DROP);

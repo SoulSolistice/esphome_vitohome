@@ -33,11 +33,9 @@ namespace esphome::vitohome::optolink {
 inline constexpr EnqLinkParams KW_LINK_PARAMS{50, 500, 1000, 4000, true, 1, 20, 25};
 inline constexpr uint32_t KW_WATCHDOG_MS = 4000;
 
-// `Params`: the link's timing, KW_LINK_PARAMS but in the tests.
-template<class Port, const EnqLinkParams &Params = KW_LINK_PARAMS>
-class KwExchange : public Exchange<KwCodec, EnqLink<Port>> {
+template<class Port> class KwExchange : public Exchange<KwCodec, EnqLink<Port>> {
  public:
-  explicit KwExchange(Port *port) : Exchange<KwCodec, EnqLink<Port>>(port, Params, KW_WATCHDOG_MS) {}
+  explicit KwExchange(Port *port) : Exchange<KwCodec, EnqLink<Port>>(port, KW_LINK_PARAMS, KW_WATCHDOG_MS) {}
 };
 
 }  // namespace esphome::vitohome::optolink

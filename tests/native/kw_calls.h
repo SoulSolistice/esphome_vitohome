@@ -3,8 +3,7 @@
 // The calls the engine harnesses and proofs make: read(), telegram(),
 // kwTelegram(), frame() and the like, each a Request to the KW or P300 stack
 // (optolink_kw.h, optolink_p300.h), its Result reported through an
-// onResponse / onError pair, so a harness's checks and diff_hooks.h events
-// stay one set. The generic overloads serve engines with such calls of their
+// onResponse / onError pair. The generic overloads serve engines with such calls of their
 // own (gwg_calls::Engine).
 
 #include <cstdint>
@@ -17,23 +16,21 @@ namespace kw_calls {
 
 namespace live = esphome::vitohome::optolink;
 
-// The KW link's timing in the recorded traces (fixtures/diff_engines.txt): the
-// ENQ answered and a chained telegram sent one pass later, no retry after
-// silence. The differential target runs on it, so the comparison with the
-// traces covers everything else; the current timing has its own proofs.
-inline constexpr live::EnqLinkParams kVs1Timing{50, 500, 1000, 4000, false, 0, 0, 0};
-
-// The KW link without its pauses: the proofs of chaining, GFA reads, writes
-// and open frames count passes without moving the clock; the pauses have
-// their own proof (proof_kw_timing.cpp).
-inline constexpr live::EnqLinkParams kNoPause{50, 500, 1000, 4000, true, 1, 0, 0};
+// Both KW pauses at 0, as `link_timing:` sets them: the proofs of chaining,
+// GFA reads, writes and open frames count passes without moving the clock;
+// the pauses have their own proof (proof_kw_timing.cpp).
+template<class E> void no_pause(E &e) {
+  for (const auto point : {live::TimingPoint::ENQ_TO_SEND, live::TimingPoint::ANSWER_TO_NEXT}) {
+    uint32_t ms = 0;
+    e.set_timing(point, ms);
+  }
+}
 
 template<class E, class R, class F> void wire(E &e, R on_response, F on_error) {
   e.onResponse(on_response);
   e.onError(on_error);
 }
-template<class P, const live::EnqLinkParams &K, class R, class F>
-void wire(live::KwExchange<P, K> &e, R on_response, F on_error) {
+template<class P, class R, class F> void wire(live::KwExchange<P> &e, R on_response, F on_error) {
   e.set_sink(trace_sink::counting());
   e.on_result([on_response, on_error](const live::Result &r) {
     if (r.status == live::OptolinkResult::OK) {
@@ -45,42 +42,38 @@ void wire(live::KwExchange<P, K> &e, R on_response, F on_error) {
 }
 
 template<class E> bool busy(const E &e) { return e.isBusy(); }
-template<class P, const live::EnqLinkParams &K> bool busy(const live::KwExchange<P, K> &e) { return e.busy(); }
+template<class P> bool busy(const live::KwExchange<P> &e) { return e.busy(); }
 
 template<class E> bool read(E &e, uint16_t address, uint8_t length) { return e.read(address, length); }
-template<class P, const live::EnqLinkParams &K> bool read(live::KwExchange<P, K> &e, uint16_t address, uint8_t length) {
+template<class P> bool read(live::KwExchange<P> &e, uint16_t address, uint8_t length) {
   return e.submit(live::make_request(live::Lane::KW, live::PacketVS1Type.READ, address, length, nullptr));
 }
 
 template<class E> bool write(E &e, uint16_t address, const uint8_t *data, uint8_t length) {
   return e.write(address, data, length);
 }
-template<class P, const live::EnqLinkParams &K>
-bool write(live::KwExchange<P, K> &e, uint16_t address, const uint8_t *data, uint8_t length) {
+template<class P> bool write(live::KwExchange<P> &e, uint16_t address, const uint8_t *data, uint8_t length) {
   return data != nullptr &&
          e.submit(live::make_request(live::Lane::KW, live::PacketVS1Type.WRITE, address, length, data));
 }
 
 template<class E> bool gfa_read(E &e, uint16_t address, uint8_t length) { return e.gfaRead(address, length); }
-template<class P, const live::EnqLinkParams &K>
-bool gfa_read(live::KwExchange<P, K> &e, uint16_t address, uint8_t length) {
+template<class P> bool gfa_read(live::KwExchange<P> &e, uint16_t address, uint8_t length) {
   return e.submit(live::make_request(live::Lane::KW, live::PacketVS1Type.GFA_READ, address, length, nullptr));
 }
 
 template<class E> bool telegram(E &e, uint8_t type, uint16_t address, uint8_t length, const uint8_t *data = nullptr) {
   return e.telegram(type, address, length, data);
 }
-template<class P, const live::EnqLinkParams &K>
-bool telegram(live::KwExchange<P, K> &e, uint8_t type, uint16_t address, uint8_t length,
-              const uint8_t *data = nullptr) {
+template<class P>
+bool telegram(live::KwExchange<P> &e, uint8_t type, uint16_t address, uint8_t length, const uint8_t *data = nullptr) {
   return e.submit(live::make_request(live::Lane::KW, type, address, length, data));
 }
 
 template<class E> bool frame(E &e, const uint8_t *bytes, uint8_t length, uint8_t answer_length) {
   return e.frame(bytes, length, answer_length);
 }
-template<class P, const live::EnqLinkParams &K>
-bool frame(live::KwExchange<P, K> &e, const uint8_t *bytes, uint8_t length, uint8_t answer_length) {
+template<class P> bool frame(live::KwExchange<P> &e, const uint8_t *bytes, uint8_t length, uint8_t answer_length) {
   return e.submit(live::make_frame(bytes, length, answer_length));
 }
 
@@ -100,8 +93,8 @@ template<class E, class R, class F, class C> void wire(E &e, R on_response, F on
     on_error(status, address);
   });
 }
-template<class P, uint8_t N, uint32_t Q, class R, class F, class C>
-void wire(live::P300Exchange<P, N, Q> &e, R on_response, F on_error, C on_error_code) {
+template<class P, class R, class F, class C>
+void wire(live::P300Exchange<P> &e, R on_response, F on_error, C on_error_code) {
   e.set_sink(trace_sink::counting());
   e.on_result([on_response, on_error, on_error_code](const live::Result &r) {
     if (r.status == live::OptolinkResult::OK) {
@@ -113,20 +106,18 @@ void wire(live::P300Exchange<P, N, Q> &e, R on_response, F on_error, C on_error_
     on_error(r.status, r.address);
   });
 }
-template<class P, uint8_t N, uint32_t Q, class R, class F>
-void wire(live::P300Exchange<P, N, Q> &e, R on_response, F on_error) {
+template<class P, class R, class F> void wire(live::P300Exchange<P> &e, R on_response, F on_error) {
   wire(e, on_response, on_error, [](const uint8_t *, uint8_t) {});
 }
 
-template<class P, uint8_t N, uint32_t Q> bool busy(const live::P300Exchange<P, N, Q> &e) { return e.busy(); }
+template<class P> bool busy(const live::P300Exchange<P> &e) { return e.busy(); }
 
-template<class P, uint8_t N, uint32_t Q> bool read(live::P300Exchange<P, N, Q> &e, uint16_t address, uint8_t length) {
+template<class P> bool read(live::P300Exchange<P> &e, uint16_t address, uint8_t length) {
   return e.submit(
       live::make_request(live::Lane::P300, static_cast<uint8_t>(live::FunctionCode::READ), address, length, nullptr));
 }
 
-template<class P, uint8_t N, uint32_t Q>
-bool write(live::P300Exchange<P, N, Q> &e, uint16_t address, const uint8_t *data, uint8_t length) {
+template<class P> bool write(live::P300Exchange<P> &e, uint16_t address, const uint8_t *data, uint8_t length) {
   return data != nullptr &&
          e.submit(live::make_request(live::Lane::P300, static_cast<uint8_t>(live::FunctionCode::WRITE), address, length,
                                      data));
@@ -135,8 +126,7 @@ bool write(live::P300Exchange<P, N, Q> &e, uint16_t address, const uint8_t *data
 template<class E> bool rpc(E &e, uint16_t address, const uint8_t *parameter, uint8_t length) {
   return e.rpc(address, parameter, length);
 }
-template<class P, uint8_t N, uint32_t Q>
-bool rpc(live::P300Exchange<P, N, Q> &e, uint16_t address, const uint8_t *parameter, uint8_t length) {
+template<class P> bool rpc(live::P300Exchange<P> &e, uint16_t address, const uint8_t *parameter, uint8_t length) {
   if (length != 0 && parameter == nullptr)
     return false;
   return e.submit(live::make_request(live::Lane::P300, static_cast<uint8_t>(live::FunctionCode::RPC), address, length,
@@ -148,8 +138,8 @@ template<class E>
 bool request(E &e, uint8_t function, uint16_t address, uint8_t length, const uint8_t *data = nullptr) {
   return e.request(function, address, length, data);
 }
-template<class P, uint8_t N, uint32_t Q>
-bool request(live::P300Exchange<P, N, Q> &e, uint8_t function, uint16_t address, uint8_t length,
+template<class P>
+bool request(live::P300Exchange<P> &e, uint8_t function, uint16_t address, uint8_t length,
              const uint8_t *data = nullptr) {
   return e.submit(live::make_request(live::Lane::P300, function, address, length, data));
 }
@@ -159,19 +149,17 @@ template<class E>
 bool kw_telegram(E &e, uint8_t type, uint16_t address, uint8_t length, const uint8_t *data = nullptr) {
   return e.kwTelegram(type, address, length, data);
 }
-template<class P, uint8_t N, uint32_t Q>
-bool kw_telegram(live::P300Exchange<P, N, Q> &e, uint8_t type, uint16_t address, uint8_t length,
+template<class P>
+bool kw_telegram(live::P300Exchange<P> &e, uint8_t type, uint16_t address, uint8_t length,
                  const uint8_t *data = nullptr) {
   return e.submit(live::make_request(live::Lane::KW, type, address, length, data));
 }
 
-template<class P, uint8_t N, uint32_t Q>
-bool gfa_read(live::P300Exchange<P, N, Q> &e, uint16_t address, uint8_t length) {
+template<class P> bool gfa_read(live::P300Exchange<P> &e, uint16_t address, uint8_t length) {
   return kw_telegram(e, live::PacketVS1Type.GFA_READ, address, length);
 }
 
-template<class P, uint8_t N, uint32_t Q>
-bool frame(live::P300Exchange<P, N, Q> &e, const uint8_t *bytes, uint8_t length, uint8_t answer_length) {
+template<class P> bool frame(live::P300Exchange<P> &e, const uint8_t *bytes, uint8_t length, uint8_t answer_length) {
   return e.submit(live::make_frame(bytes, length, answer_length));
 }
 

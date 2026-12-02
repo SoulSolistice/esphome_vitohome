@@ -243,7 +243,8 @@ int main() {
     (void) rec.allocate(64, 0, RECORDER_FREEZE_TIMEOUT, engine_micros);
     FakeOptolink uart;
     RecordingPort port(&uart, &rec);
-    optolink::KwExchange<RecordingPort, kw_calls::kNoPause> kw(&port);
+    optolink::KwExchange<RecordingPort> kw(&port);
+    kw_calls::no_pause(kw);
     kw.on_result([&rec](const optolink::Result &r) { rec.result(r.status, r.address); });
     kw.begin();
     uint16_t pass = 0;
@@ -331,8 +332,9 @@ int main() {
     (void) rec.allocate(64, 4, esphome::vitohome::RECORDER_FREEZE_RETRY, engine_micros);
     FakeOptolink uart;
     RecordingPort port(&uart, &rec);
-    using Kw = optolink::KwExchange<RecordingPort, kw_calls::kNoPause>;
+    using Kw = optolink::KwExchange<RecordingPort>;
     Kw kw(&port);
+    kw_calls::no_pause(kw);
     rec.set_state_names(&Kw::state_name);
     kw.set_sink(optolink::LinkSink{&VitoRecorder::link_trace, &rec});
     kw.on_result([&rec](const optolink::Result &r) { rec.result(r.status, r.address); });

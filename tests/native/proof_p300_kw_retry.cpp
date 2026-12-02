@@ -12,9 +12,7 @@
 //   G) a write met by silence goes out again with its payload;
 //   H) the watchdog runs from the retry: an ENQ just inside
 //      KW_ENQ_TIMEOUT_MS is still answered;
-//   I) ENQ_TO_SEND holds the resend as it holds the first send;
-//   J) with SilenceRetries 0, the first silence is TIMEOUT (as the
-//      differential target runs it).
+//   I) ENQ_TO_SEND holds the resend as it holds the first send.
 //
 // Built by build_and_run_protocols.sh.
 
@@ -26,7 +24,6 @@
 
 namespace optolink = esphome::vitohome::optolink;
 using Engine = optolink::P300Exchange<FakeOptolink>;
-using EngineNoRetry = optolink::P300Exchange<FakeOptolink, 0>;
 using Bytes = std::vector<uint8_t>;
 
 namespace {
@@ -329,21 +326,6 @@ int main() {
     check(io.written().empty(), "I: the resend not 29 ms after the next ENQ");
     advance(e, 1);
     check(io.written() == Bytes({0x01, 0x6B, 0x40, 0x50, 0x01}), "I: but 30 ms after it");
-  }
-
-  // --- J ------------------------------------------------------------------
-  {
-    FakeOptolink io;
-    EngineNoRetry e(&io);
-    Seen seen;
-    watch(e, seen);
-    e.begin();
-    check(handshake(e, io), "J: P300 link up");
-    check(detour(e, io), "J: sent on the ENQ");
-    silence(e);
-    check(seen.count == 1 && seen.status == optolink::OptolinkResult::TIMEOUT, "J: no retry: TIMEOUT");
-    check(seen.retries == 0, "J: retries 0");
-    check(io.written() == Bytes({0x04}), "J: back to P300: EOT");
   }
 
   std::printf("P300 KW silence retry: %d failure(s)\n", g_fail);

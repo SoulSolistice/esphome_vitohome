@@ -447,9 +447,7 @@ Proofs: `proof_gwg_exchange.cpp`, `proof_gwg_read.cpp`,
 `proof_gwg_eeprom_pairs.cpp`, `proof_gwg_enq_misread.cpp`,
 `proof_gwg_enq_send_delay.cpp`, `proof_gwg_enq_ack_gap.cpp`,
 `proof_gwg_frame.cpp`, `proof_gwg_timeout_kind.cpp`,
-`proof_gwg_write_access.cpp`, `proof_gwg_dispatch_stall.cpp`, and the
-differential target (161 seeds, boundary seeds at the burst window's 80 and
-81 ms).
+`proof_gwg_write_access.cpp`, `proof_gwg_dispatch_stall.cpp`.
 
 ## Open questions
 

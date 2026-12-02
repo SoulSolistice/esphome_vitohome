@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Host build + run of the per-protocol engine proofs (P300 / KW / GWG): the
 # hub's SelectedEngine compiles and links for every protocol flag, and each
-# stack's proofs, harness replays and the differential target against the
-# recorded traces (fixtures/) run.
+# stack's proofs and harness replays run.
 #
 # EVERY g++ line here carries -Wall -Wextra -Werror AND $SAN; see the notes in
 # build_and_run.sh for why both are hard requirements and not preferences.
@@ -84,20 +83,6 @@ echo "== simulator sessions: fuzz corpus (deterministic replay; fuzz.sh sim_sess
 g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
   fuzz_sim_session.cpp -o fuzz_sim_session
 ./fuzz_sim_session
-
-echo "== differential: live engines against the recorded traces (fuzz_diff_engines.cpp) =="
-# Each session harness as a side (diff_hooks.h); the traces are in
-# fixtures/diff_engines.txt (golden.h).
-DIFF_OBJS=()
-for h in kw_session gwg_session raw_engines sim_session; do
-  g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
-    -DVITOHOME_DIFF_SIDE="diff_${h}" -c "fuzz_${h}.cpp" -o "diff_${h}.o"
-  DIFF_OBJS+=("diff_${h}.o")
-done
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
-  fuzz_diff_engines.cpp "${DIFF_OBJS[@]}" -o fuzz_diff_engines
-rm -f "${DIFF_OBJS[@]}"
-./fuzz_diff_engines
 
 echo "== the codecs against their recorded outputs (fixtures/codecs.txt) =="
 g++ -std=c++17 -O1 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \

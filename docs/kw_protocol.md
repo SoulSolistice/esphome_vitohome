@@ -222,9 +222,7 @@ ones: the coding number is the low byte and the coding group gives the page
 20 ms, `ANSWER_TO_NEXT` 25 ms. Watchdog 4000 ms.
 
 Proofs: `proof_kw_chain.cpp`, `proof_kw_frame.cpp`, `proof_kw_gfa.cpp`,
-`proof_kw_timing.cpp`, `proof_kw_write.cpp`, `proof_sim.cpp` (K), and the
-differential target, whose live side runs on VitoWiFi's timing
-(`kw_calls::kVs1Timing`).
+`proof_kw_timing.cpp`, `proof_kw_write.cpp`, `proof_sim.cpp` (K).
 
 ## Open questions
 

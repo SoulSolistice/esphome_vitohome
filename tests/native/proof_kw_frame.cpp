@@ -23,8 +23,8 @@
 using namespace esphome::vitohome;
 // Without the link's pauses, so passes count without the clock moving; the
 // pauses have their own proof (proof_kw_timing.cpp).
-using Engine = optolink::KwExchange<FakeOptolink, kw_calls::kNoPause>;
-constexpr optolink::EnqLinkParams kParams = kw_calls::kNoPause;
+using Engine = optolink::KwExchange<FakeOptolink>;
+constexpr optolink::EnqLinkParams kParams = optolink::KW_LINK_PARAMS;
 constexpr std::size_t kAnswerMax = optolink::EnqLink<FakeOptolink>::ANSWER_MAX;
 
 namespace {
@@ -45,6 +45,7 @@ int main() {
 
   FakeOptolink uart;
   Engine engine(&uart);
+  kw_calls::no_pause(engine);
   engine.on_result([](const optolink::Result &r) {
     if (r.status != optolink::OptolinkResult::OK) {
       g_errors++;

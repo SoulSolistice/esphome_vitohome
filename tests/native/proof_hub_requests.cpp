@@ -11,8 +11,7 @@
 // unserved EEPROM read, the GWG timing). Each case also names the outcomes it
 // must reach, so a recording on the wrong path fails too.
 //
-// KW: each request equals the one the KW harnesses send (kw_calls.h), which
-// the differential target holds to the recorded traces.
+// KW: each request equals the one the KW proofs send (kw_calls.h).
 #include <cstdio>
 #include <cstring>
 #include <string>

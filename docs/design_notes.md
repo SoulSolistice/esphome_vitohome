@@ -442,21 +442,13 @@ settable number of ms (`TimingPoint`, `set_link_timing()`, YAML
 shows (bytes drained, a retry, a NACK, a refused EOT, ...) to a `LinkSink`,
 null by default; the recorder takes them (§9b).
 
-**Proving "the same bytes at the same moments".** The engine began as VitoWiFi
-at `edc059a7` and was rewritten in stages, each held to the bytes and passes of
-the one before:
+**Proofs.** The engine began as VitoWiFi at `edc059a7` and was rewritten in
+stages. Each exchange has its proofs on a frozen clock, against scripted
+devices and the simulators, and a session fuzz target (§10):
 
-- The differential target (`fuzz_diff_engines.cpp`) runs each engine harness
-  on its seeds and holds every pass's writes and every result to the trace
-  recorded from the engines before the rewrite
-  (`tests/native/fixtures/diff_engines.txt`). It replays its seeds in 10 ms and in 1 ms steps and has boundary
-  seeds for the timing constants, since a change of a few ms would otherwise
-  pass. A deliberate change to the wire runs with its parameter off on the
-  target (`kw_calls::kVs1Timing`, `P300Exchange<Port, 0, 0>`), and has its
-  own proof.
 - `proof_codec_equality.cpp` holds the codecs to the outputs of the packet
   classes they replaced, 7.4 million cases; `proof_hub_requests.cpp` holds
-  the hub's requests to the outputs of the engine calls they replaced.
+  the hub's requests to their recorded outcomes.
 - A deliberate change to the wire is re-recorded (`VITOHOME_RECORD=1`) and
   reviewed as the fixture's diff.
 
@@ -1953,9 +1945,9 @@ of 8-byte entries (`vito_recorder.h`):
   every change of its state, which the exchange names (`state_name()`), and
   the facts no state shows: bytes drained, a retry, late bytes, bursting off,
   the device's NACK, a refused EOT, the keepalive, KW's idle EOT and the
-  watchdog. The differential target runs the live side with a counting sink,
-  so the trace changes no byte; `proof_link_trace.cpp` pins what each
-  exchange reports.
+  watchdog. The proofs that wire an exchange through `kw_calls.h` or
+  `gwg_calls.h` run it with a counting sink, so their checks of the wire hold
+  with the trace on; `proof_link_trace.cpp` pins what each exchange reports.
 - **Freeze:** on the first timeout, error or retry (`freeze_on:`), the ring
   takes `after:` more entries, then keeps what it holds. Later failures are
   only counted. With `dump_on_freeze: true` the hub dumps it as soon as it
@@ -2031,7 +2023,6 @@ not vouch for a later one:
 host C++ : decode/encode tests           tests/native/test_decode.cpp   (916,696 checks)
 host C++ : P300 transaction harness      tests/native/test_p300_transaction.cpp (8/8)
 host C++ : engine proofs, per protocol   tests/native/proof_{kw,p300,gwg}_*.cpp, proof_hub_requests.cpp
-host C++ : differential target           tests/native/fuzz_diff_engines.cpp (engines vs recorded traces)
 host C++ : simulators, field traces      tests/native/proof_sim*.cpp
 host C++ : recorder, link trace          tests/native/proof_recorder.cpp, proof_link_trace.cpp
 host C++ : fuzz corpora (replay)         tests/native/fuzz_*.cpp  (libFuzzer via fuzz.sh)
