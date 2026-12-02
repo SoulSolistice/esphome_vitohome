@@ -3,26 +3,22 @@
 // NACK a VScotHO1_72 sends one more 15 about 260 ms after the last byte it
 // received, and loses what comes before it (2026-11-24). Pinned below:
 //   A) a restart after a NACK: the EOT waits out the device's 15s, then
-//      goes QuietMs after the last; the read queued meanwhile answered
+//      goes P300_QUIET_MS after the last; the read queued meanwhile answered
 //      inside its watchdog;
-//   B) with QuietMs 0 (as the differential target runs it) the 15 is
-//      ignored, the EOT goes again after 3 s and the read
-//      times out;
-//   C) bytes after a checksum error: the EOT QuietMs after the last;
-//   D) a 05 on the line does not hold the EOT back;
-//   E) the KW detour: its EOT refused, again after QuietMs, the telegram on
-//      the 05;
-//   F) a device that refuses every EOT: TIMEOUT 4 s after the first drop,
+//   B) bytes after a checksum error: the EOT P300_QUIET_MS after the last;
+//   C) a 05 on the line does not hold the EOT back;
+//   D) the KW detour: its EOT refused, again after P300_QUIET_MS, the
+//      telegram on the 05;
+//   E) a device that refuses every EOT: TIMEOUT 4 s after the first drop,
 //      not later;
-//   G) with QuietMs 0 the detour's 15 is ignored: TIMEOUT after the ENQ wait;
-//   H) the telegram after a NACK waits until QuietMs after the device's last
-//      15 and is answered; with QuietMs 0 it goes out at once;
-//   I) the first telegram after the SYNC NACKed: once more QuietMs after the
-//      device's last 15, answered OK with retries 1, the facts NACK and
-//      RETRY; with QuietMs 0 the NACK is the result;
-//   J) a NACK of a later telegram is the result, retries 0;
-//   K) the keepalive's SYNC counts as one;
-//   L) the second try NACKed too: NACK, retries 1.
+//   F) the telegram after a NACK waits until P300_QUIET_MS after the
+//      device's last 15 and is answered;
+//   G) the first telegram after the SYNC NACKed: once more P300_QUIET_MS
+//      after the device's last 15, answered OK with retries 1, the facts
+//      NACK and RETRY;
+//   H) a NACK of a later telegram is the result, retries 0;
+//   I) the keepalive's SYNC counts as one;
+//   J) the second try NACKed too: NACK, retries 1.
 //
 // Built by build_and_run_protocols.sh.
 
@@ -34,7 +30,6 @@
 
 namespace optolink = esphome::vitohome::optolink;
 using Engine = optolink::P300Exchange<FakeOptolink>;
-using EngineOld = optolink::P300Exchange<FakeOptolink, optolink::P300_KW_SILENCE_RETRIES, 0>;
 using Bytes = std::vector<uint8_t>;
 using optolink::OptolinkResult;
 
@@ -170,9 +165,9 @@ int main() {
     io.feed({0x15});
     pump(e);
     advance(e, optolink::P300_QUIET_MS - 1);
-    check(io.written().empty(), "A: no EOT before QuietMs after the last 15");
+    check(io.written().empty(), "A: no EOT before the quiet after the last 15");
     advance(e, 1);
-    check(io.written() == Bytes({0x04}), "A: the EOT again at QuietMs");
+    check(io.written() == Bytes({0x04}), "A: the EOT again after the quiet");
     io.clear_written();
     io.feed({0x06});
     pump(e);
@@ -193,67 +188,68 @@ int main() {
   // --- B ------------------------------------------------------------------
   {
     FakeOptolink io;
-    EngineOld e(&io);
-    Seen seen;
-    watch(e, seen);
-    e.begin();
-    check(handshake(e, io), "B: P300 link up");
-    check(nacked_read(e, io, seen), "B: a read NACKed");
-    e.begin();
-    check(kw_calls::read(e, 0x5525, 2), "B: the next read queued at the restart");
-    pump(e);
-    io.clear_written();
-    advance(e, 34);
-    io.feed({0x15});
-    pump(e);
-    advance(e, 255);
-    io.feed({0x15});
-    pump(e);
-    advance(e, 1000);
-    check(io.written().empty(), "B: QuietMs 0: the 15 ignored, no EOT");
-    advance(e, optolink::P300_HANDSHAKE_RETRY_MS - 1289 + 1);
-    check(io.written() == Bytes({0x04}), "B: the EOT again after 3 s");
-    io.clear_written();
-    io.feed({0x06});
-    pump(e);
-    advance(e, 1000);
-    check(seen.count == 2 && seen.status == OptolinkResult::TIMEOUT, "B: the read times out before the 05");
-  }
-
-  // --- C ------------------------------------------------------------------
-  {
-    FakeOptolink io;
     Engine e(&io);
     Seen seen;
     watch(e, seen);
     e.begin();
-    check(handshake(e, io), "C: P300 link up");
-    check(kw_calls::read(e, 0x5525, 2), "C: read queued");
+    check(handshake(e, io), "B: P300 link up");
+    check(kw_calls::read(e, 0x5525, 2), "B: read queued");
     pump(e);
     io.clear_written();
     Bytes bad = kAnswer5525;
     bad.back() = 0x00;
     io.feed(bad);
     pump(e);
-    check(seen.count == 1 && seen.status == OptolinkResult::CRC, "C: checksum wrong: CRC");
+    check(seen.count == 1 && seen.status == OptolinkResult::CRC, "B: checksum wrong: CRC");
     io.clear_written();
     advance(e, 100);
     io.feed({0x41, 0x07});
     pump(e);
     advance(e, optolink::P300_QUIET_MS - 1);
-    check(io.written().empty(), "C: no EOT while the line is not quiet");
+    check(io.written().empty(), "B: no EOT while the line is not quiet");
     advance(e, 1);
-    check(io.written() == Bytes({0x04}), "C: the EOT QuietMs after the last byte");
+    check(io.written() == Bytes({0x04}), "B: the EOT P300_QUIET_MS after the last byte");
   }
 
-  // --- D ------------------------------------------------------------------
+  // --- C ------------------------------------------------------------------
   {
     FakeOptolink io;
     Engine e(&io);
     e.begin();
     io.feed({0x05});
     pump(e, 1);
-    check(io.written() == Bytes({0x04}), "D: a 05 on the line: the EOT at once");
+    check(io.written() == Bytes({0x04}), "C: a 05 on the line: the EOT at once");
+  }
+
+  // --- D ------------------------------------------------------------------
+  {
+    FakeOptolink io;
+    Engine e(&io);
+    Seen seen;
+    watch(e, seen);
+    e.begin();
+    check(handshake(e, io), "D: P300 link up");
+    check(kw_calls::gfa_read(e, 0x4050, 1), "D: GFA read queued");
+    pump(e);
+    check(io.written() == Bytes({0x04}), "D: the detour's EOT");
+    io.clear_written();
+    advance(e, 258);
+    io.feed({0x15});
+    pump(e);
+    advance(e, optolink::P300_QUIET_MS - 1);
+    check(io.written().empty(), "D: refused: nothing before the quiet");
+    advance(e, 1);
+    check(io.written() == Bytes({0x04}), "D: the EOT again after the quiet");
+    io.clear_written();
+    io.feed({0x06});
+    pump(e);
+    advance(e, 1900);
+    io.feed({0x05});
+    pump(e);
+    check(io.written() == Bytes({0x01, 0x6B, 0x40, 0x50, 0x01}), "D: the telegram on the 05");
+    io.feed({0x24});
+    pump(e);
+    check(seen.count == 1 && seen.status == OptolinkResult::OK && seen.data == Bytes({0x24}), "D: answered OK");
   }
 
   // --- E ------------------------------------------------------------------
@@ -265,37 +261,6 @@ int main() {
     e.begin();
     check(handshake(e, io), "E: P300 link up");
     check(kw_calls::gfa_read(e, 0x4050, 1), "E: GFA read queued");
-    pump(e);
-    check(io.written() == Bytes({0x04}), "E: the detour's EOT");
-    io.clear_written();
-    advance(e, 258);
-    io.feed({0x15});
-    pump(e);
-    advance(e, optolink::P300_QUIET_MS - 1);
-    check(io.written().empty(), "E: refused: nothing before QuietMs");
-    advance(e, 1);
-    check(io.written() == Bytes({0x04}), "E: the EOT again at QuietMs");
-    io.clear_written();
-    io.feed({0x06});
-    pump(e);
-    advance(e, 1900);
-    io.feed({0x05});
-    pump(e);
-    check(io.written() == Bytes({0x01, 0x6B, 0x40, 0x50, 0x01}), "E: the telegram on the 05");
-    io.feed({0x24});
-    pump(e);
-    check(seen.count == 1 && seen.status == OptolinkResult::OK && seen.data == Bytes({0x24}), "E: answered OK");
-  }
-
-  // --- F ------------------------------------------------------------------
-  {
-    FakeOptolink io;
-    Engine e(&io);
-    Seen seen;
-    watch(e, seen);
-    e.begin();
-    check(handshake(e, io), "F: P300 link up");
-    check(kw_calls::gfa_read(e, 0x4050, 1), "F: GFA read queued");
     pump(e);
     io.clear_written();
     uint32_t elapsed = 0;
@@ -313,30 +278,75 @@ int main() {
         ++eots;
       io.clear_written();
     }
-    check(seen.count == 1 && seen.status == OptolinkResult::TIMEOUT, "F: refused every time: TIMEOUT");
+    check(seen.count == 1 && seen.status == OptolinkResult::TIMEOUT, "E: refused every time: TIMEOUT");
     check(elapsed > optolink::P300_WATCHDOG_MS && elapsed <= optolink::P300_WATCHDOG_MS + 600,
-          "F: at the watchdog from the first drop");
-    check(eots > 2, "F: the EOT sent again each time");
+          "E: at the watchdog from the first drop");
+    check(eots > 2, "E: the EOT sent again each time");
+  }
+
+  // --- F ------------------------------------------------------------------
+  {
+    FakeOptolink io;
+    Engine e(&io);
+    Seen seen;
+    watch(e, seen);
+    e.begin();
+    check(handshake(e, io), "F: P300 link up");
+    check(nacked_read(e, io, seen), "F: a read NACKed");
+    check(kw_calls::read(e, 0x5525, 2), "F: the next read queued at once");
+    pump(e);
+    check(io.written().empty(), "F: not sent into the device's 15s");
+    advance(e, 7);
+    io.feed({0x15});
+    pump(e);
+    advance(e, 255);
+    io.feed({0x15});
+    pump(e);
+    advance(e, optolink::P300_QUIET_MS - 1);
+    check(io.written().empty(), "F: nothing before the quiet after the last 15");
+    advance(e, 1);
+    check(io.written() == Bytes({0x41, 0x05, 0x00, 0x01, 0x55, 0x25, 0x02, 0x82}), "F: the read after the quiet");
+    io.feed(kAnswer5525);
+    pump(e);
+    check(seen.count == 2 && seen.status == OptolinkResult::OK, "F: answered OK");
   }
 
   // --- G ------------------------------------------------------------------
   {
     FakeOptolink io;
-    EngineOld e(&io);
+    Engine e(&io);
     Seen seen;
+    Facts facts;
     watch(e, seen);
+    e.set_sink(facts.sink());
     e.begin();
     check(handshake(e, io), "G: P300 link up");
-    check(kw_calls::gfa_read(e, 0x4050, 1), "G: GFA read queued");
+    check(kw_calls::read(e, 0x5525, 2), "G: the first read after the SYNC");
     pump(e);
+    check(io.written() == kRead5525, "G: sent");
     io.clear_written();
-    advance(e, 258);
+    advance(e, 187);
     io.feed({0x15});
     pump(e);
-    advance(e, optolink::P300_QUIET_MS);
-    check(io.written().empty(), "G: QuietMs 0: the 15 ignored");
-    advance(e, optolink::P300_KW_ENQ_TIMEOUT_MS);
-    check(seen.count == 1 && seen.status == OptolinkResult::TIMEOUT, "G: TIMEOUT after the ENQ wait");
+    check(seen.count == 0, "G: NACKed: no result yet");
+    advance(e, 260);
+    io.feed({0x15});
+    pump(e);
+    advance(e, optolink::P300_QUIET_MS - 1);
+    check(io.written().empty(), "G: nothing before the quiet after the last 15");
+    advance(e, 1);
+    check(io.written() == kRead5525, "G: the read again after the quiet");
+    io.feed(kAnswer5525);
+    pump(e);
+    check(seen.count == 1 && seen.status == OptolinkResult::OK && seen.data == Bytes({0x0A, 0x00}), "G: answered OK");
+    check(seen.retries == 1 && seen.after_nack, "G: retries 1, after a NACK");
+    int nacks = 0;
+    int retries = 0;
+    for (const auto fact : facts.seen) {
+      nacks += fact == optolink::LinkFact::NACK;
+      retries += fact == optolink::LinkFact::RETRY;
+    }
+    check(nacks == 1 && retries == 1, "G: the facts NACK and RETRY");
   }
 
   // --- H ------------------------------------------------------------------
@@ -347,34 +357,15 @@ int main() {
     watch(e, seen);
     e.begin();
     check(handshake(e, io), "H: P300 link up");
-    check(nacked_read(e, io, seen), "H: a read NACKed");
-    check(kw_calls::read(e, 0x5525, 2), "H: the next read queued at once");
+    check(answered_read(e, io, seen), "H: the first read after the SYNC answered");
+    check(kw_calls::read(e, 0x00F8, 4), "H: the next read");
     pump(e);
-    check(io.written().empty(), "H: not sent into the device's 15s");
-    advance(e, 7);
+    check(io.written() == kRead00F8, "H: sent");
+    io.clear_written();
     io.feed({0x15});
     pump(e);
-    advance(e, 255);
-    io.feed({0x15});
-    pump(e);
-    advance(e, optolink::P300_QUIET_MS - 1);
-    check(io.written().empty(), "H: nothing before QuietMs after the last 15");
-    advance(e, 1);
-    check(io.written() == Bytes({0x41, 0x05, 0x00, 0x01, 0x55, 0x25, 0x02, 0x82}), "H: the read at QuietMs");
-    io.feed(kAnswer5525);
-    pump(e);
-    check(seen.count == 2 && seen.status == OptolinkResult::OK, "H: answered OK");
-
-    FakeOptolink io0;
-    EngineOld e0(&io0);
-    Seen seen0;
-    watch(e0, seen0);
-    e0.begin();
-    check(handshake(e0, io0), "H: QuietMs 0: P300 link up");
-    check(nacked_read(e0, io0, seen0), "H: QuietMs 0: a read NACKed");
-    check(kw_calls::read(e0, 0x5525, 2), "H: QuietMs 0: the next read queued");
-    pump(e0);
-    check(!io0.written().empty() && io0.written()[0] == 0x41, "H: QuietMs 0: sent at once");
+    check(seen.count == 2 && seen.status == OptolinkResult::NACK, "H: NACKed: the result at once");
+    check(seen.retries == 0 && !seen.after_nack, "H: retries 0");
   }
 
   // --- I ------------------------------------------------------------------
@@ -382,50 +373,17 @@ int main() {
     FakeOptolink io;
     Engine e(&io);
     Seen seen;
-    Facts facts;
     watch(e, seen);
-    e.set_sink(facts.sink());
     e.begin();
     check(handshake(e, io), "I: P300 link up");
-    check(kw_calls::read(e, 0x5525, 2), "I: the first read after the SYNC");
-    pump(e);
-    check(io.written() == kRead5525, "I: sent");
+    check(answered_read(e, io, seen), "I: a read answered");
+    advance(e, optolink::P300_KEEPALIVE_MS + 1);
+    check(io.written() == Bytes({0x16, 0x00, 0x00}), "I: the keepalive's SYNC");
     io.clear_written();
-    advance(e, 187);
-    io.feed({0x15});
+    io.feed({0x06});
     pump(e);
-    check(seen.count == 0, "I: NACKed: no result yet");
-    advance(e, 260);
-    io.feed({0x15});
-    pump(e);
-    advance(e, optolink::P300_QUIET_MS - 1);
-    check(io.written().empty(), "I: nothing before QuietMs after the last 15");
-    advance(e, 1);
-    check(io.written() == kRead5525, "I: the read again at QuietMs");
-    io.feed(kAnswer5525);
-    pump(e);
-    check(seen.count == 1 && seen.status == OptolinkResult::OK && seen.data == Bytes({0x0A, 0x00}), "I: answered OK");
-    check(seen.retries == 1 && seen.after_nack, "I: retries 1, after a NACK");
-    int nacks = 0;
-    int retries = 0;
-    for (const auto fact : facts.seen) {
-      nacks += fact == optolink::LinkFact::NACK;
-      retries += fact == optolink::LinkFact::RETRY;
-    }
-    check(nacks == 1 && retries == 1, "I: the facts NACK and RETRY");
-
-    FakeOptolink io0;
-    EngineOld e0(&io0);
-    Seen seen0;
-    watch(e0, seen0);
-    e0.begin();
-    check(handshake(e0, io0), "I: QuietMs 0: P300 link up");
-    check(kw_calls::read(e0, 0x5525, 2), "I: QuietMs 0: the first read after the SYNC");
-    pump(e0);
-    io0.feed({0x15});
-    pump(e0);
-    check(seen0.count == 1 && seen0.status == OptolinkResult::NACK && seen0.retries == 0,
-          "I: QuietMs 0: NACK, not sent again");
+    check(nacked_read(e, io, seen), "I: the read after it NACKed, sent again, NACKed");
+    check(seen.retries == 1 && seen.after_nack, "I: retries 1");
   }
 
   // --- J ------------------------------------------------------------------
@@ -436,45 +394,8 @@ int main() {
     watch(e, seen);
     e.begin();
     check(handshake(e, io), "J: P300 link up");
-    check(answered_read(e, io, seen), "J: the first read after the SYNC answered");
-    check(kw_calls::read(e, 0x00F8, 4), "J: the next read");
-    pump(e);
-    check(io.written() == kRead00F8, "J: sent");
-    io.clear_written();
-    io.feed({0x15});
-    pump(e);
-    check(seen.count == 2 && seen.status == OptolinkResult::NACK, "J: NACKed: the result at once");
-    check(seen.retries == 0 && !seen.after_nack, "J: retries 0");
-  }
-
-  // --- K ------------------------------------------------------------------
-  {
-    FakeOptolink io;
-    Engine e(&io);
-    Seen seen;
-    watch(e, seen);
-    e.begin();
-    check(handshake(e, io), "K: P300 link up");
-    check(answered_read(e, io, seen), "K: a read answered");
-    advance(e, optolink::P300_KEEPALIVE_MS + 1);
-    check(io.written() == Bytes({0x16, 0x00, 0x00}), "K: the keepalive's SYNC");
-    io.clear_written();
-    io.feed({0x06});
-    pump(e);
-    check(nacked_read(e, io, seen), "K: the read after it NACKed, sent again, NACKed");
-    check(seen.retries == 1 && seen.after_nack, "K: retries 1");
-  }
-
-  // --- L ------------------------------------------------------------------
-  {
-    FakeOptolink io;
-    Engine e(&io);
-    Seen seen;
-    watch(e, seen);
-    e.begin();
-    check(handshake(e, io), "L: P300 link up");
-    check(nacked_read(e, io, seen), "L: the first read after the SYNC NACKed twice");
-    check(seen.count == 1 && seen.retries == 1 && seen.after_nack, "L: NACK, retries 1");
+    check(nacked_read(e, io, seen), "J: the first read after the SYNC NACKed twice");
+    check(seen.count == 1 && seen.retries == 1 && seen.after_nack, "J: NACK, retries 1");
   }
 
   std::printf("p300 eot refused: %d failure(s)\n", g_fail);

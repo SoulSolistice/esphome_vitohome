@@ -408,13 +408,12 @@ The scheme gives the address, not the meaning:
 | Part | File |
 |---|---|
 | Codec | `optolink_codec_p300.h` (`p300_encode()`, `P300Parser`, `P300Frame`) |
-| Exchange | `optolink_p300.h` (`P300Exchange<Port, SilenceRetries, QuietMs>`) |
+| Exchange | `optolink_p300.h` (`P300Exchange`) |
 
 Constants (`optolink_p300.h`): watchdog 4000 ms, handshake retry 3000 ms,
 keepalive 3000 ms, quiet after the device's bytes 300 ms, open-frame quiet
 500 ms; detour: ENQ wait 3000 ms, answer deadline 1000 ms, linger 250 ms, one
-silence retry. The differential target runs `P300Exchange<Port, 0, 0>`, the
-pacing VitoWiFi's `VS2Engine` had.
+silence retry.
 
 Proofs: `proof_p300_eot_refused.cpp`, `proof_p300_frame.cpp`,
 `proof_p300_gfa.cpp`, `proof_p300_guards.cpp`, `proof_p300_kw_retry.cpp`,

@@ -10,8 +10,7 @@
 // time and becomes readable once the clock reaches it. on_time() lets the
 // device act on its own (an ENQ) whenever the engine polls. Everything runs
 // on optolink_millis(), so a frozen clock makes a run deterministic, and two
-// simulators built from the same Config behave the same, the premise of the
-// differential target.
+// simulators built from the same Config behave the same.
 //
 // Quirks are the field findings as parameters (16.5): each confirmed one
 // becomes a switch here and a test in proof_sim.cpp.

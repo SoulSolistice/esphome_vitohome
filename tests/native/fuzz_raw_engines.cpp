@@ -17,8 +17,7 @@
 //                 and [1] its answer length (0: it collects), on the P300
 //                 engine for 0 and 1
 //   then the controller's script, a sequence of steps:
-//     b & 0x80    let (b & 0x7F) * 10 ms pass (the differential target
-//                 also replays it in 1 ms steps)
+//     b & 0x80    let (b & 0x7F) * 10 ms pass
 //     else        feed the next (b + 1) bytes
 //   the engine is pumped once before the first step and after every step,
 //   so the P300 engine's EOT goes out before the controller's first byte.
@@ -41,16 +40,12 @@
 //
 // Same two-build arrangement as fuzz_parser_vs2.cpp; seeds in
 // fuzz_corpus_raw_engines.h.
-//
-// Built with -DVITOHOME_DIFF_SIDE it is one side of fuzz_diff_engines.cpp
-// (diff_hooks.h).
 
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <vector>
 
-#include "diff_hooks.h"
 #include "fake_optolink.h"
 #include "fuzz_corpus_raw_engines.h"
 #include "optolink_types.h"
@@ -58,21 +53,9 @@ namespace optolink = esphome::vitohome::optolink;
 #include "gwg_calls.h"
 #include "kw_calls.h"
 
-// KW: as a side of the differential target with the recorded traces' timing
-// (kw_calls::kVs1Timing).
-#if defined(VITOHOME_DIFF_SIDE)
-template<class Port> using KwEngine = optolink::KwExchange<Port, kw_calls::kVs1Timing>;
-#else
 template<class Port> using KwEngine = optolink::KwExchange<Port>;
-#endif
 
-// P300: as a side of the differential target without the KW silence retry
-// and the quiet rule, which the recorded traces predate.
-#ifdef VITOHOME_DIFF_SIDE
-template<class Port> using P300Engine = optolink::P300Exchange<Port, 0, 0>;
-#else
 template<class Port> using P300Engine = optolink::P300Exchange<Port>;
-#endif
 constexpr uint8_t kP300KwMaxLength = optolink::P300_KW_MAX_LENGTH;
 constexpr std::size_t kP300FrameMax = optolink::P300_OPEN_FRAME_MAX;
 constexpr uint8_t kP300ErrorCodeMax = optolink::P300_ERROR_CODE_MAX;
@@ -81,25 +64,19 @@ template<class Port> using GwgEngine = optolink::GwgExchange<Port>;
 
 namespace {
 
-#if !defined(VITOHOME_FUZZ_LIBFUZZER) && !defined(VITOHOME_DIFF_SIDE)
+#ifndef VITOHOME_FUZZ_LIBFUZZER
 int g_fail = 0;
 #endif
-#ifndef VITOHOME_DIFF_SIDE
 const char *g_case = "(fuzz)";
-#endif
 
 void oracle(bool ok, const char *what) {
   if (ok)
     return;
-#if defined(VITOHOME_DIFF_SIDE)
-  diff_note_oracle(what);
-#else
   std::fprintf(stderr, "ORACLE VIOLATED [%s]: %s\n", g_case, what);
 #ifdef VITOHOME_FUZZ_LIBFUZZER
   std::abort();
 #else
   ++g_fail;
-#endif
 #endif
 }
 
@@ -118,8 +95,7 @@ bool g_ack_must_be_zero = false;
 bool g_collect = false;
 volatile uint32_t g_sink = 0;
 
-void on_response(const uint8_t *data, uint8_t length, uint16_t address) {
-  DIFF_EVENT(DiffEvent::RESPONSE, address, data, length);
+void on_response(const uint8_t *data, uint8_t length, uint16_t) {
   ++g_completions;
   if (g_expect_length != 0 && length != g_expect_length)
     g_shape_ok = false;
@@ -147,11 +123,7 @@ void on_error_code(const uint8_t *code, uint8_t length) {
   std::memcpy(g_error_code, code, g_error_code_length);
 }
 
-void on_error(optolink::OptolinkResult result, uint16_t address) {
-  uint8_t event[1 + sizeof(g_error_code)];
-  event[0] = static_cast<uint8_t>(result);
-  std::memcpy(event + 1, g_error_code, g_error_code_length);
-  DIFF_EVENT(DiffEvent::ERROR, address, event, 1u + g_error_code_length);
+void on_error(optolink::OptolinkResult, uint16_t) {
   g_error_code_length = 0;
   ++g_completions;
 }
@@ -159,10 +131,8 @@ void on_error(optolink::OptolinkResult result, uint16_t address) {
 FakeOptolink *g_io = nullptr;
 
 template<class E> void pump(E &e, int n = 8) {
-  for (int i = 0; i < n; ++i) {
+  for (int i = 0; i < n; ++i)
     e.loop();
-    DIFF_PASS(g_io->written().data(), g_io->written().size());
-  }
 }
 
 template<class E> void run_script(E &e, FakeOptolink &io, const uint8_t *s, std::size_t n) {
@@ -172,7 +142,7 @@ template<class E> void run_script(E &e, FakeOptolink &io, const uint8_t *s, std:
   while (i < n) {
     const uint8_t b = s[i++];
     if (b & 0x80) {
-      optolink::optolink_test_clock_advance(static_cast<uint32_t>(b & 0x7F) * DIFF_STEP_MS);
+      optolink::optolink_test_clock_advance(static_cast<uint32_t>(b & 0x7F) * 10);
     } else {
       const std::size_t take = (static_cast<std::size_t>(b) + 1 < n - i) ? static_cast<std::size_t>(b) + 1 : n - i;
       io.feed(std::vector<uint8_t>(s + i, s + i + take));
@@ -202,13 +172,7 @@ template<class E> void wire_p300(E &e) {
 
 }  // namespace
 
-#ifdef VITOHOME_DIFF_SIDE
-#define FUZZ_ENTRY VITOHOME_DIFF_SIDE
-#else
-#define FUZZ_ENTRY LLVMFuzzerTestOneInput
-#endif
-
-extern "C" int FUZZ_ENTRY(const uint8_t *data, std::size_t size) {
+extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, std::size_t size) {
   if (size < 6)
     return 0;
   optolink::optolink_test_clock_freeze();
@@ -328,7 +292,7 @@ extern "C" int FUZZ_ENTRY(const uint8_t *data, std::size_t size) {
   return 0;
 }
 
-#if !defined(VITOHOME_FUZZ_LIBFUZZER) && !defined(VITOHOME_DIFF_SIDE)
+#ifndef VITOHOME_FUZZ_LIBFUZZER
 
 int main(int argc, char **argv) {
   std::printf("== raw engines fuzz corpus (deterministic replay) ==\n");
@@ -355,4 +319,4 @@ int main(int argc, char **argv) {
   return g_fail == 0 ? 0 : 1;
 }
 
-#endif  // !VITOHOME_FUZZ_LIBFUZZER && !VITOHOME_DIFF_SIDE
+#endif  // !VITOHOME_FUZZ_LIBFUZZER

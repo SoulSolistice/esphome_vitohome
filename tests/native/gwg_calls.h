@@ -2,8 +2,7 @@
 
 // The calls the GWG harnesses and proofs make: read(), write(), telegram()
 // and frame(), each a Request to GwgExchange (optolink_gwg.h), its Result
-// reported through five callbacks, so a harness's checks and diff_hooks.h
-// events stay one set.
+// reported through five callbacks.
 
 #include <cstdint>
 #include <functional>

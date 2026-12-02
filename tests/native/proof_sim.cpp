@@ -1,8 +1,8 @@
 // The engines against the device simulators (sim/): each engine does its
 // everyday work against a simulated controller, and each quirk switch has the
-// effect the field finding behind it describes. The simulators are what the
-// later proofs and the differential target build on, so this pins both: the
-// engines as they are, and the simulators as models of the units we know.
+// effect the field finding behind it describes. The simulator fuzz target
+// builds on them, so this pins both: the engines as they are, and the
+// simulators as models of the units we know.
 //
 //   K  KW: the KW exchange and SimVitotronic in KW
 //   P  P300: the P300 exchange and SimVitotronic, the KW detour included

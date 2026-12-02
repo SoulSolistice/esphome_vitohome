@@ -6,9 +6,8 @@
 //         whose EOT it refuses;
 //   GWG)  a read on the ENQ, a burst-sent read met by the deadline and its
 //         retry, bytes after a deadline, bursting off.
-// Each state is named by the exchange's state_name(). That the trace
-// changes no byte is the differential target's part: its live side runs
-// with a sink attached (trace_sink.h).
+// Each state is named by the exchange's state_name(). Each case runs again
+// without a sink: the trace changes no byte on the wire.
 //
 // Built by build_and_run_protocols.sh.
 
@@ -28,9 +27,12 @@ using optolink::LinkTrace;
 namespace {
 
 int g_fail = 0;
+// Off: the run without a sink, whose checks print only a failure.
+bool g_traced = true;
 
 void check(bool ok, const char *what) {
-  std::printf("  %-66s %s\n", what, ok ? "ok" : "FAIL");
+  if (g_traced || !ok)
+    std::printf("  %-66s %s\n", what, ok ? "ok" : "FAIL");
   if (!ok)
     ++g_fail;
 }
@@ -73,6 +75,8 @@ template<class E> void advance(E &e, uint32_t ms) {
 }
 
 bool expect(Trace &trace, const char *want, const char *what) {
+  if (!g_traced)
+    return true;
   const std::string got = trace.take();
   const bool ok = got == want;
   check(ok, what);
@@ -81,19 +85,21 @@ bool expect(Trace &trace, const char *want, const char *what) {
   return ok;
 }
 
-}  // namespace
-
-int main() {
-  optolink::optolink_test_clock_freeze();
-
-  // --- KW -----------------------------------------------------------------
-  {
-    using Engine = optolink::KwExchange<FakeOptolink, kw_calls::kNoPause>;
-    FakeOptolink io;
-    Engine e(&io);
-    Trace trace{&Engine::state_name, {}};
-    e.on_result([](const optolink::Result &) {});
+template<class E> void attach(E &e, Trace &trace) {
+  e.on_result([](const optolink::Result &) {});
+  if (g_traced)
     e.set_sink(trace.sink());
+}
+
+// Each case returns what the exchange wrote.
+Bytes kw_case() {
+  using Engine = optolink::KwExchange<FakeOptolink>;
+  FakeOptolink io;
+  Engine e(&io);
+  kw_calls::no_pause(e);
+  Trace trace{&Engine::state_name, {}};
+  attach(e, trace);
+  {
     e.begin();
     expect(trace, "WAIT_ENQ", "KW: begin");
     io.feed({0x20});
@@ -116,17 +122,18 @@ int main() {
     expect(trace, "WAIT_ENQ *retry", "KW: silence: back to the ENQ, the retry");
     advance(e, optolink::KW_WATCHDOG_MS + 1);
     const std::string late = trace.take();
-    check(late.find("*watchdog") != std::string::npos, "KW: no ENQ: the watchdog");
+    check(!g_traced || late.find("*watchdog") != std::string::npos, "KW: no ENQ: the watchdog");
   }
+  return io.written();
+}
 
-  // --- P300 ---------------------------------------------------------------
+Bytes p300_case() {
+  using Engine = optolink::P300Exchange<FakeOptolink>;
+  FakeOptolink io;
+  Engine e(&io);
+  Trace trace{&Engine::state_name, {}};
+  attach(e, trace);
   {
-    using Engine = optolink::P300Exchange<FakeOptolink>;
-    FakeOptolink io;
-    Engine e(&io);
-    Trace trace{&Engine::state_name, {}};
-    e.on_result([](const optolink::Result &) {});
-    e.set_sink(trace.sink());
     e.begin();
     pump(e);
     io.feed({0x05});
@@ -156,7 +163,6 @@ int main() {
     advance(e, optolink::P300_QUIET_MS);
     expect(trace, "RESET_ACK", "P300: the EOT again after the quiet");
     advance(e, optolink::P300_HANDSHAKE_RETRY_MS + 1);
-    io.clear_written();
     trace.take();
     // An idle session's keepalive.
     io.feed({0x05});
@@ -167,15 +173,16 @@ int main() {
     advance(e, optolink::P300_KEEPALIVE_MS + 1);
     expect(trace, "*keepalive INIT INIT_ACK", "P300: the keepalive");
   }
+  return io.written();
+}
 
-  // --- GWG ----------------------------------------------------------------
+Bytes gwg_case() {
+  using Engine = optolink::GwgExchange<FakeOptolink>;
+  FakeOptolink io;
+  Engine e(&io);
+  Trace trace{&Engine::state_name, {}};
+  attach(e, trace);
   {
-    using Engine = optolink::GwgExchange<FakeOptolink>;
-    FakeOptolink io;
-    Engine e(&io);
-    Trace trace{&Engine::state_name, {}};
-    e.on_result([](const optolink::Result &) {});
-    e.set_sink(trace.sink());
     e.begin();
     expect(trace, "WAIT_ENQ", "GWG: begin");
     check(gwg_calls::read(e, 0x16, 1, optolink::GWGAccessMode::VIRTUAL), "GWG: read queued");
@@ -228,7 +235,27 @@ int main() {
     io.feed({0x2D});
     pump(e);
     const std::string off = trace.take();
-    check(off.find("*burst off=2") != std::string::npos, "GWG: the second failed burst: bursting off");
+    check(!g_traced || off.find("*burst off=2") != std::string::npos, "GWG: the second failed burst: bursting off");
+  }
+  return io.written();
+}
+
+}  // namespace
+
+int main() {
+  optolink::optolink_test_clock_freeze();
+  struct Case {
+    const char *name;
+    Bytes (*run)();
+  };
+  for (const Case &c : {Case{"KW", kw_case}, Case{"P300", p300_case}, Case{"GWG", gwg_case}}) {
+    std::printf("-- %s --\n", c.name);
+    g_traced = true;
+    const Bytes traced = c.run();
+    g_traced = false;
+    const Bytes plain = c.run();
+    g_traced = true;
+    check(traced == plain, (std::string(c.name) + ": the same bytes without the trace").c_str());
   }
 
   std::printf("link trace: %d failure(s)\n", g_fail);

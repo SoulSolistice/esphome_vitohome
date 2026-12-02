@@ -128,10 +128,6 @@ parser is exercised across the boundary it crosses on every poll. Both pass.
 - `fuzz_kw_session.cpp` — the same over KW sessions, on a KW link
   (the KW exchange) and over the P300 engine's KW detour. Seeds in
   `fuzz_corpus_kw_session.h`.
-- `fuzz_diff_engines.cpp` — the engine harnesses against their recorded
-  traces (`fixtures/diff_engines.txt`), compared pass by pass;
-  `diff_hooks.h` is what each harness reports. Boundary seeds in
-  `fuzz_corpus_diff.h`; see "The differential target" below.
 - `golden.h` — recorded outputs (`fixtures/`): a proof compares what it
   produces with them; `VITOHOME_RECORD=1` writes them instead. See
   "Recorded outputs" below.
@@ -310,60 +306,6 @@ the GFA pause: a GFA read chained onto an answer goes out no earlier than
 as its sync. Its first finding was a real defect: the P300 engine accepted a
 read longer than `MAX_PAYLOAD`, whose answer the parser cannot hold.
 
-### The differential target
-
-`fuzz_diff_engines.cpp` is the acceptance check of the engine redesign: the
-same bytes at the same moments. `fixtures/diff_engines.txt` holds, per seed,
-the trace of the engines as they stood before it: after every `loop()` the
-bytes written (`> 01 F7 08 00 02`, or `. 5` for five passes that wrote
-none), and every callback with its address and data
-(`response 0x0800 2: 12 34`). `fuzz_raw_engines.cpp`, `fuzz_gwg_session.cpp`,
-`fuzz_kw_session.cpp` and `fuzz_sim_session.cpp` are each compiled with
-`-DVITOHOME_DIFF_SIDE` (`diff_hooks.h`), and the target holds each seed's
-trace to the recorded one.
-
-The input's first byte picks the harness and, with bit 7 set, makes the
-script's time steps 1 ms instead of 10 ms; the rest is that harness's input.
-The replay build walks the three harness corpora twice, in 10 ms and in 1 ms
-steps, and the seeds in `fuzz_corpus_diff.h`, which sit on a timing boundary.
-A divergence names the line and both versions of it:
-
-```
-kw session: line 3: recorded "> 00", now "> 04"
-```
-
-The seeds sample time coarsely: after the script, the harnesses move in
-100 ms steps. A change of a few ms shows only where a seed puts a step on
-that boundary (`diff_kw_gfa_gap_edge` catches `GFA_GAP_MS` 25 → 26). A new
-input has no recorded trace, so the target has no libFuzzer build; the
-harnesses' own campaigns (`fuzz.sh`) hold them to their oracles.
-
-On KW the target runs the KW stack (`optolink_kw.h`: the KW codec, `EnqLink`,
-`Exchange`) on the recorded traces' timing (`kw_calls::kVs1Timing`: one pass
-later, no retry after silence); the current timing has its own proofs
-(`proof_kw_timing.cpp`) and the harnesses' own builds run on it.
-`kw_calls.h` gives a harness one set of KW calls and maps the stack's
-`Result` onto two callbacks, so the checks and the recorded events stay one
-set. The boundary seeds put a step on
-each KW timing constant the stack carries that a harness can reach: the GFA
-pause, the answer deadline, the EOT interval and the watchdog. The ENQ hold
-and the chain window are out of reach, because the harnesses submit the next
-operation the moment the last one completes.
-
-On P300 the target runs `P300Exchange<Port, 0, 0>`, without the KW detour's
-retry after silence and without the quiet after the device's 15, which the
-recorded traces predate; `proof_p300_kw_retry.cpp` and
-`proof_p300_eot_refused.cpp` pin them, and the harnesses' own builds run
-with them.
-
-On GWG the target runs `GwgExchange` as built; it changes nothing on the
-wire. `gwg_calls.h` maps it onto read(), write(), telegram() and frame() and
-five callbacks, as `kw_calls.h` does for KW. The boundary seeds put a step on
-the burst window
-(80 and 81 ms after the ENQ a read went out on, when the watchdog ends it),
-on the watchdog lengthened by a longer deadline, and on a burst-sent write
-met by silence.
-
 ### Recorded outputs
 
 `golden.h` keeps what a proof produced in `fixtures/<name>.txt`, one case per
@@ -372,14 +314,12 @@ met by silence.
 deliberate change to the wire is re-recorded and reviewed as the file's
 diff. A case with no recording, and a recording no run checked, both fail.
 
-- `diff_engines.txt`: the differential target, per seed and step size.
 - `hub_requests_p300.txt`, `hub_requests_gwg.txt`: `proof_hub_requests.cpp`.
 - `codecs.txt`: `proof_codec_equality.cpp`, per codec family the number of
   cases and a hash over their outcomes (7.4 million cases).
 
 The first recordings are the outputs of the engines before the redesign:
-the traces were taken from them, and the hub requests and codecs were equal
-to them case by case when recorded.
+the hub requests and codecs were equal to them case by case when recorded.
 
 ### Device simulators
 

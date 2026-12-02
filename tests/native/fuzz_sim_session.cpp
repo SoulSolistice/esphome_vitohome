@@ -34,16 +34,13 @@
 //   (3) afterwards the engine is idle and takes the next request.
 //
 // Same two-build arrangement as fuzz_parser_vs2.cpp; seeds in
-// fuzz_corpus_sim_session.h. Built with -DVITOHOME_DIFF_SIDE it is one side
-// of fuzz_diff_engines.cpp (diff_hooks.h): both sides build their device
-// from the same input, so they face the same device.
+// fuzz_corpus_sim_session.h.
 
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <vector>
 
-#include "diff_hooks.h"
 #include "fuzz_corpus_sim_session.h"
 #include "sim/sim_gwg.h"
 #include "sim/sim_vitotronic.h"
@@ -52,48 +49,29 @@ namespace optolink = esphome::vitohome::optolink;
 #include "gwg_calls.h"
 #include "kw_calls.h"
 
-// KW: as a side of the differential target with the recorded traces' timing
-// (kw_calls::kVs1Timing).
 // kKwEnqToSendMs: how long after the ENQ the link writes its 01.
-#if defined(VITOHOME_DIFF_SIDE)
-template<class Port> using KwEngine = optolink::KwExchange<Port, kw_calls::kVs1Timing>;
-constexpr uint32_t kKwEnqToSendMs = kw_calls::kVs1Timing.enq_to_send_ms;
-#else
 template<class Port> using KwEngine = optolink::KwExchange<Port>;
 constexpr uint32_t kKwEnqToSendMs = optolink::KW_LINK_PARAMS.enq_to_send_ms;
-#endif
 
-// P300: as a side of the differential target without the KW silence retry
-// and the quiet rule, which the recorded traces predate.
-#ifdef VITOHOME_DIFF_SIDE
-template<class Port> using P300Engine = optolink::P300Exchange<Port, 0, 0>;
-#else
 template<class Port> using P300Engine = optolink::P300Exchange<Port>;
-#endif
 
 template<class Port> using GwgEngine = optolink::GwgExchange<Port>;
 
 namespace {
 
-#if !defined(VITOHOME_FUZZ_LIBFUZZER) && !defined(VITOHOME_DIFF_SIDE)
+#ifndef VITOHOME_FUZZ_LIBFUZZER
 int g_fail = 0;
 #endif
-#ifndef VITOHOME_DIFF_SIDE
 const char *g_case = "(fuzz)";
-#endif
 
 void oracle(bool ok, const char *what) {
   if (ok)
     return;
-#if defined(VITOHOME_DIFF_SIDE)
-  diff_note_oracle(what);
-#else
   std::fprintf(stderr, "ORACLE VIOLATED [%s]: %s\n", g_case, what);
 #ifdef VITOHOME_FUZZ_LIBFUZZER
   std::abort();
 #else
   ++g_fail;
-#endif
 #endif
 }
 
@@ -121,8 +99,7 @@ struct Session {
 };
 Session g_s;
 
-void on_response(const uint8_t *data, uint8_t length, uint16_t address) {
-  DIFF_EVENT(DiffEvent::RESPONSE, address, data, length);
+void on_response(const uint8_t *data, uint8_t length, uint16_t) {
   oracle(g_s.pending >= 0, "a response with no operation in flight");
   if (g_s.pending < 0)
     return;
@@ -133,11 +110,7 @@ void on_response(const uint8_t *data, uint8_t length, uint16_t address) {
   g_s.pending = -1;
 }
 
-void on_error(optolink::OptolinkResult result, uint16_t address) {
-  {
-    const uint8_t code = static_cast<uint8_t>(result);
-    DIFF_EVENT(DiffEvent::ERROR, address, &code, 1);
-  }
+void on_error(optolink::OptolinkResult, uint16_t) {
   oracle(g_s.pending >= 0, "an error with no operation in flight");
   if (g_s.pending < 0)
     return;
@@ -229,7 +202,6 @@ template<class E, class Dev> void run(E &e, Dev &dev, Proto proto, bool benign) 
       }
     }
     e.loop();
-    DIFF_PASS(dev.written().data(), dev.written().size());
     if (g_s.pending < 0 && next > 0) {
       Op &done = g_s.ops[next - 1];
       if (benign && done.accepted && done.completions == 1) {
@@ -249,13 +221,7 @@ template<class E, class Dev> void run(E &e, Dev &dev, Proto proto, bool benign) 
 
 }  // namespace
 
-#ifdef VITOHOME_DIFF_SIDE
-#define FUZZ_ENTRY VITOHOME_DIFF_SIDE
-#else
-#define FUZZ_ENTRY LLVMFuzzerTestOneInput
-#endif
-
-extern "C" int FUZZ_ENTRY(const uint8_t *data, std::size_t size) {
+extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, std::size_t size) {
   if (size < 6)
     return 0;
   const Proto proto = static_cast<Proto>(data[0] % 3);
@@ -323,7 +289,7 @@ extern "C" int FUZZ_ENTRY(const uint8_t *data, std::size_t size) {
   return 0;
 }
 
-#if !defined(VITOHOME_FUZZ_LIBFUZZER) && !defined(VITOHOME_DIFF_SIDE)
+#ifndef VITOHOME_FUZZ_LIBFUZZER
 
 int main(int argc, char **argv) {
   std::printf("== simulator session fuzz corpus (deterministic replay) ==\n");
@@ -350,4 +316,4 @@ int main(int argc, char **argv) {
   return g_fail == 0 ? 0 : 1;
 }
 
-#endif  // !VITOHOME_FUZZ_LIBFUZZER && !VITOHOME_DIFF_SIDE
+#endif  // !VITOHOME_FUZZ_LIBFUZZER
