@@ -25,10 +25,15 @@
 // and 14; at 100-139 ms, 7 and 29. An error closes the window, a restart too;
 // an open frame neither opens nor rides it.
 //
-// Burst retry and fallback: a burst-sent read met by the deadline goes out
-// once more on the next ENQ. Answered there, the burst failed; after 2 such
-// failures in a row, or 2 burst-sent writes unanswered, bursting stays off
-// until a restart of the firmware. A burst-sent answer clears the count.
+// Retry: a read met by the deadline goes out once more on the next ENQ,
+// whether it went out on an ENQ or in a burst; a write and an open frame do
+// not. Issue #35 (ESP32-S2): of 16 reads sent on an ENQ, 7 went unanswered,
+// of 10 burst-sent ones none.
+//
+// Burst fallback: a burst-sent read answered on its retry means the burst
+// failed; after 2 such failures in a row, or 2 burst-sent writes unanswered,
+// bursting stays off until a restart of the firmware. A burst-sent answer
+// clears the count.
 //
 // Per-address reads: EEPROM, BE and PORT answer one cell per telegram
 // (gwgCellLength()), so a run of N addresses is N telegrams, each LEN 1, each
@@ -67,7 +72,7 @@ inline constexpr uint32_t GWG_WATCHDOG_MS = 3000;
 inline constexpr uint32_t GWG_ANSWER_TIMEOUT_MS = 250;
 inline constexpr uint32_t GWG_BURST_WINDOW_MS = 80;
 inline constexpr uint8_t GWG_BURST_FAILURES = 2;
-// The answer deadline's bounds. The upper one keeps a retried burst read, two
+// The answer deadline's bounds. The upper one keeps a retried read, two
 // deadlines and an ENQ wait, inside the hub's watchdog.
 inline constexpr uint32_t GWG_ANSWER_TIMEOUT_MIN_MS = 50;
 inline constexpr uint32_t GWG_ANSWER_TIMEOUT_MAX_MS = 2000;
@@ -81,8 +86,8 @@ inline constexpr bool GWG_DEFAULT_WRITE_EOT_BEFORE_PAYLOAD = false;
 inline constexpr bool GWG_DEFAULT_BURST_OMITS_ENQ_ACK = true;
 
 // What arrived for a telegram that ran into the answer deadline, and after.
-// Reported when anything arrived, and for a retried burst read in any case. A
-// late 05 is not counted: it cannot be told from the device's ENQ.
+// Reported when anything arrived, and for a retried read in any case. A late
+// 05 is not counted: it cannot be told from the device's ENQ.
 struct GwgLateAnswer {
   uint16_t address;
   uint8_t received;        // bytes before the deadline
@@ -91,8 +96,10 @@ struct GwgLateAnswer {
   uint8_t late_stored;     // how many of them are in `late`
   uint32_t first_late_ms;  // the telegram's last byte -> the first late byte
   uint32_t deadline_ms;
-  uint32_t enq_age_ms;  // as Timing::enq_age_ms
-  bool retried;         // a burst-sent read that goes out again
+  uint32_t enq_age_ms;      // as Timing::enq_age_ms
+  uint32_t enq_to_send_ms;  // as Timing::enq_to_send_ms; 0 when burst-sent
+  bool burst;               // sent in a burst, not on an ENQ
+  bool retried;             // a read that goes out again
   uint8_t late[8];
   uint8_t type;  // the telegram's TYPE byte; 0 for an open frame
 };
@@ -468,7 +475,7 @@ template<class Port> class GwgExchange {
         this->deliver_(received, false);
         return;
       }
-      const bool retry = burst_sent_ && !burst_off_ && !wire_.has_payload && !retrying_;
+      const bool retry = !frame_ && !wire_.has_payload && !retrying_;
       // The buffer goes with the telegram, into the report: a stale ENQ left
       // there would send the next telegram on a window long closed.
       this->open_late_watch_(retry);
@@ -480,6 +487,7 @@ template<class Port> class GwgExchange {
       if (retry) {
         sink_.fact(LinkFact::RETRY);
         retrying_ = true;
+        retry_of_burst_ = burst_sent_;
         request_ms_ = now_;
         return;
       }
@@ -509,7 +517,7 @@ template<class Port> class GwgExchange {
     sync_valid_ = !frame_;
     if (burst_sent_) {
       burst_failures_ = 0;
-    } else if (retrying_ && !burst_off_) {
+    } else if (retrying_ && retry_of_burst_ && !burst_off_) {
       this->note_burst_failure_();
     }
     retrying_ = false;
@@ -560,6 +568,8 @@ template<class Port> class GwgExchange {
     r.expected = wire_.has_payload ? 1 : expect_;
     r.deadline_ms = answer_timeout_ms_;
     r.enq_age_ms = enq_age_ms_;
+    r.enq_to_send_ms = burst_sent_ ? 0 : enq_to_send_ms_;
+    r.burst = burst_sent_;
     r.retried = retried;
     // wire_ is the 01, then the telegram.
     r.type = frame_ || wire_.length < 2 ? 0 : wire_.bytes[1];
@@ -649,8 +659,10 @@ template<class Port> class GwgExchange {
   bool burst_sent_{false};
   uint8_t burst_failures_{0};
   bool burst_off_{false};
-  // The telegram in flight is a burst-sent read's retry on an ENQ.
+  // The telegram in flight is a read's retry on an ENQ, and whether the read
+  // went out in a burst first.
   bool retrying_{false};
+  bool retry_of_burst_{false};
 
   bool late_watch_{false};
   LateWatch late_{};

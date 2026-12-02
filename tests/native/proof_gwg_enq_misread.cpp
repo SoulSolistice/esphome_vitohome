@@ -2,7 +2,7 @@
 // of which the pre-fix engine fails:
 //
 //   (a) RESPONSE_TIMEOUT_MS -- an unanswered read must fail as TIMEOUT, not be
-//       completed by the device's next idle ENQ. GWG read responses are raw
+//       completed by the device's next idle ENQ, which carries its retry. GWG read responses are raw
 //       data bytes with no framing, so 0x05 is indistinguishable from payload
 //       by value; only timing separates them. Pre-fix, RECEIVE stayed open for
 //       the full 3000 ms REQUEST_TIMEOUT_MS and handed 0x05 to the caller as a
@@ -84,6 +84,14 @@ int main() {
   // so a pass here cannot be the old 3 s watchdog firing late.
   optolink::optolink_test_clock_advance(400);
   pump(adapter);
+  check(g_errors == 0 && g_responses == 0 && adapter.isBusy(), "silent device: the read waits for its retry");
+  // The next ENQ carries the retry; it is not the answer.
+  uart.feed({0x05});
+  adapter.loop();
+  check(uart.written() == want && g_responses == 0, "the next ENQ carries the retry");
+  uart.clear_written();
+  optolink::optolink_test_clock_advance(400);
+  pump(adapter);
   check(g_errors == 1 && g_last_error == optolink::OptolinkResult::TIMEOUT, "silent device -> TIMEOUT");
   check(g_last_error_addr == 0x006F, "TIMEOUT reports the request address");
   check(g_responses == 0, "no response delivered");
@@ -113,6 +121,11 @@ int main() {
   check(g_responses == 1 && g_errors == 1, "partial frame is not completed early");
   optolink::optolink_test_clock_advance(400);  // past RESPONSE_TIMEOUT_MS
   pump(adapter);
+  uart.feed({0x05});  // the retry, short again
+  adapter.loop();
+  uart.feed({0x63});
+  optolink::optolink_test_clock_advance(400);
+  pump(adapter);
   check(g_errors == 2 && g_last_error == optolink::OptolinkResult::TIMEOUT, "short answer -> TIMEOUT");
   check(g_responses == 1, "no partial payload delivered");
 
@@ -139,17 +152,23 @@ int main() {
   optolink::optolink_test_clock_advance(400);  // the stall itself, past RESPONSE_TIMEOUT_MS
   pump(adapter);                               // first loop() after the stall: byte is already buffered
   check(g_responses == responses_before, "buffered idle ENQ is NOT delivered as data");
+  // The stale byte must not survive into the retry either: left in the buffer
+  // it would be taken as a fresh sync byte and burn the retry on a window that
+  // has already closed.
+  check(uart.written().empty(), "no retry sent off the flushed stale ENQ");
+  uart.feed({0x05});  // a genuinely fresh ENQ: the retry, unanswered
+  adapter.loop();
+  optolink::optolink_test_clock_advance(400);
+  pump(adapter);
+  uart.clear_written();
   check(g_errors == errors_before + 1 && g_last_error == optolink::OptolinkResult::TIMEOUT,
         "stalled-host misread -> TIMEOUT");
   check(g_last_error_addr == 0x0071, "TIMEOUT reports the request address");
   check(!adapter.isBusy(), "engine idle again after the stalled-host TIMEOUT");
 
-  // The stale byte must not survive into the next transaction either: left in
-  // the buffer it would be picked up by _init() as a fresh sync byte and burn
-  // the next request on a window that has already closed.
   check(adapter.read(0x0072, 1), "read 0x72 accepted");
   pump(adapter);
-  check(uart.written().empty(), "no request sent off the flushed stale ENQ");
+  check(uart.written().empty(), "no request sent without an ENQ");
   uart.feed({0x05});  // a genuinely fresh ENQ
   adapter.loop();
   const std::vector<uint8_t> want72 = {0x01, 0xCB, 0x72, 0x01, 0x04};

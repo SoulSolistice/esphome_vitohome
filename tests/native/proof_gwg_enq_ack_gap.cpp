@@ -127,16 +127,20 @@ int main() {
   adapter.setEnqSendDelayMs(0);
   uart.clear_written();
 
-  // (5) Unanswered after the gap: an ordinary TIMEOUT, the gap still readable.
+  // (5) Unanswered after the gap, its retry on the next ENQ too: an ordinary
+  // TIMEOUT, the gap still readable.
   lapse_burst_window();
   check(adapter.read(0x18, 1), "(5) read accepted");
-  uart.feed({0x05});
-  adapter.loop();
-  optolink::optolink_test_clock_advance(30);
-  adapter.loop();
-  check(uart.written().size() == 5, "(5) sent after the gap");
-  optolink::optolink_test_clock_advance(adapter.responseTimeoutMs() + 100);
-  pump(adapter);
+  for (int telegram = 0; telegram < 2; ++telegram) {
+    uart.feed({0x05});
+    adapter.loop();
+    optolink::optolink_test_clock_advance(30);
+    adapter.loop();
+    check(uart.written().size() == 5, telegram == 0 ? "(5) sent after the gap" : "(5) the retry sent after the gap");
+    uart.clear_written();
+    optolink::optolink_test_clock_advance(adapter.responseTimeoutMs() + 100);
+    pump(adapter);
+  }
   check(g_errors == 1, "(5) TIMEOUT reported");
   check(adapter.lastSendWasEnqPaced() && adapter.lastAckGapMs() == 30, "(5) gap readable after it");
   uart.clear_written();

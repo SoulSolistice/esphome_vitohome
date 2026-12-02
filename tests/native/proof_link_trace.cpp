@@ -207,6 +207,13 @@ int main() {
     trace.take();
     advance(e, optolink::GWG_LATE_WATCH_MS + 1);
     expect(trace, "*late=2", "GWG: the late bytes reported");
+    // Its retry on the next ENQ, answered: no burst failure, it went out on an
+    // ENQ.
+    io.feed({0x05});
+    pump(e);
+    io.feed({0x33});
+    pump(e);
+    trace.take();
     // A second failed burst after the first: bursting off.
     check(gwg_calls::read(e, 0x19, 1, optolink::GWGAccessMode::VIRTUAL), "GWG: read queued");
     io.feed({0x05});

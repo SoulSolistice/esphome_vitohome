@@ -165,8 +165,9 @@ in its program tells how `be` is reached.
 - Vitosoft 300 has no GWG transport
   ([What Vitosoft's program knows](#what-vitosofts-program-knows)), so its
   `KMBUS_EEPROM_READ` rows are not a frame Vitosoft is known to send.
-- Cost while silent: about one ENQ gap plus a 250 ms retry per read, so 54 of
-  them overran a 60 s poll cycle until poll backoff set in.
+- Cost while silent: two ENQ gaps plus two 250 ms deadlines per read (the
+  read and its retry), so 54 of them overran a 60 s poll cycle until poll
+  backoff set in.
 - vitohome sends the generic frame `01 43 ADDR LEN 04`. No source shows a
   working KM-bus read over GWG: vcontrold's `getkmaddr` calls an undefined
   macro (`GETKMDDR`), its test command sends the generic frame; vogod maps the
@@ -216,7 +217,7 @@ stateDiagram-v2
   ACK_GAP --> SEND: ACK_TO_TELEGRAM after the 01
   SEND --> RECEIVE: telegram written
   RECEIVE --> WAIT_ENQ: answer (opens the burst window)
-  RECEIVE --> WAIT_ENQ: deadline: burst-sent read retried on the next 05,<br/>else TIMEOUT
+  RECEIVE --> WAIT_ENQ: deadline: a read retried on the next 05,<br/>a retry or a write: TIMEOUT
 ```
 
 The next cell of a per-address read goes out from `WAIT_ENQ` as a burst, on
@@ -278,11 +279,16 @@ late-answer report already shows a slow answer at the default.
    2026-11-19/20), hence 80 ms. A late burst costs more than it saves: of 44
    fresh-ENQ retries after one, 35 went unanswered, all of them sent 27-57 ms
    after that ENQ; 9 of 9 sent within 25 ms were answered.
-5. **A silent datapoint is not a burst failure.** A burst-sent read that times
-   out goes once more on a fresh ENQ with the `0x01`. Answered there, the burst
-   failed and counts; unanswered too, the datapoint is silent and the count is
-   left alone. Writes are not retried. Without this, two silent `kmbus_eeprom`
-   reads in a row turned bursting off for good on #35.
+5. **A read that times out goes once more on the next ENQ**, with the `0x01`,
+   whether it went out on an ENQ or in a burst. Unanswered there too, the
+   datapoint is silent. A burst-sent read answered on its retry means the
+   burst failed, and that counts; an ENQ-paced one does not. Without the
+   burst rule, two silent `kmbus_eeprom` reads in a row turned bursting off
+   for good on #35. The ENQ-paced retry is for #35's ESP32-S2, where the
+   first telegram after an ENQ went unanswered 7 times in 16 and a burst-sent
+   one never (10 of 10, 2026-11-13); a classic ESP32 on another `0x2053`
+   unit had 3 of 3 answered. Writes are not retried: an unanswered EEPROM
+   write left the cell unchanged (quirk 7), but that is one unit.
 6. **A timeout says little about the link.** Only a request that never went out
    for want of an ENQ (`Result::never_sent`) counts toward "link offline";
    otherwise the silent fault history on #35 published the link offline about
@@ -305,11 +311,12 @@ late-answer report already shows a slow answer at the default.
    VitoWiFi could send, which is the likeliest reason no GWG write was
    confirmed anywhere before (openv issue #467; its "writes only return `0x05`"
    fits no answer at all and the next ENQ read as the ack).
-10. **An ENQ-to-send delay did not help on #35.** Reads sent 25 ms or more
-    after the ENQ went unanswered 4 times in 439, all right after a boot; within
-    10 ms 236 in 1,882, in stretches (2026-11-13 to 11-17, not alternating). A
-    30 ms gap after the `01` made no difference (85 of 550 against 86 of 550,
-    alternating per read, 2026-11-17).
+10. **An ENQ-to-send delay is not shown to help on #35.** Reads sent 25 ms or
+    more after the ENQ went unanswered 4 times in 439, all right after a boot;
+    within 10 ms 236 in 1,882. The two came in different stretches
+    (2026-11-13 to 11-17, not alternating), so the difference may be the
+    time, not the delay. A 30 ms gap after the `01`, alternating per read,
+    made no difference (85 of 550 against 86 of 550, 2026-11-17).
 11. **Absent sensors read `0xFF`** (255), for example "Raumtemperatur HK B"
     (`physical` `0x67`) on a single-circuit unit.
 12. **Byte order.** The four timers decode little-endian. `xram` `0x88`
@@ -429,7 +436,8 @@ late watch 2500 ms, watchdog 3000 ms. Variant switches:
 `set_gwg_write_eot_before_payload()` (default off),
 `set_gwg_burst_omits_enq_ack()` (default on). DEBUG lines: `GWG timing:
 <mode> 0x..` (ENQ age, ENQ->send, `01`->rest, send->answer) for each answered
-read, and `GWG <mode> 0x.. unanswered:` for each burst-sent read retried. Every
+read, and `GWG <mode> 0x.. unanswered:` for each read retried (ENQ age, and
+ENQ->send for one sent on an ENQ) and each retry unanswered. Every
 GWG line names the access mode (`physical`, `eeprom`, ..., `frame` for an open
 frame), as do the raw console's: `Queued raw xram read 0x0000 len 32`, `Raw:
 xram read, 415 ms: 0x0000: ...`, `Raw: 0x0007: eeprom read FAILED (timeout)`.

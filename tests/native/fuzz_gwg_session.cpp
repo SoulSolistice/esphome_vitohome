@@ -44,7 +44,8 @@
 //   (6) a late-answer report names an address of the session, stores at most
 //       8 of the late bytes, states the configured deadline and never covers
 //       a telegram that received exactly its answer; an empty one is a
-//       retried burst, sent no later than ENQ_VALIDITY_MS after its sync;
+//       retried read, a burst-sent one sent no later than ENQ_VALIDITY_MS
+//       after its sync;
 //   (7) an idle engine writes nothing to the line;
 //   (8) afterwards the engine is idle and takes the next request;
 //   (9) a frame is accepted exactly when its bytes fit the packet and its
@@ -231,7 +232,7 @@ void on_late(const LateAnswer &late) {
          "a late-answer report for a telegram that got its answer");
   oracle(late.deadline_ms == g_s.deadline, "a late-answer report states another deadline");
   oracle(late.received != 0 || late.late_count != 0 || late.retried, "an empty late-answer report");
-  oracle(!late.retried || late.enq_age_ms <= kBurstWindowMs, "a burst rode a sync older than the window");
+  oracle(!late.burst || late.enq_age_ms <= kBurstWindowMs, "a burst rode a sync older than the window");
 }
 
 // Submits operations until one is accepted or none is left.
