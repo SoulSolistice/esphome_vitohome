@@ -151,6 +151,7 @@ button:
   - platform: safe_mode
     name: "Restart in safe mode"
 
-# The selection the catalog editor exports, saved next to this file:
+# The selection the catalog editor exports, saved in catalogs/ next to this
+# file (docs/quickstart_en.md, step 4):
 # packages:
-#   catalog: !include vscotho1_72.selection.yaml
+#   catalog: !include catalogs/vscotho1_72_selected.yaml

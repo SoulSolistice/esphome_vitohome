@@ -252,9 +252,13 @@ the selected entities as YAML.
 
 ## Quick start
 
-Add the component, configure the UART and the hub, and add a datapoint. Pin
-selection is board-specific; configure Wi-Fi/Ethernet, `api` and `ota` as you
-would for any ESPHome device.
+In the ESPHome Device Builder: the step-by-step guide from the setup
+firmware to the final one, with screenshots, in
+[English](docs/quickstart_en.md) and [German](docs/quickstart_de.md).
+
+By hand: add the component, configure the UART and the hub, and add a
+datapoint. Pin selection is board-specific; configure Wi-Fi/Ethernet, `api`
+and `ota` as you would for any ESPHome device.
 
 ```yaml
 external_components:
