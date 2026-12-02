@@ -22,6 +22,7 @@
 #include "raw_op.h"
 #include "raw_script.h"
 #include "response_view.h"
+#include "identify.h"
 #include "setup_probe.h"
 #include "ring_buffer.h"
 #include "vito_clock.h"
@@ -342,45 +343,11 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
     RAW,
   };
 
-  // Device identification, once after start-up (and again on link-up if it
-  // failed):
-  //
-  //   0x00F8 length 4 (F8..FB), or four length-1 reads if that fails;
-  //
-  //   P300/KW: 0x7650 length 1, the burner-control chip (Vitosoft's
-  //   GFA_Kennung), which selects the GFA fault texts
-  //   (example/catalogs/<lang>/gfa/). GWG addresses one byte and has no such
-  //   address;
-  //
-  //   P300/KW: 0x00F0 length 2, Vitosoft's "Erweiterte Geraetekennung (F0)",
-  //   which tells apart a few variants sharing one software-index range. Kept
-  //   raw (F0=0xXXYY, &f0=XXYY, register order); the catalog finder decides
-  //   what it selects. A unit without it answers with an error frame (P300) or
-  //   FF FF (KW).
-  //
-  //   GWG 0x2053: XRAM 0x0010 length 2 and 0x0067 length 1, the operating
-  //   unit (PANEL=0xXXXXXX, &panel=XXXXXX). The finder picks VBES or VBEM by
-  //   it; the hardware index reads 0x01 with either panel.
-  //
-  // Every step fails soft. The result is logged, shown in dump_config() and
-  // published to device_id text sensors.
-  //
-  // PROBE: with `setup_probe:`, the reads of the device id's list, one by one
-  // (setup_probe.h); the finder link then carries their bytes.
-  enum class IdentState : uint8_t {
-    IDLE,
-    READ4,
-    READ_F8,
-    READ_F9,
-    READ_FA,
-    READ_FB,
-    READ_GFA,
-    READ_F0,
-    READ_PANEL,
-    READ_PANEL_TYPE,
-    PROBE,
-    DONE,
-  };
+  // Device identification, once after start-up and again on link-up if it
+  // failed (identify.h). Then, with `setup_probe:`, the reads of the device
+  // id's list, one by one (setup_probe.h); the finder link carries their
+  // bytes. The result is logged, shown in dump_config() and published to
+  // device_id text sensors.
 
   void dispatch_next_();
 
@@ -441,10 +408,13 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
 
   // --- identification -------------------------------------------------------
   void ident_start_();
-  void ident_dispatch_(IdentState state);
+  // Identifying or probing.
+  bool ident_running_() const { return this->ident_.running() || this->probing_; }
+  bool ident_done_() const { return this->ident_.done() && !this->probing_; }
+  // The identification or probe read due.
+  IdentSequence::Read ident_read_() const;
   void ident_handle_response_(const ResponseView &response);
   void ident_handle_error_();
-  void ident_after_sw_();
   void ident_finish_();
   void ident_probe_next_();
   void ident_log_link_();
@@ -453,13 +423,6 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
   // The finder link with &pl= and &pv= after a setup probe; empty until the
   // identification and the probe are done.
   std::string ident_full_link_() const;
-  std::string ident_string_() const;
-  // Writes the catalog finder URL for the identification read so far. Returns
-  // false, leaving the buffer untouched, when the device id is unknown.
-  bool ident_finder_url_(char *buffer, size_t size) const;
-  // URL (49) + "?id=XXXX&hw=XX&sw=XX" (20) + "&gfa=XX" (7) + "&f0=XXXX" (8) +
-  // "&panel=XXXXXX" (13) + NUL = 98.
-  static constexpr size_t CATALOG_FINDER_URL_SIZE = 100;
 
   // --- raw scan console -----------------------------------------------------
   void raw_handle_response_(const ResponseView &response);
@@ -683,23 +646,9 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
   // --- identification state -------------------------------------------------
 
   bool identify_device_{true};
-  IdentState ident_state_{IdentState::IDLE};
-
-  Datapoint ident_dp_{"ident", 0x00F8, 4};
-
-  int ident_group_{-1};
-  int ident_controller_{-1};
-  int ident_hw_{-1};
-  int ident_sw_{-1};
-  // Burner-control chip at 0x7650 (READ_GFA); -1 = not read, absent, or a
-  // unit without one (error frame on P300, 0x00/0xFF on KW).
-  int ident_gfa_{-1};
-  // The two bytes at 0x00F0/0x00F1 (READ_F0), 0xF0 byte high; -1 = not read or
-  // absent (error frame on P300, FF FF on KW). Uninterpreted on the device.
-  int ident_f0_{-1};
-  // GWG 0x2053: XRAM 0x10, 0x11 and 0x67 as (0x10 << 16) | (0x11 << 8) | 0x67;
-  // -1 = not read. Uninterpreted but for the log's family name.
-  int32_t ident_panel_{-1};
+  IdentSequence ident_{IS_GWG};
+  // The setup probe runs: after the identification, before the link is ready.
+  bool probing_{false};
   // How the last identification read failed: a P300 error frame is a refusal
   // (the unit lacks the address), anything else silence (setup_probe.h).
   optolink::OptolinkResult ident_error_{optolink::OptolinkResult::TIMEOUT};

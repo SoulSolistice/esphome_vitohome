@@ -424,6 +424,36 @@ static void test_block_field() {
   CHECK(merge_block_field(neptun, 2, 1, 1, 0, &seven, nb) && nb[0] == 0x00 && nb[1] == 0x07);
 }
 
+// --- the read-back after a merged write (check_read_back) ---------------------
+static void test_read_back() {
+  // The Neptun block again: the output bit 0x01 in byte 0 written, 00 05 -> 01 05.
+  const uint8_t put[2] = {0x01, 0x05};
+  const uint8_t same[2] = {0x01, 0x05};
+  const uint8_t bit_off[2] = {0x00, 0x05};
+  const uint8_t speed[2] = {0x01, 0x06};
+  const uint8_t other_bit[2] = {0x03, 0x05};
+  CHECK(check_read_back(same, put, 2, 0, 1, 0x01) == ReadBack::CONFIRMED);
+  CHECK(check_read_back(bit_off, put, 2, 0, 1, 0x01) == ReadBack::FIELD_NOT_TAKEN);
+  CHECK(check_read_back(speed, put, 2, 0, 1, 0x01) == ReadBack::OUTSIDE_CHANGED);
+  CHECK(check_read_back(other_bit, put, 2, 0, 1, 0x01) == ReadBack::OUTSIDE_CHANGED);
+  // The speed in byte 1 written, a whole byte: byte 0 is outside.
+  CHECK(check_read_back(bit_off, put, 2, 1, 1, 0) == ReadBack::OUTSIDE_CHANGED);
+  CHECK(check_read_back(speed, put, 2, 1, 1, 0) == ReadBack::FIELD_NOT_TAKEN);
+  // Outside wins over the field: both differ.
+  const uint8_t both[2] = {0x00, 0x06};
+  CHECK(check_read_back(both, put, 2, 1, 1, 0) == ReadBack::OUTSIDE_CHANGED);
+  // A 2-byte field at 1 in a 4-byte block, every single-bit flip.
+  const uint8_t block[4] = {0x10, 0x20, 0x30, 0x40};
+  for (uint8_t i = 0; i < 4; i++) {
+    for (uint8_t bit = 0; bit < 8; bit++) {
+      uint8_t got[4] = {0x10, 0x20, 0x30, 0x40};
+      got[i] = static_cast<uint8_t>(got[i] ^ (1u << bit));
+      const ReadBack want = i >= 1 && i < 3 ? ReadBack::FIELD_NOT_TAKEN : ReadBack::OUTSIDE_CHANGED;
+      CHECK(check_read_back(got, block, 4, 1, 2, 0) == want);
+    }
+  }
+}
+
 static void test_ascii() {
   char buf[24];
   // "7426" as ASCII codes 0x37 0x34 0x32 0x36.
@@ -959,6 +989,7 @@ int main() {
   test_masked_bit();
   test_bit_field();
   test_block_field();
+  test_read_back();
   test_ascii();
   test_rotate_bytes();
   test_utf16();

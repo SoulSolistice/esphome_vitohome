@@ -257,13 +257,13 @@ _LOG_LINES = [
     "read 0x5525 ok\nRaw: 0x00F8: 20",
     # The burner-control chip, which selects the GFA companion.
     "Device: 0x20CB (VScotHO1) HW=0x03 SW=0x51 GFA=0x24",
-    # Exactly as the hub logs it at boot (ident_string_), chip name included.
+    # Exactly as the hub logs it at boot (ident_text, identify.h), chip name included.
     "[I][vitohome:1771]: Device identification: 0x20CB (VScotHO1) HW=0x03 SW=0x51 GFA=0x41 (ÖFA)",
-    # The raw F0 bytes at 0x00F0/0x00F1, as ident_string_ appends them.
+    # The raw F0 bytes at 0x00F0/0x00F1, as ident_text appends them.
     "[I][vitohome:1828]: Device identification: 0x20CB (VScotHO1) HW=0x01 SW=0xC8 GFA=0x24 (NEC) F0=0x1E00",
     # Two hex digits are neither form: not taken.
     "Device: 0x20CB HW=0x01 SW=0xC8 F0=0x1E",
-    # GWG 0x2053: the operating unit's bytes, as ident_string_ appends them.
+    # GWG 0x2053: the operating unit's bytes, as ident_text appends them.
     "[I][vitohome:345]: Device identification: 0x2053 (GWG_VBES) HW=0x01 SW=0x1E PANEL=0x0E0E03 (BES)",
 ]
 

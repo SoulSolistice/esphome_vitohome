@@ -382,7 +382,7 @@ chip at `0x7650` the identification already reads.
 
 ### 5.4 The hub
 
-Built (`components/vitohome/setup_probe.h`, `ident.cpp`):
+Built (`components/vitohome/setup_probe.h`, `identify.h`, `ident.cpp`):
 
 ```yaml
 vitohome:
@@ -396,8 +396,8 @@ vitohome:
 ```
 
 After the identification the hub takes the list of the device ID it read, or
-the one without a device, and reads each entry once in the identification
-state machine (`IdentState::PROBE`), before regular polling. It keeps per read
+the one without a device, and reads each entry once after the
+identification (`ident.cpp`), before regular polling. It keeps per read
 the outcome (answered; refused, a P300 error frame; silent, anything else) and
 the bytes, and judges nothing. The lists are static arrays (4 bytes per read);
 at most 200 reads of 1-8 bytes per list. Config checks refuse GWG, a list

@@ -5,6 +5,7 @@
 #include "address_space.h"
 #include "decode.h"
 #include "fake_optolink.h"
+#include "identify.h"
 #include "optolink_gwg.h"
 #include "optolink_kw.h"
 #include "optolink_p300.h"
