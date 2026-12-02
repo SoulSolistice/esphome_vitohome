@@ -403,7 +403,9 @@ number gives no address: the cell comes from Vitosoft's row.
   numbering). Which set the controller uses with which panel is not known.
 - **Burner hours** are BEM 049 (`0x18`, hundreds) and 050 (`0x17`, units),
   0-99 each: total 100 × 049 + 050, wrapping at 10,000 h. #35 read 94/28 in
-  January and 0/29 in November (9,428 h, then 10,029 h).
+  January and 0/29 in November (9,428 h, then 10,029 h). The catalogs read
+  both as one sensor, `vitohome_burner_hours` (`parts:`, README), so a carry
+  between the two telegrams is never published.
 - **Hardware:** against the service manual (Vitodens 200 WB2, 5681 389), the
   BES level-1 codings read their defaults, or the value the manual says the
   controller sets itself, in 23 of 24 cases. Vitosoft is wrong in places: BEM

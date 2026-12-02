@@ -397,6 +397,7 @@ _UI_TEXT = {
         "weekdays": tuple(day for day, _sfx in _WEEKDAYS),
         "dhw": "Warmwasser",
         "heating_circuit": "Heizkreis",
+        "burner_hours": "Brennerstunden",
     },
     "en": {
         "last_fault": "Last fault",
@@ -406,6 +407,7 @@ _UI_TEXT = {
         "weekdays": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
         "dhw": "Domestic hot water",
         "heating_circuit": "Heating circuit",
+        "burner_hours": "Burner hours",
     },
 }
 

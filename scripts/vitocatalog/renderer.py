@@ -8,7 +8,7 @@ from difflib import SequenceMatcher
 import re
 import textwrap
 
-from .composite import composites
+from .composite import composites, gwg_composites
 from .constants import (
     _SCHALTZEITEN_RECORD_LEN,
     _WEEKDAYS,
@@ -818,6 +818,12 @@ def generate(
             kept += 1
             real_entities += 1
 
+    # GWG composites go into sections the catalog already has, ahead of the
+    # entities they are built from.
+    gwg_built = gwg_composites(buckets, lang) if protocol == PROTO_GWG else {}
+    for platform, chunks in gwg_built.items():
+        for chunk in chunks:
+            buckets[platform].append((((), 0), "", ["  " + ln if ln else "" for ln in chunk]))
     renamed = _make_names_unique(buckets, added_ids)
     built = composites(buckets, entity_events, lang) if protocol != PROTO_GWG else {}
 
@@ -977,6 +983,11 @@ def generate(
         out.append("# under a CAUTION comment. Making one a `number` means choosing its")
         out.append("# range yourself, and nothing here checks it: confirm the range on the")
         out.append("# unit (or its service manual) first, and take extra care writing it.")
+        out.append("#")
+    if gwg_built:
+        out.append("# Built from the codings (49) and (50): a burner hours sensor that reads")
+        out.append("# both cells together, first in its section. Disabled by default, like")
+        out.append("# the rest.")
         out.append("#")
     if built:
         out.append("# Built from the entities above: a DHW water_heater over its setpoint and")

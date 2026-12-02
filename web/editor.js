@@ -81,7 +81,7 @@ const TAG_LINE = /^\s*#\s*vito:\s*(.*)$/;
 // Sections whose entities the generator builds from others (composite.py).
 const COMPOSITE_DOMAINS = new Set(["water_heater", "climate"]);
 // Entity keys whose nested lines are exported as written and not parsed.
-const RAW_BLOCK_KEYS = new Set(["set_action", "operating_mode"]);
+const RAW_BLOCK_KEYS = new Set(["set_action", "operating_mode", "parts"]);
 const TAG_LABELS = {
   hk1: "HK1", hk2: "HK2", hk3: "HK3", hk4: "HK4", hk5: "HK5", hk6: "HK6",
   dhw: "DHW", solar: "Solar", boiler: "Boiler", cascade: "Cascade", mbus: "M-Bus",

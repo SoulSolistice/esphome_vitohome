@@ -339,6 +339,10 @@ CONF_BYTE_LENGTH = "byte_length"
 # rmw_pending_). A mask rather than a bit position because a mask has no
 # numbering convention -- see docs/design_notes.md SS8e.
 CONF_BIT_MASK = "bit_mask"
+# A sensor value kept in several cells, most significant first, each with a
+# factor: 100 x hundreds + units (sensor.py, parts_read.h).
+CONF_PARTS = "parts"
+CONF_FACTOR = "factor"
 # GWG access mode (2026-08-24). Only meaningful under `protocol: GWG` --
 # enforced in _final_validate below, the same place the single-byte GWG
 # address constraint already lives, since both need the full config visible
@@ -1387,11 +1391,14 @@ _NESTED_ADDRESS_KEYS = ("address", "state_address")
 
 def _entity_gwg_addresses(entity):
     """Yield (key_path, address) for every Optolink address this entity config
-    carries, including climate's nested operating_mode block."""
+    carries, including a sensor's parts and climate's nested operating_mode
+    block."""
     for key in _ADDRESS_KEYS:
         addr = entity.get(key)
         if addr is not None:
             yield key, addr
+    for n, part in enumerate(entity.get(CONF_PARTS) or ()):
+        yield f"{CONF_PARTS}[{n}].{CONF_ADDRESS}", part[CONF_ADDRESS]
     operating_mode = entity.get(_CLIMATE_OPERATING_MODE)
     if isinstance(operating_mode, dict):
         for key in _NESTED_ADDRESS_KEYS:
@@ -1497,6 +1504,8 @@ def _entity_capacity_upper_bound(full, hub_id, has_clock):
     n = sum(1 for _domain, _entity in _entities_for_hub(full, _ENTITY_DOMAINS, hub_id))
     # Each climate contributes a setpoint channel plus at most one mode channel.
     n += 2 * sum(1 for _domain, _entity in _entities_for_hub(full, ("climate",), hub_id))
+    # A sensor with parts registers one entity per part after the first.
+    n += sum(len(e[CONF_PARTS]) - 1 for _d, e in _entities_for_hub(full, ("sensor",), hub_id) if CONF_PARTS in e)
     if has_clock:
         n += 1  # VitoClock, registered in setup() under VITOHOME_TIME_SYNC
     return n
@@ -1618,7 +1627,7 @@ def _final_validate(config):
         # they have not thought about.
         _readonly_access_domains = tuple(d for d in _ACCESS_DOMAINS if d not in _WRITE_DOMAINS)
         for domain, entity in _entities_for_hub(full, _readonly_access_domains, hub_id):
-            if CONF_ADDRESS not in entity:
+            if CONF_ADDRESS not in entity and CONF_PARTS not in entity:
                 continue  # hub-fed: connectivity, device_id, scan_result
             for key, access in _entity_access_slots(entity):
                 if access is None:

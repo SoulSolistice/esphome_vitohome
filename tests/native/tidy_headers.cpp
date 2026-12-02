@@ -8,6 +8,7 @@
 #include "optolink_gwg.h"
 #include "optolink_kw.h"
 #include "optolink_p300.h"
+#include "parts_read.h"
 #include "poll_schedule.h"
 #include "raw_op.h"
 #include "vito_recorder.h"
