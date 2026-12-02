@@ -60,10 +60,6 @@ build/
 # sources; ignore them by name (g++ -o <name> in build_and_run*.sh).
 tests/native/p300_transaction_harness
 tests/native/engine_proof
-tests/native/gwg_poke
-tests/native/gwg_read
-tests/native/gwg_dispatch_stall
-tests/native/gwg_enq_misread
 tests/native/gwg_access_mode
 tests/native/gwg_write_access
 tests/native/gwg_burst

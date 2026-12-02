@@ -66,8 +66,8 @@ parser is exercised across the boundary it crosses on every poll. Both pass.
 - `proof_kw_timing.cpp` — the KW link's own timing on a frozen clock: its
   two pauses (20 ms after the ENQ, 25 ms after an answer), 0 as the same
   pass, their bounds, the ENQ hold, the fast loop while a write waits, and
-  the retry after silence with its limits. The other KW proofs run on
-  `kw_calls::kNoPause`, the same link without the pauses.
+  the retry after silence with its limits. The other KW proofs set both
+  pauses to 0 (`kw_calls::no_pause()`).
 - `proof_kw_chain.cpp`, `proof_kw_gfa.cpp`, `proof_kw_write.cpp`,
   `proof_kw_frame.cpp` — the KW exchange: chaining and its two windows, the
   GFA read and its pause, the write acknowledgement, open frames.
@@ -76,11 +76,16 @@ parser is exercised across the boundary it crosses on every poll. Both pass.
   telegram and for a write; none after a partial answer; the watchdog from
   the retry; `ENQ_TO_SEND` on the resend.
 - `proof_gwg_exchange.cpp` — the GWG exchange (`optolink_gwg.h`) through
-  `Request` and `Result`: the timing it reports, `never_sent` and
-  `unserved_eeprom`, the lanes and requests it refuses, the EEPROM pair on
-  the GWG lane, the read retry and the burst fallback, `begin()`, the
-  watchdog with a longer deadline, the held write, and a byte left stale by
-  the deadline, which no scripted harness can reach.
+  `Request` and `Result`: the send on the ENQ's own pass, the timing it
+  reports, `never_sent` and `unserved_eeprom`, the lanes and requests it
+  refuses and whether it is busy after, the EEPROM pair on the GWG lane, the
+  read retry and the burst fallback, `begin()`, the watchdog with a longer
+  deadline, the two timing points alone and together, a 05 as the answer or
+  as the next ENQ, and a byte left stale by the deadline.
+- `proof_gwg_burst.cpp`, `proof_gwg_access_mode.cpp`,
+  `proof_gwg_eeprom_pairs.cpp`, `proof_gwg_write_access.cpp`,
+  `proof_gwg_frame.cpp` — the burst window and its fallback, the access
+  modes' TYPE bytes, EEPROM cells as pairs, the write layouts, open frames.
 - `proof_codec_equality.cpp` — the codecs (`optolink_codec_*.h`) against
   the packet classes they replaced, kept in `reference/`: every TYPE byte or
   function code, every length, boundary addresses, with and without payload,
@@ -110,10 +115,10 @@ parser is exercised across the boundary it crosses on every poll. Both pass.
 - `proof_gwg_eeprom_pairs.cpp` case (8) pins `Result::unserved_eeprom`:
   set exactly when an `FF FF` pair was part of the read,
   never for PHYSICAL.
-- The `proof_gwg_*.cpp` files run on the GWG exchange through
-  `gwg_calls::Engine` (`gwg_calls.h`), which maps read(), write(),
-  telegram(), frame(), five callbacks and `last...()` getters onto
-  `submit()` and `Result`.
+- `kw_calls.h` and `gwg_calls.h` build the requests the proofs and
+  harnesses submit (read(), write(), telegram(), frame() and the like) and
+  report each `Result` through callbacks; `gwg_calls::last()` keeps the last
+  one.
 - `fuzz_corpus_decode.h` — its seed corpus. The first two bytes of every seed
   steer the output-buffer capacity and the declared field width; the rest is
   the payload.

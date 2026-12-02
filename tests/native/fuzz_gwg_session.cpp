@@ -135,7 +135,7 @@ bool session_address(uint16_t address) {
 }
 
 void check_paced_send() {
-  const gwg_calls::Sent sent = gwg_calls::sent(*g_s.engine);
+  const auto &sent = gwg_calls::last().timing;
   if (sent.enq_paced)
     oracle(sent.enq_to_send_ms >= g_s.delay, "a request went out before the ENQ-to-send delay");
 }

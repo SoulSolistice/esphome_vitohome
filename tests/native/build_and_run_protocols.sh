@@ -89,39 +89,10 @@ g++ -std=c++17 -O1 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
   proof_codec_equality.cpp -o proof_codec_equality
 ./proof_codec_equality
 
-echo "== GWG read/write completion =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
-  proof_gwg_read.cpp -o gwg_read
-./gwg_read
-
-echo "== GWG dispatch-stall discriminator (isBusy() permanent vs transient) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
-  proof_gwg_dispatch_stall.cpp -o gwg_dispatch_stall
-./gwg_dispatch_stall
-
-echo "== GWG ENQ-misread guard: response deadline + same-loop send =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
-  proof_gwg_enq_misread.cpp -o gwg_enq_misread
-./gwg_enq_misread
-
 echo "== GWG burst: reuse a valid sync instead of waiting for the next ENQ =="
 g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
   proof_gwg_burst.cpp -o gwg_burst
 ./gwg_burst
-
-echo "== GWG timeout kind: no ENQ versus an unanswered datapoint =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
-  proof_gwg_timeout_kind.cpp -o gwg_timeout_kind
-./gwg_timeout_kind
-
-echo "== GWG ENQ-to-send delay: default 0, hold, burst unaffected =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
-  proof_gwg_enq_send_delay.cpp -o gwg_enq_send_delay
-./gwg_enq_send_delay
-
-echo "== GWG gap after the 0x01: default 0, the 0x01 alone, burst unaffected =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT"   proof_gwg_enq_ack_gap.cpp -o gwg_enq_ack_gap
-./gwg_enq_ack_gap
 
 echo "== GWG write access modes (EEPROM/BE; KMBUS refused) =="
 g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
@@ -202,15 +173,5 @@ echo "== GWG exchange: Request in, Result out =="
 g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
   proof_gwg_exchange.cpp -o gwg_exchange
 ./gwg_exchange
-
-echo "== GWG: no EOT while waiting for the ENQ =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
-  proof_gwg_poke.cpp -o gwg_poke
-out="$(./gwg_poke)"
-echo "  $out"
-case "$out" in
-  *eot_poke_emitted=0*) ;;
-  *) echo "FAIL: GWG sent an EOT while waiting for the ENQ"; exit 1 ;;
-esac
 
 echo "protocol proofs OK"

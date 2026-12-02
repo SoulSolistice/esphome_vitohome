@@ -1,31 +1,16 @@
-// Proves the two 2026-08-24 additions built on top of the ENQ-misread fix:
+// The GWG access modes and the answer's timing:
 //
-//   (1/2) the answer's timing (Result::timing) -- once per successful READ with the age
-//         of the ENQ we answered and the send->response delta, never for
-//         writes, never for failures. Motivated by the same hardware capture
-//         as RESPONSE_TIMEOUT_MS: host-batched API log timestamps could not
-//         resolve these numbers, so the instrument has to be device-side.
+//   (1/2) the answer's timing (Result::timing): once per answered read, with
+//         the age of the ENQ answered and the send-to-answer time; never for
+//         writes or failures. Host log timestamps are batched and cannot
+//         resolve these, so the engine measures them.
 //
-//   (3)   GWGAccessMode -- read() takes an optional access mode that selects
-//         the TYPE byte per the openv wiki's Protokoll-GWG table. Case 1
-//         below is the regression guard: the pre-existing 2-argument call
-//         must still produce the exact PHYSICAL READ frame (0x01 CB addr len
-//         04) byte-for-byte, since every existing config and every other
-//         proof in this suite relies on that.
+//   (3)   GWGAccessMode selects the TYPE byte per the openv wiki's
+//         Protokoll-GWG table; without one a read is the PHYSICAL frame
+//         01 CB addr len 04.
 //
-// Built with -DVITOHOME_PROTOCOL_GWG by build_and_run_protocols.sh.
-//
-// TIME IS INJECTED, NOT SLEPT (see optolink_test_clock_freeze in optolink_clock.h).
-// The timing assertions below are about millis() deltas the engine computes,
-// and the engine's own deadlines are millis() deltas too, so a proof built on
-// std::this_thread::sleep_for is racing the thing it measures: the response
-// here has to be pumped within RESPONSE_TIMEOUT_MS (250 ms) of the send, and
-// on a loaded host that is not a safe bet between two adjacent statements. It
-// lost once, under a concurrent sanitized fuzzing campaign -- the read timed
-// out, onTiming never fired, and the two enq-age checks silently compared the
-// PREVIOUS read's leftovers. With the clock frozen every number below is
-// exact, the assertions are equalities rather than margins, and the proof runs
-// ~1.7 s faster because the burst window lapses by arithmetic.
+// On a frozen clock (optolink_test_clock_freeze), so every timing check is an
+// equality. Built with -DVITOHOME_PROTOCOL_GWG by build_and_run_protocols.sh.
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -35,7 +20,7 @@
 #include "protocol_select.h"
 
 using namespace esphome::vitohome;
-using Engine = gwg_calls::Engine<FakeOptolink>;
+using Engine = gwg_calls::Exchange<FakeOptolink>;
 
 namespace {
 int g_responses = 0;
@@ -58,17 +43,19 @@ int main() {
 
   FakeOptolink uart;
   Engine adapter(&uart);
-  adapter.onResponse([](const uint8_t *, uint8_t, uint16_t address) {
-    g_responses++;
-    g_last_response_addr = address;
-  });
-  adapter.onError([](optolink::OptolinkResult, uint16_t) {});
-  adapter.onTiming([](uint32_t enq_age_ms, uint32_t send_to_response_ms, uint16_t address) {
-    g_timing_calls++;
-    g_last_enq_age = enq_age_ms;
-    g_last_send_to_response = send_to_response_ms;
-    g_last_timing_addr = address;
-  });
+  gwg_calls::wire(
+      adapter,
+      [](const uint8_t *, uint8_t, uint16_t address) {
+        g_responses++;
+        g_last_response_addr = address;
+      },
+      [](optolink::OptolinkResult, uint16_t) {},
+      [](uint32_t enq_age_ms, uint32_t send_to_response_ms, uint16_t address) {
+        g_timing_calls++;
+        g_last_enq_age = enq_age_ms;
+        g_last_send_to_response = send_to_response_ms;
+        g_last_timing_addr = address;
+      });
   adapter.begin();
 
   int failures = 0;
@@ -83,7 +70,7 @@ int main() {
   // every other proof in this suite) calls read(address, length) with no 3rd
   // argument; if this frame ever drifted from 0x01 CB addr len 04, every one
   // of those would silently start talking to the wrong access mode.
-  check(adapter.read(0x006F, 1), "read(addr, len) [2-arg] accepted");
+  check(gwg_calls::read(adapter, 0x006F, 1), "read(addr, len) [2-arg] accepted");
   uart.feed({0x05});
   adapter.loop();
   const std::vector<uint8_t> want_physical = {0x01, 0xCB, 0x6F, 0x01, 0x04};
@@ -116,7 +103,7 @@ int main() {
     // a 2-byte datapoint is two LEN-1 telegrams, so they are pinned with a
     // 1-byte read, answered with one cell.
     const uint8_t cell = optolink::gwgCellLength(c.mode);
-    check(adapter.read(0x00F8, cell != 0 ? 1 : 2, c.mode), c.name);
+    check(gwg_calls::read(adapter, 0x00F8, cell != 0 ? 1 : 2, c.mode), c.name);
     uart.feed({0x05});
     adapter.loop();
     const std::vector<uint8_t> want = {0x01, c.expected_type, 0xF8, static_cast<uint8_t>(cell != 0 ? 0x01 : 0x02),
@@ -163,7 +150,7 @@ int main() {
 
   // --- (1/2) timing instrument: fires on read, reports plausible deltas -----
   const int timing_calls_before_read = g_timing_calls;
-  check(adapter.read(0x0070, 1), "timing: read accepted");
+  check(gwg_calls::read(adapter, 0x0070, 1), "timing: read accepted");
   uart.feed({0x05});
   adapter.loop();  // ENQ observed -> loop gap captured -> same-loop send
   optolink::optolink_test_clock_advance(30);
@@ -190,7 +177,7 @@ int main() {
   // recent sync in hand the engine would send WITHOUT waiting for an ENQ, and
   // there would be no ENQ wait left to measure.
   optolink::optolink_test_clock_advance(optolink::GWG_BURST_WINDOW_MS + 150);
-  check(adapter.read(0x0073, 1), "timing: read accepted (stalled host)");
+  check(gwg_calls::read(adapter, 0x0073, 1), "timing: read accepted (stalled host)");
   adapter.loop();  // establish a loop timestamp with nothing to read
   uart.feed({0x05});
   optolink::optolink_test_clock_advance(120);
@@ -205,7 +192,7 @@ int main() {
   // --- (1/2) timing instrument: must NOT fire for writes ---------------------
   const int timing_calls_before_write = g_timing_calls;
   const uint8_t write_payload = 0x01;
-  check(adapter.write(0x0053, &write_payload, 1), "timing: write accepted");
+  check(gwg_calls::write(adapter, 0x0053, &write_payload, 1), "timing: write accepted");
   uart.feed({0x05});
   adapter.loop();
   uart.feed({0x06});  // write ack

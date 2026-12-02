@@ -442,12 +442,9 @@ GWG line names the access mode (`physical`, `eeprom`, ..., `frame` for an open
 frame), as do the raw console's: `Queued raw xram read 0x0000 len 32`, `Raw:
 xram read, 415 ms: 0x0000: ...`, `Raw: 0x0007: eeprom read FAILED (timeout)`.
 
-Proofs: `proof_gwg_exchange.cpp`, `proof_gwg_read.cpp`,
-`proof_gwg_access_mode.cpp`, `proof_gwg_burst.cpp`,
-`proof_gwg_eeprom_pairs.cpp`, `proof_gwg_enq_misread.cpp`,
-`proof_gwg_enq_send_delay.cpp`, `proof_gwg_enq_ack_gap.cpp`,
-`proof_gwg_frame.cpp`, `proof_gwg_timeout_kind.cpp`,
-`proof_gwg_write_access.cpp`, `proof_gwg_dispatch_stall.cpp`.
+Proofs: `proof_gwg_exchange.cpp`, `proof_gwg_access_mode.cpp`,
+`proof_gwg_burst.cpp`, `proof_gwg_eeprom_pairs.cpp`, `proof_gwg_frame.cpp`,
+`proof_gwg_write_access.cpp`.
 
 ## Open questions
 
