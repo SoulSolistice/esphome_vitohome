@@ -349,8 +349,9 @@ std::string VitoHomeComponent::ident_string_() const {
       offset += snprintf(buffer + offset, sizeof(buffer) - offset, " F0=0x%04X", this->ident_f0_);
     if (this->ident_panel_ >= 0 && offset > 0 && offset < static_cast<int>(sizeof(buffer))) {
       const char *panel = gwg_panel_name(this->ident_panel_);
-      snprintf(buffer + offset, sizeof(buffer) - offset, " PANEL=0x%06" PRIX32 "%s%s%s", static_cast<uint32_t>(this->ident_panel_),
-               panel != nullptr ? " (" : "", panel != nullptr ? panel : "", panel != nullptr ? ")" : "");
+      snprintf(buffer + offset, sizeof(buffer) - offset, " PANEL=0x%06" PRIX32 "%s%s%s",
+               static_cast<uint32_t>(this->ident_panel_), panel != nullptr ? " (" : "", panel != nullptr ? panel : "",
+               panel != nullptr ? ")" : "");
     }
 
     return std::string(buffer);

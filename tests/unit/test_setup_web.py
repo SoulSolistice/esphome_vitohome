@@ -217,7 +217,11 @@ def test_the_setup_firmware_sends_the_link_to_home_assistant():
         assert lines.index("    - text_sensor.template.publish:") < lines.index("    - wait_until:")
         assert "          if (url.size() <= 255)" in lines
         sensors = lines.index("text_sensor:")
-        assert lines[sensors + 1 : sensors + 4] == ["  - platform: template", "    id: finder_link", '    name: "Finder link"']
+        assert lines[sensors + 1 : sensors + 4] == [
+            "  - platform: template",
+            "    id: finder_link",
+            '    name: "Finder link"',
+        ]
         button = lines.index("button:")
         assert lines[button + 1 : button + 4] == [
             "  - platform: vitohome",
