@@ -107,6 +107,33 @@ what = "EEPROM 0x24 reads 98, coding 109's default and outside 108's range 0-7"
 unit = "0x2053 HW=0x01 SW=0x1E (BES)"
 source = "SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30; service manual Vitodens 200 WB2"
 
+# The manual lists 042 for the BES too; only the VBEM rows carry it (0x1C on
+# every revision, _ab35 from _35 on). 0x1C reads 75, the manual's default:
+# read-only. The rows carry a stale factor 5 and offset 35 on NoConversion.
+[[finding]]
+tech = "GWG_BEMK42Kesselmaximaltemperatur"
+action = "add"
+devices = ["GWG_VBES_00", "GWG_VBES_03", "GWG_VBES_21"]
+checked = "read"
+what = "coding 042 at EEPROM 0x1C: 75, the manual's default"
+from = "GWG_VBEM_03"
+unit = "0x2053 HW=0x01 SW=0x1E (BES)"
+source = "SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30; service manual Vitodens 200 WB2"
+group_of = "GWG_K38Vorlaufminimaltemperatur"
+set = { access_type = 1, fc_write = "", conv_factor = 1, conv_offset = 0 }
+
+[[finding]]
+tech = "GWG_BEMK42Kesselmaximaltemperatur_ab35"
+action = "add"
+devices = ["GWG_VBES_35", "GWG_VBES_36"]
+checked = "read"
+what = "coding 042 at EEPROM 0x1C: 75, the manual's default"
+from = "GWG_VBEM_36"
+unit = "0x2053 HW=0x01 SW=0x1E (BES)"
+source = "SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30; service manual Vitodens 200 WB2"
+group_of = "GWG_K38Vorlaufminimaltemperatur"
+set = { access_type = 1, fc_write = "", conv_factor = 1, conv_offset = 0 }
+
 # The export's (C2) bits 1-4 overlap (C1)'s low nibble on every device with
 # both rows; (C2) is the high nibble: 0x8B reads C1 = 11 and C2 = 8, both the
 # manual's defaults (0C1:011, 0C2:008). One unit read it; the overlap is the
