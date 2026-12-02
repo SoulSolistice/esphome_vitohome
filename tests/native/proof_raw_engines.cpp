@@ -56,7 +56,9 @@ template<class E> void pump(E &e, int n = 8) {
 }
 
 template<class E> void hook(E &e) {
-  kw_calls::wire(
+  using gwg_calls::wire;
+  using kw_calls::wire;
+  wire(
       e,
       [](const uint8_t *d, uint8_t len, uint16_t address) {
         ++g_responses;
@@ -304,11 +306,11 @@ void kw_cases() {
 void gwg_one(uint8_t type, uint8_t address, uint8_t length, const uint8_t *data, const Bytes &frame,
              const Bytes &answer, const Bytes &delivered, const char *what_frame, const char *what_answer) {
   FakeOptolink io;
-  gwg_calls::Engine<FakeOptolink> e(&io);
+  gwg_calls::Exchange<FakeOptolink> e(&io);
   hook(e);
   e.begin();
   const int responses = g_responses;
-  check(e.telegram(type, address, length, data), "  accepted");
+  check(gwg_calls::telegram(e, type, address, length, data), "  accepted");
   io.feed({0x05});
   pump(e);
   check(io.written() == frame, what_frame);
@@ -331,8 +333,8 @@ void gwg_cases() {
           Bytes({0x00}), Bytes({0x00}), "H: with payload, the write layout", "H: completes on the one ack byte");
   {
     FakeOptolink io;
-    gwg_calls::Engine<FakeOptolink> e(&io);
-    check(!e.telegram(0x31, 0x100, 1), "H: address above FF refused");
+    gwg_calls::Exchange<FakeOptolink> e(&io);
+    check(!gwg_calls::telegram(e, 0x31, 0x100, 1), "H: address above FF refused");
   }
 
   // --- I ------------------------------------------------------------------
@@ -372,8 +374,8 @@ void frame_limit_cases() {
   optolink::KwExchange<FakeOptolink> kw(&io);
   kw_calls::no_pause(kw);
   check(!kw_calls::read(kw, 0x2000, max + 1) && kw_calls::read(kw, 0x2000, max), "KW: the same limit");
-  gwg_calls::Engine<FakeOptolink> gwg_engine(&io);
-  check(!gwg_engine.read(0x10, max + 1) && gwg_engine.read(0x10, max), "GWG: the same limit");
+  gwg_calls::Exchange<FakeOptolink> gwg_engine(&io);
+  check(!gwg_calls::read(gwg_engine, 0x10, max + 1) && gwg_calls::read(gwg_engine, 0x10, max), "GWG: the same limit");
 }
 
 int main() {

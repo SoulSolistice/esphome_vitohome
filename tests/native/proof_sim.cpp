@@ -47,7 +47,9 @@ struct Outcome {
 };
 
 template<class E> void wire(E &e, Outcome &o) {
-  kw_calls::wire(
+  using gwg_calls::wire;
+  using kw_calls::wire;
+  wire(
       e,
       [&o](const uint8_t *data, uint8_t length, uint16_t address) {
         ++o.responses;
@@ -355,36 +357,36 @@ void gwg() {
     sim::GwgConfig c;
     c.eeprom_unserved[0x17] = true;
     sim::SimGwg dev(c);
-    gwg_calls::Engine<sim::SimGwg> e(&dev);
+    gwg_calls::Exchange<sim::SimGwg> e(&dev);
     Outcome o;
     wire(e, o);
-    e.read(0x05, 2);
+    gwg_calls::read(e, 0x05, 2);
     finish(e, o, 5000);
     check(o.responses == 1 && bytes_are(o.data, {dev.memory[0][0x05], dev.memory[0][0x06]}),
           "G1: a physical read on the ENQ");
 
     const uint32_t enqs = dev.enq_count();
-    e.read(0x06, 1);
+    gwg_calls::read(e, 0x06, 1);
     finish(e, o, 5000);
-    check(o.responses == 2 && dev.enq_count() == enqs && !e.lastSendWasEnqPaced(),
+    check(o.responses == 2 && dev.enq_count() == enqs && !gwg_calls::last().timing.enq_paced,
           "G2: the next read rides the burst window");
 
     const uint8_t value = 0x42;
-    e.write(0x30, &value, 1);
+    gwg_calls::write(e, 0x30, &value, 1);
     finish(e, o, 5000);
-    e.read(0x30, 1);
+    gwg_calls::read(e, 0x30, 1);
     finish(e, o, 5000);
     check(o.responses == 4 && bytes_are(o.data, {0x42}), "G3: a physical write, read back");
 
     dev.memory[2][0x15] = 0x9A;
     dev.memory[2][0x16] = 0x01;
-    e.read(0x15, 3, optolink::GWGAccessMode::EEPROM);
+    gwg_calls::read(e, 0x15, 3, optolink::GWGAccessMode::EEPROM);
     finish(e, o, 10000);
-    check(o.responses == 5 && bytes_are(o.data, {0x9A, 0x01, 0xFF}) && e.lastReadHadUnservedEeprom(),
+    check(o.responses == 5 && bytes_are(o.data, {0x9A, 0x01, 0xFF}) && gwg_calls::last().unserved_eeprom,
           "G4: EEPROM cells as pairs, an unserved one as FF");
 
     const uint8_t cell = 0x5C;
-    e.write(0x20, &cell, 1, optolink::GWGAccessMode::EEPROM);
+    gwg_calls::write(e, 0x20, &cell, 1, optolink::GWGAccessMode::EEPROM);
     finish(e, o, 5000);
     check(o.responses == 6 && dev.memory[2][0x20] == 0x5C, "G5: an EEPROM write as AD AD ~V V 04");
   }
@@ -392,13 +394,13 @@ void gwg() {
     sim::GwgConfig c;
     c.quirks.refuse_chain = true;
     sim::SimGwg dev(c);
-    gwg_calls::Engine<sim::SimGwg> e(&dev);
+    gwg_calls::Exchange<sim::SimGwg> e(&dev);
     Outcome o;
     int fallbacks = 0;
     wire(e, o);
-    e.onBurstFallback([&fallbacks](uint8_t) { ++fallbacks; });
+    e.on_burst_fallback([&fallbacks](uint8_t) { ++fallbacks; });
     for (uint16_t a = 0; a < 5; ++a) {
-      e.read(a, 1);
+      gwg_calls::read(e, a, 1);
       finish(e, o, 10000);
     }
     check(o.responses == 5 && o.errors == 0, "G6: refuse_chain: every read still answered, on an ENQ");
@@ -408,16 +410,16 @@ void gwg() {
     sim::GwgConfig c;
     c.quirks.answer_delay_ms = optolink::GWG_ANSWER_TIMEOUT_MS + 60;
     sim::SimGwg dev(c);
-    gwg_calls::Engine<sim::SimGwg> e(&dev);
+    gwg_calls::Exchange<sim::SimGwg> e(&dev);
     Outcome o;
     int late = 0;
     int reports = 0;
     wire(e, o);
-    e.onLateAnswer([&late, &reports](const optolink::GwgLateAnswer &report) {
+    e.on_late_answer([&late, &reports](const optolink::GwgLateAnswer &report) {
       late += report.late_count;
       ++reports;
     });
-    e.read(0x05, 2);
+    gwg_calls::read(e, 0x05, 2);
     finish(e, o, 10000);
     idle(e, optolink::GWG_LATE_WATCH_MS + 200);  // the report comes when the watch closes
     check(o.errors == 1 && o.error == OptolinkResult::TIMEOUT, "G7: an answer past the deadline times out");
@@ -430,11 +432,11 @@ void gwg() {
       sim::GwgConfig c;
       c.quirks.enq_window_ms = 20;
       sim::SimGwg dev(c);
-      gwg_calls::Engine<sim::SimGwg> e(&dev);
+      gwg_calls::Exchange<sim::SimGwg> e(&dev);
       Outcome o;
       wire(e, o);
-      e.setEnqSendDelayMs(delay);
-      e.read(0x05, 1);
+      gwg_calls::set_timing(e, optolink::TimingPoint::ENQ_TO_SEND, delay);
+      gwg_calls::read(e, 0x05, 1);
       finish(e, o, 5000);
       check(delay == 30 ? o.errors == 1 : o.responses == 1,
             delay == 30 ? "G8: enq_window_ms 20: sent 30 ms after the ENQ, no answer"

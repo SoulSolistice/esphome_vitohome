@@ -20,7 +20,7 @@
 #include "protocol_select.h"
 
 using namespace esphome::vitohome;
-using Engine = gwg_calls::Engine<FakeOptolink>;
+using Engine = gwg_calls::Exchange<FakeOptolink>;
 
 namespace {
 int g_responses = 0;
@@ -40,15 +40,17 @@ int main() {
 
   FakeOptolink uart;
   Engine engine(&uart);
-  engine.onResponse([](const uint8_t *data, uint8_t length, uint16_t address) {
-    g_responses++;
-    g_data.assign(data, data + length);
-    g_address = address;
-  });
-  engine.onError([](optolink::OptolinkResult result, uint16_t) {
-    g_errors++;
-    g_error = result;
-  });
+  gwg_calls::wire(
+      engine,
+      [](const uint8_t *data, uint8_t length, uint16_t address) {
+        g_responses++;
+        g_data.assign(data, data + length);
+        g_address = address;
+      },
+      [](optolink::OptolinkResult result, uint16_t) {
+        g_errors++;
+        g_error = result;
+      });
   engine.begin();
 
   int failures = 0;
@@ -59,7 +61,7 @@ int main() {
   };
 
   // A completed read leaves a valid sync behind, which a read would ride.
-  engine.read(0x6F, 1);
+  gwg_calls::read(engine, 0x6F, 1);
   uart.feed({0x05});
   engine.loop();
   uart.feed({0x26});
@@ -69,8 +71,8 @@ int main() {
 
   // --- (1)-(3) a fixed answer length ---------------------------------------
   const std::vector<uint8_t> km = {0x01, 0x43, 0x03, 0x00, 0x43, 0x0A, 0x01, 0x01, 0x01, 0x01, 0xE2, 0x86, 0x04};
-  check(engine.frame(km.data(), static_cast<uint8_t>(km.size()), 2), "frame accepted");
-  check(!engine.frame(km.data(), static_cast<uint8_t>(km.size()), 2), "second frame refused while busy");
+  check(gwg_calls::frame(engine, km.data(), static_cast<uint8_t>(km.size()), 2), "frame accepted");
+  check(!gwg_calls::frame(engine, km.data(), static_cast<uint8_t>(km.size()), 2), "second frame refused while busy");
   pump(engine);
   check(uart.written().empty(), "valid sync not ridden: nothing sent before ENQ");
   uart.feed({0x05});
@@ -86,7 +88,7 @@ int main() {
         "two bytes delivered at address 0");
 
   // --- (7) no sync after a fixed answer length ------------------------------
-  engine.read(0x70, 1);
+  gwg_calls::read(engine, 0x70, 1);
   pump(engine);
   check(uart.written().empty(), "next read waits for ENQ");
   uart.feed({0xCC});  // a third answer byte
@@ -103,7 +105,7 @@ int main() {
 
   // --- (4) collect mode ends on a quiet line --------------------------------
   const std::vector<uint8_t> generic = {0x01, 0x43, 0x01, 0x01, 0x04};
-  check(engine.frame(generic.data(), static_cast<uint8_t>(generic.size()), 0), "collect frame accepted");
+  check(gwg_calls::frame(engine, generic.data(), static_cast<uint8_t>(generic.size()), 0), "collect frame accepted");
   pump(engine);
   check(uart.written().empty(), "collect frame waits for ENQ too");
   uart.feed({0x05});
@@ -122,7 +124,7 @@ int main() {
         "quiet line ends it, all five bytes delivered");
 
   // The quiet line ends the sync as well: the next read waits for an ENQ.
-  engine.read(0x71, 1);
+  gwg_calls::read(engine, 0x71, 1);
   pump(engine);
   check(uart.written().empty(), "after collect the next read waits for ENQ");
   uart.feed({0x05});
@@ -133,7 +135,8 @@ int main() {
   check(g_responses == 5, "and completes on it");
 
   // --- (5) collect cap ------------------------------------------------------
-  check(engine.frame(generic.data(), static_cast<uint8_t>(generic.size()), 0), "collect frame accepted (cap)");
+  check(gwg_calls::frame(engine, generic.data(), static_cast<uint8_t>(generic.size()), 0),
+        "collect frame accepted (cap)");
   uart.feed({0x05});
   engine.loop();
   uart.clear_written();
@@ -148,7 +151,8 @@ int main() {
         "a flood is cut at MAX_PAYLOAD, the first bytes kept");
 
   // --- (6) no answer --------------------------------------------------------
-  check(engine.frame(generic.data(), static_cast<uint8_t>(generic.size()), 0), "collect frame accepted (silent)");
+  check(gwg_calls::frame(engine, generic.data(), static_cast<uint8_t>(generic.size()), 0),
+        "collect frame accepted (silent)");
   uart.feed({0x05});
   engine.loop();
   uart.clear_written();
@@ -156,7 +160,7 @@ int main() {
   pump(engine);
   check(g_responses == 6 && g_errors == 1 && g_error == optolink::OptolinkResult::TIMEOUT, "silence is a TIMEOUT");
 
-  check(engine.frame(km.data(), static_cast<uint8_t>(km.size()), 4), "fixed frame accepted (silent)");
+  check(gwg_calls::frame(engine, km.data(), static_cast<uint8_t>(km.size()), 4), "fixed frame accepted (silent)");
   uart.feed({0x05});
   engine.loop();
   uart.clear_written();
@@ -169,11 +173,12 @@ int main() {
 
   // --- (8) argument checks --------------------------------------------------
   std::vector<uint8_t> long_frame(optolink::MAX_PAYLOAD + 6, 0x01);
-  check(!engine.frame(nullptr, 3, 1), "null bytes refused");
-  check(!engine.frame(generic.data(), 0, 1), "zero bytes refused");
-  check(!engine.frame(long_frame.data(), static_cast<uint8_t>(long_frame.size()), 1), "longer than the buffer refused");
-  check(!engine.frame(generic.data(), 5, optolink::MAX_PAYLOAD + 1), "answer past MAX_PAYLOAD refused");
-  check(engine.read(0x72, 1), "engine still idle after the refusals");
+  check(!gwg_calls::frame(engine, nullptr, 3, 1), "null bytes refused");
+  check(!gwg_calls::frame(engine, generic.data(), 0, 1), "zero bytes refused");
+  check(!gwg_calls::frame(engine, long_frame.data(), static_cast<uint8_t>(long_frame.size()), 1),
+        "longer than the buffer refused");
+  check(!gwg_calls::frame(engine, generic.data(), 5, optolink::MAX_PAYLOAD + 1), "answer past MAX_PAYLOAD refused");
+  check(gwg_calls::read(engine, 0x72, 1), "engine still idle after the refusals");
 
   std::printf("gwg frame: %d failure(s)\n", failures);
   return failures == 0 ? 0 : 1;

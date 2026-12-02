@@ -31,8 +31,7 @@
 //  (13) a silent burst-sent read is reported when it is retried;
 //  (14) a read sent on an ENQ and answered on its retry leaves bursting on.
 //
-// On the GWG exchange through gwg_calls::Engine; built by
-// build_and_run_protocols.sh.
+// Built by build_and_run_protocols.sh.
 #include <cstdio>
 #include <vector>
 
@@ -41,7 +40,7 @@
 #include "protocol_select.h"
 
 using namespace esphome::vitohome;
-using Engine = gwg_calls::Engine<FakeOptolink>;
+using Engine = gwg_calls::Exchange<FakeOptolink>;
 
 namespace {
 int g_responses = 0;
@@ -56,7 +55,7 @@ static void pump(Engine &a, int n = 6) {
 // One complete transaction that starts from a real ENQ. Leaves the engine with
 // a freshly stamped sync window.
 static void sync_and_complete(Engine &a, FakeOptolink &u, uint8_t addr, uint8_t value) {
-  a.read(addr, 1);
+  gwg_calls::read(a, addr, 1);
   u.feed({0x05});
   a.loop();
   u.feed({value});
@@ -68,7 +67,7 @@ static void sync_and_complete(Engine &a, FakeOptolink &u, uint8_t addr, uint8_t 
 // of `addr` goes unanswered, and its retry on the next ENQ is answered.
 static void burst_fails_enq_answers(Engine &a, FakeOptolink &u, uint8_t sync_addr, uint8_t addr) {
   sync_and_complete(a, u, sync_addr, 0x01);
-  a.read(addr, 1);
+  gwg_calls::read(a, addr, 1);
   pump(a);
   u.clear_written();
   optolink::optolink_test_clock_advance(400);  // past RESPONSE_TIMEOUT_MS (250)
@@ -83,7 +82,7 @@ static void burst_fails_enq_answers(Engine &a, FakeOptolink &u, uint8_t sync_add
 // A datapoint that does not answer: burst-sent and on the retry's ENQ alike.
 static void burst_and_enq_silent(Engine &a, FakeOptolink &u, uint8_t sync_addr, uint8_t addr) {
   sync_and_complete(a, u, sync_addr, 0x01);
-  a.read(addr, 1);
+  gwg_calls::read(a, addr, 1);
   pump(a);
   u.clear_written();
   optolink::optolink_test_clock_advance(400);
@@ -102,8 +101,9 @@ int main() {
 
   FakeOptolink uart;
   Engine adapter(&uart);
-  adapter.onResponse([](const uint8_t *, uint8_t, uint16_t) { g_responses++; });
-  adapter.onError([](optolink::OptolinkResult, uint16_t) { g_errors++; });
+  gwg_calls::wire(
+      adapter, [](const uint8_t *, uint8_t, uint16_t) { g_responses++; },
+      [](optolink::OptolinkResult, uint16_t) { g_errors++; });
   adapter.begin();
 
   int failures = 0;
@@ -114,7 +114,7 @@ int main() {
   };
 
   // --- cold start: no sync yet, so there is nothing to ride -----------------
-  check(adapter.read(0x006F, 1), "cold read accepted");
+  check(gwg_calls::read(adapter, 0x006F, 1), "cold read accepted");
   pump(adapter);
   check(uart.written().empty(), "no sync yet -> nothing sent without an ENQ");
   uart.feed({0x05});
@@ -128,9 +128,9 @@ int main() {
 
   // --- (1) the next request rides the sync the completion re-stamped --------
   // This is the whole point: no ENQ is fed, and the frame still goes out.
-  check(adapter.read(0x0070, 1), "second read accepted");
+  check(gwg_calls::read(adapter, 0x0070, 1), "second read accepted");
   pump(adapter);
-  // Burst-sent, so no ENQ_ACK in front (burstOmitsEnqAck(), default true).
+  // Burst-sent, so no ENQ_ACK in front (burst_omits_enq_ack(), default true).
   const std::vector<uint8_t> want70 = {0xCB, 0x70, 0x01, 0x04};
   check(uart.written() == want70, "BURST: sent without waiting for an ENQ, no 0x01");
   uart.feed({0x5F});
@@ -141,7 +141,7 @@ int main() {
   // --- a whole chain runs back-to-back --------------------------------------
   const int before_chain = g_responses;
   for (uint8_t i = 0; i < 5; ++i) {
-    adapter.read(static_cast<uint8_t>(0x30 + i), 1);
+    gwg_calls::read(adapter, static_cast<uint8_t>(0x30 + i), 1);
     pump(adapter);
     uart.feed({static_cast<uint8_t>(0x40 + i)});
     pump(adapter);
@@ -156,7 +156,7 @@ int main() {
   // engine exists to prevent. Feeding an ENQ and a payload together proves the
   // ENQ was consumed by INIT, not by RECEIVE.
   const int before_enq_case = g_responses;
-  check(adapter.read(0x0071, 1), "read accepted (ENQ pending)");
+  check(gwg_calls::read(adapter, 0x0071, 1), "read accepted (ENQ pending)");
   uart.feed({0x05});
   pump(adapter);
   const std::vector<uint8_t> want71 = {0x01, 0xCB, 0x71, 0x01, 0x04};
@@ -168,7 +168,7 @@ int main() {
 
   // --- (3) the window expires ----------------------------------------------
   optolink::optolink_test_clock_advance(optolink::GWG_BURST_WINDOW_MS + 150);
-  check(adapter.read(0x0072, 1), "read accepted after the window lapsed");
+  check(gwg_calls::read(adapter, 0x0072, 1), "read accepted after the window lapsed");
   pump(adapter);
   check(uart.written().empty(), "expired window -> waits for a real ENQ again");
   uart.feed({0x05});
@@ -184,7 +184,7 @@ int main() {
   // first retried on a fresh ENQ (see (9)); the TIMEOUT comes when the retry
   // goes unanswered too.
   const int errors_before = g_errors;
-  check(adapter.read(0x0073, 1), "read accepted (device will stay silent)");
+  check(gwg_calls::read(adapter, 0x0073, 1), "read accepted (device will stay silent)");
   pump(adapter);
   check(!uart.written().empty(), "sent (riding the sync from the previous completion)");
   uart.clear_written();
@@ -200,7 +200,7 @@ int main() {
   optolink::optolink_test_clock_advance(400);
   pump(adapter);
   check(g_errors == errors_before + 1, "silent device -> TIMEOUT after the retry");
-  check(adapter.read(0x0074, 1), "next read accepted");
+  check(gwg_calls::read(adapter, 0x0074, 1), "next read accepted");
   pump(adapter);
   check(uart.written().empty(), "TIMEOUT invalidated the sync -> waits for an ENQ");
   uart.feed({0x05});
@@ -223,7 +223,7 @@ int main() {
   {
     const int before_write = g_responses;
     const uint8_t payload[] = {0x2A};
-    check(adapter.write(0x0076, payload, 1), "write accepted");
+    check(gwg_calls::write(adapter, 0x0076, payload, 1), "write accepted");
     pump(adapter);
     const std::vector<uint8_t> want_write = {0xC8, 0x76, 0x01, 0x2A, 0x04};
     check(uart.written() == want_write, "BURST: write sent without waiting for an ENQ");
@@ -233,7 +233,7 @@ int main() {
     check(g_responses == before_write + 1, "write acked");
 
     // The read-back the hub issues from handle_write_response().
-    check(adapter.read(0x0076, 1), "read-back accepted");
+    check(gwg_calls::read(adapter, 0x0076, 1), "read-back accepted");
     pump(adapter);
     const std::vector<uint8_t> want_readback = {0xCB, 0x76, 0x01, 0x04};
     check(uart.written() == want_readback, "BURST: read-back rides the write's own sync");
@@ -254,7 +254,7 @@ int main() {
     burst_fails_enq_answers(adapter, uart, static_cast<uint8_t>(0x50 + i), static_cast<uint8_t>(0x60 + i));
   // Bursting is now off: even with a fresh sync, the engine waits for an ENQ.
   sync_and_complete(adapter, uart, 0x006F, 0x26);
-  check(adapter.read(0x0075, 1), "read accepted after burst fallback");
+  check(gwg_calls::read(adapter, 0x0075, 1), "read accepted after burst fallback");
   pump(adapter);
   check(uart.written().empty(), "burst disabled -> waits for an ENQ despite a fresh sync");
   uart.feed({0x05});
@@ -278,9 +278,8 @@ int main() {
     Engine a2(&u2);
     int fallbacks = 0;
     unsigned reported = 0;
-    a2.onResponse([](const uint8_t *, uint8_t, uint16_t) {});
-    a2.onError([](optolink::OptolinkResult, uint16_t) {});
-    a2.onBurstFallback([&](uint8_t n) {
+    gwg_calls::wire(a2, [](const uint8_t *, uint8_t, uint16_t) {}, [](optolink::OptolinkResult, uint16_t) {});
+    a2.on_burst_fallback([&](uint8_t n) {
       fallbacks++;
       reported = n;
     });
@@ -294,7 +293,7 @@ int main() {
     // Drive more failures; _burstDisabled is latched, so no second callback.
     for (int i = 0; i < 3; ++i) {
       sync_and_complete(a2, u2, static_cast<uint8_t>(0x80 + i), 0x01);
-      a2.read(static_cast<uint8_t>(0x90 + i), 1);
+      gwg_calls::read(a2, static_cast<uint8_t>(0x90 + i), 1);
       pump(a2);
       optolink::optolink_test_clock_advance(400);
       pump(a2);
@@ -302,7 +301,7 @@ int main() {
     check(fallbacks == 1, "  and only once, however many follow");
   }
 
-  // --- (8) burstOmitsEnqAck(): the leading 0x01 on a burst-sent request -----
+  // --- (8) burst_omits_enq_ack(): the leading 0x01 on a burst-sent request --
   // Frame byte 0 is ENQ_ACK, the reply to the device's 0x05 rather than part of
   // the request, so a request sent inside an already-open window omits it by
   // default (design_notes.md, "Bursting").
@@ -315,15 +314,14 @@ int main() {
     for (const bool omit : {false, true}) {
       FakeOptolink u3;
       Engine a3(&u3);
-      check(a3.burstOmitsEnqAck() == optolink::GWG_DEFAULT_BURST_OMITS_ENQ_ACK,
+      check(a3.burst_omits_enq_ack() == optolink::GWG_DEFAULT_BURST_OMITS_ENQ_ACK,
             "a new engine starts with the default (omit)");
-      a3.setBurstOmitsEnqAck(omit);
-      a3.onResponse([](const uint8_t *, uint8_t, uint16_t) {});
-      a3.onError([](optolink::OptolinkResult, uint16_t) {});
+      a3.set_burst_omits_enq_ack(omit);
+      gwg_calls::wire(a3, [](const uint8_t *, uint8_t, uint16_t) {}, [](optolink::OptolinkResult, uint16_t) {});
       a3.begin();
 
       // ENQ-paced: the ACK is real, so it is present either way.
-      a3.read(0x006F, 1);
+      gwg_calls::read(a3, 0x006F, 1);
       u3.feed({0x05});
       a3.loop();
       const std::vector<uint8_t> enq_paced = {0x01, 0xCB, 0x6F, 0x01, 0x04};
@@ -334,7 +332,7 @@ int main() {
       pump(a3);
 
       // Burst-sent: no ENQ answered, so the 0x01 is dropped under omit=true.
-      a3.read(0x0070, 1);
+      gwg_calls::read(a3, 0x0070, 1);
       pump(a3);
       const std::vector<uint8_t> with_ack = {0x01, 0xCB, 0x70, 0x01, 0x04};
       const std::vector<uint8_t> without = {0xCB, 0x70, 0x01, 0x04};
@@ -346,7 +344,7 @@ int main() {
 
       // And the same for a write, payload intact under both settings.
       const uint8_t payload[] = {0x2A};
-      a3.write(0x0076, payload, 1);
+      gwg_calls::write(a3, 0x0076, payload, 1);
       pump(a3);
       const std::vector<uint8_t> w_ack = {0x01, 0xC8, 0x76, 0x01, 0x2A, 0x04};
       const std::vector<uint8_t> w_no = {0xC8, 0x76, 0x01, 0x2A, 0x04};
@@ -369,12 +367,13 @@ int main() {
     Engine a9(&u9);
     int fallbacks = 0;
     int timeouts = 0;
-    a9.onResponse([](const uint8_t *, uint8_t, uint16_t) {});
-    a9.onError([&](optolink::OptolinkResult r, uint16_t) {
-      if (r == optolink::OptolinkResult::TIMEOUT)
-        timeouts++;
-    });
-    a9.onBurstFallback([&](uint8_t) { fallbacks++; });
+    gwg_calls::wire(
+        a9, [](const uint8_t *, uint8_t, uint16_t) {},
+        [&](optolink::OptolinkResult r, uint16_t) {
+          if (r == optolink::OptolinkResult::TIMEOUT)
+            timeouts++;
+        });
+    a9.on_burst_fallback([&](uint8_t) { fallbacks++; });
     a9.begin();
 
     for (uint8_t i = 0; i < 5; ++i)
@@ -383,7 +382,7 @@ int main() {
     check(fallbacks == 0, "  and no burst fallback: the ENQ-paced retries were silent too");
 
     sync_and_complete(a9, u9, 0x6F, 0x26);
-    a9.read(0x0070, 1);
+    gwg_calls::read(a9, 0x0070, 1);
     pump(a9);
     const std::vector<uint8_t> burst70 = {0xCB, 0x70, 0x01, 0x04};
     check(u9.written() == burst70, "  bursting still on after them");
@@ -400,16 +399,17 @@ int main() {
     Engine a10(&u10);
     std::vector<optolink::GwgLateAnswer> reports;
     int timeouts = 0;
-    a10.onResponse([](const uint8_t *, uint8_t, uint16_t) {});
-    a10.onError([&](optolink::OptolinkResult r, uint16_t) {
-      if (r == optolink::OptolinkResult::TIMEOUT)
-        timeouts++;
-    });
-    a10.onLateAnswer([&](const optolink::GwgLateAnswer &l) { reports.push_back(l); });
+    gwg_calls::wire(
+        a10, [](const uint8_t *, uint8_t, uint16_t) {},
+        [&](optolink::OptolinkResult r, uint16_t) {
+          if (r == optolink::OptolinkResult::TIMEOUT)
+            timeouts++;
+        });
+    a10.on_late_answer([&](const optolink::GwgLateAnswer &l) { reports.push_back(l); });
     a10.begin();
 
     // Late: the byte comes 600 ms after the request.
-    a10.read(0x006E, 1);
+    gwg_calls::read(a10, 0x006E, 1);
     u10.feed({0x05});
     a10.loop();
     u10.clear_written();
@@ -440,7 +440,7 @@ int main() {
     pump(a10);
 
     // Silent: reported once, as retried, then a TIMEOUT.
-    a10.read(0x006F, 1);
+    gwg_calls::read(a10, 0x006F, 1);
     u10.feed({0x05});
     a10.loop();
     optolink::optolink_test_clock_advance(300);
@@ -455,7 +455,7 @@ int main() {
           "a silent datapoint: reported once, as retried, then TIMEOUT");
 
     // Short: one of two bytes before the deadline, on the read and its retry.
-    a10.read(0x0088, 2);
+    gwg_calls::read(a10, 0x0088, 2);
     for (int i = 0; i < 2; ++i) {
       u10.feed({0x05});
       a10.loop();
@@ -471,7 +471,7 @@ int main() {
           "a short answer: 1 of 2 bytes reported, for the read and its retry");
 
     // The retry's ENQ closes the report: whatever follows it is the retry's.
-    a10.read(0x006E, 1);
+    gwg_calls::read(a10, 0x006E, 1);
     u10.feed({0x05});
     a10.loop();
     u10.clear_written();
@@ -498,16 +498,19 @@ int main() {
     int responses = 0;
     int errors = 0;
     uint8_t value = 0;
-    a11.onResponse([&](const uint8_t *d, uint8_t, uint16_t) {
-      responses++;
-      value = d[0];
-    });
-    a11.onError([&](optolink::OptolinkResult, uint16_t) { errors++; });
+    gwg_calls::wire(
+        a11,
+        [&](const uint8_t *d, uint8_t, uint16_t) {
+          responses++;
+          value = d[0];
+        },
+        [&](optolink::OptolinkResult, uint16_t) { errors++; });
     a11.begin();
 
-    check(a11.responseTimeoutMs() == optolink::GWG_ANSWER_TIMEOUT_MS, "a new engine starts at 250 ms");
-    a11.setResponseTimeoutMs(1000);
-    a11.read(0x006E, 1);
+    check(a11.window(optolink::LinkWindow::ANSWER_DEADLINE) == optolink::GWG_ANSWER_TIMEOUT_MS,
+          "a new engine starts at 250 ms");
+    gwg_calls::set_deadline(a11, 1000);
+    gwg_calls::read(a11, 0x006E, 1);
     u11.feed({0x05});
     a11.loop();
     optolink::optolink_test_clock_advance(600);
@@ -519,7 +522,7 @@ int main() {
 
     optolink::optolink_test_clock_advance(optolink::GWG_BURST_WINDOW_MS + 100);  // no burst
     pump(a11);  // read() stamps the request with the engine's last loop() time
-    a11.read(0x006F, 1);
+    gwg_calls::read(a11, 0x006F, 1);
     pump(a11);
     optolink::optolink_test_clock_advance(optolink::GWG_WATCHDOG_MS + 200);
     pump(a11);
@@ -532,7 +535,7 @@ int main() {
 
     FakeOptolink u12;
     Engine a12(&u12);
-    check(a12.responseTimeoutMs() == optolink::GWG_ANSWER_TIMEOUT_MS,
+    check(a12.window(optolink::LinkWindow::ANSWER_DEADLINE) == optolink::GWG_ANSWER_TIMEOUT_MS,
           "  another engine keeps its own deadline (250 ms)");
   }
 
@@ -542,8 +545,7 @@ int main() {
   {
     FakeOptolink u13;
     Engine a13(&u13);
-    a13.onResponse([](const uint8_t *, uint8_t, uint16_t) {});
-    a13.onError([](optolink::OptolinkResult, uint16_t) {});
+    gwg_calls::wire(a13, [](const uint8_t *, uint8_t, uint16_t) {}, [](optolink::OptolinkResult, uint16_t) {});
     a13.begin();
 
     sync_and_complete(a13, u13, 0x6F, 0x26);
@@ -551,7 +553,7 @@ int main() {
     static_assert(120u > optolink::GWG_BURST_WINDOW_MS, "120 ms must be past the burst window");
     optolink::optolink_test_clock_advance(60);
     pump(a13);
-    a13.read(0x0070, 1);
+    gwg_calls::read(a13, 0x0070, 1);
     pump(a13);
     const std::vector<uint8_t> burst70 = {0xCB, 0x70, 0x01, 0x04};
     check(u13.written() == burst70, "60 ms after the answer: burst-sent");
@@ -561,7 +563,7 @@ int main() {
 
     optolink::optolink_test_clock_advance(120);
     pump(a13);
-    a13.read(0x0071, 1);
+    gwg_calls::read(a13, 0x0071, 1);
     pump(a13);
     check(u13.written().empty(), "120 ms after the answer: waits for the ENQ");
     u13.feed({0x05});
@@ -580,18 +582,19 @@ int main() {
     Engine a14(&u14);
     std::vector<optolink::GwgLateAnswer> reports;
     int timeouts = 0;
-    a14.onResponse([](const uint8_t *, uint8_t, uint16_t) {});
-    a14.onError([&](optolink::OptolinkResult r, uint16_t) {
-      if (r == optolink::OptolinkResult::TIMEOUT)
-        timeouts++;
-    });
-    a14.onLateAnswer([&](const optolink::GwgLateAnswer &l) { reports.push_back(l); });
+    gwg_calls::wire(
+        a14, [](const uint8_t *, uint8_t, uint16_t) {},
+        [&](optolink::OptolinkResult r, uint16_t) {
+          if (r == optolink::OptolinkResult::TIMEOUT)
+            timeouts++;
+        });
+    a14.on_late_answer([&](const optolink::GwgLateAnswer &l) { reports.push_back(l); });
     a14.begin();
 
     sync_and_complete(a14, u14, 0x6F, 0x26);
     optolink::optolink_test_clock_advance(40);
     pump(a14);
-    a14.read(0x0070, 1);
+    gwg_calls::read(a14, 0x0070, 1);
     pump(a14);
     check(!u14.written().empty(), "burst-sent 40 ms after the answer");
     optolink::optolink_test_clock_advance(400);
@@ -618,14 +621,14 @@ int main() {
     Engine a15(&u15);
     int responses = 0;
     int fallbacks = 0;
-    a15.onResponse([&](const uint8_t *, uint8_t, uint16_t) { responses++; });
-    a15.onError([](optolink::OptolinkResult, uint16_t) {});
-    a15.onBurstFallback([&](uint8_t) { fallbacks++; });
+    gwg_calls::wire(
+        a15, [&](const uint8_t *, uint8_t, uint16_t) { responses++; }, [](optolink::OptolinkResult, uint16_t) {});
+    a15.on_burst_fallback([&](uint8_t) { fallbacks++; });
     a15.begin();
     for (uint8_t addr : {0x70, 0x71, 0x72}) {
       optolink::optolink_test_clock_advance(optolink::GWG_BURST_WINDOW_MS + 100);  // no burst
       pump(a15);
-      a15.read(addr, 1);
+      gwg_calls::read(a15, addr, 1);
       u15.feed({0x05});
       a15.loop();
       optolink::optolink_test_clock_advance(400);
@@ -637,7 +640,7 @@ int main() {
     }
     check(responses == 3 && fallbacks == 0, "(14) three reads answered on their retry: no fallback");
     u15.clear_written();
-    a15.read(0x0073, 1);
+    gwg_calls::read(a15, 0x0073, 1);
     pump(a15);
     const std::vector<uint8_t> burst73 = {0xCB, 0x73, 0x01, 0x04};
     check(u15.written() == burst73, "(14)   the next read is still burst-sent");

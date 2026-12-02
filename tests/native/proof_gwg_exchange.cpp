@@ -4,12 +4,15 @@
 //      carries the answer and its timing;
 //   B) a read within GWG_BURST_WINDOW_MS of an answer goes out at once,
 //      without its 01; one past it waits for the ENQ;
-//   C) no ENQ for the watchdog: TIMEOUT, never_sent; sent on an ENQ and
-//      unanswered: sent again on the next, then TIMEOUT, not never_sent;
+//   C) no ENQ for the watchdog: nothing written, not even an EOT, then
+//      TIMEOUT, never_sent; sent on an ENQ and unanswered: sent again on the
+//      next, then TIMEOUT, not never_sent; an ENQ after it completes nothing;
 //   D) an EEPROM run, one cell per telegram: FF FF is FF with
 //      unserved_eeprom; a pair that does not sum to FF is CRC;
-//   E) refusals: the P300 and KW lanes, a second request while busy, one
-//      from inside the result callback, a run past 0xFF;
+//   E) refusals: the P300 and KW lanes, a run past 0xFF, an address past
+//      0xFF (not busy after it: the hub drops the request), a second request
+//      while busy (busy: the hub keeps it), one from inside the result
+//      callback;
 //   F) a two-byte EEPROM write on the GWG lane is the pair as given;
 //   G) a burst read met by silence goes out again on the ENQ, reported as a
 //      retried late answer; two such retries answered turn bursting off,
@@ -22,7 +25,15 @@
 //      to the late-answer report, and the retry waits for a fresh ENQ;
 //   L) the settings: the two timing points clamped to 100 ms, the other
 //      points refused, the answer deadline clamped to 50..2000 ms, all 0 and
-//      250 ms by default; the variant switches.
+//      250 ms by default; the variant switches;
+//   M) a 05 in time is the answer; a burst read unanswered and its retry on
+//      the ENQ too: TIMEOUT, not never_sent; no ENQ for the retry: never_sent;
+//   N) ENQ_TO_SEND alone: a byte in the hold is not the answer, a burst read
+//      does not wait, the retry waits as well; the Result states the wait and
+//      the ENQ's age;
+//   O) ACK_TO_TELEGRAM alone: a byte in the gap is not the answer, a burst
+//      read has no 01 and no gap; an open frame that starts with 01 gets the
+//      gap, one without goes out in one write.
 //
 // Built by build_and_run_protocols.sh.
 
@@ -173,8 +184,11 @@ int main() {
     watch(e, seen);
     e.begin();
     read(e, 0x10, 1);
-    advance(e, optolink::GWG_WATCHDOG_MS);
-    check(seen.count == 0, "C: no ENQ: busy at GWG_WATCHDOG_MS");
+    for (uint32_t ms = 0; ms < optolink::GWG_WATCHDOG_MS; ++ms) {
+      optolink::optolink_test_clock_advance(1);
+      e.loop();
+    }
+    check(seen.count == 0 && io.written().empty(), "C: no ENQ: nothing written up to GWG_WATCHDOG_MS");
     advance(e, 1);
     check(seen.count == 1 && seen.last.status == OptolinkResult::TIMEOUT, "C: TIMEOUT one ms later");
     check(seen.last.never_sent, "C: never_sent");
@@ -187,6 +201,9 @@ int main() {
     advance(e, optolink::GWG_ANSWER_TIMEOUT_MS + 1);
     check(seen.count == 2 && seen.last.status == OptolinkResult::TIMEOUT, "C: the retry unanswered too: TIMEOUT");
     check(!seen.last.never_sent, "C: not never_sent");
+    io.feed({0x05});
+    pump(e);
+    check(seen.count == 2 && !e.busy(), "C: an ENQ after the TIMEOUT completes nothing");
   }
 
   // --- D ------------------------------------------------------------------
@@ -224,7 +241,10 @@ int main() {
     check(!e.submit(optolink::make_request(Lane::KW, 0xF7, 0x10, 1, nullptr)), "E: the KW lane refused");
     check(!read(e, 0xFF, 2, GWGAccessMode::EEPROM), "E: an EEPROM run past 0xFF refused");
     check(!read(e, 0x10, optolink::MAX_PAYLOAD + 1), "E: a read past MAX_PAYLOAD refused");
-    check(read(e, 0x10, 1) && !read(e, 0x11, 1), "E: a second read while busy refused");
+    check(!read(e, 0x100, 1) && !e.busy() && io.written().empty(), "E: an address past 0xFF refused, not busy");
+    const uint8_t value[1] = {0x07};
+    check(!e.submit(optolink::make_request(Lane::GWG, 0xC8, 0x100, 1, value)) && !e.busy(), "E: a write to one too");
+    check(read(e, 0x10, 1) && !read(e, 0x11, 1) && e.busy(), "E: a second read while busy refused, busy");
     bool inner = true;
     e.on_result([&](const optolink::Result &) { inner = read(e, 0x12, 1); });
     enq(e, io);
@@ -407,6 +427,127 @@ int main() {
     e.set_write_eot_before_payload(true);
     e.set_burst_omits_enq_ack(false);
     check(e.write_eot_before_payload() && !e.burst_omits_enq_ack(), "L: and set");
+  }
+
+  // --- M ------------------------------------------------------------------
+  {
+    FakeOptolink io;
+    Engine e(&io);
+    Seen seen;
+    watch(e, seen);
+    e.begin();
+    read(e, 0x70, 1);
+    enq(e, io);
+    io.feed({0x05});
+    pump(e);
+    check(seen.count == 1 && seen.last.status == OptolinkResult::OK && seen.data == Bytes({0x05}),
+          "M: 05 in time is the answer");
+    read(e, 0xAA, 1, GWGAccessMode::KMBUS_EEPROM);
+    check(!pass(e, io).empty(), "M: a read in the window burst-sent");
+    advance(e, optolink::GWG_ANSWER_TIMEOUT_MS + 1);
+    check(seen.count == 1 && e.busy(), "M: unanswered: no result yet");
+    check(enq(e, io) == Bytes({0x01, 0x43, 0xAA, 0x01, 0x04}), "M: 01 43 AA 01 04 again on the ENQ");
+    advance(e, optolink::GWG_ANSWER_TIMEOUT_MS + 1);
+    check(seen.count == 2 && seen.last.status == OptolinkResult::TIMEOUT && !seen.last.never_sent,
+          "M: unanswered again: TIMEOUT, not never_sent");
+  }
+  {
+    FakeOptolink io;
+    Engine e(&io);
+    Seen seen;
+    watch(e, seen);
+    e.begin();
+    answered_read(e, io);
+    read(e, 0xAA, 1, GWGAccessMode::KMBUS_EEPROM);
+    pass(e, io);
+    advance(e, optolink::GWG_ANSWER_TIMEOUT_MS + 1);
+    advance(e, optolink::GWG_WATCHDOG_MS + 1);
+    check(seen.count == 2 && seen.last.status == OptolinkResult::TIMEOUT && seen.last.never_sent,
+          "M: a burst read unanswered, no ENQ for its retry: never_sent");
+  }
+
+  // --- N ------------------------------------------------------------------
+  {
+    FakeOptolink io;
+    Engine e(&io);
+    Seen seen;
+    watch(e, seen);
+    uint32_t delay = 30;
+    e.set_timing(TimingPoint::ENQ_TO_SEND, delay);
+    e.begin();
+    read(e, 0x16, 1);
+    check(enq(e, io).empty() && e.wants_fast_loop(), "N: the ENQ held");
+    optolink::optolink_test_clock_advance(29);
+    io.feed({0x05});
+    pump(e);
+    check(io.written().empty(), "N: a 05 in the hold; nothing at 29 ms");
+    optolink::optolink_test_clock_advance(1);
+    check(pass(e, io) == Bytes({0x01, 0xCB, 0x16, 0x01, 0x04}) && !e.wants_fast_loop(), "N: 01 CB 16 01 04 at 30 ms");
+    io.feed({0x2B});
+    pump(e);
+    check(seen.count == 1 && seen.data == Bytes({0x2B}), "N: 0x16 = 2B, not the 05");
+    check(seen.last.timing.enq_paced && seen.last.timing.enq_to_send_ms == 30, "N: the Result states 30 ms");
+    read(e, 0x17, 1);
+    check(pass(e, io) == Bytes({0xCB, 0x17, 0x01, 0x04}), "N: a read in the window at once");
+    io.feed({0x2C});
+    pump(e);
+    check(seen.count == 2 && !seen.last.timing.enq_paced, "N: burst-sent");
+    optolink::optolink_test_clock_advance(optolink::GWG_BURST_WINDOW_MS + 1);
+    read(e, 0x18, 1);
+    enq(e, io);
+    optolink::optolink_test_clock_advance(30);
+    pass(e, io);
+    advance(e, optolink::GWG_ANSWER_TIMEOUT_MS + 1);
+    optolink::optolink_test_clock_advance(400);
+    check(enq(e, io).empty() && e.wants_fast_loop(), "N: unanswered: the retry's ENQ held as well");
+    optolink::optolink_test_clock_advance(30);
+    check(pass(e, io) == Bytes({0x01, 0xCB, 0x18, 0x01, 0x04}), "N: the retry at 30 ms");
+    advance(e, optolink::GWG_ANSWER_TIMEOUT_MS + 1);
+    check(seen.count == 3 && seen.last.status == OptolinkResult::TIMEOUT, "N: unanswered again: TIMEOUT");
+    check(seen.last.timing.enq_to_send_ms == 30 && seen.last.timing.enq_age_ms == 400,
+          "N: the Result states 30 ms, and 400 ms since the pass before the ENQ");
+  }
+
+  // --- O ------------------------------------------------------------------
+  {
+    FakeOptolink io;
+    Engine e(&io);
+    Seen seen;
+    watch(e, seen);
+    uint32_t gap = 30;
+    e.set_timing(TimingPoint::ACK_TO_TELEGRAM, gap);
+    e.begin();
+    read(e, 0x16, 1);
+    check(enq(e, io) == Bytes({0x01}) && e.wants_fast_loop(), "O: the 01 alone on the ENQ");
+    optolink::optolink_test_clock_advance(29);
+    io.feed({0x05});
+    pump(e);
+    check(io.written().empty(), "O: a 05 in the gap; nothing more at 29 ms");
+    optolink::optolink_test_clock_advance(1);
+    check(pass(e, io) == Bytes({0xCB, 0x16, 0x01, 0x04}), "O: CB 16 01 04 at 30 ms");
+    io.feed({0x2B});
+    pump(e);
+    check(seen.count == 1 && seen.data == Bytes({0x2B}), "O: 0x16 = 2B, not the 05");
+    check(seen.last.timing.enq_to_send_ms == 0 && seen.last.timing.ack_gap_ms == 30, "O: the Result states 0 and 30");
+    read(e, 0x17, 1);
+    check(pass(e, io) == Bytes({0xCB, 0x17, 0x01, 0x04}), "O: a read in the window: no 01, no gap");
+    io.feed({0x2C});
+    pump(e);
+    optolink::optolink_test_clock_advance(optolink::GWG_BURST_WINDOW_MS + 1);
+    const Bytes km = {0x01, 0x43, 0xF8, 0x04, 0x04};
+    check(e.submit(optolink::make_frame(km.data(), static_cast<uint8_t>(km.size()), 4)), "O: a frame 01 43 F8 04 04");
+    check(enq(e, io) == Bytes({0x01}), "O: its 01 alone on the ENQ");
+    optolink::optolink_test_clock_advance(30);
+    check(pass(e, io) == Bytes({0x43, 0xF8, 0x04, 0x04}), "O: the rest at 30 ms");
+    io.feed({0x20, 0x53, 0x01, 0x1E});
+    pump(e);
+    optolink::optolink_test_clock_advance(optolink::GWG_BURST_WINDOW_MS + 1);
+    const Bytes bare = {0x43, 0xF8, 0x04, 0x04};
+    check(e.submit(optolink::make_frame(bare.data(), static_cast<uint8_t>(bare.size()), 4)), "O: a frame 43 F8 04 04");
+    check(enq(e, io) == bare && !e.wants_fast_loop(), "O: in one write on the ENQ");
+    io.feed({0x20, 0x53, 0x01, 0x1E});
+    pump(e);
+    check(seen.count == 4 && seen.last.timing.ack_gap_ms == 0, "O: its Result: no gap");
   }
 
   std::printf("GWG exchange: %d failure(s)\n", g_fail);
