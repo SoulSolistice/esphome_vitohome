@@ -1,14 +1,18 @@
 """Turn the frame lines of an ESPHome log into a trace header (sim_trace.h).
 
-    python import_frames.py LOG NAME --source TEXT [--start HEX] [--lines N] > trace_NAME.h
+    python import_frames.py LOG NAME --source TEXT [--start HEX | --start-device HEX]
+                            [--blank HEX]... [--lines N] > trace_NAME.h
 
 Reads the >>> and <<< lines of `uart_debug` and `vitohome.frames`, whose bytes
 are written as colon-separated hex, with their [hh:mm:ss.mmm] times. A log
 with a recorder dump (`vitohome.recorder`, vito_recorder.h) gives the dump's
 lines instead, with their times from the first entry, rounded to the ms. --start
 skips to the first engine line with those bytes (04 for a P300 log, so the
-replay begins with the session handshake); --lines keeps that many lines.
-The header holds bytes and times only, nothing else of the log.
+replay begins with the session handshake), --start-device to the first device
+line (05 for a KW log, so it begins with an ENQ); --lines keeps that many
+lines. --blank writes the answer to each engine line with those bytes, a
+leading 01 aside, as that many 0x30 (ASCII 0): for serial numbers. The header
+holds bytes and times only, nothing else of the log.
 """
 
 import argparse
@@ -57,19 +61,29 @@ def main():
     ap.add_argument("log")
     ap.add_argument("name")
     ap.add_argument("--source", required=True, help="where the log comes from, for the header comment")
-    ap.add_argument("--start", help="hex bytes of the engine line to start at, e.g. 04")
+    start = ap.add_mutually_exclusive_group()
+    start.add_argument("--start", help="hex bytes of the engine line to start at, e.g. 04")
+    start.add_argument("--start-device", help="hex bytes of the device line to start at, e.g. 05")
+    ap.add_argument("--blank", action="append", default=[], help="hex bytes of an engine line whose answer to blank")
     ap.add_argument("--lines", type=int, default=0)
     args = ap.parse_args()
     if not re.fullmatch(r"[a-z0-9_]+", args.name):
         sys.exit("NAME: lower case, digits and _ only")
 
     lines = read_lines(args.log)
-    if args.start:
-        want = bytes.fromhex(args.start)
-        first = next((i for i, (_, dev, data) in enumerate(lines) if not dev and data == want), None)
+    if args.start or args.start_device:
+        want = bytes.fromhex(args.start or args.start_device)
+        device = bool(args.start_device)
+        first = next((i for i, (_, dev, data) in enumerate(lines) if dev == device and data == want), None)
         if first is None:
-            sys.exit(f"no engine line {args.start}")
+            sys.exit(f"no {'device' if device else 'engine'} line {args.start or args.start_device}")
         lines = lines[first:]
+    blank = {bytes.fromhex(b) for b in args.blank}
+    for i in range(len(lines) - 1):
+        _, dev, data = lines[i]
+        if not dev and (data in blank or (data[:1] == b"\x01" and data[1:] in blank)) and lines[i + 1][1]:
+            t, _, answer = lines[i + 1]
+            lines[i + 1] = (t, True, b"0" * len(answer))
     if args.lines:
         lines = lines[: args.lines]
     if not lines:

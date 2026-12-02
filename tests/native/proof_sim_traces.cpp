@@ -20,6 +20,7 @@
 #include "sim/sim_gwg.h"
 #include "sim/sim_vitotronic.h"
 #include "sim/trace_gwg_35.h"
+#include "sim/trace_kw_vscotho1.h"
 #include "sim/trace_p300_vscotho1.h"
 
 namespace optolink = esphome::vitohome::optolink;
@@ -82,10 +83,12 @@ template<class Dev, class SeedFn> void replay(const sim::Trace &t, Dev &dev, See
   std::size_t segment_line = 0;
   auto settle = [&]() {
     // Until the simulator has sent as many bytes as the log shows, or 10 s of
-    // its time passed.
+    // its time passed without a byte (a KW log's idle ENQs run for minutes).
     for (uint32_t ms = 0; ms < 10000 && got.size() < expected.size(); ++ms) {
-      while (dev.available())
+      while (dev.available()) {
         got.push_back(dev.read());
+        ms = 0;
+      }
       if (got.size() >= expected.size())
         break;
       optolink::optolink_test_clock_advance(1);
@@ -188,6 +191,33 @@ Seed seed_p300(sim::SimVitotronic &dev, const sim::Trace &t, std::size_t i, cons
   return Seed::COMPARE;
 }
 
+// KW: seeds a read from its answer; a write is compared as it is, the
+// simulator answering 00. An answer comes within 200 ms of the telegram; the
+// next device line later is the next ENQ, so the telegram went unanswered.
+// `i` is the request's last line.
+Seed seed_kw(sim::SimVitotronic &dev, const sim::Trace &t, std::size_t i, const Bytes &m) {
+  const bool paced = !m.empty() && m[0] == 0x01;
+  const Bytes body(m.begin() + (paced ? 1 : 0), m.end());
+  if (body.size() < 4)
+    return Seed::UNMODELLED;
+  const uint8_t type = body[0];
+  const uint16_t address = static_cast<uint16_t>(body[1] << 8 | body[2]);
+  const uint8_t length = body[3];
+  const bool write = type == 0xF4 && body.size() == 4u + length;
+  if (!write && (type != 0xF7 || body.size() != 4))
+    return Seed::UNMODELLED;  // a GFA read: not in this log
+  if (i + 1 >= t.count || !t.lines[i + 1].device || t.lines[i + 1].t_ms - t.lines[i].t_ms > 200)
+    return Seed::UNANSWERED;
+  const Bytes answer = line_bytes(t, i + 1);
+  if (write)
+    return answer == Bytes{0x00} ? Seed::COMPARE : Seed::UNMODELLED;
+  if (answer.size() != length)
+    return Seed::UNMODELLED;
+  for (uint8_t k = 0; k < length; ++k)
+    dev.memory.set(static_cast<uint16_t>(address + k), answer[k]);
+  return Seed::COMPARE;
+}
+
 // GWG: seeds a read from its answer, EEPROM pairs as cells or unserved.
 // `i` is the request's last line.
 Seed seed_gwg(sim::SimGwg &dev, const sim::Trace &t, std::size_t i, const Bytes &m) {
@@ -251,6 +281,15 @@ int main() {
     Tally tally;
     replay(kTrace_p300_vscotho1, dev, seed_p300, tally);
     report(kTrace_p300_vscotho1, tally);
+  }
+  std::printf("-- KW: %s --\n", kTrace_kw_vscotho1.source);
+  {
+    sim::VitotronicConfig config;
+    config.p300 = false;
+    sim::SimVitotronic dev(config);
+    Tally tally;
+    replay(kTrace_kw_vscotho1, dev, seed_kw, tally);
+    report(kTrace_kw_vscotho1, tally);
   }
   std::printf("-- GWG: %s --\n", kTrace_gwg_35.source);
   {
