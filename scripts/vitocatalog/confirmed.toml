@@ -107,6 +107,41 @@ what = "EEPROM 0x24 reads 98, coding 109's default and outside 108's range 0-7"
 unit = "0x2053 HW=0x01 SW=0x1E (BES)"
 source = "SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30; service manual Vitodens 200 WB2"
 
+# SW 0x2B, which the _21 rows serve, as SW 0x1E on a second unit: 0x1B reads
+# 75 and 0x24 reads 98.
+[[finding]]
+tech = "GWG_K102Kesselsolltemperatur_extern"
+action = "add"
+devices = ["GWG_VBEM_21", "GWG_VBES_21", "GWG_VWMS_21"]
+checked = "read"
+what = "coding 102 (BEM 0A2) at EEPROM 0x1B: 75, the manual's default"
+from = "GWG_VBES_36"
+unit = "0x2053 HW=0x01 SW=0x2B (BES, not detected)"
+source = "SoulSolistice/esphome_vitohome#35, address sweep 2026-12-02; service manual Vitodens 200 WB2"
+group_of = "GWG_K100Kesseloffset_bei_Speicherladung"
+set = { access_type = 1, fc_write = "", conv_factor = 1, conv_offset = 0 }
+
+[[finding]]
+tech = "GWG_K109HoechstdrehzahlSpeicherladung"
+action = "add"
+devices = ["GWG_VBEM_21", "GWG_VBES_21", "GWG_VWMS_21"]
+checked = "read"
+what = "coding 109 (BEM 0A9) at EEPROM 0x24: 98, the manual's default"
+from = "GWG_VBES_36"
+unit = "0x2053 HW=0x01 SW=0x2B (BES, not detected)"
+source = "SoulSolistice/esphome_vitohome#35, address sweep 2026-12-02; service manual Vitodens 200 WB2"
+group_of = "GWG_K44MindestdrehzahlHKP"
+set = { access_type = 1, fc_write = "", conv_factor = 1, conv_offset = 0 }
+
+[[finding]]
+tech = "GWG_K108Wirkung_externes_Sperren"
+action = "drop"
+devices = ["GWG_VBEM_21", "GWG_VBES_21", "GWG_VWMS_21"]
+checked = "read"
+what = "EEPROM 0x24 reads 98, coding 109's default and outside 108's range 0-7"
+unit = "0x2053 HW=0x01 SW=0x2B (BES, not detected)"
+source = "SoulSolistice/esphome_vitohome#35, address sweep 2026-12-02; service manual Vitodens 200 WB2"
+
 # The manual lists 042 for the BES too; only the VBEM rows carry it (0x1C on
 # every revision, _ab35 from _35 on). 0x1C reads 75, the manual's default:
 # read-only. The rows carry a stale factor 5 and offset 35 on NoConversion.
@@ -152,6 +187,43 @@ what = "coding C2 is the high nibble of EEPROM 0x15: 0x8B reads 8, the manual's 
 unit = "0x2053 HW=0x01 SW=0x1E (BES)"
 source = "SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30; service manual Vitodens 200 WB2"
 set = { bit_position = 0 }
+
+# ---- GWG physical rows, every family and revision ---------------------------
+# Two units (SW 0x1E and 0x2B) read the same layout; every token carries these
+# rows at the same addresses.
+
+# 0x53 and 0x54 are the room setpoints normal and reduced, as their own rows
+# say: the "resistance" read 4116 = 0x1014 (20 and 16 °C) on one unit and
+# 20 = 0x0014 (20 and 0 °C) on the other.
+[[finding]]
+tech = "GWG_Widerstand_Uhrenthermostat"
+action = "drop"
+devices = [
+  "GWG_VBEM_00", "GWG_VBEM_03", "GWG_VBEM_21", "GWG_VBEM_35", "GWG_VBEM_36",
+  "GWG_VBES_00", "GWG_VBES_03", "GWG_VBES_21", "GWG_VBES_35", "GWG_VBES_36",
+  "GWG_VBT2_00", "GWG_VBT2_03", "GWG_VBT2_21", "GWG_VBT2_35", "GWG_VBT2_36",
+  "GWG_VWMS_00", "GWG_VWMS_03", "GWG_VWMS_21", "GWG_VWMS_35", "GWG_VWMS_36",
+]
+checked = "read"
+what = "physical 0x53/0x54 read 14 10 and 14 00: the normal and reduced room setpoints, not a resistance"
+unit = "0x2053 HW=0x01 SW=0x1E (BES) and SW=0x2B (BES, not detected)"
+source = "SoulSolistice/esphome_vitohome#35"
+
+# The whole status byte the Brennerflamme bit (0x04) is read from, named as
+# if it were the flame.
+[[finding]]
+tech = "GWG_StatusBrenner7"
+action = "drop"
+devices = [
+  "GWG_VBEM_00", "GWG_VBEM_03", "GWG_VBEM_21", "GWG_VBEM_35", "GWG_VBEM_36",
+  "GWG_VBES_00", "GWG_VBES_03", "GWG_VBES_21", "GWG_VBES_35", "GWG_VBES_36",
+  "GWG_VBT2_00", "GWG_VBT2_03", "GWG_VBT2_21", "GWG_VBT2_35", "GWG_VBT2_36",
+  "GWG_VWMS_00", "GWG_VWMS_03", "GWG_VWMS_21", "GWG_VWMS_35", "GWG_VWMS_36",
+]
+checked = "read"
+what = "physical 0x23 reads 0x24 with a flame and 0x20 without: the flame is bit 0x04, the rest status bits"
+unit = "0x2053 HW=0x01 SW=0x1E (BES) and SW=0x2B (BES, not detected)"
+source = "SoulSolistice/esphome_vitohome#35"
 
 # ---- VScotHO1_72: Vitodens 300-W, the reference unit -----------------------
 # An address sweep over P300 found these answering, defined by other 0x20CB

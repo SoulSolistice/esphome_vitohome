@@ -10,7 +10,8 @@
 * (17) at EEPROM 0x05 bit 0 folded into the whole-byte row at that address.
 * The BES spells coding A0 as (100); Vitosoft names the field both ways.
 * GWG_StoerungFA's three raw bytes read as one number.
-* 0xFF on a GWG temperature and an idle countdown timer read as values.
+* 0xFF on a GWG temperature, raw 0 on the water pressure and an idle
+  countdown timer read as values.
 * Option labels "3 Tagbetrieb" read "3: Tagbetrieb".
 
     python -m pytest tests/unit/test_gen_catalog_issue35.py -q
@@ -359,6 +360,42 @@ def test_a_gwg_temperature_reading_0xff_is_unknown():
     _platform, lines = emit_entity(ev, "full", PROTO_GWG)
     assert '- lambda: "return x > 127.25f ? NAN : x;"' in "\n".join(lines)
     # P300 has no such rule.
+    _platform, lines = emit_entity(ev, "full", PROTO_P300)
+    assert "NAN" not in "\n".join(lines)
+
+
+def test_a_scaled_gwg_temperature_reading_0xff_is_unknown():
+    ev = _ev(
+        name="Raumtemperatur HK B",
+        address=0x67,
+        conversion="MultOffset",
+        conv_factor=0.125,
+        conv_offset=5.0,
+        block_length=1,
+        byte_length=1,
+        lower="5",
+        upper="35",
+        stepping="0.125",
+        unit="°C",
+    )
+    _platform, lines = emit_entity(ev, "full", PROTO_GWG)
+    assert '- lambda: "return x > 36.8125f ? NAN : x;"' in "\n".join(lines)
+
+
+def test_a_gwg_pressure_below_0_bar_is_unknown():
+    ev = _ev(
+        name="Wasserdruck",
+        address=0x88,
+        conversion="MultOffset",
+        conv_factor=0.0052,
+        conv_offset=-0.65,
+        lower="-0.65",
+        upper="340",
+        stepping="0.01",
+        unit="bar",
+    )
+    _platform, lines = emit_entity(ev, "full", PROTO_GWG)
+    assert '- lambda: "return x < 0.0f ? NAN : x;"' in "\n".join(lines)
     _platform, lines = emit_entity(ev, "full", PROTO_P300)
     assert "NAN" not in "\n".join(lines)
 

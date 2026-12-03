@@ -89,6 +89,14 @@ def _mode_select_caveat() -> list[str]:
     ]
 
 
+def _float_literal(value: float) -> str:
+    """*value* as a C++ float literal: 127.25f, 0.0f (0f does not compile)."""
+    text = f"{value:.12g}"
+    if not any(c in text for c in ".en"):
+        text += ".0"
+    return text + "f"
+
+
 def render_entity_lines(spec: EntitySpec) -> list[str]:
     """Serialize an EntitySpec into its YAML lines (without section indentation).
 
@@ -206,8 +214,9 @@ def render_entity_lines(spec: EntitySpec) -> list[str]:
             # The true value transform, applied by ESPHome after the raw decode.
             lines.append("  filters:")
             for f_name, f_arg in spec.filters:
-                if f_name == "unknown_above":
-                    lines.append(f'    - lambda: "return x > {f_arg:.12g}f ? NAN : x;"')
+                if f_name in ("unknown_above", "unknown_below"):
+                    op = ">" if f_name == "unknown_above" else "<"
+                    lines.append(f'    - lambda: "return x {op} {_float_literal(f_arg)} ? NAN : x;"')
                 else:
                     lines.append(f"    - {f_name}: {f_arg:.12g}")
         if spec.state_class:
@@ -671,7 +680,7 @@ def _emit_bit_field(
     return (spec.platform, render_entity_lines(spec))
 
 
-def _unknown_above(
+def _unknown_limit(
     ev: Event,
     protocol: str,
     conv: str,
@@ -679,27 +688,42 @@ def _unknown_above(
     signed: bool | None,
     value_filters: list[tuple[str, float]],
     hi: str,
-) -> tuple[float, str] | None:
-    """(limit, note) for a read-only sensor whose values above the limit mean
-    "no value", else None.
+) -> tuple[str, float, str] | None:
+    """(filter, limit, note) for a read-only sensor whose values past the limit
+    mean "no value", else None. The filter is unknown_above or unknown_below.
 
-    * A GWG temperature, one unsigned byte halved: 0xFF reads 127.5 °C, which
-      is a sensor that is not fitted (return temperature 0x44 and DHW sensor 2
-      0x43 on a Vitodens WB2, #35).
+    * A GWG temperature, one unsigned byte: 0xFF is a sensor that is not
+      fitted (return temperature 0x44 and DHW sensor 2 0x43 on a Vitodens WB2,
+      #35). Halved it reads 127.5 °C; the HK B room temperature 0x67
+      (raw * 0.125 + 5) reads 36.875 °C.
+    * A GWG pressure below 0 bar: the water pressure (raw * 0.0052 - 0.65)
+      reads raw 0 where no sensor is fitted (#35).
     * A countdown timer, value = offset - raw * step (GWG_Timer13Min: raw 0
       reads 116.54 min against a border of 100): above its upper border by
       more than one step it is not running.
     """
-    if protocol == PROTO_GWG and conv == "div2" and length == 1 and signed is False and _unit_for(ev) == "°C":
-        return 127.25, "0xFF (127.5 °C) is a sensor that is not fitted -> unknown"
+    gwg_byte_temp = protocol == PROTO_GWG and length == 1 and _unit_for(ev) == "°C"
+    if gwg_byte_temp and conv == "div2" and signed is False:
+        return "unknown_above", 127.25, "0xFF (127.5 °C) is a sensor that is not fitted -> unknown"
     factor = next((v for k, v in value_filters if k == "multiply"), None)
+    offset = next((v for k, v in value_filters if k == "offset"), 0.0)
+    if ev.conversion == "MultOffset" and factor is not None and factor > 0 and protocol == PROTO_GWG:
+        if gwg_byte_temp and signed is not True:
+            top = 255 * factor + offset
+            return (
+                "unknown_above",
+                round(top - factor / 2, 6),
+                f"0xFF ({top:g} °C) is a sensor that is not fitted -> unknown",
+            )
+        if _unit_for(ev) == "bar" and offset < 0:
+            return "unknown_below", 0.0, f"raw 0 ({offset:g} bar) is a sensor that is not fitted -> unknown below 0"
     if ev.conversion == "MultOffset" and factor is not None and factor < 0 and hi:
         try:
             border = float(hi)
         except ValueError:
             return None
         limit = round(border + abs(factor), 6)
-        return limit, f"above the upper border {border:g} by more than a step the timer is idle -> unknown"
+        return "unknown_above", limit, f"above the upper border {border:g} by more than a step the timer is idle -> unknown"
     return None
 
 
@@ -1365,10 +1389,10 @@ def build_entity_spec(
         signed_val = False
         signed_comment = f"Vitosoft ParameterType {getattr(ev, 'parameter_type', '')}, lower border {lo_hint}"
 
-    limit = _unknown_above(ev, protocol, conv, num_length, signed_val, value_filters, hi)
+    limit = _unknown_limit(ev, protocol, conv, num_length, signed_val, value_filters, hi)
     if limit is not None:
-        value_filters = [*value_filters, ("unknown_above", limit[0])]
-        notes.append(limit[1])
+        value_filters = [*value_filters, (limit[0], limit[1])]
+        notes.append(limit[2])
 
     unit = _unit_for(ev)
     dc = _device_class_for(unit)

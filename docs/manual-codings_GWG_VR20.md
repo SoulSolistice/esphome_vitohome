@@ -6,7 +6,9 @@ lists the codings of two panels for the VR20 controller: the BES
 Comfortrol (the menu-driven panel Vitosoft calls BEM, pages 70-75). This
 compares each coding with the `eeprom` cells of #35's unit (`0x2053` HW `0x01`
 SW `0x1E`, BES): a dump of all 64 cells on 2026-11-30, identical with the BES,
-without a panel and with a BEM, and an earlier dump from January 2026.
+without a panel and with a BEM, and an earlier dump from January 2026. A
+second unit (SW `0x2B`, served by the `_21` rows) read the same at `0x1B` and
+`0x24` in an address sweep on 2026-12-02.
 
 The cell of a coding comes from the Vitosoft rows of `GWG_VBES_03` and
 `GWG_VBEM_03`, the revisions SW `0x1E` resolves to; `_36` where noted. How a
@@ -66,10 +68,10 @@ manual's level-1 41-46 are not these level-2 042-046.
 | 045 | 065 | `0x0C` | 100 | differs (set from the manual's pump table) |
 | 046 | 045 | `0x0D` | 45 | default; a finding on the VBES catalogs |
 | 100 | 020 | `0x1D` | 20 | default |
-| 102 | 075 | `0x1B` (`_36` rows only) | 75 | default; a finding on the `_03` catalogs |
+| 102 | 075 | `0x1B` (`_36` rows only) | 75 | default; a finding on the `_03` and `_21` catalogs |
 | 107 | 060 | `0x11` | 60 | default |
-| 108 | 000, range 0-7 | `0x24` (`_03` rows) | 98 | **not 108**: 98 is outside its range; dropped from the `_03` catalogs |
-| 109 | 098 | `0x24` (`_36` rows) | 98 | default; a finding on the `_03` catalogs |
+| 108 | 000, range 0-7 | `0x24` (`_03`, `_21` rows) | 98 | **not 108**: 98 is outside its range; dropped from the `_03` and `_21` catalogs |
+| 109 | 098 | `0x24` (`_36` rows) | 98 | default; a finding on the `_03` and `_21` catalogs |
 | 125 | 000 | none | – | not located |
 
 ## Comfortrol (BEM)
@@ -113,7 +115,7 @@ Three hex digits, `0A2:075`.
 | 0A1 | 006 (do not change) | `0x1A` | 0 | **value differs** |
 | 0A2 | 075 | `0x1B` (`_36`) | 75 | default |
 | 0A7 | 060 | `0x11` | 60 | default |
-| 0A8 | 000, range 0-7 | `0x24` (`_03`) | 98 | **not 0A8** |
+| 0A8 | 000, range 0-7 | `0x24` (`_03`, `_21`) | 98 | **not 0A8** |
 | 0A9 | 098 | `0x24` (`_36`) | 98 | default |
 | 0B4 | none given | `0x23` | 40 | – |
 | 0B8 | 000 | `0x21` `0xF0` | 2 | set by the controller with a sensor; equals BES 03 |
@@ -127,7 +129,7 @@ cylinder temperature, display only), 0B2 and 0B3 (the fault memory), 0C5, and
 ## What the catalogs make of it
 
 Findings in `scripts/vitocatalog/confirmed.toml`:
-- `GWG_VBEM_03`, `GWG_VBES_03`, `GWG_VWMS_03`: (A2⁄102) at `0x1B` and
+- `GWG_VBEM_03`, `GWG_VBES_03`, `GWG_VWMS_03` and the same three `_21`: (A2⁄102) at `0x1B` and
   (A9⁄109) at `0x24` added from the `_36` rows, which list (109) at `0x24` and
   no (108); (108) at `0x24` dropped. The two are read-only: every value they
   rest on is a factory default. A change on the panel and a read of the cell
