@@ -22,18 +22,20 @@ Evidence labels:
 | #13 | `0x2053` | `0x01` | `0x2B` | BES (photo) | first GWG capture, 2026-08-23; EEPROM writes confirmed 2026-11-13 |
 | #21 | `0x2053` | `0x01` | `0x7A` | not stated | bursting settled; 13 `be` addresses all `0xFF` |
 | #35 | `0x2053` | `0x01` | `0x1E` | BES | Vitodens 200 WB2; VR20 and LGM29 replaced years ago; every `be` address `0x00`-`0xFF` reads `0xFF`, also with a BEM fitted (2026-11-30); no `kmbus_eeprom` answer |
+| by mail | `0x2053` | `0x01` | `0x2B` | Comfortrol (BEM), factory | Vitodens 200 WB2 (2003); all six modes dumped once (2026-12-01); every `be` address reads `0xFF` |
 
 | Item | Status |
 |---|---|
 | Reads in `physical`, `virtual`, `eeprom`, `xram`, `port` | HW |
 | Bursting | HW (#21, #35) |
 | EEPROM writes | HW (#35, the #13 unit) |
-| `be` | answers `0xFF` everywhere on two units, with a BES and with a BEM |
+| `be` | answers `0xFF` everywhere on three units: with a BES, without a working panel, with a BEM fitted later and with a factory Comfortrol (BEM) |
 | `kmbus_eeprom`, `kmbus_ram` | never answered |
 | Other write types | not confirmed |
 
-Every unit so far reports HW `0x01`, which Vitosoft maps to BEM, and at least
-two of them have a BES (see [Identification](#identification)).
+Every unit so far reports HW `0x01`, which Vitosoft maps to BEM, whatever the
+panel: at least two of them have a BES, one a Comfortrol (BEM) (see
+[Identification](#identification)).
 
 ## Wire format
 
@@ -140,11 +142,12 @@ in its program tells how `be` is reached.
 - Vitosoft describes `be` as the panel's: `GWG_BetriebsprogrammBEM` (`be`
   `0x57`) is the "Betriebsprogramm der menuegefuehrten Bedieneinheit", the
   menu-driven panel (BEM).
-- Both units tried answered `0xFF` at every `be` address, both clock
+- Every unit tried answered `0xFF` at every `be` address, both clock
   locations included (BEM `0xF4..0xF6`, BES `0x74..0x76`). On #35 that fits the
-  BES, which has knobs and no menu. The VBES catalogs therefore carry no `be`
-  entries. With a BEM fitted to #35 (a used one from another boiler, which
-  the VR20 set up on its own) `be` stayed `0xFF` too (2026-11-30).
+  BES, which has knobs and no menu. With a BEM fitted to #35 (a used one from
+  another boiler, which the VR20 set up on its own) `be` stayed `0xFF` too
+  (2026-11-30), and so it did on a unit with its factory Comfortrol
+  (2026-12-01). The VBES and VBEM catalogs therefore carry no `be` entries.
 - Many `be` datapoints have a same-named `physical` copy ("Neigung der
   Heizkennlinie HK A": `physical` `0x65`, `be` `0x20`); plausible values in a
   log usually come from the copy.
@@ -356,22 +359,24 @@ late-answer report already shows a slow answer at the default.
 - **XRAM follows the panel** (#35, 2026-11-30, `xram` `0x00`-`0xFF` read once
   a minute with the BES, without a panel, with a BEM and with the BES again):
 
-  | `xram` | BES | no panel | BEM |
-  |---|---|---|---|
-  | `0x10`, `0x11` | `0E`, `0E` | counting down, about 12 and 23 a minute | `0F`, `0F` |
-  | `0x67` | `03` | `0F` | `0F` |
-  | `0x93` bit `0x04` | set | clear | clear |
+  | `xram` | BES | no panel | BEM | factory Comfortrol (BEM) |
+  |---|---|---|---|---|
+  | `0x10`, `0x11` | `0E`, `0E` | counting down, about 12 and 23 a minute | `0F`, `0F` | `0F`, `0F` |
+  | `0x67` | `03` | `0F` | `0F` | `0F` |
+  | `0x93` bit `0x04` | set | clear | clear | clear |
 
-  The BEM ran for 7 minutes, so they are candidates, not a rule.
+  The fitted BEM ran for 7 minutes; the factory Comfortrol, on another unit
+  (SW `0x2B`), was read in a single dump (2026-12-01) and gives the same bytes.
   `0x10`/`0x11` is the only one that tells a BEM from no panel. Vitosoft has
   nothing on them: of its 11,582 access rows, 12 are `XRAM_READ`, all at
   `0x00`, `0x3A`, `0x3D`, `0x40`, `0x42` and `0x88` (the external inputs, the
   four timers and the water pressure, each with a raw twin), and none of its
   other modes holds a panel datapoint at these addresses.
 
-**BEM and BES catalogs** share every `physical`, `xram`, `port` and most
-`eeprom` and `be` datapoints. They differ in the clock (`be`: BEM `0xF4..0xF6`,
-BES `0x74..0x76`; VWMS and VBT2 have none) and in the coding cells: the same
+**BEM and BES catalogs** share every `physical`, `xram` and `port` and most
+`eeprom` datapoints. In the export they also differ in the clock (`be`: BEM
+`0xF4..0xF6`, BES `0x74..0x76`; VWMS and VBT2 have none), which the catalogs
+leave out with the other `be` rows. They differ in the coding cells: the same
 setting sits in a different cell per panel ("Heizungsanlagenschema" is BEM
 coding (00) at `0x08`, BES coding (04) at `0x04`); BEM only: `0x08`, `0x0A`,
 `0x0D`, `0x13`, `0x14`, `0x1C`, `0x21`; BES only: `0x03`. #35's BES unit

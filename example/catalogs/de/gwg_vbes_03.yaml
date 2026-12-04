@@ -47,7 +47,7 @@
 # screen, quick check and trend recorder), and gfa=<chips> (the burner-
 # control chips a GFA datapoint is listed for). ESPHome ignores them.
 #
-# Hardware findings: 6 entities carry a `# confirmed:` line. The
+# Hardware findings: 8 entities carry a `# confirmed:` line. The
 # Vitosoft data was corrected or completed there from what a real unit
 # showed; the line names it (scripts/vitocatalog/confirmed.toml).
 #
@@ -94,6 +94,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # confirmed: physical 0x53/0x54 read 21 and 18 with the panel's room setpoints at 21/18 °C [read on 0x2053 HW=0x01 SW=0x2B (BEM); address dump of a third unit, 2026-12-01]
   - platform: vitohome
     name: "Raumtemperatur-Sollwert reduzierter Betrieb"
     id: GWG_Raumtemperatur_SollwertredHKA
@@ -107,6 +108,7 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # confirmed: physical 0x53/0x54 read 21 and 18 with the panel's room setpoints at 21/18 °C [read on 0x2053 HW=0x01 SW=0x2B (BEM); address dump of a third unit, 2026-12-01]
   - platform: vitohome
     name: "Raumtemperatur-Sollwert Normalbetrieb"
     id: GWG_Raumtemperatur_SollwertNormalHKA

@@ -52,6 +52,27 @@ what = "the BES has no party mode"
 unit = "0x2053 HW=0x01 SW=0x1E (BES)"
 source = "SoulSolistice/esphome_vitohome#35"
 
+# ---- GWG_VBEM: Vitodens with the Comfortrol (BEM) operating unit -----------
+# The BEM's settings on `be`, and the clock there: with a factory Comfortrol
+# (XRAM 0x10/0x11 0F 0F, 0x67 0F) every `be` address 0x00-0xFF answered 0xFF,
+# as with a BEM fitted to the BES unit above.
+[[finding]]
+tech = [
+  "GWG_BetriebsprogrammBEM", "GWG_DifferenztemperaturBEM",
+  "GWG_Neigung_HKA_BEM", "GWG_Neigung_HKB_BEM", "GWG_Niveau_HKA_BEM", "GWG_Niveau_HKB_BEM",
+  "GWG_Raumtemperatur_SollwertNormalBEM", "GWG_Raumtemperatur_SollwertPartyBEM",
+  "GWG_Raumtemperatur_SollwertredBEM", "GWG_Trinkwasser_SolltemperaturBEM",
+  "GWG_Uhrzeit_Minute_BEM", "GWG_Uhrzeit_Stunde_BEM_Rohwert", "GWG_Uhrzeit_Stunden_BEM",
+  "GWG_Uhrzeit_Wochentag_BEM", "GWG_Uhrzeit_Zehner_Minuten_BEM",
+  "GWG_Vorlaufmaximaltemperatur_HKA_BEM", "GWG_Vorlaufmaximaltemperatur_HKB_BEM",
+]
+action = "drop"
+devices = ["GWG_VBEM_00", "GWG_VBEM_03", "GWG_VBEM_21", "GWG_VBEM_35", "GWG_VBEM_36"]
+checked = "read"
+what = "every be address 0x00-0xFF answered 0xFF with a factory Comfortrol"
+unit = "0x2053 HW=0x01 SW=0x2B (BEM)"
+source = "address dump of a third unit, 2026-12-01; SoulSolistice/esphome_vitohome#35"
+
 # The VBEM rows carry (46) at EEPROM 0x0D on every revision; the VBES rows
 # leave it out, and nothing else uses that address there.
 [[finding]]
@@ -189,12 +210,27 @@ source = "SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30; service man
 set = { bit_position = 0 }
 
 # ---- GWG physical rows, every family and revision ---------------------------
-# Two units (SW 0x1E and 0x2B) read the same layout; every token carries these
-# rows at the same addresses.
+# Three units (SW 0x1E and 0x2B, BES and BEM) read the same layout; every
+# token carries these rows at the same addresses.
 
 # 0x53 and 0x54 are the room setpoints normal and reduced, as their own rows
-# say: the "resistance" read 4116 = 0x1014 (20 and 16 °C) on one unit and
-# 20 = 0x0014 (20 and 0 °C) on the other.
+# say: a unit set to 21/18 °C read 15 12 there. Read as one 2-byte
+# "resistance", two other units gave 4116 = 0x1014 (20 and 16 °C) and
+# 20 = 0x0014 (20 and 0 °C).
+[[finding]]
+tech = ["GWG_Raumtemperatur_SollwertNormalHKA", "GWG_Raumtemperatur_SollwertredHKA"]
+action = "confirm"
+devices = [
+  "GWG_VBEM_00", "GWG_VBEM_03", "GWG_VBEM_21", "GWG_VBEM_35", "GWG_VBEM_36",
+  "GWG_VBES_00", "GWG_VBES_03", "GWG_VBES_21", "GWG_VBES_35", "GWG_VBES_36",
+  "GWG_VBT2_00", "GWG_VBT2_03", "GWG_VBT2_21", "GWG_VBT2_35", "GWG_VBT2_36",
+  "GWG_VWMS_00", "GWG_VWMS_03", "GWG_VWMS_21", "GWG_VWMS_35", "GWG_VWMS_36",
+]
+checked = "read"
+what = "physical 0x53/0x54 read 21 and 18 with the panel's room setpoints at 21/18 °C"
+unit = "0x2053 HW=0x01 SW=0x2B (BEM)"
+source = "address dump of a third unit, 2026-12-01"
+
 [[finding]]
 tech = "GWG_Widerstand_Uhrenthermostat"
 action = "drop"
@@ -205,9 +241,9 @@ devices = [
   "GWG_VWMS_00", "GWG_VWMS_03", "GWG_VWMS_21", "GWG_VWMS_35", "GWG_VWMS_36",
 ]
 checked = "read"
-what = "physical 0x53/0x54 read 14 10 and 14 00: the normal and reduced room setpoints, not a resistance"
-unit = "0x2053 HW=0x01 SW=0x1E (BES) and SW=0x2B (BES, not detected)"
-source = "SoulSolistice/esphome_vitohome#35"
+what = "physical 0x53/0x54 read 15 12, 14 10 and 14 00: the normal and reduced room setpoints, not a resistance"
+unit = "0x2053 HW=0x01 SW=0x1E (BES), SW=0x2B (BES, not detected) and SW=0x2B (BEM)"
+source = "SoulSolistice/esphome_vitohome#35; address dump of a third unit, 2026-12-01"
 
 # The whole status byte the Brennerflamme bit (0x04) is read from, named as
 # if it were the flame.
