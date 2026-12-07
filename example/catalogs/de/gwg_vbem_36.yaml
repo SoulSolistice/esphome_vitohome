@@ -2118,7 +2118,7 @@ text_sensor:
       2: "Mischerkreis HK B"
       3: "Mischerkreis HK B (0x03)"
 
-  # texts: service manual Vitodens 200 WB2 4-32 kW, 5681 359 (6/2000), diagnostic table pp. 24-29
+  # texts: service manuals Vitodens 200 WB2 4-32 kW, 5681 359 (6/2000), and Vitodens 300 WB3, 5681 268 (8/2000), diagnostic tables pp. 24-29
   - platform: vitohome
     type: enum
     name: "Störungsmeldung"
@@ -2139,7 +2139,7 @@ text_sensor:
       0x07: "Brennerstörung 07: Gebläsedrehzahl"
       0x08: "Brennerstörung 08: Gebläsedrehzahl vor Zündung zu hoch"
       0x09: "Brennerstörung 09"
-      0x0A: "Brennerstörung 0A: Grundniveau der Luftdruckschwelle in Warteposition nicht in Ordnung"
+      0x0A: "Brennerstörung 0A: Luftdruckschwelle bzw. Luftdruckwächter in Warteposition nicht in Grundstellung"
       0x0B: "Brennerstörung 0B: Gebläse nach Heimlauf nicht im Stillstand"
       0x0C: "Brennerstörung 0C: Flammensignal nach Abschaltung noch vorhanden"
       0x0D: "Brennerstörung 0D: Gerät ist noch verriegelt"

@@ -2110,7 +2110,7 @@ text_sensor:
       2: "Mixer circuit HC B"
       3: "Mixer circuit HC B (0x03)"
 
-  # texts: service manual Vitodens 200 WB2 4-32 kW, 5681 359 (6/2000), diagnostic table pp. 24-29
+  # texts: service manuals Vitodens 200 WB2 4-32 kW, 5681 359 (6/2000), and Vitodens 300 WB3, 5681 268 (8/2000), diagnostic tables pp. 24-29
   - platform: vitohome
     type: enum
     name: "Fault message"
@@ -2131,7 +2131,7 @@ text_sensor:
       0x07: "Burner fault 07: fan speed"
       0x08: "Burner fault 08: fan speed too high before ignition"
       0x09: "Burner fault 09"
-      0x0A: "Burner fault 0A: base level of the air pressure threshold in standby not in order"
+      0x0A: "Burner fault 0A: air pressure threshold or switch not at rest in standby"
       0x0B: "Burner fault 0B: fan not at standstill after run-down"
       0x0C: "Burner fault 0C: flame signal still present after shutdown"
       0x0D: "Burner fault 0D: unit still locked out"

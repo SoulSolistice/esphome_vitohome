@@ -2,10 +2,13 @@
 # bare codes or abbreviations. Format and rules: labels.py.
 
 # ---- GWG: VR20 fault code (PHYSICAL 0x3F) ----------------------------------
-# The manual's diagnostic table names the cause of each burner fault code. Only
-# codes whose row in the table matches the code Vitosoft lists are relabelled.
-# Code 14 is left out: its fault-memory value there reads 021, which fits 15.
-# 09, 0E, 11 and 15 are not in the table. 06 is in the table, not in the export.
+# The diagnostic tables of the WB2 and the WB3 manual name the cause of each
+# burner fault code. The catalogs serve both boilers, so a text holds for both:
+# 07 is the WB2's (the WB3 repeats 08's), 0A joins the WB2's air pressure
+# threshold and the WB3's air pressure switch. 95 keeps Vitosoft's text: the
+# manuals name different causes. Code 14 is left out: its fault-memory value
+# reads 021 in both tables, which fits 15. 09, 0E, 11 and 15 are not in the
+# tables. 06 is in both tables, not in the export.
 [[label]]
 tech = "GWG_Fehlermeldung"
 devices = [
@@ -14,7 +17,7 @@ devices = [
   "GWG_VBT2_00", "GWG_VBT2_03", "GWG_VBT2_21", "GWG_VBT2_35", "GWG_VBT2_36",
   "GWG_VWMS_00", "GWG_VWMS_03", "GWG_VWMS_21", "GWG_VWMS_35", "GWG_VWMS_36",
 ]
-source = "service manual Vitodens 200 WB2 4-32 kW, 5681 359 (6/2000), diagnostic table pp. 24-29"
+source = "service manuals Vitodens 200 WB2 4-32 kW, 5681 359 (6/2000), and Vitodens 300 WB3, 5681 268 (8/2000), diagnostic tables pp. 24-29"
 name = { de = "Störungsmeldung", en = "Fault message" }
 
 [label.options]
@@ -23,7 +26,7 @@ name = { de = "Störungsmeldung", en = "Fault message" }
 "06" = { de = "Brennerstörung 06: Luftdruckschwelle Zündniveau wird nicht erreicht", en = "Burner fault 06: air pressure threshold for ignition not reached" }
 "07" = { de = "Brennerstörung 07: Gebläsedrehzahl", en = "Burner fault 07: fan speed" }
 "08" = { de = "Brennerstörung 08: Gebläsedrehzahl vor Zündung zu hoch", en = "Burner fault 08: fan speed too high before ignition" }
-"0A" = { de = "Brennerstörung 0A: Grundniveau der Luftdruckschwelle in Warteposition nicht in Ordnung", en = "Burner fault 0A: base level of the air pressure threshold in standby not in order" }
+"0A" = { de = "Brennerstörung 0A: Luftdruckschwelle bzw. Luftdruckwächter in Warteposition nicht in Grundstellung", en = "Burner fault 0A: air pressure threshold or switch not at rest in standby" }
 "0B" = { de = "Brennerstörung 0B: Gebläse nach Heimlauf nicht im Stillstand", en = "Burner fault 0B: fan not at standstill after run-down" }
 "0C" = { de = "Brennerstörung 0C: Flammensignal nach Abschaltung noch vorhanden", en = "Burner fault 0C: flame signal still present after shutdown" }
 "0D" = { de = "Brennerstörung 0D: Gerät ist noch verriegelt", en = "Burner fault 0D: unit still locked out" }

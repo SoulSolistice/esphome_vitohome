@@ -142,3 +142,24 @@ Findings in `scripts/vitocatalog/confirmed.toml`:
 
 Burner hours: total = 100 × (49) + (50), wrapping at 10,000 h. #35 read 94
 and 28 in January, 0 and 29 in November: 9,428 h, then 10,029 h.
+
+## Vitodens 300 WB3
+
+The WB3 service manual (Vitodens 300 Typ WB3, 5681 268, 8/2000) names the
+same VR 20 board and LGM 29 burner control, and its coding tables follow the
+WB2's address by address. It differs in:
+- the boiler limit: the electronic temperature limiter stops at 85 °C, and
+  boiler water temperatures up to 85 °C may be set (WB2: 78 °C each);
+- hot water: there is no combi variant, so coding 03 / 0B8 has no value 05;
+- 0A9 (pump top speed for hot water) is missing from the Comfortrol list;
+  the BES list carries it as 109;
+- three fault causes:
+  - 0A: "Luftdruckwächter nach Heimlauf nicht in Grundstellung" (WB2:
+    "Grundniveau der Luftdruckschwelle in Warteposition nicht in Ordnung");
+  - 07: the same cause as 08;
+  - 95: the gas pressure switch (LPG only) or the water pressure switch has
+    not closed (WB2: "Startverhinderung").
+
+Both boilers identify the same, so they get the same catalogs. The fault texts
+taken from the manuals (`scripts/vitocatalog/labels.toml`) are therefore worded
+to hold for both.

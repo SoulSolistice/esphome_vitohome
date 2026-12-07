@@ -118,5 +118,5 @@ def test_the_committed_labels_load_and_reach_the_catalogs():
         with open(os.path.join(_REPO_ROOT, "example", "catalogs", lang, "gwg_vbes_03.yaml"), encoding="utf-8") as fh:
             text = fh.read()
         assert f'name: "{name}"\n    id: GWG_Fehlermeldung' in text
-        assert "# texts: service manual Vitodens 200 WB2" in text
+        assert "# texts: service manuals Vitodens 200 WB2" in text
         assert "      0x06: " in text
