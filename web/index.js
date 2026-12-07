@@ -605,7 +605,7 @@ function panelNote(v) {
   }
   const read = v.hw === null ? "" : " The unit reports hardware index " + hexOf(v.hw, 2) + "; the VR20 reports 0x01 with either panel.";
   return note("", el("p", {}, "Operating unit " + v.panel + ", from the VR20's memory: the " + family + " catalogs." + read +
-    " Seen on one unit so far; if the catalog does not fit your panel, please report it."));
+    " Seen on three units so far; if the catalog does not fit your panel, please report it."));
 }
 
 function fromLine() {
@@ -641,6 +641,20 @@ function fromQuery() {
     fields[key].value = KEEP_TEXT.has(key) ? params.get(key).trim().replace(/^0x/i, "").toUpperCase()
       : value.toString(16).toUpperCase().padStart(widths[key], "0");
   }
+  if (fields.id.value) $("line").value = linkLine();
+}
+
+// The fields a link filled, as the hub's log line, so the paste field shows
+// this unit instead of the placeholder's example.
+function linkLine() {
+  const f = (key) => fields[key].value;
+  const parts = ["Device: 0x" + f("id")];
+  if (f("hw")) parts.push("HW=0x" + f("hw"));
+  if (f("sw")) parts.push("SW=0x" + f("sw"));
+  if (f("gfa")) parts.push("GFA=0x" + f("gfa"));
+  if (f("f0")) parts.push("F0=" + (/^[0-9A-F]{4}$/.test(f("f0")) ? "0x" : "") + f("f0"));
+  if (f("panel")) parts.push("PANEL=" + (/^[0-9A-F]{6}$/.test(f("panel")) ? "0x" : "") + f("panel"));
+  return parts.join(" ");
 }
 
 // A link from the hub (id= in the URL) opens the editor directly when it

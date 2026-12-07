@@ -96,7 +96,8 @@ hundreds of them.
 - **Lang** picks German or English names. Home Assistant derives the entity
   IDs from them: switching later creates new entities.
 - The tags are Vitosoft's own groups. **Overview** is a good start: click it,
-  then **Select Filtered**, and tick or untick rows.
+  then **Select Filtered**, and tick or untick rows. Catalogs without it, such
+  as the GWG ones, start as well from **Quick check**.
 
 ![Rows selected with the Overview tag](img/quickstart/editor-select-en.png)
 

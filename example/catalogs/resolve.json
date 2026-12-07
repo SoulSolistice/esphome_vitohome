@@ -116,7 +116,7 @@
     "204B": {"note":"openv: the controller type is unconfirmed.","products":["Vitocal 333 G"],"protocols":["P300","KW"],"source":"openv"},
     "204C": {"controller":"WO1C","products":["Vitocal xxx-A with Vitotronic 200 (WO1C)"],"protocols":["P300","KW"],"source":"guess"},
     "204D": {"confirmed":["P300"],"controller":"WO1C","note":"openv writes the protocols as \"300,KW2\".","products":["Vitocal 2xx-G / 3xx-G with Vitotronic 200 (WO1C)","Vitocal 222-S"],"protocols":["P300","KW"],"reports":["#19"],"source":"openv"},
-    "2053": {"confirmed":["GWG"],"controller":"VR20","note":"openv: the extended identification tells the panels apart (00 BEM, 02 BES, 08 BES in WMS, 10 BT2). On the wire the hardware index reads 0x01 with a BES as well (#35); the hub reads the panel from XRAM 0x10/0x11 and 0x67.","products":["Vitodens 200 WB2"],"protocols":["GWG"],"reports":["#13","#21","#35"],"source":"openv"},
+    "2053": {"confirmed":["GWG"],"controller":"VR20","note":"openv: the extended identification tells the panels apart (00 BEM, 02 BES, 08 BES in WMS, 10 BT2). On the wire the hardware index reads 0x01 with a BES as well (#35); the hub reads the panel from XRAM 0x10/0x11 and 0x67. The Vitodens 300 WB3 has the VR20 too (#35); no WB3 unit has reported yet.","products":["Vitodens 200 WB2","Vitodens 300 WB3"],"protocols":["GWG"],"reports":["#13","#21","#35"],"source":"openv"},
     "2054": {"controller":"BT2","products":["Gas wall unit with BT2 panel and LGM29 burner control"],"protocols":["GWG"],"source":"openv"},
     "2091": {"controller":"KC2","products":["Vitotronic 100 (KC2)"],"protocols":["KW"],"source":"openv"},
     "2092": {"controller":"KB1","products":["Vitotronic 150 (KB1)"],"protocols":["KW"],"source":"openv"},

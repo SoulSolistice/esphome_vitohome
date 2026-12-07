@@ -273,12 +273,14 @@ addresses.
 
 For `0x2053` the hub reads XRAM `0x0010` length 2 and `0x0067` length 1 after
 `0xF8`, fail-soft, and adds the three bytes raw: `PANEL=0x0E0E03 (BES)` in
-the identification line, `&panel=0E0E03` in the link. `0E 0E 03` is a BES,
-`0F 0F 0F` a BEM, anything else names none. The finder then looks up by the
-panel's hardware index (0x02 VBES, 0x01 VBEM) where the read one is 0x01 or
-0x02, and says so; the hub's log name follows the same rule
-(`gwg_panel_hw`, `setup_probe.h`). One unit, no BEM report from another: the
-finder asks for a report if the catalog does not fit.
+the identification line, `&panel=0E0E03` in the link. `0x67` = `03` is a BES
+whatever `0x10`/`0x11` read (`0E 0E`, or `01 E6` after the BES was plugged
+back in), `0F 0F 0F` a BEM, anything else names none. The finder then looks up
+by the panel's hardware index (0x02 VBES, 0x01 VBEM) where the read one is
+0x01 or 0x02, and says so; the hub's log name follows the same rule
+(`gwg_panel_hw`, `setup_probe.h`). Two BES reads on one unit, three BEM reads
+on two, three without a panel on two: the finder asks for a report if the
+catalog does not fit.
 
 Optional addition: the serial numbers at `0xF000` (controller,
 `HWHerstellNrRegelung`) and `0xF010` (boiler, `HWHerstellNrKessel`), 16 bytes

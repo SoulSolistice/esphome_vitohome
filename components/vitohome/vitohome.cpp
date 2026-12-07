@@ -864,16 +864,12 @@ void VitoHomeComponent::dump_config() {
       this->vito_.window(LinkWindow::ANSWER_DEADLINE));
 #endif
 
+  // At INFO, not CONFIG: a log client that connects after the boot gets the
+  // identification and the finder link at the default level INFO too.
   if (this->ident_done_()) {
-    ESP_LOGCONFIG(TAG, "  Device: %s", ident_text(this->ident_.ident()).c_str());
-    char url[CATALOG_FINDER_URL_SIZE];
-    if (ident_finder_url(this->ident_.ident(), url, sizeof(url))) {
-      ESP_LOGCONFIG(TAG, "  Catalog finder: %s", url);
-    }
-    // A log client that connects later still gets the setup values.
-    if (this->setup_probe_.list() != nullptr && this->setup_probe_.done()) {
+    ESP_LOGI(TAG, "Device identification: %s", ident_text(this->ident_.ident()).c_str());
+    if (this->setup_probe_.list() == nullptr || this->setup_probe_.done())
       this->ident_log_link_();
-    }
   }
   if (!this->setup_probe_lists_.empty()) {
     ESP_LOGCONFIG(TAG, "  Setup probe: %u list(s)", static_cast<unsigned>(this->setup_probe_lists_.size()));

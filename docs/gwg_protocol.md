@@ -361,13 +361,17 @@ late-answer report already shows a slow answer at the default.
 
   | `xram` | BES | no panel | BEM | factory Comfortrol (BEM) |
   |---|---|---|---|---|
-  | `0x10`, `0x11` | `0E`, `0E` | counting down, about 12 and 23 a minute | `0F`, `0F` | `0F`, `0F` |
+  | `0x10`, `0x11` | `0E`, `0E`; `01`, `E6` | counting down, about 12 and 23 a minute | `0F`, `0F` | `0F`, `0F` |
   | `0x67` | `03` | `0F` | `0F` | `0F` |
-  | `0x93` bit `0x04` | set | clear | clear | clear |
+  | `0x93` | bit `0x04` set; `45` | bit `0x04` clear; `45` | bit `0x04` clear; `45` | `01` |
 
   The fitted BEM ran for 7 minutes; the factory Comfortrol, on another unit
   (SW `0x2B`), was read in a single dump (2026-12-01) and gives the same bytes.
-  `0x10`/`0x11` is the only one that tells a BEM from no panel. Vitosoft has
+  A second run on #35 (2026-12-06, one sweep each with the BEM, without a
+  panel and with the BES plugged back in) read the second values: with the
+  BES `0x10`/`0x11` stayed off `0E 0E`, and `0x93` read `45` throughout, so it
+  follows something else. `0x67` tells the BES from the others, and
+  `0x10`/`0x11` a BEM from no panel. Vitosoft has
   nothing on them: of its 11,582 access rows, 12 are `XRAM_READ`, all at
   `0x00`, `0x3A`, `0x3D`, `0x40`, `0x42` and `0x88` (the external inputs, the
   four timers and the water pressure, each with a raw twin), and none of its

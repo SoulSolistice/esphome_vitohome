@@ -167,8 +167,9 @@ and the correct converters, in any of Vitosoft's 18 languages. The committed
 catalogs come in German and English (`example/catalogs/de/`, `…/en/`) — see
 [`scripts/README.md`](scripts/README.md) and the `example/` catalogs.
 
-**Finding the catalog for your unit.** At boot the hub logs the controller's
-identification and a link to the [catalog finder](https://soulsolistice.github.io/esphome_vitohome/), for example:
+**Finding the catalog for your unit.** At boot, and again whenever a log
+viewer connects, the hub logs the controller's identification and a link to
+the [catalog finder](https://soulsolistice.github.io/esphome_vitohome/), for example:
 
 ```
 Device identification: 0x20CB (VScotHO1) HW=0x03 SW=0x51 GFA=0x24 (NEC)
@@ -188,11 +189,12 @@ software-index range covers several variants (the Vitodens/Vitocrossal
 above) and ignores it everywhere else.
 
 `PANEL=0x0E0E03 (BES)` appears on GWG units with id `0x2053` (`&panel=` in the
-link): three bytes of the VR20's XRAM that tell the operating unit, `0E 0E 03`
-with a BES and `0F 0F 0F` with a BEM. The VR20 reports hardware index 0x01
-with either panel, so the finder picks the VBES or VBEM catalog by these
-bytes. They come from one unit ([#35](https://github.com/SoulSolistice/esphome_vitohome/issues/35));
-a report from another helps.
+link): three bytes of the VR20's XRAM that tell the operating unit: the last
+reads `03` with a BES, and all three read `0F 0F 0F` with a BEM. The VR20
+reports hardware index 0x01 with either panel, so the finder picks the VBES or
+VBEM catalog by these bytes. They come from three units
+([#35](https://github.com/SoulSolistice/esphome_vitohome/issues/35)); a report
+from another helps.
 
 Open the link, or paste the `Device` line into the finder, to get the catalog
 file for that controller. When the link names one catalog for sure, it opens

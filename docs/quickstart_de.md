@@ -100,7 +100,8 @@ Sprache des Katalogs.
   Entitäts-IDs daraus ab: Ein späterer Wechsel erzeugt neue Entitäten.
 - Die Tags sind Vitosofts eigene Gruppen. **Overview** ist ein guter Anfang:
   anklicken, dann **Select Filtered**, und einzelne Haken setzen oder
-  entfernen.
+  entfernen. Kataloge ohne diesen Tag, etwa die GWG-Kataloge, fangen genauso
+  gut mit **Quick check** an.
 
 ![Ausgewählte Zeilen mit dem Tag Overview](img/quickstart/editor-select-de.png)
 

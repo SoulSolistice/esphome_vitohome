@@ -22,8 +22,11 @@ static void check(const char *what, bool cond) {
 static void gwg_panel() {
   printf("proof_setup_probe: GWG operating unit\n");
   check("0E 0E 03 is a BES", gwg_panel_name(0x0E0E03) != nullptr && std::string(gwg_panel_name(0x0E0E03)) == "BES");
+  check("01 E6 03, a BES plugged back in, is a BES",
+        gwg_panel_name(0x01E603) != nullptr && std::string(gwg_panel_name(0x01E603)) == "BES");
   check("0F 0F 0F is a BEM", gwg_panel_name(0x0F0F0F) != nullptr && std::string(gwg_panel_name(0x0F0F0F)) == "BEM");
   check("a counter without a panel names none", gwg_panel_name(0x0A050F) == nullptr);
+  check("a counter at 0F 0F with 0x67 03 is a BES", gwg_panel_hw(0x0F0F03, 0x01) == 0x02);
   check("0E 0E with 0x67 0F names none", gwg_panel_name(0x0E0E0F) == nullptr);
   check("unread names none", gwg_panel_name(-1) == nullptr);
   check("a BES turns hardware index 0x01 into 0x02", gwg_panel_hw(0x0E0E03, 0x01) == 0x02);

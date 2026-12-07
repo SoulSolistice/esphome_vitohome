@@ -40,10 +40,11 @@ function f0Value(value) {
 
 // GWG 0x2053: the operating unit, from the hub's PANEL=0xXXXXXX / &panel=
 // (XRAM 0x10, 0x11, 0x67; components/vitohome/setup_probe.h). The VR20 reports
-// hardware index 0x01 with a BES as well (#35). 0E 0E 03 is a BES, 0F 0F 0F a
-// BEM; anything else, e.g. 0x10/0x11 counting down without a panel, names
-// none. "BES" and "BEM" as text are taken as given. Returns "BES", "BEM",
-// "none" (valid bytes, no panel) or null (not given or not readable).
+// hardware index 0x01 with a BES as well (#35). 0x67 = 03 is a BES, whatever
+// 0x10/0x11 read; 0F 0F 0F is a BEM; anything else, e.g. 0x10/0x11 counting
+// down without a panel, names none. "BES" and "BEM" as text are taken as
+// given. Returns "BES", "BEM", "none" (valid bytes, no panel) or null (not
+// given or not readable).
 const GWG_PANEL_ID = 0x2053;
 const PANEL_HW = { BEM: 0x01, BES: 0x02 };
 function gwgPanel(text) {
@@ -51,7 +52,7 @@ function gwgPanel(text) {
   const value = String(text).trim().replace(/^0x/i, "").toUpperCase();
   if (value === "BES" || value === "BEM") return value;
   if (!/^[0-9A-F]{6}$/.test(value)) return null;
-  return value === "0E0E03" ? "BES" : value === "0F0F0F" ? "BEM" : "none";
+  return value.endsWith("03") ? "BES" : value === "0F0F0F" ? "BEM" : "none";
 }
 
 // The hardware index to look up by: the panel's family (0x01 VBEM, 0x02 VBES)

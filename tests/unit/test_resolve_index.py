@@ -320,7 +320,7 @@ process.stdout.write(JSON.stringify({
 def test_javascript_gwg_panel_picks_the_hardware_index():
     # The same rule as the hub's gwg_panel_name / gwg_panel_hw (setup_probe.h).
     cases = {
-        "panel": ["0E0E03", "0x0f0f0f", "0A050F", "0E0E0F", "BES", "bem", "0E0E", "", None],
+        "panel": ["0E0E03", "01E603", "0x0f0f0f", "0A050F", "FBDA0F", "0E0E0F", "BES", "bem", "0E0E", "", None],
         "hw": [
             [0x2053, 0x01, "BES"],
             [0x2053, 0x02, "BEM"],
@@ -340,7 +340,7 @@ def test_javascript_gwg_panel_picks_the_hardware_index():
     )
     assert done.returncode == 0, done.stderr
     out = json.loads(done.stdout)
-    assert out["panel"] == ["BES", "BEM", "none", "none", "BES", "BEM", None, None, None]
+    assert out["panel"] == ["BES", "BES", "BEM", "none", "none", "none", "BES", "BEM", None, None, None]
     assert out["hw"] == [0x02, 0x01, 0x02, 0x08, 0x01, 0x01, 0x01]
 
 
