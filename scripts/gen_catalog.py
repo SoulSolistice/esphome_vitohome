@@ -98,7 +98,7 @@ import argparse
 import sys
 
 import fault_codes
-from vitocatalog import confirmed
+from vitocatalog import confirmed, labels
 from vitocatalog.constants import CULTURES, PROFILES, PROTO_GWG, PROTO_KW, PROTO_P300
 from vitocatalog.exporter import export_all
 from vitocatalog.loader import _friendly, load_catalog
@@ -233,6 +233,12 @@ def main(argv=None) -> int:
         "each applies only to the device tokens it names",
     )
     p.add_argument("--no-findings", action="store_true", help="emit the Vitosoft data without hardware findings")
+    p.add_argument(
+        "--labels",
+        default=labels.DEFAULT_PATH,
+        help="names and option texts from service manuals, a TOML file (default: vitocatalog/labels.toml)",
+    )
+    p.add_argument("--no-labels", action="store_true", help="keep Vitosoft's names and option texts")
     p.add_argument("--out", help="output file (default: stdout); with --export-all, the output DIRECTORY")
     args = p.parse_args(argv)
 
@@ -250,6 +256,12 @@ def main(argv=None) -> int:
                 print(f"warning: {warning}", file=sys.stderr)
         except (OSError, ValueError) as exc:
             p.error(f"--findings {args.findings}: {exc}")
+    if not args.no_labels:
+        try:
+            for warning in catalog.use_labels(labels.load(args.labels)):
+                print(f"warning: {warning}", file=sys.stderr)
+        except (OSError, ValueError) as exc:
+            p.error(f"--labels {args.labels}: {exc}")
 
     if args.export_all:
         if not args.out:

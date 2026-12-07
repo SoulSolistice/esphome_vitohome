@@ -1,0 +1,32 @@
+# Names and option texts from Viessmann service manuals, where Vitosoft's are
+# bare codes or abbreviations. Format and rules: labels.py.
+
+# ---- GWG: VR20 fault code (PHYSICAL 0x3F) ----------------------------------
+# The manual's diagnostic table names the cause of each burner fault code. Only
+# codes whose row in the table matches the code Vitosoft lists are relabelled.
+# Code 14 is left out: its fault-memory value there reads 021, which fits 15.
+# 09, 0E, 11 and 15 are not in the table. 06 is in the table, not in the export.
+[[label]]
+tech = "GWG_Fehlermeldung"
+devices = [
+  "GWG_VBEM_00", "GWG_VBEM_03", "GWG_VBEM_21", "GWG_VBEM_35", "GWG_VBEM_36",
+  "GWG_VBES_00", "GWG_VBES_03", "GWG_VBES_21", "GWG_VBES_35", "GWG_VBES_36",
+  "GWG_VBT2_00", "GWG_VBT2_03", "GWG_VBT2_21", "GWG_VBT2_35", "GWG_VBT2_36",
+  "GWG_VWMS_00", "GWG_VWMS_03", "GWG_VWMS_21", "GWG_VWMS_35", "GWG_VWMS_36",
+]
+source = "service manual Vitodens 200 WB2 4-32 kW, 5681 359 (6/2000), diagnostic table pp. 24-29"
+name = { de = "Störungsmeldung", en = "Fault message" }
+
+[label.options]
+"04" = { de = "Brennerstörung 04: Gebläsedrehzahl bei Start zu hoch", en = "Burner fault 04: fan speed too high at start" }
+"05" = { de = "Brennerstörung 05: Gebläsedrehzahl bei Start zu niedrig", en = "Burner fault 05: fan speed too low at start" }
+"06" = { de = "Brennerstörung 06: Luftdruckschwelle Zündniveau wird nicht erreicht", en = "Burner fault 06: air pressure threshold for ignition not reached" }
+"07" = { de = "Brennerstörung 07: Gebläsedrehzahl", en = "Burner fault 07: fan speed" }
+"08" = { de = "Brennerstörung 08: Gebläsedrehzahl vor Zündung zu hoch", en = "Burner fault 08: fan speed too high before ignition" }
+"0A" = { de = "Brennerstörung 0A: Grundniveau der Luftdruckschwelle in Warteposition nicht in Ordnung", en = "Burner fault 0A: base level of the air pressure threshold in standby not in order" }
+"0B" = { de = "Brennerstörung 0B: Gebläse nach Heimlauf nicht im Stillstand", en = "Burner fault 0B: fan not at standstill after run-down" }
+"0C" = { de = "Brennerstörung 0C: Flammensignal nach Abschaltung noch vorhanden", en = "Burner fault 0C: flame signal still present after shutdown" }
+"0D" = { de = "Brennerstörung 0D: Gerät ist noch verriegelt", en = "Burner fault 0D: unit still locked out" }
+"25" = { de = "Schornsteinfeger-Prüfschalter seit 30 min an", en = "Chimney sweep test switch on for 30 min" }
+"26" = { de = "Einstellmodus Nenn-Wärmeleistung seit 30 min aktiv", en = "Rated output setting mode active for 30 min" }
+"35" = { de = "Schornsteinfeger-Prüfschalter an und Entstörtaste gedrückt", en = "Chimney sweep test switch on and reset button pressed" }

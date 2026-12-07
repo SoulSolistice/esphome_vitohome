@@ -17,6 +17,7 @@ from .constants import (
     CONFIRMED_PREFIX,
     DESTRUCTIVE_ACTION_NOTE,
     GFA_PLATFORMS,
+    LABELLED_PREFIX,
     NO_BORDERS_CAUTION,
     PROTO_GWG,
     PROTO_P300,
@@ -356,6 +357,8 @@ def generate(
             if tags:
                 lines = [TAG_PREFIX + " ".join(tags), *lines]
                 tagged += 1
+            if getattr(ev, "labelled", ""):
+                lines = [LABELLED_PREFIX + ev.labelled, *lines]
             if getattr(ev, "confirmed", ()):
                 lines = [*(CONFIRMED_PREFIX + c for c in ev.confirmed), *lines]
                 confirmed += 1

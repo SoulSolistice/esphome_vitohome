@@ -111,6 +111,9 @@ class Event:
     group_of: str = ""
     confirmed: tuple[str, ...] = ()
     added: bool = False
+    # The manual a name or option texts come from (labels.py), rendered above
+    # the entity.
+    labelled: str = ""
 
 
 @dataclass

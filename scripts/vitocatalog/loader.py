@@ -25,6 +25,7 @@ from .constants import (
     SYSTEM_MENU_TAGS,
 )
 from .identify import generic_of, resolve_device, resolve_pool
+from .labels import Label, apply as apply_labels
 from .models import Event, EventValue
 from .transforms import _gfa_decode_key, _rpc_selector_addresses
 
@@ -506,6 +507,19 @@ class Catalog:
         self._values = {vid: self._mk_value(f) for vid, f in raw_values.items()}
         self._events = {eid: self._mk_event(eid, f) for eid, f in raw_events.items()}
         self._findings: list[Finding] = []  # see use_findings()
+        self._labels: list[Label] = []  # see use_labels()
+
+    def use_labels(self, labels: list[Label]) -> list[str]:
+        """Apply the manuals' *labels* in events_for() from now on, after the
+        findings. Returns a warning per device token a label names that this
+        export does not carry."""
+        self._labels = list(labels)
+        return [
+            f"label {lab.tech}: device {dev} is not in this export, skipped"
+            for lab in self._labels
+            for dev in lab.devices
+            if dev not in self.devices
+        ]
 
     def use_findings(self, findings: list[Finding]) -> list[str]:
         """Apply *findings* in events_for() from now on. Returns a warning per
@@ -964,11 +978,15 @@ class Catalog:
         """The device's datapoints: its direct links, then -- unless
         ``menu_datapoints`` is off -- those it carries only in its own menu
         tree (_menu_events_by_dp), each event once; then the hardware findings
-        for the device (use_findings)."""
+        for the device (use_findings) and the manuals' texts (use_labels)."""
         events = self._raw_events_for(device_token)
-        if not events or not self._findings:
+        if not events:
             return events
-        return apply_findings(events, device_token, self._findings, self._add_source, self._define)
+        if self._findings:
+            events = apply_findings(events, device_token, self._findings, self._add_source, self._define)
+        if self._labels:
+            events = apply_labels(events, device_token, self._labels, self.culture)
+        return events
 
     def fault_texts(self) -> tuple[dict, dict, dict]:
         """(per_device, generic, gfa) fault-code texts from the loaded language:

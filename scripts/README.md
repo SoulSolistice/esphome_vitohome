@@ -223,6 +223,30 @@ run; a device token the export does not carry is a warning. `--findings PATH`
 reads another file, `--no-findings` emits the plain Vitosoft data. The field
 list and the checks are in `vitocatalog/confirmed.py`.
 
+### Manual texts
+
+Some Vitosoft names and option texts are bare codes or abbreviations
+("Brennerstörung 0A", "SP-Betrieb") where a Viessmann service manual names
+the cause. `vitocatalog/labels.toml` replaces them, one `[[label]]` per
+datapoint:
+
+```toml
+[[label]]
+tech = "GWG_Fehlermeldung"
+devices = ["GWG_VBES_03", ...]
+source = "service manual Vitodens 200 WB2 4-32 kW, 5681 359 (6/2000), ..."
+name = { de = "Störungsmeldung", en = "Fault message" }
+
+[label.options]
+"0A" = { de = "Brennerstörung 0A: ...", en = "Burner fault 0A: ..." }
+```
+
+A label changes what an entity and its options are called, never what it
+reads, and applies after the findings. An option value the export lacks is
+added. Each relabelled entity gets a `# texts:` line naming the manual.
+`--labels PATH` reads another file, `--no-labels` keeps Vitosoft's texts.
+The checks are in `vitocatalog/labels.py`.
+
 ### Setup data
 
 Vitosoft hides menus and datapoints while a display rule on other datapoints

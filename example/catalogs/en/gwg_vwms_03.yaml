@@ -1969,9 +1969,10 @@ text_sensor:
       0x63: "Auto reset"
 
   # --- (ohne Gruppenzuordnung) ---
+  # texts: service manual Vitodens 200 WB2 4-32 kW, 5681 359 (6/2000), diagnostic table pp. 24-29
   - platform: vitohome
     type: enum
-    name: "Fault message control unit"
+    name: "Fault message"
     id: GWG_Fehlermeldung
     entity_category: diagnostic
     address: 0x003F
@@ -1983,15 +1984,16 @@ text_sensor:
     options:
       0x00: "No fault"
       0x02: "Error in safety chain"
-      0x04: "Burner fault 04"
-      0x05: "Burner fault 05"
-      0x07: "Burner fault 07"
-      0x08: "Burner fault 08"
+      0x04: "Burner fault 04: fan speed too high at start"
+      0x05: "Burner fault 05: fan speed too low at start"
+      0x06: "Burner fault 06: air pressure threshold for ignition not reached"
+      0x07: "Burner fault 07: fan speed"
+      0x08: "Burner fault 08: fan speed too high before ignition"
       0x09: "Burner fault 09"
-      0x0A: "Burner fault 0A"
-      0x0B: "Burner fault 0B"
-      0x0C: "Burner fault 0C"
-      0x0D: "Burner fault 0D"
+      0x0A: "Burner fault 0A: base level of the air pressure threshold in standby not in order"
+      0x0B: "Burner fault 0B: fan not at standstill after run-down"
+      0x0C: "Burner fault 0C: flame signal still present after shutdown"
+      0x0D: "Burner fault 0D: unit still locked out"
       0x0E: "Burner fault 0E"
       0x0F: "Carry out maintenance"
       0x10: "Short circuit outside temperature sensor"
@@ -1999,10 +2001,10 @@ text_sensor:
       0x14: "Burner fault 14"
       0x15: "Burner fault 15"
       0x18: "Lead break outside temperature sensor"
-      0x25: "Emissions test mode"
-      0x26: "Test function controller stop"
+      0x25: "Chimney sweep test switch on for 30 min"
+      0x26: "Rated output setting mode active for 30 min"
       0x30: "Short circuit boiler water temperature sensor"
-      0x35: "Fault emissions test key"
+      0x35: "Chimney sweep test switch on and reset button pressed"
       0x38: "Lead break boiler water temperature sensor"
       0x40: "Short circuit flow temperature sensor B"
       0x48: "Lead break flow temperature sensor B"

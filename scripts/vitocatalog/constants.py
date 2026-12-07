@@ -188,6 +188,8 @@ GFA_CHIP_ADDRESS = 0x4050
 TAG_PREFIX = "# vito: "
 # Above an entity a hardware finding corrected or added (confirmed.py).
 CONFIRMED_PREFIX = "# confirmed: "
+# Above an entity whose name or option texts come from a manual (labels.py).
+LABELLED_PREFIX = "# texts: "
 
 # Platforms this generator emits `access:` on: a subset of the component's
 # _ACCESS_DOMAINS (components/vitohome/__init__.py). `climate` is absent: the

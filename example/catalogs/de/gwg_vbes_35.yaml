@@ -1775,9 +1775,10 @@ text_sensor:
       0x63: "Heimlauf"
 
   # --- (ohne Gruppenzuordnung) ---
+  # texts: service manual Vitodens 200 WB2 4-32 kW, 5681 359 (6/2000), diagnostic table pp. 24-29
   - platform: vitohome
     type: enum
-    name: "Fehlermeldung Regelgerät"
+    name: "Störungsmeldung"
     id: GWG_Fehlermeldung
     entity_category: diagnostic
     address: 0x003F
@@ -1789,15 +1790,16 @@ text_sensor:
     options:
       0x00: "Keine Störung"
       0x02: "Fehler Sicherheitskette"
-      0x04: "Brennerstörung 04"
-      0x05: "Brennerstörung 05"
-      0x07: "Brennerstörung 07"
-      0x08: "Brennerstörung 08"
+      0x04: "Brennerstörung 04: Gebläsedrehzahl bei Start zu hoch"
+      0x05: "Brennerstörung 05: Gebläsedrehzahl bei Start zu niedrig"
+      0x06: "Brennerstörung 06: Luftdruckschwelle Zündniveau wird nicht erreicht"
+      0x07: "Brennerstörung 07: Gebläsedrehzahl"
+      0x08: "Brennerstörung 08: Gebläsedrehzahl vor Zündung zu hoch"
       0x09: "Brennerstörung 09"
-      0x0A: "Brennerstörung 0A"
-      0x0B: "Brennerstörung 0B"
-      0x0C: "Brennerstörung 0C"
-      0x0D: "Brennerstörung 0D"
+      0x0A: "Brennerstörung 0A: Grundniveau der Luftdruckschwelle in Warteposition nicht in Ordnung"
+      0x0B: "Brennerstörung 0B: Gebläse nach Heimlauf nicht im Stillstand"
+      0x0C: "Brennerstörung 0C: Flammensignal nach Abschaltung noch vorhanden"
+      0x0D: "Brennerstörung 0D: Gerät ist noch verriegelt"
       0x0E: "Brennerstörung 0E"
       0x0F: "Bitte Wartung durchführen"
       0x10: "Kurzschluß Außentemperatursensor"
@@ -1805,10 +1807,10 @@ text_sensor:
       0x14: "Brennerstörung 14"
       0x15: "Brennerstörung 15"
       0x18: "Unterbrechung Außentemperatursensor"
-      0x25: "SP-Betrieb"
-      0x26: "Prüffunktion Reglerstop"
+      0x25: "Schornsteinfeger-Prüfschalter seit 30 min an"
+      0x26: "Einstellmodus Nenn-Wärmeleistung seit 30 min aktiv"
       0x30: "Kurzschluß Kesselwassertemperatursensor"
-      0x35: "Fehler SFP-Taster"
+      0x35: "Schornsteinfeger-Prüfschalter an und Entstörtaste gedrückt"
       0x38: "Unterbrechung Kesselwassertemperatursensor"
       0x40: "Kurzschluß Vorlauftemperatursensor B"
       0x48: "Unterbrechung Vorlauftemperatursensor B"
