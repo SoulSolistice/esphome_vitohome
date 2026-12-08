@@ -88,7 +88,7 @@ Three hex digits, `0A2:075`.
 | 007 | 000 | `0x08` `0x01` | 0 | default |
 | 008 | 000 | `0x09` `0x01` | 0 | default |
 | 009 | 000 | `0x09` `0x02` | 0 | default |
-| 010 | 000 (do not change) | `0x09` `0x20` | 1 | **value differs**; Vitosoft: pressure sensor, which the unit has |
+| 010 | 000 (do not change) | `0x09` `0x20` | 1 | **value differs**; Vitosoft: pressure sensor, which the unit has; a finding on the VBES catalogs |
 | 011 | 000 | `0x0A` `0x02` | 0 | default |
 | 013 | 001 | `0x05` `0x01` | 1 | default; Vitosoft puts it on BES 10's bit |
 | 014 | 000 | `0x0A` `0x08` | 0 | default |
@@ -161,6 +161,11 @@ Findings in `scripts/vitocatalog/confirmed.toml`:
   them back.
 - Every VBES device: (42) at `0x1C` added from the VBEM rows, read-only for
   the same reason. A panel change of 042 to 74 and a read of `0x1C` proves it.
+- Every VBES device: (10) at `0x09` `0x20` added from the VBEM rows,
+  read-only. It marks a fitted water pressure sensor: #35 reads 1 and 1.3 bar;
+  a SW `0x2B` unit without one reads `0x09` = `0x14` and pressure `0x0000`.
+  Clearing it on a Comfortrol left the pressure reading unchanged, so it
+  likely only enables the sensor's fault monitoring.
 - Every GWG device: (C2⁄122) is the high nibble of `0x15`, not the export's
   bits `0x1E`, which overlap (C1⁄121).
 

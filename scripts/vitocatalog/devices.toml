@@ -23,12 +23,15 @@
 [[device]]
 id = 0x2053
 controller = "VR20"
-products = ["Vitodens 200 WB2", "Vitodens 300 WB3"]
+products = [
+  "Vitodens 200 WB2", "Vitodens 300 WB3", "Vitodens 100 WB1",
+  "Vitodens 222 WS2", "Vitopend 200 WH2", "Vitoplus 300 VP3",
+]
 protocols = ["GWG"]
 confirmed = ["GWG"]
 reports = ["#13", "#21", "#35"]
 source = "openv"
-note = "openv: the extended identification tells the panels apart (00 BEM, 02 BES, 08 BES in WMS, 10 BT2). On the wire the hardware index reads 0x01 with a BES as well (#35); the hub reads the panel from XRAM 0x10/0x11 and 0x67. The Vitodens 300 WB3 has the VR20 too: its service manual (5681 268, 8/2000) names the VR 20 board and the LGM 29; no WB3 unit has reported yet."
+note = "openv: the extended identification tells the panels apart (00 BEM, 02 BES, 08 BES in WMS, 10 BT2). On the wire the hardware index reads 0x01 with a BES as well (#35); the hub reads the panel from XRAM 0x10/0x11 and 0x67. The Vitodens 300 WB3 has the VR20 too: its service manual (5681 268, 8/2000) names the VR 20 board and the LGM 29; no WB3 unit has reported yet. A 1999 Vitodens 100 has a VR20 and an LGM (Viessmann community, \"vitodens 100: Bedeutung der Codieradresse 46\", 2016). The WS2, WH2 and VP3 have the VR20 by an owner's list (#35, 2026-12-08). Only WB2 units have reported."
 
 [[device]]
 id = 0x2054

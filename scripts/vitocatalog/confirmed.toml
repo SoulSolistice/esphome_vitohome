@@ -85,6 +85,23 @@ unit = "0x2053 HW=0x01 SW=0x1E (BES)"
 source = "SoulSolistice/esphome_vitohome#35"
 group_of = "GWG_K44MindestdrehzahlHKP"
 
+# The VBEM rows carry (10) at EEPROM 0x09 bit 0x20 on every revision; the
+# VBES rows leave it out, and the BES manual has no such coding. The bit is
+# the VR20's: a unit with a pressure sensor reads 1, one without reads 0 and
+# water pressure 0x0000. Clearing it on a Comfortrol left the pressure
+# reading unchanged. Read-only: the BES cannot set it. The row carries a stale
+# factor 2 and offset 6 on NoConversion; the bit is raw.
+[[finding]]
+tech = "GWG_BEMK10Drucksensor"
+action = "add"
+devices = ["GWG_VBES_00", "GWG_VBES_03", "GWG_VBES_21", "GWG_VBES_35", "GWG_VBES_36"]
+checked = "read"
+what = "(10) at EEPROM 0x09 bit 0x20: 1 with the BES and a pressure sensor (1.27-1.33 bar); 0x09 = 0x14 and XRAM 0x88/0x89 0x0000 on a unit without one"
+unit = "0x2053 HW=0x01 SW=0x1E (BES); 0x2053 HW=0x01 SW=0x2B"
+source = "SoulSolistice/esphome_vitohome#35, EEPROM dump 2026-11-30 and comments 2026-12-07/08"
+group_of = "GWG_BEMK99FunktionX2"
+set = { access_type = 1, fc_write = "", conv_factor = 1, conv_offset = 0 }
+
 # ---- GWG codings against the service manual (Vitodens 200 WB2, 5681 389) ----
 # The coding cells are the VR20's: #35's 64 EEPROM cells read the same with
 # the BES, without a panel and with a BEM, so the panel families of one
