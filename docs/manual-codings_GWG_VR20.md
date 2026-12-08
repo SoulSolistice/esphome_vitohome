@@ -52,8 +52,8 @@ Two decimal digits, `04:01`.
 | 34 | 01 | `0x07` `0x10` by position | 0 | no Vitosoft row; **value differs** |
 | 35 | 00 | `0x07` `0x20` | 0 | default |
 
-No cell: 00, 01 and 40-46 (do not change, or the display choice), 47 and 50-55
-(summer/winter time).
+No cell: 00, 01 and 40-45 (do not change, or the display choice), 46 (the date
+lock, see [Date locks](#date-locks)), 47 and 50-55 (summer/winter time).
 
 ## BES, coding level 2
 
@@ -125,6 +125,30 @@ Three hex digits, `0A2:075`.
 No cell: 001, 012, 016, 034, 036, 048 and 0A3-0A6 (do not change), 047 (the
 cylinder temperature, display only), 0B2 and 0B3 (the fault memory), 0C5, and
 0C6-0D7 (summer/winter time, display, external program switching).
+
+## Date locks
+
+Both panels lock date changes by a coding:
+
+| Panel | Coding | Values |
+|---|---|---|
+| BES | 46 | 01 (factory) date change locked, 00 allowed |
+| Comfortrol | 0C7 | 003 (factory) automatic summer/winter time, radio clock module detected; 000 manual switching, date change locked; 001 automatic; 002 manual switching, date change allowed |
+
+The WB2 and WB3 manuals list BES 46 only as "nicht verstellen". Its meaning is
+from the Vitotec service handbook as quoted in the Viessmann community thread
+"vitodens 100: Bedeutung der Codieradresse 46" (2016-02-14), on a 1999
+Vitodens 100 with a VR20. Neither manual says how the BES, which has buttons
+for the time and the weekday only, takes a date.
+
+Neither coding has an `eeprom` cell, and the panel's `be` range, its clock
+included, reads `0xFF` on every unit tried. The locks act on the panel's
+buttons; no coding is known to open an address range over Optolink.
+
+A community vcontrold config ("Optolink GWG Protokoll", 2025) labels `physical`
+`0xC7` as the start of winter time, value 53. The factory-Comfortrol unit reads
+`0x35` (53) there on 2026-12-01; the month default is 10 (BES 53:10,
+Comfortrol 0D2:010), so 53 is a value, not coding 53.
 
 ## What the catalogs make of it
 
