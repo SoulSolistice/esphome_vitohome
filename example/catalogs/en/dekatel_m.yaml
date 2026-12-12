@@ -408,7 +408,8 @@ text_sensor:
     name: "INTERNAL PUMP"
     id: DigitalAusgang_InternePumpe
     address: 0x7660
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
@@ -423,7 +424,8 @@ text_sensor:
     name: "Heating circuit pump A1"
     id: Ausgang_HKP_A1
     address: 0x7663
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
@@ -454,7 +456,8 @@ text_sensor:
     name: "HEATING CIRCUIT PUMP M2"
     id: Ausgang_HKP_M2
     address: 0x7665
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s

@@ -172,7 +172,8 @@ sensor:
     name: "Programming unit software index"
     id: Bedienteil_SW_Index
     address: 0x7330
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -182,7 +183,8 @@ sensor:
     name: "Remote control A1⁄M1 software index"
     id: FB_A1_SW_Index
     address: 0x7332
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -367,7 +369,9 @@ sensor:
     name: "Send time - year"
     id: nvoTimeSet_Jahr
     address: 0xA12B
-    length: 2
+    length: 7
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -539,7 +543,9 @@ sensor:
     name: "Set flow temperature"
     id: nvoConsumerDmd_Temp_LFDM
     address: 0xA346
-    length: 2
+    length: 10
+    byte_offset: 0
+    byte_length: 2
     converter: div100
     unit_of_measurement: "°C"
     device_class: temperature
@@ -599,7 +605,8 @@ sensor:
     name: "Device identification device class"
     id: SystemIdent_GKlasse
     address: 0x00F7
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -651,7 +658,8 @@ sensor:
     name: "Time and date - century e.g. 20"
     id: UhrzeitJH
     address: 0x088E
-    length: 1
+    length: 8
+    byte_offset: 0
     converter: mult100
     icon: "mdi:clock-outline"
     state_class: measurement
@@ -778,7 +786,8 @@ sensor:
     name: "Remote control M2 software index"
     id: FB_M2_SW_Index
     address: 0x7334
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -788,7 +797,8 @@ sensor:
     name: "Remote control M3 software index"
     id: FB_M3_SW_Index
     address: 0x7336
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -874,7 +884,8 @@ sensor:
     name: "(Node object) ID_87c652_device group"
     id: Kennung_87c652_Geraetegruppe
     address: 0xA018
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: noconv
     icon: "mdi:identifier"
     state_class: measurement
@@ -909,7 +920,8 @@ sensor:
     name: "(Node object) ID2_Neuron_report vers_LDA"
     id: Kennung2_Neuron_Protokollvers_LDA
     address: 0xA020
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: noconv
     icon: "mdi:identifier"
     state_class: measurement

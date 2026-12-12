@@ -209,7 +209,7 @@ has on no device: `set` gives at least `address`, `conversion`, `access_type`,
 display name per language (`{ de = "..", en = ".." }`). A define whose tech id
 the export knows is refused, so a row Vitosoft has is always taken from there,
 and so is one on bytes the device already reads. `change` overrides fields of
-one it has, `drop` removes it. A `drop` or `confirm` may name a list of
+one it has (a changed `unit` also replaces the one on its value rows), `drop` removes it. A `drop` or `confirm` may name a list of
 tech ids, `tech = ["..", ".."]`, one finding each. An added or defined entity whose name the
 device already uses takes the `(id)` qualifier; the existing one keeps its
 name. The generator applies each finding only to the device tokens it
@@ -360,6 +360,14 @@ saying why:
 - everything, with `--no-partial-writes`.
 
 ### Fields inside a block
+
+A field smaller than its block is read with the whole block (`length` = the
+block, `byte_offset` = the field, even `0`), as Vitosoft does: WO1C heat pumps
+answer nothing shorter. GWG, procedure answers (`access: rpc`), burner-control
+reads, big-endian values (`rotatebytes`) and blocks above 48 bytes keep the
+field's own length. A 3-byte
+sensor block with a status row in the export also gets `status_offset: 2`, so a
+sensor that is not fitted shows unknown instead of 0 °C.
 
 The device writes its whole datapoint: on VScotHO1_72 a 1-byte write into a
 2-byte block stored our telegram's checksum byte in byte 1 (design_notes §5b,

@@ -399,6 +399,16 @@ def _is_destructive_action(ev: Event) -> bool:
     return bool(_DESTRUCTIVE_TECH_RE.search(ev.tech or "") or _DESTRUCTIVE_NAME_RE.search(ev.name or ""))
 
 
+def _is_sensor_status(ev: Event) -> bool:
+    """Vitosoft's status of a heat-pump sensor: the low nibble of byte 2, behind
+    the 2-byte value, with the states 0 (OK) to 9 (6: not available)."""
+    return (
+        (ev.block_length, ev.byte_position, ev.bit_position, ev.bit_length) == (3, 2, 20, 4)
+        and (ev.fc_read or "").lower() == "virtual_read"
+        and {v for v, _ in _enum_options(ev)} == set(range(10))
+    )
+
+
 def _access_for(ev: Event, protocol: str) -> str:
     """The `access:` value to emit for one event, or "" when none is emitted
     (KW/P300 other than an RPC reading or a GFA read, or GWG with a blank

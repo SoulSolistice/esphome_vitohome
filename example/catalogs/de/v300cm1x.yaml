@@ -285,7 +285,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -910,7 +910,8 @@ sensor:
     name: "Bedienteil Software-Index"
     id: Bedienteil_SW_Index
     address: 0x7330
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -1003,11 +1004,13 @@ sensor:
     name: "Solarertrag Aktueller Tag"
     id: NRx_SolarErtrag_0
     address: 0xCF30
-    length: 4
+    length: 32
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1022,7 +1025,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1037,7 +1040,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1052,7 +1055,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1067,7 +1070,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1082,7 +1085,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1097,7 +1100,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1112,7 +1115,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1439,7 +1442,9 @@ sensor:
     name: "Uhrzeit Senden - Jahr"
     id: nvoTimeSet_Jahr
     address: 0xA12B
-    length: 2
+    length: 7
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -1625,7 +1630,8 @@ sensor:
     name: "(Kessel1) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler1
     address: 0xA223
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1653,7 +1659,8 @@ sensor:
     name: "(Kessel2) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler2
     address: 0xA263
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1681,7 +1688,8 @@ sensor:
     name: "(Kessel3) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler3
     address: 0xA2A3
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1709,7 +1717,8 @@ sensor:
     name: "(Kessel4) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler4
     address: 0xA2E3
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1737,7 +1746,8 @@ sensor:
     name: "(Kessel5) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler5
     address: 0xA523
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1765,7 +1775,8 @@ sensor:
     name: "(Kessel6) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler6
     address: 0xA563
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1793,7 +1804,8 @@ sensor:
     name: "(Kessel7) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler7
     address: 0xA5A3
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1821,7 +1833,8 @@ sensor:
     name: "(Kessel8) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler8
     address: 0xA5E3
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1850,7 +1863,8 @@ sensor:
     name: "Anlagen-Istleistung - Wert"
     id: nvoPWRState_CFDM_value
     address: 0xA38F
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -2201,7 +2215,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -2213,7 +2227,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -2225,7 +2239,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -2237,7 +2251,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -2931,7 +2945,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -2944,7 +2958,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -2952,7 +2966,8 @@ sensor:
     name: "Modulationsgrad"
     id: nvoBoilerState_BLR_value
     address: 0xA305
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -3778,7 +3793,7 @@ binary_sensor:
     name: "Kesselfreigabe"
     id: RKR_01Freigabe_Kessel
     address: 0x5556
-    length: 1
+    length: 4
     disabled_by_default: true
     update_interval: 60s
 
@@ -12079,7 +12094,8 @@ text_sensor:
     id: NRP_BDE_HK1_Mischerstatus
     entity_category: diagnostic
     address: 0x2340
-    length: 1
+    length: 16
+    byte_offset: 0
     bit_mask: 0xC0  # Vitosoft BitPosition 0, BitLength 2 (MSB-first)
     icon: "mdi:valve"
     disabled_by_default: true
@@ -12115,7 +12131,8 @@ text_sensor:
     id: NRP_BDE_HK2_Mischerstatus
     entity_category: diagnostic
     address: 0x3340
-    length: 1
+    length: 16
+    byte_offset: 0
     bit_mask: 0xC0  # Vitosoft BitPosition 0, BitLength 2 (MSB-first)
     icon: "mdi:valve"
     disabled_by_default: true
@@ -12151,7 +12168,8 @@ text_sensor:
     id: NRP_BDE_HK3_Mischerstatus
     entity_category: diagnostic
     address: 0x4340
-    length: 1
+    length: 16
+    byte_offset: 0
     bit_mask: 0xC0  # Vitosoft BitPosition 0, BitLength 2 (MSB-first)
     icon: "mdi:valve"
     disabled_by_default: true
@@ -12187,7 +12205,8 @@ text_sensor:
     name: "Sensor 7"
     id: NRP_SM1_Sensor_7
     address: 0x0438
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -12421,7 +12440,9 @@ text_sensor:
     name: "Sachnummer Codierstecker"
     id: Sachnummer_GWG_Codierstecker
     address: 0x1010
-    length: 7
+    length: 16
+    byte_offset: 0
+    byte_length: 7
     icon: "mdi:identifier"
     entity_category: diagnostic
 
@@ -13329,7 +13350,8 @@ text_sensor:
     name: "Brennerzustand"
     id: NRP_BDE_Brennerzustand
     address: 0x5400
-    length: 1
+    length: 16
+    byte_offset: 0
     bit_mask: 0x30  # Vitosoft BitPosition 2, BitLength 2 (MSB-first)
     icon: "mdi:fire"
     disabled_by_default: true
@@ -13380,7 +13402,8 @@ text_sensor:
     id: NRP_SA171_UpdateStatus
     entity_category: diagnostic
     address: 0xD179
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -13396,7 +13419,8 @@ text_sensor:
     name: "SA171 Update Error"
     id: NRP_SA171_UpdateError
     address: 0xD0F5
-    length: 1
+    length: 4
+    byte_offset: 0
     icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s

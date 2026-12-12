@@ -142,6 +142,8 @@ def render_entity_lines(spec: EntitySpec) -> list[str]:
         lines.append(f"  byte_offset: {spec.byte_offset}")
     if spec.byte_length is not None:
         lines.append(f"  byte_length: {spec.byte_length}")
+    if spec.status_offset is not None:
+        lines.append(f"  status_offset: {spec.status_offset}")
 
     if spec.state_address is not None:
         lines.append(
@@ -251,6 +253,27 @@ def render_entity_lines(spec: EntitySpec) -> list[str]:
     return lines
 
 
+def _state_class(conv_kind: str, device_class: str | None) -> str:
+    """Home Assistant refuses `measurement` for an energy; `total` may fall,
+    which Vitosoft's rolling and yearly sums do."""
+    if conv_kind == COUNTER:
+        return "total_increasing"
+    return "total" if device_class == "energy" else "measurement"
+
+
+def _read_block(ev: Event, protocol: str, width: int) -> int:
+    """Bytes to request for a field of *width* bytes at the start of its block.
+
+    Vitosoft always requests the whole BlockLength, and some controllers answer
+    nothing shorter: a WO1C heat pump refuses 2 bytes at 0x01C1, a temperature
+    with a status byte behind it. GWG, an RPC answer (its length is the
+    device's) and the burner control keep the field width."""
+    block = ev.block_length or width
+    if protocol == PROTO_GWG or _access_for(ev, protocol):
+        return width
+    return block if width < block <= MAX_P300_READ_LENGTH else width
+
+
 def _string_spec(
     name: str,
     kind: str,
@@ -268,7 +291,7 @@ def _string_spec(
     BytePosition 2) would become 0x7362, which P300 answers with an error
     telegram at any read width and KW with 0xFF fill.
     """
-    if not field_off:
+    if not field_off and block_len <= field_len:
         return EntitySpec(
             platform="text_sensor",
             platform_type=kind,
@@ -281,7 +304,7 @@ def _string_spec(
     if read_len > MAX_TEXT_BLOCK_LENGTH:
         return None
     trailing: list[str] = []
-    if kind == "utf16":
+    if kind == "utf16" and field_off:
         trailing = [
             f"  # aligned block read: {field_off + field_len} bytes at the block base. The widest read",
             "  # proven on P300 hardware is 22 bytes; verify before enabling.",
@@ -404,14 +427,13 @@ def _build_bit_field_spec(
 
     # Block mode: the whole block at the base, read AND written there, with the
     # field's byte_offset -- even 0, which is what selects block mode.
-    # Otherwise byte 0 is a 1-byte read at the block base (aligned on P300), and
-    # a deeper byte the whole block at the base plus byte_offset.
-    if block_mode:
+    # Otherwise the same read, or 1 byte where byte 0 is read alone
+    # (_read_block).
+    if block_mode or byte:
         read_len, read_off = block_len, byte
-    elif byte == 0:
-        read_len, read_off = 1, None
     else:
-        read_len, read_off = block_len, byte
+        read_len = _read_block(ev, protocol, 1)
+        read_off = 0 if read_len > 1 else None
 
     _conv0, conv_kind = CONVERSION_MAP.get(ev.conversion, (None, PLAIN))
     poll = _poll_for(ev, conv_kind, protocol)
@@ -447,6 +469,11 @@ def _build_bit_field_spec(
             return CommentSpec([f"# {name} @ 0x{addr:04X}: no enum option fits the {bit_len}-bit field"])
         if writable:
             pair = _enum_bool_pair(ev, fit)
+            if pair is None and bit_len == 1 and [v for v, _ in fit] == [0]:
+                # WPR3_WW_Einmal: the export names only "off". A select with one
+                # option could never turn it on, and one bit has one other state.
+                pair = (1, 0, "on", fit[0][1])
+                notes.append("the export names only the state 0 of this bit; 1 is the other one")
             if pair:
                 on_v, off_v, on_l, off_l = pair
                 return EntitySpec(
@@ -659,7 +686,7 @@ def _build_bit_field_spec(
         unit=unit or None,
         device_class=dc,
         filters=filters,
-        state_class="total_increasing" if conv_kind == COUNTER else "measurement",
+        state_class=_state_class(conv_kind, dc),
         accuracy_decimals=_accuracy_decimals(conv, filters, conv_kind),
         disabled_by_default=True,
         update_interval=poll,
@@ -904,9 +931,14 @@ def build_entity_spec(
     # bytes) at a non-zero offset is read as an aligned BLOCK at the base with
     # byte_offset (+ byte_length for a multi-byte field): the component fetches
     # the whole block and extracts the field, portable across both protocols.
-    # Only within the P300 single-telegram cap.
+    # Only within the P300 single-telegram cap. A field at the start of a wider
+    # block is read the same way (_read_block).
     field_width = ev.byte_length or block_len
-    use_block_extract = field_off > 0 and 1 <= field_width <= 4 and block_len <= MAX_P300_READ_LENGTH
+    use_block_extract = (
+        (field_off > 0 or _read_block(ev, protocol, field_width) > field_width)
+        and 1 <= field_width <= 4
+        and block_len <= MAX_P300_READ_LENGTH
+    )
     # The string types carry their own block/offset form (their branch below),
     # so they are exempt from the check here.
     is_string = ev.conversion in ("HexByte2AsciiByte", "HexByte2UTF16Byte")
@@ -915,9 +947,7 @@ def build_entity_spec(
         # exist: P300 answers an unaligned interior read with an error telegram
         # at any width (0x7362 = Beschriftung_HK1~0x7360 + BytePosition 2), and
         # KW with 0xFF fill, which decodes to a plausible-looking empty value.
-        # Every branch below is therefore reached with either field_off == 0
-        # (the address IS the field) or an aligned block extract (the address is
-        # the block base, paired with byte_offset).
+        # Every branch below therefore reads at the block base.
         return CommentSpec(
             [
                 (
@@ -969,6 +999,11 @@ def build_entity_spec(
         conv, conv_kind = "rotatebytes", PLAIN
         note = (note + "; " if note else "") + "big-endian on hardware -> rotatebytes"
 
+    # The component extracts little-endian fields only (sensor.py), so a
+    # big-endian one at the start of its block is read alone.
+    if conv == "rotatebytes" and not field_off:
+        use_block_extract = False
+
     # `writable` was resolved above; the demotions below narrow it further.
     # A converter without an encode path (sec2hour, rotatebytes are read-only
     # in the component; number.py accepts only encodable converters) cannot be
@@ -1014,6 +1049,7 @@ def build_entity_spec(
             block_mode = True
             note = (note + "; " if note else "") + f"writes are a read-modify-write of the whole {block_len}-byte block"
 
+    string_block = block_len if field_off else _read_block(ev, protocol, length)
     # Byte-array-as-string (HexByte2AsciiByte): the ascii text_sensor type
     # (Sachnummer, Herstellnummer, ...). Read-only device identity; the field
     # can exceed the 4-byte scalar limit (the Herstellnummer is 16 bytes), so
@@ -1021,7 +1057,7 @@ def build_entity_spec(
     if ev.conversion == "HexByte2AsciiByte":
         if length > 32:
             return CommentSpec([f"# {name} @ 0x{addr:04X}: HexByte2AsciiByte length {length} > 32 -> custom decode"])
-        spec = _string_spec(name, "ascii", addr, length, field_off, block_len)
+        spec = _string_spec(name, "ascii", addr, length, field_off, string_block)
         if spec is None:
             return CommentSpec(
                 [
@@ -1040,7 +1076,7 @@ def build_entity_spec(
     if ev.conversion == "HexByte2UTF16Byte":
         if length > 40 or (length % 2) != 0:
             return CommentSpec([f"# {name} @ 0x{addr:04X}: HexByte2UTF16Byte length {length} (>40 or odd) -> custom decode"])
-        spec = _string_spec(name, "utf16", addr, length, field_off, block_len)
+        spec = _string_spec(name, "utf16", addr, length, field_off, string_block)
         if spec is None:
             return CommentSpec(
                 [
@@ -1326,7 +1362,7 @@ def build_entity_spec(
             platform="binary_sensor",
             name=name,
             address=addr,
-            length=1,
+            length=_read_block(ev, protocol, 1),
             disabled_by_default=True,
             update_interval=poll,
             notes=notes,
@@ -1335,10 +1371,11 @@ def build_entity_spec(
 
     if enum_opts:
         enum_len = _enum_read_length(enum_opts, num_length)
-        # Aligned block extraction for an interior enum field: read-only, so the
-        # block base is simply the read address. The extracted width is
+        # Aligned block extraction, as for a sensor. The extracted width is
         # enum_len, derived from the option values.
-        enum_extract = field_off > 0 and field_off + enum_len <= block_len <= MAX_P300_READ_LENGTH
+        enum_extract = (
+            field_off > 0 or _read_block(ev, protocol, enum_len) > enum_len
+        ) and field_off + enum_len <= block_len <= MAX_P300_READ_LENGTH
         return EntitySpec(
             platform="text_sensor",
             platform_type="enum",
@@ -1416,7 +1453,7 @@ def build_entity_spec(
         device_class=dc,
         negated_unit_comment=neg_unit,
         filters=value_filters,
-        state_class="total_increasing" if conv_kind == COUNTER else "measurement",
+        state_class=_state_class(conv_kind, dc),
         accuracy_decimals=_accuracy_decimals(conv, value_filters, conv_kind),
         disabled_by_default=True,
         update_interval=poll,

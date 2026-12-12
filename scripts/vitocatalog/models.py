@@ -143,6 +143,7 @@ class EntitySpec:
     length: int | None = None
     byte_offset: int | None = None
     byte_length: int | None = None
+    status_offset: int | None = None
     state_address: int | None = None
     bit_mask: int | None = None
     bit_mask_comment: str | None = None

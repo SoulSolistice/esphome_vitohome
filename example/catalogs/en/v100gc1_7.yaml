@@ -173,7 +173,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -479,7 +479,8 @@ sensor:
     name: "Programming unit software index"
     id: Bedienteil_SW_Index
     address: 0x7330
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -773,7 +774,8 @@ sensor:
     name: "Boiler output value"
     id: nvoBoilerState_BLR_value
     address: 0xA305
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -845,7 +847,8 @@ sensor:
     name: "Output reduction"
     id: nvoBoCState_AlphaTSA_BLR
     address: 0xA30B
-    length: 1
+    length: 10
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -889,7 +892,8 @@ sensor:
     name: "Actual system output - value"
     id: nvoPWRState_CFDM_value
     address: 0xA38F
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -931,7 +935,8 @@ sensor:
     name: "Output reduction required by consumers"
     id: nvoProdState_AlphaTSA_CFDM
     address: 0xA395
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1013,7 +1018,8 @@ sensor:
     name: "Gas operation: Minimum boiler water temperature below limit value burner output"
     id: KS_Karte_GasKTminNG
     address: 0x1080
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1151,7 +1157,8 @@ sensor:
     name: "Gas operation: Amplification boiler controller"
     id: KS_Karte_GasKonfiKTRegVerst
     address: 0x1070
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: div10
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%/K"
@@ -1333,7 +1340,8 @@ sensor:
     name: "Oil operation: Minimum boiler water temperature below limit value burner output"
     id: KS_Karte_OelKTminNG
     address: 0x1050
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1471,7 +1479,8 @@ sensor:
     name: "Oil operation: Amplification boiler controller"
     id: KS_Karte_OelKonfiKTRegVerst
     address: 0x1040
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: div10
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%/K"
@@ -1611,7 +1620,7 @@ binary_sensor:
     name: "Enable boiler"
     id: RKR_01Freigabe_Kessel
     address: 0x5556
-    length: 1
+    length: 4
     disabled_by_default: true
     update_interval: 60s
 
@@ -3628,7 +3637,9 @@ text_sensor:
     name: "Part number coding card"
     id: Sachnummer_GWG_Codierstecker
     address: 0x1010
-    length: 7
+    length: 16
+    byte_offset: 0
+    byte_length: 7
     icon: "mdi:identifier"
     entity_category: diagnostic
 

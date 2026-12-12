@@ -26,6 +26,10 @@
 # width. They are read-only; each NOTE names the other definition and what
 # in the export tells them apart. Which one applies shows on the unit.
 #
+# Hardware findings: 2 entities carry a `# confirmed:` line. The
+# Vitosoft data was corrected or completed there from what a real unit
+# showed; the line names it (scripts/vitocatalog/confirmed.toml).
+#
 # Actions: 1 procedure (P300 function code 0x07) as `type: action`
 # buttons, all disabled by default. Pressing one RUNS it on the controller.
 # Read each one's name before you enable it.
@@ -339,7 +343,10 @@ sensor:
     name: "Outside temperature"
     id: WPR3_Aussentemperatur
     address: 0x01C1
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -353,7 +360,9 @@ sensor:
     name: "Average outside temperature"
     id: WPR_WO1H_GemittelteAussenTemp
     address: 0x160D
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -367,7 +376,10 @@ sensor:
     name: "System flow temperature (WPR3_Anlagenvorlauf)"
     id: WPR3_Anlagenvorlauf
     address: 0x01CA
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -394,7 +406,10 @@ sensor:
     name: "Buffer cylinder temperature (WPR3_Pufferspeichertemperatur_1)"
     id: WPR3_Pufferspeichertemperatur_1
     address: 0x01CB
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -408,7 +423,10 @@ sensor:
     name: "Medium temperature external HS"
     id: WPR3_Externer_WE
     address: 0x01CC
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -435,7 +453,8 @@ sensor:
     name: "Ext. hook-up 0..10 V"
     id: WPR3_Ext_Aufschaltung_0_10V
     address: 0x0670
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "%"
     state_class: measurement
@@ -481,7 +500,10 @@ sensor:
     name: "Hot gas temperature 1 (WPR3_Heissgastemperatur_1)"
     id: WPR3_Heissgastemperatur_1
     address: 0x01C8
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -508,7 +530,10 @@ sensor:
     name: "Evaporator temperature"
     id: WPR3_Verdampfertemperatur
     address: 0x01C2
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -522,7 +547,10 @@ sensor:
     name: "Hot gas temperature 2 (WPR3_Heissgastemperatur_2)"
     id: WPR3_Heissgastemperatur_2
     address: 0x01C9
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -536,7 +564,10 @@ sensor:
     name: "Collector temperature solar (WPR3_Kollektortemperatur_Solar)"
     id: WPR3_Kollektortemperatur_Solar
     address: 0x01D1
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -550,7 +581,10 @@ sensor:
     name: "Return temperature solar (WPR3_Ruecklauftemp_Solar)"
     id: WPR3_Ruecklauftemp_Solar
     address: 0x01D2
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -564,7 +598,10 @@ sensor:
     name: "Cylinder temperature solar"
     id: WPR3_Speichertemp_Solar
     address: 0x01D3
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -578,7 +615,10 @@ sensor:
     name: "DHW temperature top"
     id: WPR3_WW_Temperatur_Oben
     address: 0x01CD
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -592,7 +632,10 @@ sensor:
     name: "DHW temperature bottom (WPR3_WW_Temperatur_Unten)"
     id: WPR3_WW_Temperatur_Unten
     address: 0x01CE
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -622,7 +665,10 @@ sensor:
     name: "Room temperature heating circuit 1"
     id: WPR_WO1H_RaumTempHK1
     address: 0x01D6
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -666,7 +712,10 @@ sensor:
     name: "Room temperature heating circuit 2"
     id: WPR_WO1H_RaumTempHK2
     address: 0x01D7
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -710,7 +759,10 @@ sensor:
     name: "Room temperature heating circuit 3"
     id: WPR_WO1H_RaumTempHK3_2
     address: 0x01D8
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -753,7 +805,9 @@ sensor:
     name: "Room temperature cooling circuit"
     id: WPR_WO1H_RaumTemp_NatCooling
     address: 0x01DA
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -783,7 +837,10 @@ sensor:
     name: "Flow temperature cooling circuit"
     id: WPR_WO1H_VorlaufTempKuehlung
     address: 0x01D9
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -820,7 +877,9 @@ sensor:
     name: "OAT outside temperature sensor"
     id: WPR3_Split_OAT_ATS
     address: 0x01E6
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -834,7 +893,9 @@ sensor:
     name: "OMT evaporator temperature"
     id: WPR3_Split_OMT_Verdampfertemperatur
     address: 0x01E7
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -848,7 +909,9 @@ sensor:
     name: "OCT evaporator flow temperature"
     id: WPR3_Split_OCT_Verdampfervorlauftemp
     address: 0x01E8
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -862,7 +925,9 @@ sensor:
     name: "CCT compressor temperature"
     id: WPR3_Split_CCT_Verdichtertemperatur
     address: 0x01E9
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -876,7 +941,9 @@ sensor:
     name: "ICT condenser temperature flow"
     id: WPR3_Split_ICT_Kondensator_VL
     address: 0x01EA
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -890,7 +957,9 @@ sensor:
     name: "IRT condenser temperature return"
     id: WPR3_Split_IRT_Kondensator_RL
     address: 0x01EB
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -904,7 +973,9 @@ sensor:
     name: "HST inverter temperature"
     id: WPR3_Split_HST_Invertertemperatur
     address: 0x01EC
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -918,7 +989,9 @@ sensor:
     name: "LWT condenser water temperature flow"
     id: WPR3_Split_LWT_Kondensator_Wassertemp_VL
     address: 0x01ED
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -932,7 +1005,10 @@ sensor:
     name: "Return temperature secondary 1"
     id: WPR3_Sekundaer_Ruecklauftemp_1
     address: 0x01C6
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -969,7 +1045,10 @@ sensor:
     name: "Flow temperature secondary 1"
     id: WPR3_Sekundaer_Vorlauftemp_1
     address: 0x01C5
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -984,7 +1063,10 @@ sensor:
     name: "Flow temperature HC2"
     id: WPR3_Vorlauftemp_HK2
     address: 0x01D4
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -999,7 +1081,10 @@ sensor:
     name: "Flow temperature HC3"
     id: WPR3_Vorlauftemp_HK3
     address: 0x01D5
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1176,7 +1261,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1186,7 +1271,10 @@ sensor:
     name: "Flow temperature primary source"
     id: WPR3_Vorlauftemp_Primaerquelle
     address: 0x01C3
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1200,7 +1288,10 @@ sensor:
     name: "Return temperature primary source"
     id: WPR3_Ruecklauftemp_Primaerquelle
     address: 0x01C4
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1214,7 +1305,10 @@ sensor:
     name: "Return temperature secondary 2"
     id: WPR3_Sekundaer_Ruecklauftemp_2
     address: 0x01C7
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1228,7 +1322,10 @@ sensor:
     name: "DHW temperature centre (WPR3_WW_Temperatur_Mitte)"
     id: WPR3_WW_Temperatur_Mitte
     address: 0x01CF
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1242,7 +1339,10 @@ sensor:
     name: "DHW temperature output (WPR3_WW_Temperatur_Ausgang)"
     id: WPR3_WW_Temperatur_Ausgang
     address: 0x01D0
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1257,7 +1357,8 @@ sensor:
     name: "Primary pump"
     id: WPR_WO1H_Primaerpumpe
     address: 0x0620
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "%"
     icon: "mdi:pump"
@@ -1348,7 +1449,10 @@ sensor:
     name: "Hot gas temperature EEV1"
     id: WPR3_EEV1_Heissgastemperatur
     address: 0x01E0
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1362,7 +1466,10 @@ sensor:
     name: "Suction gas temperature EEV1"
     id: WPR3_EEV1_Sauggastemperatur
     address: 0x01DE
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1376,7 +1483,10 @@ sensor:
     name: "LPG temperature EEV1"
     id: WPR3_EEV1_Fluessiggastemperatur
     address: 0x01E2
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1390,7 +1500,9 @@ sensor:
     name: "EEV condenser pressure 1"
     id: WPR3_SensorDruck_EEV_Kondensatordruck1
     address: 0x06B2
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "bar"
     device_class: pressure
@@ -1404,7 +1516,9 @@ sensor:
     name: "EEV suction pressure 1"
     id: WPR_SensorDruck_EEV_Saugdruck1_2
     address: 0x06B0
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "bar"
     device_class: pressure
@@ -1430,7 +1544,8 @@ sensor:
     name: "Valve position (WPR3_Ventilstellung_EEV1)"
     id: WPR3_Ventilstellung_EEV1
     address: 0x0671
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "%"
     icon: "mdi:valve"
@@ -1467,7 +1582,10 @@ sensor:
     name: "Hot gas temperature EEV2"
     id: WPR3_EEV2_Heissgastemperatur
     address: 0x01E1
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1481,7 +1599,10 @@ sensor:
     name: "Suction gas temperature EEV2"
     id: WPR3_EEV2_Sauggastemperatur
     address: 0x01DF
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1495,7 +1616,10 @@ sensor:
     name: "LPG temperature EEV2"
     id: WPR3_EEV2_Fluessiggastemperatur
     address: 0x01E3
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1509,7 +1633,9 @@ sensor:
     name: "EEV condenser pressure 2"
     id: WPR3_SensorDruck_EEV_Kondensatordruck2
     address: 0x06B3
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "bar"
     device_class: pressure
@@ -1523,7 +1649,9 @@ sensor:
     name: "EEV suction pressure 2"
     id: WPR3_SensorDruck_EEV_Saugdruck2
     address: 0x06B1
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "bar"
     device_class: pressure
@@ -1549,7 +1677,8 @@ sensor:
     name: "Valve position (WPR3_Ventilstellung_EEV2)"
     id: WPR3_Ventilstellung_EEV2
     address: 0x0672
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "%"
     icon: "mdi:valve"
@@ -1657,7 +1786,8 @@ sensor:
     name: "Actual system output - value"
     id: nvoPWRState_CFDM_value
     address: 0xA38F
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1696,7 +1826,8 @@ sensor:
     name: "Output reduction required by consumers"
     id: nvoProdState_AlphaTSA_CFDM
     address: 0xA395
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1737,7 +1868,9 @@ sensor:
     name: "Average condensation pressure compressor 1 (WPR_gemitteltDruck_Kondensationsdruck_Verdichter1_2)"
     id: WPR_gemitteltDruck_Kondensationsdruck_Verdichter1_2
     address: 0x161A
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "bar"
     device_class: pressure
@@ -1751,7 +1884,9 @@ sensor:
     name: "Average evaporation pressure compressor 1 (WPR_WO1H_gemitteltDruck_Verdampfungsdruck_Verdichter1)"
     id: WPR_WO1H_gemitteltDruck_Verdampfungsdruck_Verdichter1
     address: 0x1618
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "bar"
     device_class: pressure
@@ -1765,7 +1900,9 @@ sensor:
     name: "Average condensation pressure compressor 2 (WPR_gemitteltDruck_Kondensationsdruck_Verdichter1_3)"
     id: WPR_gemitteltDruck_Kondensationsdruck_Verdichter1_3
     address: 0x161B
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "bar"
     device_class: pressure
@@ -1779,7 +1916,9 @@ sensor:
     name: "Average evaporation pressure compressor 2 (WPR_WO1H_gemitteltDruck_Verdampfungsdruck_Verdichter2)"
     id: WPR_WO1H_gemitteltDruck_Verdampfungsdruck_Verdichter2
     address: 0x1619
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "bar"
     device_class: pressure
@@ -1794,7 +1933,9 @@ sensor:
     name: "Average sec. flow temperature (WPR_WO1H_gemitteltTemp_Sek_VLTemp)"
     id: WPR_WO1H_gemitteltTemp_Sek_VLTemp
     address: 0x160A
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1808,7 +1949,9 @@ sensor:
     name: "Average primary input temperature (WPR_WO1H_Prim_rEingangstemp)"
     id: WPR_WO1H_Prim_rEingangstemp
     address: 0x1608
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1822,7 +1965,9 @@ sensor:
     name: "Average primary output temperature (WPR_WO1H_Prim_rAusgangtemp)"
     id: WPR_WO1H_Prim_rAusgangtemp
     address: 0x1609
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1836,7 +1981,9 @@ sensor:
     name: "Average temperature sec return1"
     id: WPR_WO1H_GemittelteTempSekRL1
     address: 0x160B
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1850,7 +1997,9 @@ sensor:
     name: "Average temperature sec return2"
     id: WPR_WO1H_GemittelteTempSekRL1_2
     address: 0x160C
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -3112,7 +3261,9 @@ sensor:
     name: "Mixer heating circuit M2_temp command"
     id: WPR_Mischer_HK_M2_TempBefehl
     address: 0x0600
-    length: 2
+    length: 8
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -3125,7 +3276,9 @@ sensor:
     name: "Mixer heating circuit M3 set temperature"
     id: WPR_Mischer_HK_M3_SollTemp
     address: 0x0601
-    length: 2
+    length: 8
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -3541,6 +3694,8 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # confirmed: heating energy of twelve months, counts 0.1 kWh while the energy factor at 0x163F reads 1 (10: 1 kWh, 100: 10 kWh) [read on Vitocal with WO1C (owners' reports); openv/openv#480]
+    # NOTE: conversion 'NoConversion' (factor 0.1) -> div10; converter 'div10' unsupported at 4 bytes -> noconv + multiply filter (0.1)
     # NOTE: Vitosoft also defines this field as 'Heating energy 01' (WPR_Heizwaerme01)
     # NOTE: Vitosoft hides this one when WPR_Ausstattungsmerkmal_Energiebilanz1_vorhanden == 0
   - platform: vitohome
@@ -3549,9 +3704,13 @@ sensor:
     address: 0x1640
     length: 4
     converter: noconv
+    signed: true
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    filters:
+      - multiply: 0.1
+    state_class: total
+    accuracy_decimals: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -3565,19 +3724,25 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
+  # confirmed: electrical energy of twelve months, counts 0.1 kWh while the energy factor at 0x163F reads 1 (10: 1 kWh, 100: 10 kWh) [read on Vitocal with WO1C (owners' reports); openv/openv#480]
+    # NOTE: conversion 'NoConversion' (factor 0.1) -> div10; converter 'div10' unsupported at 4 bytes -> noconv + multiply filter (0.1)
   - platform: vitohome
     name: "Electrical energy heating compressor 1"
     id: WPR_WO1H_Energie_Verdichter1_1660
     address: 0x1660
     length: 4
     converter: noconv
+    signed: true
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    filters:
+      - multiply: 0.1
+    state_class: total
+    accuracy_decimals: 1
     disabled_by_default: true
     update_interval: 60s
 
@@ -3589,7 +3754,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -3601,7 +3766,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -5437,7 +5602,9 @@ sensor:
     name: "Mixer cooling circuit natural cooling set temperature"
     id: WPR_Mischer_Kuehlkreis_NatCooling_SollTemp
     address: 0x0602
-    length: 2
+    length: 8
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -5464,7 +5631,9 @@ sensor:
     name: "Mixer ext. heat source set temperature"
     id: WPR_Mischer_ext_Waermerzeuger_SollTemp
     address: 0x0603
-    length: 2
+    length: 8
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -5504,7 +5673,9 @@ sensor:
     name: "Mixer separate natural cooling circuit set temperature"
     id: WPR_Mischer_sep_NatCooling_Kreis_SollTemp
     address: 0x0604
-    length: 2
+    length: 8
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -5545,7 +5716,9 @@ sensor:
     name: "Mixer diverter valve heating⁄DHW1 temperature"
     id: WPR_Mischer_Umschaltventil_HeizenWW1_SollTemp
     address: 0x0605
-    length: 2
+    length: 8
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -5600,7 +5773,9 @@ sensor:
     name: "Mixer EEV1 ECV diverter valve set temperature"
     id: WPR_Mischer_EEV1_ECV_Umschaltventil_SollTemp
     address: 0x0606
-    length: 2
+    length: 8
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -5627,7 +5802,9 @@ sensor:
     name: "Mixer EEV2 ECV diverter valve set temperature"
     id: WPR_Mischer_EEV2_ECV_Umschaltventil_SollTemp
     address: 0x0607
-    length: 2
+    length: 8
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -5654,7 +5831,8 @@ sensor:
     name: "Secondary pump"
     id: WPR_WO1H_Sekundaerpumpe
     address: 0x0621
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "%"
     icon: "mdi:pump"
@@ -5666,7 +5844,8 @@ sensor:
     name: "Cylinder primary pump (WPR_WO1H_Speicherladepumpe)"
     id: WPR_WO1H_Speicherladepumpe
     address: 0x0622
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "%"
     icon: "mdi:pump"
@@ -6628,7 +6807,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 0.1
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 1
     disabled_by_default: true
     update_interval: 60s
@@ -6645,7 +6824,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 0.1
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 1
     disabled_by_default: true
     update_interval: 60s
@@ -6662,7 +6841,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 0.1
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 1
     disabled_by_default: true
     update_interval: 60s
@@ -13459,20 +13638,6 @@ select:
       0x03: "3. Regulate to flow with PID controller"
       0x04: "4: Flow temperature default on AVI flow temperature controller"
 
-  # --- Operation / Warmwasser ---
-  # vito: circuit=dhw
-  - platform: vitohome
-    name: "1x DHW heating"
-    id: WPR3_WW_Einmal
-    address: 0xB020
-    length: 1
-    bit_mask: 0x02  # Vitosoft BitPosition 6, BitLength 1 (MSB-first)
-    entity_category: config
-    disabled_by_default: true
-    update_interval: 3600s
-    options:
-      0: "OFF"
-
   # --- (ohne Gruppenzuordnung) ---
   # Writable operating-mode (Betriebsart). KNOWN ISSUES on real 0x20CB /
   # VScotHO1 units (see project notes / hardware audit):
@@ -14083,6 +14248,20 @@ switch:
     disabled_by_default: true
     update_interval: 3600s
 
+  # --- Operation / Warmwasser ---
+  # vito: circuit=dhw
+    # NOTE: the export names only the state 0 of this bit; 1 is the other one
+  - platform: vitohome
+    name: "1x DHW heating"
+    id: WPR3_WW_Einmal
+    address: 0xB020
+    length: 1
+    bit_mask: 0x02  # Vitosoft BitPosition 6, BitLength 1 (MSB-first)
+    entity_category: config
+    # on 1 = on; off 0 = OFF (field values)
+    disabled_by_default: true
+    update_interval: 3600s
+
 text_sensor:
   - platform: vitohome
     type: device_id
@@ -14154,7 +14333,8 @@ text_sensor:
     name: "Operating mode buffer cylinder"
     id: WPR_WO1H_GueltBetriebsmodus_Pufferspeicher
     address: 0x1184
-    length: 1
+    length: 10
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -14184,7 +14364,8 @@ text_sensor:
     name: "Operating mode swimming pool"
     id: WPR_WO1H_GueltBetriebsmodus_Schwimmbad
     address: 0x1186
-    length: 1
+    length: 10
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -14959,7 +15140,8 @@ text_sensor:
     name: "Operating mode DHW"
     id: WPR_WO1H_GueltBetriebsmodusWW
     address: 0x1185
-    length: 1
+    length: 10
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -17759,7 +17941,8 @@ text_sensor:
     name: "Operating status (WPR3_Betriebsart_HK1)"
     id: WPR3_Betriebsart_HK1
     address: 0x1180
-    length: 1
+    length: 10
+    byte_offset: 0
     icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s
@@ -17886,7 +18069,8 @@ text_sensor:
     name: "Operating status (WPR3_Betriebsart_HK2)"
     id: WPR3_Betriebsart_HK2
     address: 0x1181
-    length: 1
+    length: 10
+    byte_offset: 0
     icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s
@@ -18013,7 +18197,8 @@ text_sensor:
     name: "Operating status (WPR3_Betriebsart_HK3)"
     id: WPR3_Betriebsart_HK3
     address: 0x1182
-    length: 1
+    length: 10
+    byte_offset: 0
     icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s

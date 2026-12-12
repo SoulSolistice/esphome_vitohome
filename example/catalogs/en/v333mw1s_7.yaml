@@ -495,7 +495,8 @@ sensor:
     name: "Programming unit software index"
     id: Bedienteil_SW_Index
     address: 0x7330
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -505,7 +506,8 @@ sensor:
     name: "Remote control A1⁄M1 software index"
     id: FB_A1_SW_Index
     address: 0x7332
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -515,7 +517,8 @@ sensor:
     name: "Remote control M2 software index"
     id: FB_M2_SW_Index
     address: 0x7334
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -525,7 +528,8 @@ sensor:
     name: "Remote control M3 software index"
     id: FB_M3_SW_Index
     address: 0x7336
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -901,7 +905,9 @@ sensor:
     name: "Send time - year"
     id: nvoTimeSet_Jahr
     address: 0xA12B
-    length: 2
+    length: 7
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -973,7 +979,8 @@ sensor:
     name: "(Boiler1) Set boiler output - value"
     id: nvoBoilerCmd_PM_value_Boiler1
     address: 0xA223
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -988,7 +995,8 @@ sensor:
     name: "(Boiler2) Set boiler output - value"
     id: nvoBoilerCmd_PM_value_Boiler2
     address: 0xA263
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1017,7 +1025,8 @@ sensor:
     name: "(Boiler3) Set boiler output - value"
     id: nvoBoilerCmd_PM_value_Boiler3
     address: 0xA2A3
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1046,7 +1055,8 @@ sensor:
     name: "(Boiler4) Set boiler output - value"
     id: nvoBoilerCmd_PM_value_Boiler4
     address: 0xA2E3
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1075,7 +1085,8 @@ sensor:
     name: "Actual system output - value"
     id: nvoPWRState_CFDM_value
     address: 0xA38F
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1117,7 +1128,8 @@ sensor:
     name: "Output reduction required by consumers"
     id: nvoProdState_AlphaTSA_CFDM
     address: 0xA395
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"

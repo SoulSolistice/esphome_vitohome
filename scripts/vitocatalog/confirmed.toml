@@ -694,3 +694,205 @@ source = "SoulSolistice/esphome_vitohome#23"
 name = { de = "Temperatur Gasleitung (Inneneinheit)", en = "Gas line temperature (indoor unit)" }
 set = { address = 0x013C, conversion = "Div10", access_type = 1, block_length = 2, byte_length = 2, byte_position = 0, fc_read = "Virtual_READ", unit = "°C" }
 group_of = "WPR3_Fluessiggastemperatur"
+
+# ---- Vitocal heat pumps, from owners' reports -------------------------------
+# Read by several owners, not by a unit we were in contact with.
+
+# The export scales only the hot water rows 0x1650 and 0x1670 of this block by
+# 0.1. Two units with factor 1 fit 0.1 for heating as well (158047 and 31281 are
+# 15,805 and 3,128 kWh in twelve months), and a third reads the cooling rows so.
+# The WO1A/WO1B tokens share the factor and the scaled hot water rows, and a
+# WO1B owner reads all four with 0.1 (openv/openv#420).
+[[finding]]
+tech = "WPR_WO1H_Energie_Verdichter1_1640"
+action = "change"
+devices = ["CU401B_A", "CU401B_G", "CU401B_S", "V200WO1A", "VBC702_AW", "VBC702_S"]
+checked = "read"
+what = "heating energy of twelve months, counts 0.1 kWh while the energy factor at 0x163F reads 1 (10: 1 kWh, 100: 10 kWh)"
+unit = "Vitocal with WO1C (owners' reports)"
+source = "openv/openv#480"
+set = { conv_factor = 0.1 }
+
+
+[[finding]]
+tech = "WPR_WO1H_Energie_Verdichter1_1660"
+action = "change"
+devices = ["CU401B_A", "CU401B_G", "CU401B_S", "V200WO1A", "VBC702_AW", "VBC702_S"]
+checked = "read"
+what = "electrical energy of twelve months, counts 0.1 kWh while the energy factor at 0x163F reads 1 (10: 1 kWh, 100: 10 kWh)"
+unit = "Vitocal with WO1C (owners' reports)"
+source = "openv/openv#480"
+set = { conv_factor = 0.1 }
+
+
+[[finding]]
+tech = "WPR3_1665_Elektroenergie_V1"
+action = "change"
+devices = ["CU401B_A", "CU401B_G", "CU401B_S"]
+checked = "read"
+what = "counts 0.1 kWh while the energy factor at 0x163F reads 1 (10: 1 kWh, 100: 10 kWh)"
+unit = "Vitocal with WO1C (owners' reports)"
+source = "openv/openv#480"
+set = { conv_factor = 0.1 }
+
+
+[[finding]]
+tech = "WPR3_1645"
+action = "change"
+devices = ["CU401B_A", "CU401B_G", "CU401B_S"]
+checked = "read"
+what = "an energy, not a power; counts 0.1 kWh while the energy factor at 0x163F reads 1 (10: 1 kWh, 100: 10 kWh)"
+unit = "Vitocal with WO1C (owners' reports)"
+source = "openv/openv#480"
+set = { conv_factor = 0.1, unit = "kWh" }
+
+
+[[finding]]
+tech = "WPR3_1640"
+action = "drop"
+devices = ["CU401B_A", "CU401B_G", "CU401B_S"]
+checked = "read"
+what = "the same energy as WPR_WO1H_Energie_Verdichter1_1640, declared as a power"
+unit = "Vitocal with WO1C (owners' reports)"
+source = "openv/openv#480"
+
+
+# The energy record of one weekday, 0 = Monday: year, ISO week, then four
+# little-endian 0.1 kWh sums since Monday. A day the week has not reached keeps
+# last week's record, so the Sunday record is the last complete week.
+[[finding]]
+tech = "VH_WPR_B800_Waerme_Heizen"
+action = "define"
+devices = ["CU401B_A", "CU401B_G", "CU401B_S"]
+checked = "read"
+what = "heat for heating from Monday to Sunday, the same as the panel's energy statement"
+unit = "Vitocal with WO1C (owners' reports)"
+source = "openv/openv#480"
+name = { de = "Wärme Heizen, Woche bis Sonntag", en = "Heat for heating, week to Sunday" }
+set = { address = 0xB800, conversion = "Div10", access_type = 1, block_length = 16, byte_length = 2, byte_position = 4, fc_read = "Remote_Procedure_Call", prefix_read = "0206", parameter_type = "Int", lower = "0", unit = "kWh" }
+
+
+[[finding]]
+tech = "VH_WPR_B800_Strom_Heizen"
+action = "define"
+devices = ["CU401B_A", "CU401B_G", "CU401B_S"]
+checked = "read"
+what = "electricity for heating from Monday to Sunday, the same as the panel's energy statement"
+unit = "Vitocal with WO1C (owners' reports)"
+source = "openv/openv#480"
+name = { de = "Strom Heizen, Woche bis Sonntag", en = "Electricity for heating, week to Sunday" }
+set = { address = 0xB800, conversion = "Div10", access_type = 1, block_length = 16, byte_length = 2, byte_position = 6, fc_read = "Remote_Procedure_Call", prefix_read = "0206", parameter_type = "Int", lower = "0", unit = "kWh" }
+
+
+[[finding]]
+tech = "VH_WPR_B800_Waerme_WW"
+action = "define"
+devices = ["CU401B_A", "CU401B_G", "CU401B_S"]
+checked = "read"
+what = "heat for hot water from Monday to Sunday, the same as the panel's energy statement"
+unit = "Vitocal with WO1C (owners' reports)"
+source = "openv/openv#480"
+name = { de = "Wärme Warmwasser, Woche bis Sonntag", en = "Heat for hot water, week to Sunday" }
+set = { address = 0xB800, conversion = "Div10", access_type = 1, block_length = 16, byte_length = 2, byte_position = 8, fc_read = "Remote_Procedure_Call", prefix_read = "0206", parameter_type = "Int", lower = "0", unit = "kWh" }
+
+
+[[finding]]
+tech = "VH_WPR_B800_Strom_WW"
+action = "define"
+devices = ["CU401B_A", "CU401B_G", "CU401B_S"]
+checked = "read"
+what = "electricity for hot water from Monday to Sunday, the same as the panel's energy statement"
+unit = "Vitocal with WO1C (owners' reports)"
+source = "openv/openv#480"
+name = { de = "Strom Warmwasser, Woche bis Sonntag", en = "Electricity for hot water, week to Sunday" }
+set = { address = 0xB800, conversion = "Div10", access_type = 1, block_length = 16, byte_length = 2, byte_position = 10, fc_read = "Remote_Procedure_Call", prefix_read = "0206", parameter_type = "Int", lower = "0", unit = "kWh" }
+
+# The momentary COP and the compressor's power are linked to the WO1C only. Both
+# older units answer the COP; the power in W is known from 0x2048 alone (the
+# WO1B owner scales it by 0.01, unit not stated).
+[[finding]]
+tech = "WPR_WO1H_COP_Heizbetrieb"
+action = "add"
+devices = ["V200WO1A", "VBC702_AW"]
+checked = "read"
+what = "momentary COP heating at 0x1690, follows a heating cycle"
+unit = "0x2048 HW=0x02 SW=0x0A (Vitocal 333-G, owner's report) and Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#480, openv/openv#420"
+group_of = "WPR_WO1H_JAZ_Heizen"
+
+[[finding]]
+tech = "WPR_WO1H_COP_WWBetrieb"
+action = "add"
+devices = ["V200WO1A", "VBC702_AW"]
+checked = "read"
+what = "momentary COP hot water at 0x1691"
+unit = "0x2048 HW=0x02 SW=0x0A (Vitocal 333-G, owner's report) and Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#480, openv/openv#420"
+group_of = "WPR_WO1H_JAZ_Heizen"
+
+[[finding]]
+tech = "WPR3_Heizleistung_1"
+action = "add"
+devices = ["V200WO1A"]
+checked = "read"
+what = "heating output at 0x16A0 in W"
+unit = "0x2048 HW=0x02 SW=0x0A (Vitocal 333-G, owner's report)"
+source = "openv/openv#480"
+group_of = "WPR_WO1H_JAZ_Heizen"
+
+[[finding]]
+tech = "WPR3_Leistungsaufnahme_1"
+action = "add"
+devices = ["V200WO1A"]
+checked = "read"
+what = "electrical power of the compressor at 0x16A4 in W; pumps and control are not in it"
+unit = "0x2048 HW=0x02 SW=0x0A (Vitocal 333-G, owner's report)"
+source = "openv/openv#480"
+group_of = "WPR_WO1H_JAZ_Heizen"
+
+# This week's energy on a WO1B, set back on Monday 0:00. A WO1C reads 0 here or
+# refuses; it has the procedure at 0xB800 above. 0x2049 is the Vitocal 300-A
+# with the WO1B.
+[[finding]]
+tech = "VH_WPR_16D0_Strom_WW"
+action = "define"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "electricity for hot water since Monday 0:00, 0.1 kWh"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420"
+name = { de = "Strom Warmwasser, laufende Woche", en = "Electricity for hot water, this week" }
+set = { address = 0x16D0, conversion = "Div10", access_type = 1, block_length = 2, byte_length = 2, byte_position = 0, fc_read = "Virtual_READ", parameter_type = "Int", lower = "0", unit = "kWh" }
+
+[[finding]]
+tech = "VH_WPR_16D1_Strom_Heizen"
+action = "define"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "electricity for heating since Monday 0:00, 0.1 kWh"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420"
+name = { de = "Strom Heizen, laufende Woche", en = "Electricity for heating, this week" }
+set = { address = 0x16D1, conversion = "Div10", access_type = 1, block_length = 2, byte_length = 2, byte_position = 0, fc_read = "Virtual_READ", parameter_type = "Int", lower = "0", unit = "kWh" }
+
+[[finding]]
+tech = "VH_WPR_16D2_Waerme_WW"
+action = "define"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "heat for hot water since Monday 0:00, 0.1 kWh"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420"
+name = { de = "Wärme Warmwasser, laufende Woche", en = "Heat for hot water, this week" }
+set = { address = 0x16D2, conversion = "Div10", access_type = 1, block_length = 2, byte_length = 2, byte_position = 0, fc_read = "Virtual_READ", parameter_type = "Int", lower = "0", unit = "kWh" }
+
+[[finding]]
+tech = "VH_WPR_16D3_Waerme_Heizen"
+action = "define"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "heat for heating since Monday 0:00, 0.1 kWh"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420"
+name = { de = "Wärme Heizen, laufende Woche", en = "Heat for heating, this week" }
+set = { address = 0x16D3, conversion = "Div10", access_type = 1, block_length = 2, byte_length = 2, byte_position = 0, fc_read = "Virtual_READ", parameter_type = "Int", lower = "0", unit = "kWh" }

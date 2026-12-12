@@ -1065,7 +1065,8 @@ text_sensor:
     name: "Modul Modus"
     id: modulmodus
     address: 0x1000
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -1080,7 +1081,8 @@ text_sensor:
     id: modulstatus
     entity_category: diagnostic
     address: 0x1002
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -1096,7 +1098,8 @@ text_sensor:
     name: "Modulbetriebsart"
     id: modulbetriebsart
     address: 0x1004
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s

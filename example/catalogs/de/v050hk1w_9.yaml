@@ -217,7 +217,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -284,7 +284,8 @@ sensor:
     name: "Bedienteil Software-Index"
     id: Bedienteil_SW_Index
     address: 0x7330
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -294,7 +295,8 @@ sensor:
     name: "Fernbedienung A1⁄M1 Software-Index"
     id: FB_A1_SW_Index
     address: 0x7332
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -614,7 +616,9 @@ sensor:
     name: "Uhrzeit Senden - Jahr"
     id: nvoTimeSet_Jahr
     address: 0xA12B
-    length: 2
+    length: 7
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -686,7 +690,9 @@ sensor:
     name: "Vorlaufsolltemperatur"
     id: nvoConsumerDmd_Temp_LFDM
     address: 0xA346
-    length: 2
+    length: 10
+    byte_offset: 0
+    byte_length: 2
     converter: div100
     unit_of_measurement: "°C"
     device_class: temperature

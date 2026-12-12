@@ -664,7 +664,8 @@ sensor:
     name: "Bedienteil Software-Index"
     id: Bedienteil_SW_Index
     address: 0x7330
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -674,7 +675,8 @@ sensor:
     name: "Fernbedienung A1⁄M1 Software-Index"
     id: FB_A1_SW_Index
     address: 0x7332
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -684,7 +686,8 @@ sensor:
     name: "Fernbedienung M2 Software-Index"
     id: FB_M2_SW_Index
     address: 0x7334
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -694,7 +697,8 @@ sensor:
     name: "Fernbedienung M3 Software-Index"
     id: FB_M3_SW_Index
     address: 0x7336
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -7199,7 +7203,9 @@ text_sensor:
     name: "Sachnummer Codierstecker"
     id: Sachnummer_GWG_Codierstecker
     address: 0x1010
-    length: 7
+    length: 16
+    byte_offset: 0
+    byte_length: 7
     icon: "mdi:identifier"
     entity_category: diagnostic
 

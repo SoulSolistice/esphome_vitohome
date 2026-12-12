@@ -572,7 +572,8 @@ text_sensor:
     name: "Baud rate MP_modem interface"
     id: vcLanBaudrate
     address: 0xACCA
-    length: 1
+    length: 4
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 3600s
     options:

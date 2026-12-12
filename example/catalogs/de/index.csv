@@ -1,8 +1,8 @@
 file,token,ident,hw_index,sw_lo,sw_hi,f0_lo,f0_hi,events,entities,bytes,status,ext_raw,gfa_slots,short_name,product_name
-bess.yaml,BESS,0x2502,,,,,,99,64,71244,ok,,,BESS,Battery Energy Storage System
-cu401b_a.yaml,CU401B_A,0x204C,,,,,,2153,2198,903704,ok,,,VT 200 (WO1C),Vitocal xxx-A mit Vitotronic 200 (Typ WO1C)
-cu401b_g.yaml,CU401B_G,0x204B,,,,,,2168,2210,913497,ok,,,VT 200 (WO1C),Vitocal xxx-G mit Vitotronic 200 (Typ WO1C)
-cu401b_s.yaml,CU401B_S,0x204D,,,,,,2307,2344,962297,ok,,,VT 200 (WO1C),"Vitocal xxx-S mit Vitotronic 200 (Typ WO1C), Vitocaldens, Vitolacaldens"
+bess.yaml,BESS,0x2502,,,,,,99,64,72308,ok,,,BESS,Battery Energy Storage System
+cu401b_a.yaml,CU401B_A,0x204C,,,,,,2156,2201,916064,ok,,,VT 200 (WO1C),Vitocal xxx-A mit Vitotronic 200 (Typ WO1C)
+cu401b_g.yaml,CU401B_G,0x204B,,,,,,2171,2213,926043,ok,,,VT 200 (WO1C),Vitocal xxx-G mit Vitotronic 200 (Typ WO1C)
+cu401b_s.yaml,CU401B_S,0x204D,,,,,,2310,2347,975176,ok,,,VT 200 (WO1C),"Vitocal xxx-S mit Vitotronic 200 (Typ WO1C), Vitocaldens, Vitolacaldens"
 ,DEKATEL_F,0x2088,,,,,,586,1,,skipped: no Optolink-reachable datapoints,37343530353330,,,
 ,DEKATEL_F_A,0x2088,,,,,,576,1,,skipped: no Optolink-reachable datapoints,37343533353330,,,
 ,DEKATEL_F_CH,0x2088,,,,,,576,1,,skipped: no Optolink-reachable datapoints,37343531353330,,,
@@ -10,7 +10,7 @@ cu401b_s.yaml,CU401B_S,0x204D,,,,,,2307,2344,962297,ok,,,VT 200 (WO1C),"Vitocal 
 ,DEKATEL_F_I,0x2088,,,,,,576,1,,skipped: no Optolink-reachable datapoints,37343532353330,,,
 ,DEKATEL_F_R1,0x2088,,,,,,597,1,,skipped: no Optolink-reachable datapoints,37343530353333,,,
 ,DEKATEL_F_R1_ETCPU,0x2088,,,,,,597,1,,skipped: no Optolink-reachable datapoints,37343037303931,,,
-dekatel_m.yaml,DEKATEL_M,0x2081,,,,,,120,44,19296,ok,37343530353336,,,
+dekatel_m.yaml,DEKATEL_M,0x2081,,,,,,120,44,19353,ok,37343530353336,,,
 ,DEKATEL_M_A,0x2081,,,,,,87,1,,skipped: no Optolink-reachable datapoints,37343533353336,,,
 ,DEKATEL_M_CH,0x2081,,,,,,87,1,,skipped: no Optolink-reachable datapoints,37343531353336,,,
 ,Dekamatik_E,0x2000,,,,,,168,1,,skipped: no Optolink-reachable datapoints,01400e,,,
@@ -34,8 +34,8 @@ dekatel_m.yaml,DEKATEL_M,0x2081,,,,,,120,44,19296,ok,37343530353336,,,
 ,Dekamatik_M2,0x2000,,,,,,52,1,,skipped: no Optolink-reachable datapoints,024002,,,
 ,Dekamatik_M2_3,0x2000,,,,,,52,1,,skipped: no Optolink-reachable datapoints,034002,,,
 ea2.yaml,EA2,0x20A3,,,,,,87,87,38652,ok,,,EA2,Anschlusserweiterung EA2
-ecotronic.yaml,Ecotronic,0x2034,,,,,,1146,969,382132,ok,,,Ecotronic,"Ecotronic (Typ VL300-C, VL300-H, VL200-S)"
-ecotronic_100.yaml,Ecotronic_100,0x2035,,,,,,898,733,271139,ok,,,Ecotronic 100,Ecotronic 100 (Typ VL150-S)
+ecotronic.yaml,Ecotronic,0x2034,,,,,,1146,969,382487,ok,,,Ecotronic,"Ecotronic (Typ VL300-C, VL300-H, VL200-S)"
+ecotronic_100.yaml,Ecotronic_100,0x2035,,,,,,898,733,271462,ok,,,Ecotronic 100,Ecotronic 100 (Typ VL150-S)
 gwg_bt2.yaml,GWG_BT2,0x2054,0,255,255,,,111,39,26978,ok,00FF,,,
 gwg_vbem_00.yaml,GWG_VBEM_00,0x2053,1,0,0,,,201,130,69909,ok,0100,,,
 gwg_vbem_03.yaml,GWG_VBEM_03,0x2053,1,3,3,,,202,131,70404,ok,0103,,,
@@ -212,108 +212,108 @@ gwg_vwms_36.yaml,GWG_VWMS_36,0x2053,8,54,54,,,191,121,64055,ok,0836,,,
 ,OpenTherm_9_84,0x2621,1,9,9,84,84,81,1,,skipped: no Optolink-reachable datapoints,0109,,OT 9_84,OpenTherm Gerät 9_84
 ,OpenTherm_DEFAULT,0x26FF,,,,,,68,1,,skipped: no Optolink-reachable datapoints,,,OT DEFAULT,OpenTherm Defaultgerät
 ,Solartrol_M,0x2000,,,,,,26,1,,skipped: no Optolink-reachable datapoints,0b6000,,,
-v050hk1m.yaml,V050HK1M,0x20B4,1,0,6,,,313,243,98326,ok,0100,,VT 200-H (HK1M),Vitotronic 200-H / 050 (Typ HK1M)
-v050hk1m_7.yaml,V050HK1M_7,0x20B4,1,7,7,,,225,189,77781,ok,0107,,VT 200-H (HK1M),Vitotronic 200-H / 050 (Typ HK1M)
-v050hk1m_8.yaml,V050HK1M_8,0x20B4,1,8,8,,,214,195,79672,ok,0108,,VT 200-H (HK1M),Vitotronic 200-H / 050 (Typ HK1M)
-v050hk1m_9.yaml,V050HK1M_9,0x20B4,1,9,15,,,218,199,81469,ok,0109,,VT 200-H (HK1M),Vitotronic 200-H / 050 (Typ HK1M)
-v050hk1s.yaml,V050HK1S,0x20AC,1,0,6,,,356,275,113192,ok,0100,,VT 200-H (HK1S),Vitotronic 200-H / 050 (Typ HK1S)
-v050hk1s_7.yaml,V050HK1S_7,0x20AC,1,7,7,,,273,227,94703,ok,0107,,VT 200-H (HK1S),Vitotronic 200-H / 050 (Typ HK1S)
-v050hk1s_8.yaml,V050HK1S_8,0x20AC,1,8,8,,,280,234,97020,ok,0108,,VT 200-H (HK1S),Vitotronic 200-H / 050 (Typ HK1S)
-v050hk1s_9.yaml,V050HK1S_9,0x20AC,1,9,15,,,280,234,97982,ok,0109,,VT 200-H (HK1S),Vitotronic 200-H / 050 (Typ HK1S)
-v050hk1w.yaml,V050HK1W,0x20AA,1,0,6,,,362,280,114856,ok,0100,,VT 200-H (HK1W),Vitotronic 200-H / 050 (Typ HK1W)
-v050hk1w_7.yaml,V050HK1W_7,0x20AA,1,7,7,,,274,228,95899,ok,0107,,VT 200-H (HK1W),Vitotronic 200-H / 050 (Typ HK1W)
-v050hk1w_8.yaml,V050HK1W_8,0x20AA,1,8,8,,,281,235,98216,ok,0108,,VT 200-H (HK1W),Vitotronic 200-H / 050 (Typ HK1W)
-v050hk1w_9.yaml,V050HK1W_9,0x20AA,1,9,15,,,279,234,97965,ok,0109,,VT 200-H (HK1W),Vitotronic 200-H / 050 (Typ HK1W)
-v050hk3s.yaml,V050HK3S,0x20AD,1,0,6,,,555,486,191926,ok,0100,,VT 200-H (HK3S),Vitotronic 200-H / 050 (Typ HK3S)
-v050hk3s_7.yaml,V050HK3S_7,0x20AD,1,7,7,,,432,400,159549,ok,0107,,VT 200-H (HK3S),Vitotronic 200-H / 050 (Typ HK3S)
-v050hk3s_8.yaml,V050HK3S_8,0x20AD,1,8,8,,,439,407,161893,ok,0108,,VT 200-H (HK3S),Vitotronic 200-H / 050 (Typ HK3S)
-v050hk3s_9.yaml,V050HK3S_9,0x20AD,1,9,15,,,435,406,161902,ok,0109,,VT 200-H (HK3S),Vitotronic 200-H / 050 (Typ HK3S)
-v050hk3w.yaml,V050HK3W,0x20AB,1,0,6,,,555,486,191975,ok,0100,,VT 200-H (HK3W),Vitotronic 200-H / 050 (Typ HK3W)
-v050hk3w_7.yaml,V050HK3W_7,0x20AB,1,7,7,,,432,400,159549,ok,0107,,VT 200-H (HK3W),Vitotronic 200-H / 050 (Typ HK3W)
-v050hk3w_8.yaml,V050HK3W_8,0x20AB,1,8,8,,,439,407,161893,ok,0108,,VT 200-H (HK3W),Vitotronic 200-H / 050 (Typ HK3W)
-v050hk3w_9.yaml,V050HK3W_9,0x20AB,1,9,15,,,435,406,162014,ok,0109,,VT 200-H (HK3W),Vitotronic 200-H / 050 (Typ HK3W)
-v100cc1x.yaml,V100CC1x,0x20A7,,,,,,597,509,214496,ok,,,"VT 100 (CC1E, CC1I)","Vitotronic 100 (Typ CC1E, CC1I)"
-v100gc1.yaml,V100GC1,0x20A0,1,0,6,,,405,302,121744,ok,0100,,VT 100 (GC1),Vitotronic 100 (Typ GC1)
-v100gc1a.yaml,V100GC1A,0x20A1,,,,,,451,380,155531,ok,,,"VT 100 (GC1B, GC4B)","Vitotronic 100 (Typ GC1B, GC4B)"
-v100gc1c.yaml,V100GC1C,0x20A2,,,,,,460,396,162496,ok,,,"VT 100 GC1C, GC4C","Vitotronic 100 (Typ GC1C, GC4C)"
-v100gc1_7.yaml,V100GC1_7,0x20A0,1,7,7,,,338,274,111278,ok,0107,,VT 100 (GC1),Vitotronic 100 (Typ GC1)
-v100gc1_8.yaml,V100GC1_8,0x20A0,1,8,15,,,340,276,111779,ok,0108,,VT 100 (GC1),Vitotronic 100 (Typ GC1)
-v100kc2.yaml,V100KC2,0x2091,1,0,5,,,210,200,84206,ok,0100,,VT 100 (KC2),Vitotronic 100 (Typ KC2)
-v100kc2_6.yaml,V100KC2_6,0x2091,1,6,15,,,179,174,71799,ok,0106,,VT 100 (KC2 / KC4),Vitotronic 100 (Typ KC2 / KC4)
-v100kc4b.yaml,V100KC4B,0x209D,,,,,,470,409,182686,ok,,20,VT 100 (KC2B / KC4B),Vitotronic 100 (Typ KC2B / KC4B)
-v150kb1.yaml,V150KB1,0x2092,1,0,3,,,258,258,104478,ok,0100,,VT 150 (KB1),Vitotronic 150 (Typ KB1)
-v150kb1_4.yaml,V150KB1_4,0x2092,1,4,4,,,233,238,93677,ok,0104,,VT 150 (KB1),Vitotronic 150 (Typ KB1)
-v150kb1_5.yaml,V150KB1_5,0x2092,1,5,5,,,230,235,92765,ok,0105,,VT 150 (KB1),Vitotronic 150 (Typ KB1)
-v150kb1_6.yaml,V150KB1_6,0x2092,1,6,15,,,245,248,96975,ok,0106,,VT 150 (KB1 / KB2),Vitotronic 150 (Typ KB1 / KB2)
-v200co1x.yaml,V200CO1x,0x20A9,,,,,,1005,911,390297,ok,,20,VT 200 CO1E / CO1I,"Vitotronic 200 (Typ CO1E, CO1I)"
-v200gw1.yaml,V200GW1,0x20A4,1,0,6,,,531,424,163883,ok,0100,,VT 200 (GW1),Vitotronic 200 (Typ GW1)
-v200gw1_7.yaml,V200GW1_7,0x20A4,1,7,7,,,412,355,140805,ok,0107,,VT 200 (GW1),Vitotronic 200 (Typ GW1)
-v200gw1_8.yaml,V200GW1_8,0x20A4,1,8,8,,,421,363,143394,ok,0108,,VT 200 (GW1),Vitotronic 200 (Typ GW1)
-v200gw1_9.yaml,V200GW1_9,0x20A4,1,9,15,,,428,371,146020,ok,0109,,VT 200 (GW1),Vitotronic 200 (Typ GW1)
-v200hk3a.yaml,V200HK3A,0x20AE,,,,,,593,561,236379,ok,,20,VT 200 (HK1B / HK3B),Vitotronic 200 (Typ HK1B / HK3B)
-v200ko2b.yaml,V200KO2B,0x209F,,,,,,623,572,248437,ok,,20,VT 200 (KO1B / KO2B),Vitotronic 200 (Typ KO1B / KO2B)
-v200kw1.yaml,V200KW1,0x2094,1,0,3,,,340,333,132404,ok,0100,,VT 200 (KW1),Vitotronic 200 (Typ KW1)
-v200kw1_4.yaml,V200KW1_4,0x2094,1,4,4,,,308,306,118308,ok,0104,,VT 200 (KW1),Vitotronic 200 (Typ KW1)
-v200kw1_5.yaml,V200KW1_5,0x2094,1,5,5,,,308,306,118308,ok,0105,,VT 200 (KW1),Vitotronic 200 (Typ KW1)
-v200kw1_6.yaml,V200KW1_6,0x2094,1,6,15,,,323,319,122546,ok,0106,,VT 200 (KW1 / KW4),Vitotronic 200 (Typ KW1 / KW4)
-v200kw2.yaml,V200KW2,0x2098,1,0,3,,,437,437,170382,ok,0100,,VT 200 (KW2),Vitotronic 200 (Typ KW2)
-v200kw2_4.yaml,V200KW2_4,0x2098,1,4,4,,,391,395,151744,ok,0104,,VT 200 (KW2),Vitotronic 200 (Typ KW2)
-v200kw2_5.yaml,V200KW2_5,0x2098,1,5,5,,,391,395,152197,ok,0105,,VT 200 (KW2),Vitotronic 200 (Typ KW2)
-v200kw2_6.yaml,V200KW2_6,0x2098,1,6,15,,,404,411,156606,ok,0106,,VT 200 (KW2 / KW5),Vitotronic 200 (Typ KW2 / KW5)
-v200wo1a.yaml,V200WO1A,0x2048,,,,,,1312,1362,527711,ok,,,VT 200 (WO1A / WO1B),"Vitocal 222 / 242 G mit Vitotronic 200 (Typ WO1A / WO1B), Vitocal 333 / 343 G mit Vitotronic 200 (Typ WO1A / WO1B)"
-v300cm1x.yaml,V300CM1x,0x20BF,,,,,,1048,930,397736,ok,,20,VT 300 CM1E / CM1I,"Vitotronic 300 (Typ CM1E, CM1I)"
-v300gw2.yaml,V300GW2,0x20A5,1,0,6,,,714,617,236199,ok,0100,,VT 300 (GW2),Vitotronic 300 (Typ GW2)
-v300gw2a.yaml,V300GW2A,0x20A6,,,,,,646,601,255327,ok,,20,VT 200/300 (GW1B / GW2B / GW4B / GW5B),Vitotronic 200 GW1B / Vitotronic 300 (GW2B / GW4B / GW5B)
-v300gw2_7.yaml,V300GW2_7,0x20A5,1,7,7,,,576,531,205968,ok,0107,,VT 300 (GW2),Vitotronic 300 (Typ GW2)
-v300gw2_8.yaml,V300GW2_8,0x20A5,1,8,8,,,566,521,201145,ok,0108,,VT 300 (GW2),Vitotronic 300 (Typ GW2)
-v300gw2_9.yaml,V300GW2_9,0x20A5,1,9,15,,,579,537,208459,ok,0109,,VT 300 (GW2),Vitotronic 300 (Typ GW2)
-v300gw6b.yaml,V300GW6B,0x20BE,,,,,,766,688,292058,ok,,20,VT 300 GW6B/GW6C,Vitotronic 300 GW6B / GW6C
-v300kmw1a.yaml,V300KMW1A,0x20BB,,,,,,672,613,260341,ok,,20,VT 300-K MW1B,Vitotronic 300-K (Typ MW1B)
-v300kmw2a.yaml,V300KMW2A,0x20BC,,,,,,694,628,266684,ok,,20,VT 300-K MW2B / MW2C,Vitotronic 300-K (Typ MW2B / MW2C)
-v300kw3.yaml,V300KW3,0x209C,1,0,3,,,535,541,209521,ok,0100,,VT 300 (KW3),Vitotronic 300 (Typ KW3)
-v300kw3_4.yaml,V300KW3_4,0x209C,1,4,4,,,469,480,184966,ok,0104,,VT 300 (KW3),Vitotronic 300 (Typ KW3)
-v300kw3_5.yaml,V300KW3_5,0x209C,1,5,5,,,469,480,184957,ok,0105,,VT 300 (KW3),Vitotronic 300 (Typ KW3)
-v300kw3_6.yaml,V300KW3_6,0x209C,1,6,15,,,492,502,191531,ok,0106,,VT 300 (KW3),Vitotronic 300 (Typ KW3)
-v300mw3b.yaml,V300MW3B,0x20BD,,,,,,758,687,297903,ok,,20,VT 300-K MW3B,Vitotronic 300-K (Typ MW3B)
-v333mw1.yaml,V333MW1,0x20B8,1,0,6,,,709,557,218723,ok,0100,,VT 300-K (MW1),Vitotronic 300-K / 333 (Typ MW1)
-v333mw1s.yaml,V333MW1S,0x20B9,1,0,6,,,709,557,218733,ok,0100,,VT 300-K (MW1S),Vitotronic 300-K / 333 (Typ MW1S)
-v333mw1s_7.yaml,V333MW1S_7,0x20B9,1,7,7,,,570,471,186959,ok,0107,,VT 300-K (MW1S),Vitotronic 300-K / 333 (Typ MW1S)
-v333mw1s_8.yaml,V333MW1S_8,0x20B9,1,8,8,,,579,479,189488,ok,0108,,VT 300-K (MW1S),Vitotronic 300-K / 333 (Typ MW1S)
-v333mw1s_9.yaml,V333MW1S_9,0x20B9,1,9,15,,,578,478,189480,ok,0109,,VT 300-K (MW1S),Vitotronic 300-K / 333 (Typ MW1S)
-v333mw1_7.yaml,V333MW1_7,0x20B8,1,7,7,,,570,471,186937,ok,0107,,VT 300-K (MW1),Vitotronic 300-K / 333 (Typ MW1)
-v333mw1_8.yaml,V333MW1_8,0x20B8,1,8,8,,,579,479,189499,ok,0108,,VT 300-K (MW1),Vitotronic 300-K / 333 (Typ MW1)
-v333mw1_9.yaml,V333MW1_9,0x20B8,1,9,15,,,575,478,189459,ok,0109,,VT 300-K (MW1),Vitotronic 300-K / 333 (Typ MW1)
-v333mw2.yaml,V333MW2,0x20BA,,,,,,571,475,188725,ok,,,VT 300-K (MW2),"Vitotronic 300-K / 333 (Typ MW2), Vitotronic 300-K (Typ MW2S)"
-v333mw2_2.yaml,V333MW2_2,0x20BA,1,2,15,,,568,472,187618,ok,0102,,VT 300-K (MW2),Vitotronic 300-K / 333 (Typ MW2)
-vbc550p.yaml,VBC550P,0x2033,,,,,,872,725,271598,ok,,,VT 200 FO1,Vitotronic 200 Typ FO1
-vbc550s.yaml,VBC550S,0x2032,,,,,,786,639,238278,ok,,,,
-vbc700_aw.yaml,VBC700_AW,0x2047,,,,,,912,956,357470,ok,,,WPR 300,Vitocal 300-A mit WPR 300
-vbc700_bw_ww.yaml,VBC700_BW_WW,0x2046,,,,,,914,957,357811,ok,,,WPR 300,Vitocal 300-G mit WPR 300
+v050hk1m.yaml,V050HK1M,0x20B4,1,0,6,,,313,243,98555,ok,0100,,VT 200-H (HK1M),Vitotronic 200-H / 050 (Typ HK1M)
+v050hk1m_7.yaml,V050HK1M_7,0x20B4,1,7,7,,,225,189,77896,ok,0107,,VT 200-H (HK1M),Vitotronic 200-H / 050 (Typ HK1M)
+v050hk1m_8.yaml,V050HK1M_8,0x20B4,1,8,8,,,214,195,79781,ok,0108,,VT 200-H (HK1M),Vitotronic 200-H / 050 (Typ HK1M)
+v050hk1m_9.yaml,V050HK1M_9,0x20B4,1,9,15,,,218,199,81578,ok,0109,,VT 200-H (HK1M),Vitotronic 200-H / 050 (Typ HK1M)
+v050hk1s.yaml,V050HK1S,0x20AC,1,0,6,,,356,275,113421,ok,0100,,VT 200-H (HK1S),Vitotronic 200-H / 050 (Typ HK1S)
+v050hk1s_7.yaml,V050HK1S_7,0x20AC,1,7,7,,,273,227,94818,ok,0107,,VT 200-H (HK1S),Vitotronic 200-H / 050 (Typ HK1S)
+v050hk1s_8.yaml,V050HK1S_8,0x20AC,1,8,8,,,280,234,97129,ok,0108,,VT 200-H (HK1S),Vitotronic 200-H / 050 (Typ HK1S)
+v050hk1s_9.yaml,V050HK1S_9,0x20AC,1,9,15,,,280,234,98091,ok,0109,,VT 200-H (HK1S),Vitotronic 200-H / 050 (Typ HK1S)
+v050hk1w.yaml,V050HK1W,0x20AA,1,0,6,,,362,280,115085,ok,0100,,VT 200-H (HK1W),Vitotronic 200-H / 050 (Typ HK1W)
+v050hk1w_7.yaml,V050HK1W_7,0x20AA,1,7,7,,,274,228,96014,ok,0107,,VT 200-H (HK1W),Vitotronic 200-H / 050 (Typ HK1W)
+v050hk1w_8.yaml,V050HK1W_8,0x20AA,1,8,8,,,281,235,98325,ok,0108,,VT 200-H (HK1W),Vitotronic 200-H / 050 (Typ HK1W)
+v050hk1w_9.yaml,V050HK1W_9,0x20AA,1,9,15,,,279,234,98074,ok,0109,,VT 200-H (HK1W),Vitotronic 200-H / 050 (Typ HK1W)
+v050hk3s.yaml,V050HK3S,0x20AD,1,0,6,,,555,486,192155,ok,0100,,VT 200-H (HK3S),Vitotronic 200-H / 050 (Typ HK3S)
+v050hk3s_7.yaml,V050HK3S_7,0x20AD,1,7,7,,,432,400,159702,ok,0107,,VT 200-H (HK3S),Vitotronic 200-H / 050 (Typ HK3S)
+v050hk3s_8.yaml,V050HK3S_8,0x20AD,1,8,8,,,439,407,162040,ok,0108,,VT 200-H (HK3S),Vitotronic 200-H / 050 (Typ HK3S)
+v050hk3s_9.yaml,V050HK3S_9,0x20AD,1,9,15,,,435,406,162049,ok,0109,,VT 200-H (HK3S),Vitotronic 200-H / 050 (Typ HK3S)
+v050hk3w.yaml,V050HK3W,0x20AB,1,0,6,,,555,486,192204,ok,0100,,VT 200-H (HK3W),Vitotronic 200-H / 050 (Typ HK3W)
+v050hk3w_7.yaml,V050HK3W_7,0x20AB,1,7,7,,,432,400,159702,ok,0107,,VT 200-H (HK3W),Vitotronic 200-H / 050 (Typ HK3W)
+v050hk3w_8.yaml,V050HK3W_8,0x20AB,1,8,8,,,439,407,162040,ok,0108,,VT 200-H (HK3W),Vitotronic 200-H / 050 (Typ HK3W)
+v050hk3w_9.yaml,V050HK3W_9,0x20AB,1,9,15,,,435,406,162161,ok,0109,,VT 200-H (HK3W),Vitotronic 200-H / 050 (Typ HK3W)
+v100cc1x.yaml,V100CC1x,0x20A7,,,,,,597,509,214737,ok,,,"VT 100 (CC1E, CC1I)","Vitotronic 100 (Typ CC1E, CC1I)"
+v100gc1.yaml,V100GC1,0x20A0,1,0,6,,,405,302,122111,ok,0100,,VT 100 (GC1),Vitotronic 100 (Typ GC1)
+v100gc1a.yaml,V100GC1A,0x20A1,,,,,,451,380,155731,ok,,,"VT 100 (GC1B, GC4B)","Vitotronic 100 (Typ GC1B, GC4B)"
+v100gc1c.yaml,V100GC1C,0x20A2,,,,,,460,396,162696,ok,,,"VT 100 GC1C, GC4C","Vitotronic 100 (Typ GC1C, GC4C)"
+v100gc1_7.yaml,V100GC1_7,0x20A0,1,7,7,,,338,274,111487,ok,0107,,VT 100 (GC1),Vitotronic 100 (Typ GC1)
+v100gc1_8.yaml,V100GC1_8,0x20A0,1,8,15,,,340,276,111988,ok,0108,,VT 100 (GC1),Vitotronic 100 (Typ GC1)
+v100kc2.yaml,V100KC2,0x2091,1,0,5,,,210,200,84264,ok,0100,,VT 100 (KC2),Vitotronic 100 (Typ KC2)
+v100kc2_6.yaml,V100KC2_6,0x2091,1,6,15,,,179,174,71857,ok,0106,,VT 100 (KC2 / KC4),Vitotronic 100 (Typ KC2 / KC4)
+v100kc4b.yaml,V100KC4B,0x209D,,,,,,470,409,182805,ok,,20,VT 100 (KC2B / KC4B),Vitotronic 100 (Typ KC2B / KC4B)
+v150kb1.yaml,V150KB1,0x2092,1,0,3,,,258,258,104555,ok,0100,,VT 150 (KB1),Vitotronic 150 (Typ KB1)
+v150kb1_4.yaml,V150KB1_4,0x2092,1,4,4,,,233,238,93748,ok,0104,,VT 150 (KB1),Vitotronic 150 (Typ KB1)
+v150kb1_5.yaml,V150KB1_5,0x2092,1,5,5,,,230,235,92836,ok,0105,,VT 150 (KB1),Vitotronic 150 (Typ KB1)
+v150kb1_6.yaml,V150KB1_6,0x2092,1,6,15,,,245,248,97046,ok,0106,,VT 150 (KB1 / KB2),Vitotronic 150 (Typ KB1 / KB2)
+v200co1x.yaml,V200CO1x,0x20A9,,,,,,1005,911,390669,ok,,20,VT 200 CO1E / CO1I,"Vitotronic 200 (Typ CO1E, CO1I)"
+v200gw1.yaml,V200GW1,0x20A4,1,0,6,,,531,424,164225,ok,0100,,VT 200 (GW1),Vitotronic 200 (Typ GW1)
+v200gw1_7.yaml,V200GW1_7,0x20A4,1,7,7,,,412,355,141038,ok,0107,,VT 200 (GW1),Vitotronic 200 (Typ GW1)
+v200gw1_8.yaml,V200GW1_8,0x20A4,1,8,8,,,421,363,143621,ok,0108,,VT 200 (GW1),Vitotronic 200 (Typ GW1)
+v200gw1_9.yaml,V200GW1_9,0x20A4,1,9,15,,,428,371,146285,ok,0109,,VT 200 (GW1),Vitotronic 200 (Typ GW1)
+v200hk3a.yaml,V200HK3A,0x20AE,,,,,,593,561,236479,ok,,20,VT 200 (HK1B / HK3B),Vitotronic 200 (Typ HK1B / HK3B)
+v200ko2b.yaml,V200KO2B,0x209F,,,,,,623,572,248556,ok,,20,VT 200 (KO1B / KO2B),Vitotronic 200 (Typ KO1B / KO2B)
+v200kw1.yaml,V200KW1,0x2094,1,0,3,,,340,333,132481,ok,0100,,VT 200 (KW1),Vitotronic 200 (Typ KW1)
+v200kw1_4.yaml,V200KW1_4,0x2094,1,4,4,,,308,306,118379,ok,0104,,VT 200 (KW1),Vitotronic 200 (Typ KW1)
+v200kw1_5.yaml,V200KW1_5,0x2094,1,5,5,,,308,306,118379,ok,0105,,VT 200 (KW1),Vitotronic 200 (Typ KW1)
+v200kw1_6.yaml,V200KW1_6,0x2094,1,6,15,,,323,319,122617,ok,0106,,VT 200 (KW1 / KW4),Vitotronic 200 (Typ KW1 / KW4)
+v200kw2.yaml,V200KW2,0x2098,1,0,3,,,437,437,170478,ok,0100,,VT 200 (KW2),Vitotronic 200 (Typ KW2)
+v200kw2_4.yaml,V200KW2_4,0x2098,1,4,4,,,391,395,151834,ok,0104,,VT 200 (KW2),Vitotronic 200 (Typ KW2)
+v200kw2_5.yaml,V200KW2_5,0x2098,1,5,5,,,391,395,152287,ok,0105,,VT 200 (KW2),Vitotronic 200 (Typ KW2)
+v200kw2_6.yaml,V200KW2_6,0x2098,1,6,15,,,404,411,156696,ok,0106,,VT 200 (KW2 / KW5),Vitotronic 200 (Typ KW2 / KW5)
+v200wo1a.yaml,V200WO1A,0x2048,,,,,,1316,1366,533620,ok,,,VT 200 (WO1A / WO1B),"Vitocal 222 / 242 G mit Vitotronic 200 (Typ WO1A / WO1B), Vitocal 333 / 343 G mit Vitotronic 200 (Typ WO1A / WO1B)"
+v300cm1x.yaml,V300CM1x,0x20BF,,,,,,1048,930,398108,ok,,20,VT 300 CM1E / CM1I,"Vitotronic 300 (Typ CM1E, CM1I)"
+v300gw2.yaml,V300GW2,0x20A5,1,0,6,,,714,617,236579,ok,0100,,VT 300 (GW2),Vitotronic 300 (Typ GW2)
+v300gw2a.yaml,V300GW2A,0x20A6,,,,,,646,601,255446,ok,,20,VT 200/300 (GW1B / GW2B / GW4B / GW5B),Vitotronic 200 GW1B / Vitotronic 300 (GW2B / GW4B / GW5B)
+v300gw2_7.yaml,V300GW2_7,0x20A5,1,7,7,,,576,531,206233,ok,0107,,VT 300 (GW2),Vitotronic 300 (Typ GW2)
+v300gw2_8.yaml,V300GW2_8,0x20A5,1,8,8,,,566,521,201410,ok,0108,,VT 300 (GW2),Vitotronic 300 (Typ GW2)
+v300gw2_9.yaml,V300GW2_9,0x20A5,1,9,15,,,579,537,208724,ok,0109,,VT 300 (GW2),Vitotronic 300 (Typ GW2)
+v300gw6b.yaml,V300GW6B,0x20BE,,,,,,766,688,292329,ok,,20,VT 300 GW6B/GW6C,Vitotronic 300 GW6B / GW6C
+v300kmw1a.yaml,V300KMW1A,0x20BB,,,,,,672,613,260517,ok,,20,VT 300-K MW1B,Vitotronic 300-K (Typ MW1B)
+v300kmw2a.yaml,V300KMW2A,0x20BC,,,,,,694,628,266936,ok,,20,VT 300-K MW2B / MW2C,Vitotronic 300-K (Typ MW2B / MW2C)
+v300kw3.yaml,V300KW3,0x209C,1,0,3,,,535,541,209636,ok,0100,,VT 300 (KW3),Vitotronic 300 (Typ KW3)
+v300kw3_4.yaml,V300KW3_4,0x209C,1,4,4,,,469,480,185075,ok,0104,,VT 300 (KW3),Vitotronic 300 (Typ KW3)
+v300kw3_5.yaml,V300KW3_5,0x209C,1,5,5,,,469,480,185066,ok,0105,,VT 300 (KW3),Vitotronic 300 (Typ KW3)
+v300kw3_6.yaml,V300KW3_6,0x209C,1,6,15,,,492,502,191640,ok,0106,,VT 300 (KW3),Vitotronic 300 (Typ KW3)
+v300mw3b.yaml,V300MW3B,0x20BD,,,,,,758,687,298155,ok,,20,VT 300-K MW3B,Vitotronic 300-K (Typ MW3B)
+v333mw1.yaml,V333MW1,0x20B8,1,0,6,,,709,557,219027,ok,0100,,VT 300-K (MW1),Vitotronic 300-K / 333 (Typ MW1)
+v333mw1s.yaml,V333MW1S,0x20B9,1,0,6,,,709,557,219037,ok,0100,,VT 300-K (MW1S),Vitotronic 300-K / 333 (Typ MW1S)
+v333mw1s_7.yaml,V333MW1S_7,0x20B9,1,7,7,,,570,471,187187,ok,0107,,VT 300-K (MW1S),Vitotronic 300-K / 333 (Typ MW1S)
+v333mw1s_8.yaml,V333MW1S_8,0x20B9,1,8,8,,,579,479,189710,ok,0108,,VT 300-K (MW1S),Vitotronic 300-K / 333 (Typ MW1S)
+v333mw1s_9.yaml,V333MW1S_9,0x20B9,1,9,15,,,578,478,189702,ok,0109,,VT 300-K (MW1S),Vitotronic 300-K / 333 (Typ MW1S)
+v333mw1_7.yaml,V333MW1_7,0x20B8,1,7,7,,,570,471,187165,ok,0107,,VT 300-K (MW1),Vitotronic 300-K / 333 (Typ MW1)
+v333mw1_8.yaml,V333MW1_8,0x20B8,1,8,8,,,579,479,189721,ok,0108,,VT 300-K (MW1),Vitotronic 300-K / 333 (Typ MW1)
+v333mw1_9.yaml,V333MW1_9,0x20B8,1,9,15,,,575,478,189681,ok,0109,,VT 300-K (MW1),Vitotronic 300-K / 333 (Typ MW1)
+v333mw2.yaml,V333MW2,0x20BA,,,,,,571,475,188947,ok,,,VT 300-K (MW2),"Vitotronic 300-K / 333 (Typ MW2), Vitotronic 300-K (Typ MW2S)"
+v333mw2_2.yaml,V333MW2_2,0x20BA,1,2,15,,,568,472,187840,ok,0102,,VT 300-K (MW2),Vitotronic 300-K / 333 (Typ MW2)
+vbc550p.yaml,VBC550P,0x2033,,,,,,872,725,271989,ok,,,VT 200 FO1,Vitotronic 200 Typ FO1
+vbc550s.yaml,VBC550S,0x2032,,,,,,786,639,238630,ok,,,,
+vbc700_aw.yaml,VBC700_AW,0x2047,,,,,,912,956,357731,ok,,,WPR 300,Vitocal 300-A mit WPR 300
+vbc700_bw_ww.yaml,VBC700_BW_WW,0x2046,,,,,,914,957,358109,ok,,,WPR 300,Vitocal 300-G mit WPR 300
 ,VBC701,0x2043,,,,,,5,1,,skipped: no Optolink-reachable datapoints,,,,
-vbc702_aw.yaml,VBC702_AW,0x2049,,,,,,1310,1361,527490,ok,,,VT 200 (W01A / WO1B),"Vitocal 2xx-G / 3xx-G mit Vitotronic 200 (Typ WO1A / WO1B), Vitocal 3xx-A mit Vitotronic 200 (Typ WO1A / WO1B)"
-vbc702_s.yaml,VBC702_S,0x204A,,,,,,1420,1469,565799,ok,,,VT 200 (WO1A / WO1B),Vitocal 200-S mit Vitotronic 200 (Typ WO1A / WO1B)
-vblock-unbekannt.yaml,VBlock-Unbekannt,0x3000,,,,,,112,89,41672,ok,,,,
-vblockbm123-177.yaml,VBlockBM123-177,0x300D,,,,,,110,87,41513,ok,,,VBlockBM123-177,Vitobloc test
-vblockbm190-238.yaml,VBlockBM190-238,0x300E,,,,,,111,88,41831,ok,,,VBlockBM190-238,Vitobloc BM190-238
-vblockbm36-66.yaml,VBlockBM36-66,0x300A,,,,,,106,83,40202,ok,,,VBlockBM36-66,Vitobloc BM36-66
-vblockbm366-437.yaml,VBlockBM366-437,0x300F,,,,,,112,89,42145,ok,,,VBlockBM366-437,Vitobloc BM366-437
-vblockbm55-80.yaml,VBlockBM55-80,0x300B,,,,,,106,83,40202,ok,,,VBlockBM55-80,Vitobloc BM55-80
-vblockbm98-150.yaml,VBlockBM98-150,0x300C,,,,,,106,83,40216,ok,,,VBlockBM98-150,Vitobloc BM98-150
-vblockem140-207.yaml,VBlockEM140-207,0x3004,,,,,,106,83,40230,ok,,,VBlockEM140-207,Vitobloc EM140-207
-vblockem18-36.yaml,VBlockEM18-36,0x3001,,,,,,106,83,40202,ok,,,VBlockEM18-36,Vitobloc EM18-36
-vblockem199-263.yaml,VBlockEM199-263,0x3005,,,,,,111,88,41831,ok,,,VBlockEM199-263,Vitobloc EM199-263
-vblockem199-293.yaml,VBlockEM199-293,0x3006,,,,,,111,88,41831,ok,,,VBlockEM199-293,Vitobloc EM199-293
-vblockem20-39.yaml,VBlockEM20-39,0x3010,,,,,,106,83,40202,ok,,,VBlockEM20-39,Vitobloc EM20-39
-vblockem20-39_18.yaml,VBlockEM20-39_18,0x3012,,,,,,108,84,40603,ok,,,VBlockEM20-39r,Vitobloc EM20-39r
-vblockem238-363.yaml,VBlockEM238-363,0x3007,,,,,,109,86,41161,ok,,,VBlockEM238-363,Vitobloc EM238-363
-vblockem363-498.yaml,VBlockEM363-498,0x3008,,,,,,112,89,42145,ok,,,VBlockEM363-498,Vitobloc EM363-498
-vblockem401-549.yaml,VBlockEM401-549,0x3009,,,,,,112,89,42145,ok,,,VBlockEM401-549,Vitobloc EM401-549
-vblockem5.yaml,VBlockEM5,0x3011,,,,,,107,84,40519,ok,,,VBlockEM5-13,Vitobloc EM5-13
-vblockem50-81.yaml,VBlockEM50-81,0x3002,,,,,,106,83,40202,ok,,,VBlockEM50-81,Vitobloc EM50-81
-vblockem530-660.yaml,VBlockEM530-660,0x3015,,,,,,112,89,37525,ok,,,VBlockEM530-660,Vitobloc EM530-660
-vblockem6-15.yaml,VBlockEM6-15,0x3013,,,,,,107,84,40552,ok,,,VBlockEM6,Vitobloc EM6-15
-vblockem70-115.yaml,VBlockEM70-115,0x3003,,,,,,106,83,40216,ok,,,VBlockEM70-115,Vitobloc EM70-115
-vblockem9-20.yaml,VBlockEM9-20,0x3014,,,,,,107,84,40552,ok,,,VBlockEM9,Vitobloc EM9-20
+vbc702_aw.yaml,VBC702_AW,0x2049,,,,,,1316,1367,534607,ok,,,VT 200 (W01A / WO1B),"Vitocal 2xx-G / 3xx-G mit Vitotronic 200 (Typ WO1A / WO1B), Vitocal 3xx-A mit Vitotronic 200 (Typ WO1A / WO1B)"
+vbc702_s.yaml,VBC702_S,0x204A,,,,,,1420,1469,570137,ok,,,VT 200 (WO1A / WO1B),Vitocal 200-S mit Vitotronic 200 (Typ WO1A / WO1B)
+vblock-unbekannt.yaml,VBlock-Unbekannt,0x3000,,,,,,112,89,41729,ok,,,,
+vblockbm123-177.yaml,VBlockBM123-177,0x300D,,,,,,110,87,41570,ok,,,VBlockBM123-177,Vitobloc test
+vblockbm190-238.yaml,VBlockBM190-238,0x300E,,,,,,111,88,41888,ok,,,VBlockBM190-238,Vitobloc BM190-238
+vblockbm36-66.yaml,VBlockBM36-66,0x300A,,,,,,106,83,40259,ok,,,VBlockBM36-66,Vitobloc BM36-66
+vblockbm366-437.yaml,VBlockBM366-437,0x300F,,,,,,112,89,42202,ok,,,VBlockBM366-437,Vitobloc BM366-437
+vblockbm55-80.yaml,VBlockBM55-80,0x300B,,,,,,106,83,40259,ok,,,VBlockBM55-80,Vitobloc BM55-80
+vblockbm98-150.yaml,VBlockBM98-150,0x300C,,,,,,106,83,40273,ok,,,VBlockBM98-150,Vitobloc BM98-150
+vblockem140-207.yaml,VBlockEM140-207,0x3004,,,,,,106,83,40287,ok,,,VBlockEM140-207,Vitobloc EM140-207
+vblockem18-36.yaml,VBlockEM18-36,0x3001,,,,,,106,83,40259,ok,,,VBlockEM18-36,Vitobloc EM18-36
+vblockem199-263.yaml,VBlockEM199-263,0x3005,,,,,,111,88,41888,ok,,,VBlockEM199-263,Vitobloc EM199-263
+vblockem199-293.yaml,VBlockEM199-293,0x3006,,,,,,111,88,41888,ok,,,VBlockEM199-293,Vitobloc EM199-293
+vblockem20-39.yaml,VBlockEM20-39,0x3010,,,,,,106,83,40259,ok,,,VBlockEM20-39,Vitobloc EM20-39
+vblockem20-39_18.yaml,VBlockEM20-39_18,0x3012,,,,,,108,84,40660,ok,,,VBlockEM20-39r,Vitobloc EM20-39r
+vblockem238-363.yaml,VBlockEM238-363,0x3007,,,,,,109,86,41218,ok,,,VBlockEM238-363,Vitobloc EM238-363
+vblockem363-498.yaml,VBlockEM363-498,0x3008,,,,,,112,89,42202,ok,,,VBlockEM363-498,Vitobloc EM363-498
+vblockem401-549.yaml,VBlockEM401-549,0x3009,,,,,,112,89,42202,ok,,,VBlockEM401-549,Vitobloc EM401-549
+vblockem5.yaml,VBlockEM5,0x3011,,,,,,107,84,40576,ok,,,VBlockEM5-13,Vitobloc EM5-13
+vblockem50-81.yaml,VBlockEM50-81,0x3002,,,,,,106,83,40259,ok,,,VBlockEM50-81,Vitobloc EM50-81
+vblockem530-660.yaml,VBlockEM530-660,0x3015,,,,,,112,89,37582,ok,,,VBlockEM530-660,Vitobloc EM530-660
+vblockem6-15.yaml,VBlockEM6-15,0x3013,,,,,,107,84,40609,ok,,,VBlockEM6,Vitobloc EM6-15
+vblockem70-115.yaml,VBlockEM70-115,0x3003,,,,,,106,83,40273,ok,,,VBlockEM70-115,Vitobloc EM70-115
+vblockem9-20.yaml,VBlockEM9-20,0x3014,,,,,,107,84,40609,ok,,,VBlockEM9,Vitobloc EM9-20
 ,VCOM100_DEKM_R1,0x2081,,,,,,90,1,,skipped: no Optolink-reachable datapoints,37343530353337,,,
 ,VCOM100_DEKM_R1_EXP,0x2081,,,,,,90,1,,skipped: no Optolink-reachable datapoints,37343135333233,,,
 ,VCOM100_DEKM_R2,0x2081,,,,,,94,1,,skipped: no Optolink-reachable datapoints,37313432303537,,,
@@ -326,75 +326,75 @@ vblockem9-20.yaml,VBlockEM9-20,0x3014,,,,,,107,84,40552,ok,,,VBlockEM9,Vitobloc 
 ,VCOM300_X_Marktmanager,0x0701,,,,,,118,1,,skipped: no Optolink-reachable datapoints,,,,
 vcaldens.yaml,VCaldens,0x20C9,1,130,149,,,9,15,14048,ok,0182,,Ext. WE Vitocaldens,Ext. WE Vitocaldens (Hybrid WP) mit Vitotronic 100 (Typ HC1C)
 ,VCaldens_HO1,0x20CB,1,130,149,,,5,1,,skipped: no Optolink-reachable datapoints,0182,,"Vitocaldens, VT 200 (HO1C)",Vitocaldens (Hybrid WP) mit Vitotronic 200 (Typ HO1C)
-vdenshc1.yaml,VDensHC1,0x20C0,1,0,3,,,507,407,169254,ok,0100,20,VT 100/200 (HC1),"Vitodens 200/300 mit Vitotronic 100 (Typ HC1), Vitodens 333 mit Vitotronic 100/200 (HC1)"
-vdenshc1_4.yaml,VDensHC1_4,0x20C0,1,4,159,,,465,384,160744,ok,0104,20,VT 100/200 (HC1),"Vitodens 200/300 mit Vitotronic 100 (Typ HC1), Vitodens 333 mit Vitotronic 100/200 (HC1)"
-vdenshc2.yaml,VDensHC2,0x20C1,1,0,3,,,480,426,171569,ok,0100,20,VT 100 (HC2),"Vitodens 200 / 300 mit Vitotronic 100 (Typ HC2), Vitodens 333 mit Vitotronic 100 (HC2)"
-vdenshc2_4.yaml,VDensHC2_4,0x20C1,1,4,159,,,443,409,164954,ok,0104,20,VT 100 (HC2),"Vitodens 200 / 300 mit Vitotronic 100 (Typ HC2), Vitodens 333 mit Vitotronic 100 (HC2)"
-vdensho1.yaml,VDensHO1,0x20C2,1,0,3,,,585,507,206691,ok,0100,20,VT 200 (HO1),"Vitodens 200 / 300 mit Vitotronic 200 (Typ HO1), Vitodens 333 mit Vitotronic 200 (HO1)"
-vdensho1_4.yaml,VDensHO1_4,0x20C2,1,4,159,,,562,501,204327,ok,0104,20,VT 200 (HO1),"Vitodens 200 / 300 mit Vitotronic 200 (Typ HO1), Vitodens 333 mit Vitotronic 200 (HO1)"
-vpendhc1.yaml,VPendHC1,0x20C3,1,0,3,,,502,407,168412,ok,0100,20,VT 100/200 (HC1),Vitopend 200 mit Vitotronic 100/200 (Typ HC1)
-vpendhc1_4.yaml,VPendHC1_4,0x20C3,1,4,19,,,466,385,161105,ok,0104,20,VT 100/200 (HC1),Vitopend 200 mit Vitotronic 100/200 (Typ HC1)
-vpendhc1_40.yaml,VPendHC1_40,0x20C3,1,40,159,,,572,478,198444,ok,0128,20,VT 100/200 (HC1A/HC1B),Vitopend 200 mit Vitotronic 100/200 (Typ HC1A/HC1B)
-vpendhc2.yaml,VPendHC2,0x20C4,1,0,3,,,478,423,170253,ok,0100,20,VT 100 (HC2),Vitopend 200 mit Vitotronic 100 (Typ HC2)
-vpendhc2_4.yaml,VPendHC2_4,0x20C4,1,4,19,,,444,410,165404,ok,0104,20,VT 100 (HC2),Vitopend 200 mit Vitotronic 100 (Typ HC2)
-vpendhc2_40.yaml,VPendHC2_40,0x20C4,1,40,159,,,551,504,203168,ok,0128,20,VT 100 (HC2),Vitopend 200 mit Vitotronic 100 (Typ HC2)
-vpendho1.yaml,VPendHO1,0x20C5,1,0,3,,,584,506,206120,ok,0100,20,VT 200 (HO1),Vitopend 200 mit Vitotronic 200 (Typ HO1)
-vpendho1_4.yaml,VPendHO1_4,0x20C5,1,4,39,,,568,501,204087,ok,0104,20,VT 200 (HO1),Vitopend 200 mit Vitotronic 200 (Typ HO1)
-vpendho1_40.yaml,VPendHO1_40,0x20C5,1,40,159,,,771,690,279801,ok,0128,20,VT 200 (HO1A / HO1B),Vitopend 200 mit Vitotronic 200 (Typ HO1A / HO1B)
-vplushc1.yaml,VPlusHC1,0x20C6,1,0,3,,,494,416,171429,ok,0100,20,VT 100/200 (HC1),Vitoplus mit Vitotronic 100/200 (Typ HC1)
+vdenshc1.yaml,VDensHC1,0x20C0,1,0,3,,,507,407,169599,ok,0100,20,VT 100/200 (HC1),"Vitodens 200/300 mit Vitotronic 100 (Typ HC1), Vitodens 333 mit Vitotronic 100/200 (HC1)"
+vdenshc1_4.yaml,VDensHC1_4,0x20C0,1,4,159,,,465,384,161089,ok,0104,20,VT 100/200 (HC1),"Vitodens 200/300 mit Vitotronic 100 (Typ HC1), Vitodens 333 mit Vitotronic 100/200 (HC1)"
+vdenshc2.yaml,VDensHC2,0x20C1,1,0,3,,,480,426,171914,ok,0100,20,VT 100 (HC2),"Vitodens 200 / 300 mit Vitotronic 100 (Typ HC2), Vitodens 333 mit Vitotronic 100 (HC2)"
+vdenshc2_4.yaml,VDensHC2_4,0x20C1,1,4,159,,,443,409,165299,ok,0104,20,VT 100 (HC2),"Vitodens 200 / 300 mit Vitotronic 100 (Typ HC2), Vitodens 333 mit Vitotronic 100 (HC2)"
+vdensho1.yaml,VDensHO1,0x20C2,1,0,3,,,585,507,207055,ok,0100,20,VT 200 (HO1),"Vitodens 200 / 300 mit Vitotronic 200 (Typ HO1), Vitodens 333 mit Vitotronic 200 (HO1)"
+vdensho1_4.yaml,VDensHO1_4,0x20C2,1,4,159,,,562,501,204691,ok,0104,20,VT 200 (HO1),"Vitodens 200 / 300 mit Vitotronic 200 (Typ HO1), Vitodens 333 mit Vitotronic 200 (HO1)"
+vpendhc1.yaml,VPendHC1,0x20C3,1,0,3,,,502,407,168777,ok,0100,20,VT 100/200 (HC1),Vitopend 200 mit Vitotronic 100/200 (Typ HC1)
+vpendhc1_4.yaml,VPendHC1_4,0x20C3,1,4,19,,,466,385,161450,ok,0104,20,VT 100/200 (HC1),Vitopend 200 mit Vitotronic 100/200 (Typ HC1)
+vpendhc1_40.yaml,VPendHC1_40,0x20C3,1,40,159,,,572,478,198780,ok,0128,20,VT 100/200 (HC1A/HC1B),Vitopend 200 mit Vitotronic 100/200 (Typ HC1A/HC1B)
+vpendhc2.yaml,VPendHC2,0x20C4,1,0,3,,,478,423,170598,ok,0100,20,VT 100 (HC2),Vitopend 200 mit Vitotronic 100 (Typ HC2)
+vpendhc2_4.yaml,VPendHC2_4,0x20C4,1,4,19,,,444,410,165749,ok,0104,20,VT 100 (HC2),Vitopend 200 mit Vitotronic 100 (Typ HC2)
+vpendhc2_40.yaml,VPendHC2_40,0x20C4,1,40,159,,,551,504,203504,ok,0128,20,VT 100 (HC2),Vitopend 200 mit Vitotronic 100 (Typ HC2)
+vpendho1.yaml,VPendHO1,0x20C5,1,0,3,,,584,506,206484,ok,0100,20,VT 200 (HO1),Vitopend 200 mit Vitotronic 200 (Typ HO1)
+vpendho1_4.yaml,VPendHO1_4,0x20C5,1,4,39,,,568,501,204451,ok,0104,20,VT 200 (HO1),Vitopend 200 mit Vitotronic 200 (Typ HO1)
+vpendho1_40.yaml,VPendHO1_40,0x20C5,1,40,159,,,771,690,280175,ok,0128,20,VT 200 (HO1A / HO1B),Vitopend 200 mit Vitotronic 200 (Typ HO1A / HO1B)
+vplushc1.yaml,VPlusHC1,0x20C6,1,0,3,,,494,416,171794,ok,0100,20,VT 100/200 (HC1),Vitoplus mit Vitotronic 100/200 (Typ HC1)
 vplushc1_130.yaml,VPlusHC1_130,0x20C6,1,130,149,,,16,18,15677,ok,0182,,Ext. WE Vitolacaldens,Ext. WE Vitolacaldens (Öl-Hybrid WP) mit Vitotronic 100 (Typ HC1C)
-vplushc1_20.yaml,VPlusHC1_20,0x20C6,1,20,39,,,476,417,172405,ok,0114,20,VT 100/200 (HC1A),Vitoplus mit Vitotronic 100/200 (Typ HC1A)
-vplushc1_4.yaml,VPlusHC1_4,0x20C6,1,4,19,,,458,402,166076,ok,0104,20,VT 100/200 (HC1),Vitoplus mit Vitotronic 100/200 (Typ HC1)
-vplushc1_40.yaml,VPlusHC1_40,0x20C6,1,40,129,,,561,491,201862,ok,0128,20,VT 100/200 (HC1B),Vitoplus mit Vitotronic 100/200 (Typ HC1B)
-vplushc2.yaml,VPlusHC2,0x20C7,1,0,3,,,456,424,169870,ok,0100,20,VT 100 (HC2),Vitoplus mit Vitotronic 100 (Typ HC2)
-vplushc2_4.yaml,VPlusHC2_4,0x20C7,1,4,19,,,396,389,158527,ok,0104,20,VT 100 (HC2),Vitoplus mit Vitotronic 100 (Typ HC2)
-vplushc2_40.yaml,VPlusHC2_40,0x20C7,1,40,159,,,524,501,201422,ok,0128,20,VT 100 (HC2),Vitoplus mit Vitotronic 100 (Typ HC2)
-vplusho1.yaml,VPlusHO1,0x20C8,1,0,3,,,562,508,206201,ok,0100,20,VT 200 (HO1),Vitoplus 300 / Vitoladens 300 mit Vitotronic 200 (Typ HO1)
-vplusho1_20.yaml,VPlusHO1_20,0x20C8,1,20,39,,,545,506,204895,ok,0114,20,VT 200 (HO1),Vitoplus 300 / Vitoladens 300 mit Vitotronic 200 (Typ HO1)
-vplusho1_4.yaml,VPlusHO1_4,0x20C8,1,4,19,,,539,503,204305,ok,0104,20,VT 200 (HO1),Vitoplus 300 / Vitoladens 300 mit Vitotronic 200 (Typ HO1)
-vplusho1_40.yaml,VPlusHO1_40,0x20C8,1,40,159,,,746,689,279052,ok,0128,20,VT 200 (HO1A / HO1B),"Vitoladens 333-F mit Vitotronic 200 (Typ HO1A / HO1B), Vitoloadens 300-C mit Vitotronic 200 (Typ KW6A / KW6B)"
-vscothc1.yaml,VScotHC1,0x20C9,1,0,3,,,501,401,166991,ok,0100,20,VT 100 (HC1),Vitodens 200 / 300 mit Vitotronic 100 (Typ HC1)
-vscothc1_20.yaml,VScotHC1_20,0x20C9,1,20,39,,,502,418,173321,ok,0114,20,VT 100 (HC1A),"Vitodens 222-F, 242-F, 333-F mit Vitotronic 100 (Typ HC1A)"
-vscothc1_200.yaml,VScotHC1_200,0x20C9,1,200,255,0,9,535,445,173780,ok,01C8,20,VT 100/200 (HC1B),"Vitodens 200 (2015,2016) mit Vitotronic 100/200 (Typ HC1B)"
-vscothc1_200_10.yaml,VScotHC1_200_10,0x20C9,1,200,255,10,19,603,510,210679,ok,01C8,20,VT 100/200 (HC1B),Vitodens 200 (2015) mit Vitotronic 100/200 (Typ HC1B)
-vscothc1_200_30.yaml,VScotHC1_200_30,0x20C9,1,200,255,30,39,569,477,197704,ok,01C8,20,VT 100 (GC7B),Vitocrossal 100 mit Vitotronic 100 (Typ GC7B)
-vscothc1_4.yaml,VScotHC1_4,0x20C9,1,4,19,,,481,400,166138,ok,0104,20,VT 100 (HC1),Vitodens 200 / 300 mit Vitotronic 100 (Typ HC1)
-vscothc1_40.yaml,VScotHC1_40,0x20C9,1,40,89,,,587,493,203419,ok,0128,20,VT 100 (HC1A / HC1B),"Vitodens 200 / 300 mit Vitotronic 100 (Typ HC1A / HC1B), Vitodens 222-F, 242-F, 333-F mit Vitotronic 100 (Typ HC1A / HC1B)"
-vscothc1_90.yaml,VScotHC1_90,0x20C9,1,90,129,,,586,493,203357,ok,015A,20,VT 100 (HC1B),Vitodens 2xx-W/F B2HA/B2KA/B2LA/B2TA/B2SA mit Vitotronic 100 (Typ HC1B)
-vscothc2.yaml,VScotHC2,0x20CA,1,0,3,,,492,436,174480,ok,0100,20,VT 100 (HC2),Vitodens 200 mit Vitotronic 100 (Typ HC2)
-vscothc2_200_11.yaml,VScotHC2_200_11,0x20CA,1,200,255,11,19,612,530,216123,ok,01C8,20,VT 100 (HC2B),Vitodens 200 (2016) mit Vitotronic 100 (Typ HC2B)
-vscothc2_4.yaml,VScotHC2_4,0x20CA,1,4,19,,,473,439,176227,ok,0104,20,VT 100 (HC2),Vitodens 200 mit Vitotronic 100 (Typ HC2)
-vscothc2_40.yaml,VScotHC2_40,0x20CA,1,40,159,,,564,517,207417,ok,0128,20,VT 100 (HC2),Vitodens 200 mit Vitotronic 100 (Typ HC2)
-vscotho1.yaml,VScotHO1,0x20CB,1,0,3,,,584,506,206082,ok,0100,20,VT 200 (HO1),Vitodens200 / 300 mit Vitotronic 200 (Typ HO1)
-vscotho1_20.yaml,VScotHO1_20,0x20CB,1,20,39,,,568,505,205414,ok,0114,20,VT 200 (HO1A / HO1B),"Vitodens 222-F, 242-F, 333-F mit Vitotronic 200 (Typ HO1A / HO1B)"
-vscotho1_200.yaml,VScotHO1_200,0x20CB,1,200,255,0,0,946,837,343257,ok,01C8,20,VT 200 (HO2B),Vitodens 3xx-W/F mit Vitotronic 200 (Typ HO2B)
-vscotho1_200_01.yaml,VScotHO1_200_01,0x20CB,1,200,255,1,9,1059,920,381424,ok,01C8,20,VT 200 (HO2B),"Vitodens 3xx-W/F mit Vitotronic 200 (Typ HO2B, 2016)"
-vscotho1_200_10.yaml,VScotHO1_200_10,0x20CB,1,200,255,10,10,1046,855,349957,ok,01C8,20,VT 200 (HO1B),Vitodens 200 (2015) mit Vitotronic 200 (Typ HO1B)
-vscotho1_200_11.yaml,VScotHO1_200_11,0x20CB,1,200,255,11,19,1078,863,356835,ok,01C8,20,VT 200 (HO1B/HO2B),Vitodens 200 (2016) mit Vitotronic 200 (Typ HO1B / HO2B)
-vscotho1_200_20.yaml,VScotHO1_200_20,0x20CB,1,200,255,20,29,861,778,316600,ok,01C8,20,VT 200 (KW6B),Vitocrossal 300 CU3A (CA/US) mit Vitotronic 200 (Typ KW6B)
-vscotho1_200_30.yaml,VScotHO1_200_30,0x20CB,1,200,255,30,39,860,778,316587,ok,01C8,20,VT 200 (GW7B),Vitocrossal 100 mit Vitotronic 200 (Typ GW7B)
-vscotho1_4.yaml,VScotHO1_4,0x20CB,1,4,19,,,561,500,203771,ok,0104,20,VT 200 (HO1),Vitodens200 / 300 mit Vitotronic 200 (Typ HO1)
-vscotho1_40.yaml,VScotHO1_40,0x20CB,1,40,69,,,767,686,278907,ok,0128,20,VT 200 (HO1A / HO1B),"Vitodens 200 / 300 mit Vitotronic 200 (Typ HO1A / HO1B), Vitodens 222-F, 242-F, 333-F mit Vitotronic 200 (Typ HO1A / HO1B), Vitocrossal 300 mit Vitotronic 200 (Typ KW6A / KW6B)"
-vscotho1_70.yaml,VScotHO1_70,0x20CB,1,70,71,,,825,744,304951,ok,0146,20,VT 200 (HO1C),Vitodens 300-W WB3E mit Vitotronic 200 (Typ HO1B)
-vscotho1_72.yaml,VScotHO1_72,0x20CB,1,72,89,,,864,780,318839,ok,0148,20,VT 200 (HO1C),"Vitodens 3xx-W/F mit Vitotronic 200 (Typ HO1C), Vitodens 2xx-W mit Vitotronic 200 (Typ HO1C),Vitocrossal 300 mit Vitotronic 200 (Typ KW6B)"
-vscotho1_90.yaml,VScotHO1_90,0x20CB,1,90,129,,,849,766,312269,ok,015A,20,VT 200 (HO1B),Vitodens 2xx-W/F B2HA/B2KA/B2LA/B2TA/B2SA mit Vitotronic 200 (Typ HO1B)
-vsorp.yaml,VSorp,0x20CB,1,150,199,,,917,807,327561,ok,0196,20,Vitosorp 200-F,Vitosorp 200-F mit Vitotronic 200 Typ HO1D
+vplushc1_20.yaml,VPlusHC1_20,0x20C6,1,20,39,,,476,417,172770,ok,0114,20,VT 100/200 (HC1A),Vitoplus mit Vitotronic 100/200 (Typ HC1A)
+vplushc1_4.yaml,VPlusHC1_4,0x20C6,1,4,19,,,458,402,166441,ok,0104,20,VT 100/200 (HC1),Vitoplus mit Vitotronic 100/200 (Typ HC1)
+vplushc1_40.yaml,VPlusHC1_40,0x20C6,1,40,129,,,561,491,202218,ok,0128,20,VT 100/200 (HC1B),Vitoplus mit Vitotronic 100/200 (Typ HC1B)
+vplushc2.yaml,VPlusHC2,0x20C7,1,0,3,,,456,424,170215,ok,0100,20,VT 100 (HC2),Vitoplus mit Vitotronic 100 (Typ HC2)
+vplushc2_4.yaml,VPlusHC2_4,0x20C7,1,4,19,,,396,389,158834,ok,0104,20,VT 100 (HC2),Vitoplus mit Vitotronic 100 (Typ HC2)
+vplushc2_40.yaml,VPlusHC2_40,0x20C7,1,40,159,,,524,501,201758,ok,0128,20,VT 100 (HC2),Vitoplus mit Vitotronic 100 (Typ HC2)
+vplusho1.yaml,VPlusHO1,0x20C8,1,0,3,,,562,508,206565,ok,0100,20,VT 200 (HO1),Vitoplus 300 / Vitoladens 300 mit Vitotronic 200 (Typ HO1)
+vplusho1_20.yaml,VPlusHO1_20,0x20C8,1,20,39,,,545,506,205259,ok,0114,20,VT 200 (HO1),Vitoplus 300 / Vitoladens 300 mit Vitotronic 200 (Typ HO1)
+vplusho1_4.yaml,VPlusHO1_4,0x20C8,1,4,19,,,539,503,204669,ok,0104,20,VT 200 (HO1),Vitoplus 300 / Vitoladens 300 mit Vitotronic 200 (Typ HO1)
+vplusho1_40.yaml,VPlusHO1_40,0x20C8,1,40,159,,,746,689,279426,ok,0128,20,VT 200 (HO1A / HO1B),"Vitoladens 333-F mit Vitotronic 200 (Typ HO1A / HO1B), Vitoloadens 300-C mit Vitotronic 200 (Typ KW6A / KW6B)"
+vscothc1.yaml,VScotHC1,0x20C9,1,0,3,,,501,401,167336,ok,0100,20,VT 100 (HC1),Vitodens 200 / 300 mit Vitotronic 100 (Typ HC1)
+vscothc1_20.yaml,VScotHC1_20,0x20C9,1,20,39,,,502,418,173686,ok,0114,20,VT 100 (HC1A),"Vitodens 222-F, 242-F, 333-F mit Vitotronic 100 (Typ HC1A)"
+vscothc1_200.yaml,VScotHC1_200,0x20C9,1,200,255,0,9,535,445,174116,ok,01C8,20,VT 100/200 (HC1B),"Vitodens 200 (2015,2016) mit Vitotronic 100/200 (Typ HC1B)"
+vscothc1_200_10.yaml,VScotHC1_200_10,0x20C9,1,200,255,10,19,603,510,211074,ok,01C8,20,VT 100/200 (HC1B),Vitodens 200 (2015) mit Vitotronic 100/200 (Typ HC1B)
+vscothc1_200_30.yaml,VScotHC1_200_30,0x20C9,1,200,255,30,39,569,477,198040,ok,01C8,20,VT 100 (GC7B),Vitocrossal 100 mit Vitotronic 100 (Typ GC7B)
+vscothc1_4.yaml,VScotHC1_4,0x20C9,1,4,19,,,481,400,166503,ok,0104,20,VT 100 (HC1),Vitodens 200 / 300 mit Vitotronic 100 (Typ HC1)
+vscothc1_40.yaml,VScotHC1_40,0x20C9,1,40,89,,,587,493,203775,ok,0128,20,VT 100 (HC1A / HC1B),"Vitodens 200 / 300 mit Vitotronic 100 (Typ HC1A / HC1B), Vitodens 222-F, 242-F, 333-F mit Vitotronic 100 (Typ HC1A / HC1B)"
+vscothc1_90.yaml,VScotHC1_90,0x20C9,1,90,129,,,586,493,203713,ok,015A,20,VT 100 (HC1B),Vitodens 2xx-W/F B2HA/B2KA/B2LA/B2TA/B2SA mit Vitotronic 100 (Typ HC1B)
+vscothc2.yaml,VScotHC2,0x20CA,1,0,3,,,492,436,174845,ok,0100,20,VT 100 (HC2),Vitodens 200 mit Vitotronic 100 (Typ HC2)
+vscothc2_200_11.yaml,VScotHC2_200_11,0x20CA,1,200,255,11,19,612,530,216518,ok,01C8,20,VT 100 (HC2B),Vitodens 200 (2016) mit Vitotronic 100 (Typ HC2B)
+vscothc2_4.yaml,VScotHC2_4,0x20CA,1,4,19,,,473,439,176611,ok,0104,20,VT 100 (HC2),Vitodens 200 mit Vitotronic 100 (Typ HC2)
+vscothc2_40.yaml,VScotHC2_40,0x20CA,1,40,159,,,564,517,207773,ok,0128,20,VT 100 (HC2),Vitodens 200 mit Vitotronic 100 (Typ HC2)
+vscotho1.yaml,VScotHO1,0x20CB,1,0,3,,,584,506,206446,ok,0100,20,VT 200 (HO1),Vitodens200 / 300 mit Vitotronic 200 (Typ HO1)
+vscotho1_20.yaml,VScotHO1_20,0x20CB,1,20,39,,,568,505,205778,ok,0114,20,VT 200 (HO1A / HO1B),"Vitodens 222-F, 242-F, 333-F mit Vitotronic 200 (Typ HO1A / HO1B)"
+vscotho1_200.yaml,VScotHO1_200,0x20CB,1,200,255,0,0,946,837,343709,ok,01C8,20,VT 200 (HO2B),Vitodens 3xx-W/F mit Vitotronic 200 (Typ HO2B)
+vscotho1_200_01.yaml,VScotHO1_200_01,0x20CB,1,200,255,1,9,1059,920,381895,ok,01C8,20,VT 200 (HO2B),"Vitodens 3xx-W/F mit Vitotronic 200 (Typ HO2B, 2016)"
+vscotho1_200_10.yaml,VScotHO1_200_10,0x20CB,1,200,255,10,10,1046,855,350523,ok,01C8,20,VT 200 (HO1B),Vitodens 200 (2015) mit Vitotronic 200 (Typ HO1B)
+vscotho1_200_11.yaml,VScotHO1_200_11,0x20CB,1,200,255,11,19,1078,863,357377,ok,01C8,20,VT 200 (HO1B/HO2B),Vitodens 200 (2016) mit Vitotronic 200 (Typ HO1B / HO2B)
+vscotho1_200_20.yaml,VScotHO1_200_20,0x20CB,1,200,255,20,29,861,778,317127,ok,01C8,20,VT 200 (KW6B),Vitocrossal 300 CU3A (CA/US) mit Vitotronic 200 (Typ KW6B)
+vscotho1_200_30.yaml,VScotHO1_200_30,0x20CB,1,200,255,30,39,860,778,317114,ok,01C8,20,VT 200 (GW7B),Vitocrossal 100 mit Vitotronic 200 (Typ GW7B)
+vscotho1_4.yaml,VScotHO1_4,0x20CB,1,4,19,,,561,500,204135,ok,0104,20,VT 200 (HO1),Vitodens200 / 300 mit Vitotronic 200 (Typ HO1)
+vscotho1_40.yaml,VScotHO1_40,0x20CB,1,40,69,,,767,686,279281,ok,0128,20,VT 200 (HO1A / HO1B),"Vitodens 200 / 300 mit Vitotronic 200 (Typ HO1A / HO1B), Vitodens 222-F, 242-F, 333-F mit Vitotronic 200 (Typ HO1A / HO1B), Vitocrossal 300 mit Vitotronic 200 (Typ KW6A / KW6B)"
+vscotho1_70.yaml,VScotHO1_70,0x20CB,1,70,71,,,825,744,305325,ok,0146,20,VT 200 (HO1C),Vitodens 300-W WB3E mit Vitotronic 200 (Typ HO1B)
+vscotho1_72.yaml,VScotHO1_72,0x20CB,1,72,89,,,864,780,319366,ok,0148,20,VT 200 (HO1C),"Vitodens 3xx-W/F mit Vitotronic 200 (Typ HO1C), Vitodens 2xx-W mit Vitotronic 200 (Typ HO1C),Vitocrossal 300 mit Vitotronic 200 (Typ KW6B)"
+vscotho1_90.yaml,VScotHO1_90,0x20CB,1,90,129,,,849,766,312796,ok,015A,20,VT 200 (HO1B),Vitodens 2xx-W/F B2HA/B2KA/B2LA/B2TA/B2SA mit Vitotronic 200 (Typ HO1B)
+vsorp.yaml,VSorp,0x20CB,1,150,199,,,917,807,328300,ok,0196,20,Vitosorp 200-F,Vitosorp 200-F mit Vitotronic 200 Typ HO1D
 virtualhydrauliccalibration.yaml,VirtualHydraulicCalibration,0xFFFF,,,,,,5,5,3650,ok,,,,
 vitocom100_lan.yaml,Vitocom100_LAN,0x208D,,,,,,11,4,3484,ok,,,VC 100 LAN1,Vitocom 100 LAN1
-vitocom200_lan.yaml,Vitocom200_LAN,0x208C,,,,,,421,62,57535,ok,,,VC 200 GP1,Vitocom 200 GP1
+vitocom200_lan.yaml,Vitocom200_LAN,0x208C,,,,,,421,62,57554,ok,,,VC 200 GP1,Vitocom 200 GP1
 vitocom200_lan_gp.yaml,Vitocom200_LAN_GP,0x208E,,,,,,45,14,9974,ok,,,VC 200 LAN2,Vitocom 200 Typ LAN2
-vitocom300.yaml,Vitocom300,0x208A,,,,,,621,105,70250,ok,,,VC 300 FA3/FI1/FE1,Vitocom 300 FA3/FI1/FE1
-vitocom300_10.yaml,Vitocom300_10,0x208A,1,10,15,,,576,68,58654,ok,010A,,VC 300 FA3/FI1/FE1,Vitocom 300 FA3/FI1/FE1
-vitocom300_lan.yaml,Vitocom300_LAN,0x208A,1,16,47,,,989,89,144356,ok,0110,,VC 300 FA5/FI2/GP2,Vitocom 300 FA5/FI2/GP2
+vitocom300.yaml,Vitocom300,0x208A,,,,,,621,105,70441,ok,,,VC 300 FA3/FI1/FE1,Vitocom 300 FA3/FI1/FE1
+vitocom300_10.yaml,Vitocom300_10,0x208A,1,10,15,,,576,68,58674,ok,010A,,VC 300 FA3/FI1/FE1,Vitocom 300 FA3/FI1/FE1
+vitocom300_lan.yaml,Vitocom300_LAN,0x208A,1,16,47,,,989,89,144375,ok,0110,,VC 300 FA5/FI2/GP2,Vitocom 300 FA5/FI2/GP2
 vitocom300_lan_gp_analog.yaml,Vitocom300_LAN_GP_Analog,0x208F,,,,,,389,18,11655,ok,,,VC 300 LAN3,Vitocom 300 Typ LAN3
 vitogate200eib.yaml,Vitogate200EIB,,,,,,,5,4,2598,ok,,,VG 200 (EIB),Vitogate 200 EIB
-vitogate200knx.yaml,Vitogate200KNX,0x0820,,,,,,7,6,3270,ok,,,VG 200 (KNX),"Vitogate 200, Typ KNX"
+vitogate200knx.yaml,Vitogate200KNX,0x0820,,,,,,7,6,3308,ok,,,VG 200 (KNX),"Vitogate 200, Typ KNX"
 vitogate300bn.yaml,Vitogate300BN,0x0830,,,,,,7,13,8318,ok,,,VG 300 (BN),Vitogate 300 BN / MB
-vitotwingw_bati.yaml,VitotwinGW_BATI,0x0810,1,0,1,,,159,191,96545,ok,0100,,Vitotwin-GW BATI_01,Vitotwin-Gateway BATI (01)
-vitotwingw_bati_02.yaml,VitotwinGW_BATI_02,0x0810,1,2,2,,,161,183,87312,ok,0102,,Vitotwin-GW BATI_02,Vitotwin-Gateway BATI (02)
-vitotwingw_bati_03.yaml,VitotwinGW_BATI_03,0x0810,1,3,255,,,163,185,88035,ok,0103,,Vitotwin-GW BATI_03,Vitotwin-Gateway BATI (03)
-vitovalor.yaml,Vitovalor,0x20E3,,,,,,1286,1202,503138,ok,,20,Vitovalor 300-P,Vitovalor 300-P mit Vitotronic 200 Typ HO1E
+vitotwingw_bati.yaml,VitotwinGW_BATI,0x0810,1,0,1,,,159,191,99652,ok,0100,,Vitotwin-GW BATI_01,Vitotwin-Gateway BATI (01)
+vitotwingw_bati_02.yaml,VitotwinGW_BATI_02,0x0810,1,2,2,,,161,183,90319,ok,0102,,Vitotwin-GW BATI_02,Vitotwin-Gateway BATI (02)
+vitotwingw_bati_03.yaml,VitotwinGW_BATI_03,0x0810,1,3,255,,,163,185,91106,ok,0103,,Vitotwin-GW BATI_03,Vitotwin-Gateway BATI (03)
+vitovalor.yaml,Vitovalor,0x20E3,,,,,,1286,1202,507058,ok,,20,Vitovalor 300-P,Vitovalor 300-P mit Vitotronic 200 Typ HO1E
 wilo.yaml,WILO,0x0700,,,,,,79,12,6541,ok,,,,
 ,_VITODATA,,,,,,,3,1,,skipped: no Optolink-reachable datapoints,-,,,
 ,ecnStatusDataPoint,,,,,,,1,1,,skipped: no Optolink-reachable datapoints,,,,
-puffermgm.yaml,puffermgm,0x30FF,,,,,,230,195,107261,ok,,,,
+puffermgm.yaml,puffermgm,0x30FF,,,,,,230,195,107751,ok,,,,

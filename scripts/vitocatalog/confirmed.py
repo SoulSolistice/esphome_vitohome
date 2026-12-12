@@ -71,6 +71,7 @@ SETTABLE: dict[str, tuple[type, ...]] = {
     "unit": (str,),
     "fc_read": (str,),
     "fc_write": (str,),
+    "prefix_read": (str,),
     "parameter_type": (str,),
     "conv_factor": (int, float),
     "conv_offset": (int, float),
@@ -326,5 +327,8 @@ def apply(events: list[Event], token: str, findings: list[Finding], add_source, 
             if f.action == "drop":
                 dropped.add(i)
             else:
-                out[i] = dataclasses.replace(out[i], **f.set, confirmed=(*out[i].confirmed, f.label))
+                changed = dataclasses.replace(out[i], **f.set, confirmed=(*out[i].confirmed, f.label))
+                if "unit" in f.set:  # the value rows' unit would win (_unit_for)
+                    changed.values = [dataclasses.replace(v, unit="") for v in changed.values]
+                out[i] = changed
     return [ev for i, ev in enumerate(out) if i not in dropped]

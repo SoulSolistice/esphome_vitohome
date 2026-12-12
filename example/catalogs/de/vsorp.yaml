@@ -342,7 +342,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -408,7 +408,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 2.8e-07
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -425,7 +425,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 2.8e-07
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -442,7 +442,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 2.8e-07
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -459,7 +459,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 2.8e-07
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -476,7 +476,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 2.8e-07
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -493,7 +493,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 2.8e-07
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -510,7 +510,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 2.8e-07
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -527,7 +527,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 2.8e-07
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -858,7 +858,8 @@ sensor:
     name: "Modulationsgrad"
     id: nvoBoilerState_BLR_value
     address: 0xA305
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -890,7 +891,9 @@ sensor:
     name: "Prozessvorlauftemperatur"
     id: VSorp_Prozessvorlauf_Ist
     address: 0x76B3
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -904,7 +907,9 @@ sensor:
     name: "Prozessrücklauf"
     id: VSorp_Prozessruecklauf_Ist
     address: 0x76B6
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -932,7 +937,9 @@ sensor:
     name: "Verdampferkreis Eintritt"
     id: VSorp_Verdampferkreis_Eintritt
     address: 0x76AD
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -946,7 +953,9 @@ sensor:
     name: "Verdampferkreis Austritt"
     id: VSorp_Verdampferkreis_Austritt
     address: 0x76B0
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -984,7 +993,9 @@ sensor:
     name: "Sorberaustrittstemp."
     id: VSorp_Sorberaustrittstemp
     address: 0x76B9
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -998,7 +1009,9 @@ sensor:
     name: "Wärmetauschertemp."
     id: VSorp_Waermetauschertemp
     address: 0x76AA
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1136,7 +1149,9 @@ sensor:
     name: "Rücklauftemperatur"
     id: VSorp_Ruecklauf
     address: 0x76BC
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1164,7 +1179,8 @@ sensor:
     name: "Bedienteil Software-Index"
     id: Bedienteil_SW_Index
     address: 0x7330
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -1208,7 +1224,8 @@ sensor:
     name: "Codierkarte Typ"
     id: KS_Karte_GWG_Typ
     address: 0x7656
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -1395,11 +1412,13 @@ sensor:
     name: "Solarertrag Aktueller Tag"
     id: NRx_SolarErtrag_0
     address: 0xCF30
-    length: 4
+    length: 32
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1414,7 +1433,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1429,7 +1448,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1444,7 +1463,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1459,7 +1478,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1474,7 +1493,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1489,7 +1508,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1504,7 +1523,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "Wh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1784,7 +1803,8 @@ sensor:
     name: "GWG50: Gerätetyp"
     id: GWG_Codierstecker_Geraetetyp
     address: 0x1050
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     icon: "mdi:cog-outline"
     state_class: measurement
@@ -1933,7 +1953,8 @@ sensor:
     name: "GWG30: Begrenzung max. Warmwasserleistung"
     id: GWG_Codierstecker_maxWW_Leistung
     address: 0x1030
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "%"
     icon: "mdi:cog-outline"
@@ -2016,7 +2037,8 @@ sensor:
     name: "GWG60: Einschaltdifferenz"
     id: GWG_Codierstecker_EinDiff
     address: 0x1060
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "K"
     icon: "mdi:cog-outline"
@@ -2043,7 +2065,8 @@ sensor:
     name: "GWG70: Minimale Kesseltemperatur"
     id: GWG_Codierstecker_KTMin
     address: 0x1070
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "°C"
     device_class: temperature
@@ -2310,7 +2333,8 @@ sensor:
     name: "GWG80: DLH Ausschaltdifferenz Start-Stop Bedingung"
     id: GWG_Codierstecker_GWG80
     address: 0x1080
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "K"
     icon: "mdi:cog-outline"
@@ -2423,7 +2447,8 @@ sensor:
     name: "GWGA0: Viessmann UV Schrittzahl Verstellweg x1"
     id: GWG_Codierstecker_GWGA0
     address: 0x10A0
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     icon: "mdi:cog-outline"
     state_class: measurement
@@ -2566,7 +2591,8 @@ sensor:
     name: "GWG_B0: Wilo UV Schrittzahl Verstellweg x1"
     id: GWG_Codierstecker_GWGB0
     address: 0x10B0
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     icon: "mdi:cog-outline"
     state_class: measurement
@@ -2709,7 +2735,8 @@ sensor:
     name: "GWGC0: Grundfos UV Schrittzahl Verstellweg x1"
     id: GWG_Codierstecker_GWGC0
     address: 0x10C0
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     icon: "mdi:cog-outline"
     state_class: measurement
@@ -4244,7 +4271,9 @@ sensor:
     id: RF_AllgemeinInfo_Fehlerbits
     entity_category: diagnostic
     address: 0x0D30
-    length: 4
+    length: 12
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     icon: "mdi:alert-circle-outline"
     state_class: measurement
@@ -4298,7 +4327,9 @@ sensor:
     name: "Uhrzeit Senden - Jahr"
     id: nvoTimeSet_Jahr
     address: 0xA12B
-    length: 2
+    length: 7
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -4484,7 +4515,8 @@ sensor:
     name: "Anlagen-Istleistung - Wert"
     id: nvoPWRState_CFDM_value
     address: 0xA38F
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -4660,7 +4692,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -10133,7 +10165,8 @@ text_sensor:
     name: "Heizkreispumpe M3"
     id: Ausgang_HKP_M3
     address: 0x7667
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
@@ -10192,7 +10225,8 @@ text_sensor:
     name: "Interne Pumpe"
     id: DigitalAusgang_InternePumpe
     address: 0x7660
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
@@ -10228,7 +10262,8 @@ text_sensor:
     name: "Heizkreispumpe A1"
     id: Ausgang_HKP_A1
     address: 0x7663
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
@@ -10563,7 +10598,9 @@ text_sensor:
     name: "Sachnummer Codierstecker"
     id: Sachnummer_GWG_Codierstecker
     address: 0x1010
-    length: 7
+    length: 16
+    byte_offset: 0
+    byte_length: 7
     icon: "mdi:identifier"
     entity_category: diagnostic
 
@@ -10639,7 +10676,8 @@ text_sensor:
     name: "RF-Teilnehmer 0"
     id: RF_TeilnehmerInfo_0_Typ
     address: 0x0D00
-    length: 1
+    length: 8
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -10667,7 +10705,8 @@ text_sensor:
     name: "RF-Teilnehmer 1"
     id: RF_TeilnehmerInfo_1_Typ
     address: 0x0D08
-    length: 1
+    length: 8
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -10695,7 +10734,8 @@ text_sensor:
     name: "RF-Teilnehmer 2"
     id: RF_TeilnehmerInfo_2_Typ
     address: 0x0D10
-    length: 1
+    length: 8
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -10723,7 +10763,8 @@ text_sensor:
     name: "RF-Teilnehmer 3"
     id: RF_TeilnehmerInfo_3_Typ
     address: 0x0D18
-    length: 1
+    length: 8
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -10751,7 +10792,8 @@ text_sensor:
     name: "RF-Teilnehmer 4"
     id: RF_TeilnehmerInfo_4_Typ
     address: 0x0D20
-    length: 1
+    length: 8
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -10779,7 +10821,8 @@ text_sensor:
     name: "RF-Teilnehmer 5"
     id: RF_TeilnehmerInfo_5_Typ
     address: 0x0D28
-    length: 1
+    length: 8
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -11436,7 +11479,8 @@ text_sensor:
     name: "Heizkreispumpe M2"
     id: Ausgang_HKP_M2
     address: 0x7665
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s

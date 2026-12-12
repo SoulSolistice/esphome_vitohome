@@ -55,6 +55,7 @@ from .transforms import (
     _is_mode_select,
     _is_reachable,
     _is_rpc_action,
+    _is_sensor_status,
     _is_writable,
     _profile_drop_reason,
     _protocol_for_device,
@@ -443,6 +444,7 @@ def generate(
 
     ro_blocks = _read_only_blocks(events, protocol)
     bit_field_bytes = _bit_field_bytes(events, protocol)
+    status_addresses = {ev.address for ev in events if _is_sensor_status(ev)}
 
     # Within one address, a "Rohwert" row (Vitosoft's raw companion of a
     # converted datapoint at the same field, e.g. GWG_Timer13MinRohwert next to
@@ -689,6 +691,13 @@ def generate(
             m = re.search(r"@ 0x[0-9A-Fa-f]+: (.*)", head)
             _leave(ev, "a comment in the catalog: " + (m.group(1) if m else head.lstrip("# ")))
             continue
+        # The value of a sensor whose status byte the same block carries.
+        if (
+            spec.platform == "sensor"
+            and ev.address in status_addresses
+            and (spec.length, spec.byte_offset, spec.byte_length) == (3, 0, 2)
+        ):
+            spec.status_offset = 2
         # An RPC reading needs a platform that takes `access: rpc`, which only the
         # read-only ones do; anything else could not carry its prefix.
         if _access_for(ev, protocol) == "rpc" and spec.platform not in RPC_PLATFORMS:

@@ -32,7 +32,8 @@ sensor:
     name: "Gerätedaten Hauptversion"
     id: Vitogate_Hauptversion
     address: 0x0100
-    length: 1
+    length: 2
+    byte_offset: 0
     bit_mask: 0xF0  # Vitosoft BitPosition 0, BitLength 4 (MSB-first)
     converter: noconv
     state_class: measurement
@@ -44,7 +45,8 @@ sensor:
     name: "Gerätedaten Nebenversion"
     id: Vitogate_Nebenversion
     address: 0x0100
-    length: 1
+    length: 2
+    byte_offset: 0
     bit_mask: 0x0F  # Vitosoft BitPosition 4, BitLength 4 (MSB-first)
     converter: noconv
     state_class: measurement

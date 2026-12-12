@@ -630,7 +630,9 @@ unit's own fault records do: every slot of both archives on the 2026-10-26 log
 is stamped Sunday 2026-03-29 with weekday byte `0x07`
 (`38:20:26:03:29:07:10:50:04` at `0x7507`). So `0x20CB` most likely counts ISO
 -- likely, not confirmed: those are the controller's record timestamps, not a
-Sunday read of `0x088E` itself. Nothing in the export says how `0x08E0` counts.
+Sunday read of `0x088E` itself. Nothing in the export says how `0x08E0` counts;
+a WO1C owner's config passes its weekday byte to the procedure at `0xB800`,
+which counts `monday = 0`, and gets the right day (openv/openv#480).
 A write in the wrong convention moves the clock a day, every weekly program
 with it. The sync reads the clock before it writes anyway, and that read
 answers the question: the weekday byte, judged against the clock's own date

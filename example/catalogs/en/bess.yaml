@@ -659,7 +659,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_StorageMode
     entity_category: diagnostic
     address: 0x0000
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -678,7 +680,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_SelfConsumptionMode
     entity_category: diagnostic
     address: 0x9C8B
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -698,7 +702,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_RemoteControl
     entity_category: diagnostic
     address: 0x9CD7
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -717,7 +723,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_EnergySavingMode
     entity_category: diagnostic
     address: 0x9F65
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -736,7 +744,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Battery_ApplicationArea
     entity_category: diagnostic
     address: 0x7951
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -758,7 +768,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Battery_OperationStatusBattery
     entity_category: diagnostic
     address: 0x9D2C
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -780,7 +792,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Grid_OperationStatusGrid
     entity_category: diagnostic
     address: 0x78A3
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -808,7 +822,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Master_OperationModeRelay1
     entity_category: diagnostic
     address: 0x9E7F
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -855,7 +871,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Master_OperationModeRelay2
     entity_category: diagnostic
     address: 0x9E81
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -902,7 +920,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Master_OperationModeRelay3
     entity_category: diagnostic
     address: 0x9E83
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -949,7 +969,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Master_OperationModeRelay4
     entity_category: diagnostic
     address: 0x9E85
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -996,7 +1018,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Master_OperationModeRelay5
     entity_category: diagnostic
     address: 0x9E87
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1043,7 +1067,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Master_OperationModeRelay6
     entity_category: diagnostic
     address: 0x9E89
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1090,7 +1116,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Master_OperationStatus
     entity_category: diagnostic
     address: 0x7927
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1112,7 +1140,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave1_OperationModeRelay1
     entity_category: diagnostic
     address: 0x9E8B
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1159,7 +1189,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave1_OperationModeRelay2
     entity_category: diagnostic
     address: 0x9E8D
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1206,7 +1238,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave1_OperationModeRelay3
     entity_category: diagnostic
     address: 0x9E8F
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1253,7 +1287,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave1_OperationModeRelay4
     entity_category: diagnostic
     address: 0x9E91
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1300,7 +1336,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave1_OperationModeRelay5
     entity_category: diagnostic
     address: 0x9E93
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1347,7 +1385,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave1_OperationModeRelay6
     entity_category: diagnostic
     address: 0x9E95
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1394,7 +1434,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave2_OperationStatus
     entity_category: diagnostic
     address: 0x794F
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     disabled_by_default: true
     update_interval: 3600s
     options:
@@ -1416,7 +1458,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave2_OperationModeRelay1
     entity_category: diagnostic
     address: 0x9E97
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1463,7 +1507,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave2_OperationModeRelay2
     entity_category: diagnostic
     address: 0x9E99
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1510,7 +1556,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave2_OperationModeRelay3
     entity_category: diagnostic
     address: 0x9E9B
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1557,7 +1605,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave2_OperationModeRelay4
     entity_category: diagnostic
     address: 0x9E9D
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1604,7 +1654,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave2_OperationModeRelay5
     entity_category: diagnostic
     address: 0x9E9F
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1651,7 +1703,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave2_OperationModeRelay6
     entity_category: diagnostic
     address: 0x9EA1
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     icon: "mdi:electric-switch"
     disabled_by_default: true
     update_interval: 3600s
@@ -1698,7 +1752,9 @@ text_sensor:
     id: BatteryEnergyStorageSystem_Slave1_OperationStatus
     entity_category: diagnostic
     address: 0x794D
-    length: 2
+    length: 4
+    byte_offset: 0
+    byte_length: 2
     disabled_by_default: true
     update_interval: 3600s
     options:

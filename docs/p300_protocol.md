@@ -309,7 +309,46 @@ layout is not decoded and "index 0 is the newest" is not confirmed. Left out:
 `WPR3MldgsHistExtTn1..3` (a `PrefixRead` and 30 records, order unknown) and the
 `*ErrorIndex` pointers.
 
+**Weekly energy of a WO1C heat pump (`0xB800`).** Not in the export; found by
+sniffing the panel (openv wiki, "FunctionCalls-WO1C") and read by several
+owners (openv/openv#480). The parameter is `02` and a weekday, 0 = Monday. Of
+the 16 bytes:
+
+| Bytes | Content |
+|---|---|
+| 0, 1 | the parameter |
+| 2, 3 | year, ISO week |
+| 4-5, 6-7 | heat and electricity for heating, little-endian, 0.1 kWh |
+| 8-9, 10-11 | heat and electricity for hot water |
+| 12-15 | 0 |
+
+```
+call 02 00: 02 00 14 29 62 00 11 00 1C 00 0A 00 ...   Monday, 2020 week 41: 9.8 / 1.7 / 2.8 / 1.0 kWh
+call 02 06: 02 06 14 28 60 02 70 00 D1 02 BB 00 ...   Sunday, week 40: 60.8 / 11.2 / 72.1 / 18.7 kWh
+```
+
+The values are sums since Monday. A weekday the week has not reached keeps last
+week's record, so from Monday to Saturday the Sunday record is the last complete
+week. The CU401B catalogs read that one (`prefix: [0x02, 0x06]`). Today's sum is
+the same entity with today's weekday in `prefix:`; a day's energy is the
+difference to the day before. First bytes `00` to `0C` answer as well (run times,
+load classes, temperatures), mostly undecoded.
+
+A WO1B keeps the running week at plain addresses instead, 2 bytes x 0.1 kWh:
+`0x16D0` / `0x16D1` electricity for hot water / heating, `0x16D2` / `0x16D3` heat
+for the same (openv/openv#420). A WO1C reads 0 there or refuses.
+
 ## Read length
+
+**Shorter than the block.** Vitosoft always requests a datapoint's whole
+BlockLength. WO1C heat pumps refuse less at their 3-byte sensor blocks: three
+owners got no value for 2 bytes at `0x01C1`, `0x01CD` and `0x01D6` and one for 3
+(openv/openv#480, philippoo66/optolink-splitter#44), and the Vitocal 222-S of
+#23 reads them with 3. A WO1B answers `0x160D` only with 3 (openv/openv#420). VScotHO1_72 answers 1 byte of the 2-byte `0x7663`, and an
+owner read 2 bytes of the 4-byte `0x16A4`, so it depends on the controller or
+the address. The catalogs request the whole block and extract the field.
+
+**Longer.**
 
 There is no evidence for a P300 read-length cap. The openv specification names
 no maximum, and vcontrold's 9-byte widest read is its own limit. A 42-byte read

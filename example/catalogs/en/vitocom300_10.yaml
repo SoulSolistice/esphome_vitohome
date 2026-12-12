@@ -100,7 +100,8 @@ sensor:
     name: "Version operating system"
     id: VersionBetriebssystem
     address: 0xAECE
-    length: 1
+    length: 12
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true

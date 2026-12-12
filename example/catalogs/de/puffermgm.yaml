@@ -714,7 +714,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -752,7 +752,7 @@ sensor:
     converter: div1000
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -766,7 +766,7 @@ sensor:
     converter: div1000
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -869,7 +869,7 @@ sensor:
     converter: div1000
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -883,7 +883,7 @@ sensor:
     converter: div1000
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -984,7 +984,7 @@ sensor:
     converter: div1000
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -998,7 +998,7 @@ sensor:
     converter: div1000
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 3
     disabled_by_default: true
     update_interval: 60s
@@ -2506,7 +2506,7 @@ binary_sensor:
     name: "Zähler 1 angeschlossen"
     id: Zaehler1angeschlossen
     address: 0x1500
-    length: 1
+    length: 2
     disabled_by_default: true
     update_interval: 60s
 
@@ -2516,7 +2516,7 @@ binary_sensor:
     name: "Zähler 2 angeschlossen"
     id: Zaehler2angeschlossen
     address: 0x1532
-    length: 1
+    length: 2
     disabled_by_default: true
     update_interval: 60s
 
@@ -2526,7 +2526,7 @@ binary_sensor:
     name: "Zähler 3 angeschlossen"
     id: Zaehler3angeschlossen
     address: 0x1564
-    length: 1
+    length: 2
     disabled_by_default: true
     update_interval: 60s
 
@@ -2588,7 +2588,8 @@ text_sensor:
     name: "Fühler (paraallg_fuehl_sommer_aus)"
     id: paraallg_fuehl_sommer_aus
     address: 0xE300
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2608,7 +2609,8 @@ text_sensor:
     name: "Fühler (paraallg_fuehl_sommer_ein)"
     id: paraallg_fuehl_sommer_ein
     address: 0xE306
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2695,7 +2697,8 @@ text_sensor:
     name: "Betriebsart"
     id: Betriebsart
     address: 0x1034
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:thermostat"
     disabled_by_default: true
     update_interval: 60s
@@ -2711,7 +2714,8 @@ text_sensor:
     id: Zaehler1Detailfehlernummer
     entity_category: diagnostic
     address: 0x1520
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
@@ -2732,7 +2736,8 @@ text_sensor:
     id: Zaehler2Detailfehlernummer
     entity_category: diagnostic
     address: 0x1552
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
@@ -2753,7 +2758,8 @@ text_sensor:
     id: Zaehler3Detailfehlernummer
     entity_category: diagnostic
     address: 0x1584
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:alert-circle-outline"
     disabled_by_default: true
     update_interval: 60s
@@ -2773,7 +2779,8 @@ text_sensor:
     name: "Fühler (parasommer_fuehl_dk_auf)"
     id: parasommer_fuehl_dk_auf
     address: 0xE100
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2793,7 +2800,8 @@ text_sensor:
     name: "Fühler (parasommer_fuehl_dk_zu)"
     id: parasommer_fuehl_dk_zu
     address: 0xE106
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2813,7 +2821,8 @@ text_sensor:
     name: "Fühler (parasommer_fuehl_bhkwnotab_aus)"
     id: parasommer_fuehl_bhkwnotab_aus
     address: 0xE12A
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2833,7 +2842,8 @@ text_sensor:
     name: "Fühler (parasommer_fuehl_bhkwnotab_ein)"
     id: parasommer_fuehl_bhkwnotab_ein
     address: 0xE124
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2854,7 +2864,8 @@ text_sensor:
     name: "Kesselsollwert (parasommer_kesselsollwert)"
     id: parasommer_kesselsollwert
     address: 0xE13C
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2875,7 +2886,8 @@ text_sensor:
     name: "Fühler (parasommer_fuehl_kesselanw_aus)"
     id: parasommer_fuehl_kesselanw_aus
     address: 0xE11E
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2896,7 +2908,8 @@ text_sensor:
     name: "Fühler (parasommer_fuehl_kesselanw_ein)"
     id: parasommer_fuehl_kesselanw_ein
     address: 0xE118
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2916,7 +2929,8 @@ text_sensor:
     name: "Fühler (parasommer_fuehl_bhkwkuehlwass_aus)"
     id: parasommer_fuehl_bhkwkuehlwass_aus
     address: 0xE136
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2936,7 +2950,8 @@ text_sensor:
     name: "Fühler (parasommer_fuehl_bhkwkuehlwass_ein)"
     id: parasommer_fuehl_bhkwkuehlwass_ein
     address: 0xE130
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2956,7 +2971,8 @@ text_sensor:
     name: "Fühler (parasommer_fuehl_mod_aus)"
     id: parasommer_fuehl_mod_aus
     address: 0xE112
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2976,7 +2992,8 @@ text_sensor:
     name: "Fühler (parasommer_fuehl_mod_ein)"
     id: parasommer_fuehl_mod_ein
     address: 0xE10C
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2996,7 +3013,8 @@ text_sensor:
     name: "Fühler (parawinter_fuehl_dk_auf)"
     id: parawinter_fuehl_dk_auf
     address: 0xE200
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -3015,7 +3033,8 @@ text_sensor:
     name: "Fühler (parawinter_fuehl_dk_zu)"
     id: parawinter_fuehl_dk_zu
     address: 0xE206
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -3035,7 +3054,8 @@ text_sensor:
     name: "Fühler (parawinter_fuehl_bhkwnotab_aus)"
     id: parawinter_fuehl_bhkwnotab_aus
     address: 0xE22A
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -3055,7 +3075,8 @@ text_sensor:
     name: "Fühler (parawinter_fuehl_bhkwnotab_ein)"
     id: parawinter_fuehl_bhkwnotab_ein
     address: 0xE224
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -3076,7 +3097,8 @@ text_sensor:
     name: "Kesselsollwert (parawinter_kesselsollwert)"
     id: parawinter_kesselsollwert
     address: 0xE23C
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -3097,7 +3119,8 @@ text_sensor:
     name: "Fühler (parawinter_fuehl_kesselanw_aus)"
     id: parawinter_fuehl_kesselanw_aus
     address: 0xE21E
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -3118,7 +3141,8 @@ text_sensor:
     name: "Fühler (parawinter_fuehl_kesselanw_ein)"
     id: parawinter_fuehl_kesselanw_ein
     address: 0xE218
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -3138,7 +3162,8 @@ text_sensor:
     name: "Fühler (parawinter_fuehl_bhkwkuehlwass_aus)"
     id: parawinter_fuehl_bhkwkuehlwass_aus
     address: 0xE236
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -3158,7 +3183,8 @@ text_sensor:
     name: "Fühler (parawinter_fuehl_mod_aus)"
     id: parawinter_fuehl_mod_aus
     address: 0xE212
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -3178,7 +3204,8 @@ text_sensor:
     name: "Fühler (parawinter_fuehl_mod_ein)"
     id: parawinter_fuehl_mod_ein
     address: 0xE20C
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -3198,7 +3225,8 @@ text_sensor:
     name: "Fühler (parawinter_fuehl_bhkwkuehlwass_ein)"
     id: parawinter_fuehl_bhkwkuehlwass_ein
     address: 0xE230
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:

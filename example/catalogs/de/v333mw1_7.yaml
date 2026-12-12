@@ -490,7 +490,8 @@ sensor:
     name: "Bedienteil Software-Index"
     id: Bedienteil_SW_Index
     address: 0x7330
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -500,7 +501,8 @@ sensor:
     name: "Fernbedienung A1⁄M1 Software-Index"
     id: FB_A1_SW_Index
     address: 0x7332
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -510,7 +512,8 @@ sensor:
     name: "Fernbedienung M2 Software-Index"
     id: FB_M2_SW_Index
     address: 0x7334
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -520,7 +523,8 @@ sensor:
     name: "Fernbedienung M3 Software-Index"
     id: FB_M3_SW_Index
     address: 0x7336
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -896,7 +900,9 @@ sensor:
     name: "Uhrzeit Senden - Jahr"
     id: nvoTimeSet_Jahr
     address: 0xA12B
-    length: 2
+    length: 7
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -968,7 +974,8 @@ sensor:
     name: "(Kessel1) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler1
     address: 0xA223
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -983,7 +990,8 @@ sensor:
     name: "(Kessel2) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler2
     address: 0xA263
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1012,7 +1020,8 @@ sensor:
     name: "(Kessel3) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler3
     address: 0xA2A3
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1041,7 +1050,8 @@ sensor:
     name: "(Kessel4) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler4
     address: 0xA2E3
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1070,7 +1080,8 @@ sensor:
     name: "Anlagen-Istleistung - Wert"
     id: nvoPWRState_CFDM_value
     address: 0xA38F
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1112,7 +1123,8 @@ sensor:
     name: "Leistungsreduzierung von den Verbrauchern gefordert"
     id: nvoProdState_AlphaTSA_CFDM
     address: 0xA395
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"

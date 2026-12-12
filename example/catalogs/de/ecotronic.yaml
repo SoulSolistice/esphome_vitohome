@@ -854,7 +854,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -899,7 +899,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 1000
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -915,7 +915,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 1000
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -931,7 +931,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 1000
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -947,7 +947,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 1000
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -963,7 +963,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 1000
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -979,7 +979,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 1000
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -995,7 +995,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 1000
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1011,7 +1011,7 @@ sensor:
     device_class: energy
     filters:
       - multiply: 1000
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -1714,7 +1714,9 @@ sensor:
     name: "Uhrzeit Senden - Jahr"
     id: nvoTimeSet_Jahr
     address: 0xA12B
-    length: 2
+    length: 7
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -1908,7 +1910,8 @@ sensor:
     name: "Anlagen-Istleistung - Wert"
     id: nvoPWRState_CFDM_value
     address: 0xA38F
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -1921,7 +1924,8 @@ sensor:
     name: "Leistungsreduzierung von den Verbrauchern gefordert"
     id: nvoProdState_AlphaTSA_CFDM
     address: 0xA395
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -2146,7 +2150,8 @@ sensor:
     name: "Geräteidentifikation Geräteklasse"
     id: SystemIdent_GKlasse
     address: 0x00F7
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -2578,7 +2583,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -3552,7 +3557,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -3561,7 +3566,9 @@ sensor:
     name: "Puffer Solltemperatur (0x6600)"
     id: NRF_PufferSolltemperatur
     address: 0x6600
-    length: 2
+    length: 11
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -3659,7 +3666,8 @@ sensor:
     name: "Bedienteil Software-Index"
     id: Bedienteil_SW_Index
     address: 0x7330
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -3828,7 +3836,8 @@ sensor:
     name: "(Node Objekt) Kennung_87c652_Gerätegruppe"
     id: Kennung_87c652_Geraetegruppe
     address: 0xA018
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: noconv
     icon: "mdi:identifier"
     state_class: measurement
@@ -3875,7 +3884,8 @@ sensor:
     name: "(Node Objekt) Kennung2_Neuron_Protokollvers_LDA"
     id: Kennung2_Neuron_Protokollvers_LDA
     address: 0xA020
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: noconv
     icon: "mdi:identifier"
     state_class: measurement
@@ -3935,7 +3945,8 @@ sensor:
     name: "(Kessel1) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler1
     address: 0xA223
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -3961,7 +3972,8 @@ sensor:
     name: "(Kessel2) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler2
     address: 0xA263
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -3987,7 +3999,8 @@ sensor:
     name: "(Kessel3) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler3
     address: 0xA2A3
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -4013,7 +4026,8 @@ sensor:
     name: "(Kessel4) Kesselsollleistung - Wert"
     id: nvoBoilerCmd_PM_value_Boiler4
     address: 0xA2E3
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -4120,7 +4134,8 @@ sensor:
     name: "Leistungsreduzierung"
     id: nvoBoCState_AlphaTSA_BLR
     address: 0xA30B
-    length: 1
+    length: 10
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -4133,7 +4148,9 @@ sensor:
     name: "Vorlaufsolltemperatur"
     id: nvoConsumerDmd_Temp_LFDM
     address: 0xA346
-    length: 2
+    length: 10
+    byte_offset: 0
+    byte_length: 2
     converter: div100
     unit_of_measurement: "°C"
     device_class: temperature
@@ -5526,7 +5543,7 @@ binary_sensor:
     name: "Kesselfreigabe"
     id: RKR_01Freigabe_Kessel
     address: 0x5556
-    length: 1
+    length: 4
     disabled_by_default: true
     update_interval: 60s
 
@@ -12370,7 +12387,8 @@ text_sensor:
     id: Ecotronic_Heizungstatus
     entity_category: diagnostic
     address: 0x2500
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -12393,7 +12411,8 @@ text_sensor:
     id: Ecotronic_Heizungstatus_HK2
     entity_category: diagnostic
     address: 0x3500
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -12416,7 +12435,8 @@ text_sensor:
     id: Ecotronic_Heizungstatus_HK3
     entity_category: diagnostic
     address: 0x4500
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -12439,7 +12459,8 @@ text_sensor:
     id: Ecotronic_Heizungstatus_HK4
     entity_category: diagnostic
     address: 0x8500
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -13741,7 +13762,8 @@ text_sensor:
     name: "Solarfunktionalität (nur lesen)"
     id: NRF_KTInfo_Solar
     address: 0x75A2
-    length: 1
+    length: 8
+    byte_offset: 0
     icon: "mdi:solar-power-variant"
     disabled_by_default: true
     update_interval: 60s

@@ -230,7 +230,7 @@ sensor:
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -240,7 +240,8 @@ sensor:
     name: "Modulationsgrad"
     id: nvoBoilerState_BLR_value
     address: 0xA305
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -358,7 +359,8 @@ sensor:
     name: "Bedienteil Software-Index"
     id: Bedienteil_SW_Index
     address: 0x7330
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -402,7 +404,8 @@ sensor:
     name: "Codierkarte Typ"
     id: KS_Karte_GWG_Typ
     address: 0x7656
-    length: 1
+    length: 4
+    byte_offset: 0
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -472,7 +475,8 @@ sensor:
     name: "GWG50: Gerätetyp"
     id: GWG_Codierstecker_Geraetetyp
     address: 0x1050
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     icon: "mdi:cog-outline"
     state_class: measurement
@@ -621,7 +625,8 @@ sensor:
     name: "GWG30: Begrenzung max. Warmwasserleistung"
     id: GWG_Codierstecker_maxWW_Leistung
     address: 0x1030
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "%"
     icon: "mdi:cog-outline"
@@ -704,7 +709,8 @@ sensor:
     name: "GWG60: Einschaltdifferenz"
     id: GWG_Codierstecker_EinDiff
     address: 0x1060
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "K"
     icon: "mdi:cog-outline"
@@ -731,7 +737,8 @@ sensor:
     name: "GWG70: Minimale Kesseltemperatur"
     id: GWG_Codierstecker_KTMin
     address: 0x1070
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "°C"
     device_class: temperature
@@ -998,7 +1005,8 @@ sensor:
     name: "GWG80: DLH Ausschaltdifferenz Start-Stop Bedingung"
     id: GWG_Codierstecker_GWG80
     address: 0x1080
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "K"
     icon: "mdi:cog-outline"
@@ -1111,7 +1119,8 @@ sensor:
     name: "GWGA0: Viessmann UV Schrittzahl Verstellweg x1"
     id: GWG_Codierstecker_GWGA0
     address: 0x10A0
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     icon: "mdi:cog-outline"
     state_class: measurement
@@ -1254,7 +1263,8 @@ sensor:
     name: "GWG_B0: Wilo UV Schrittzahl Verstellweg x1"
     id: GWG_Codierstecker_GWGB0
     address: 0x10B0
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     icon: "mdi:cog-outline"
     state_class: measurement
@@ -1397,7 +1407,8 @@ sensor:
     name: "GWGC0: Grundfos UV Schrittzahl Verstellweg x1"
     id: GWG_Codierstecker_GWGC0
     address: 0x10C0
-    length: 1
+    length: 16
+    byte_offset: 0
     converter: noconv
     icon: "mdi:cog-outline"
     state_class: measurement
@@ -2590,7 +2601,8 @@ sensor:
     name: "Leistungsreduzierung"
     id: nvoBoCState_AlphaTSA_BLR
     address: 0xA30B
-    length: 1
+    length: 10
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -2675,7 +2687,9 @@ sensor:
     name: "Uhrzeit Senden - Jahr"
     id: nvoTimeSet_Jahr
     address: 0xA12B
-    length: 2
+    length: 7
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -2885,7 +2899,8 @@ sensor:
     name: "Anlagen-Istleistung - Wert"
     id: nvoPWRState_CFDM_value
     address: 0xA38F
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: div2
     signed: false  # Vitosoft ParameterType Byte, lower border 0
     unit_of_measurement: "%"
@@ -5397,7 +5412,8 @@ text_sensor:
     name: "Interne Pumpe"
     id: DigitalAusgang_InternePumpe
     address: 0x7660
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
@@ -5431,7 +5447,8 @@ text_sensor:
     name: "Heizkreispumpe A1"
     id: Ausgang_HKP_A1
     address: 0x7663
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s
@@ -5498,7 +5515,9 @@ text_sensor:
     name: "Sachnummer Codierstecker"
     id: Sachnummer_GWG_Codierstecker
     address: 0x1010
-    length: 7
+    length: 16
+    byte_offset: 0
+    byte_length: 7
     icon: "mdi:identifier"
     entity_category: diagnostic
 
@@ -6324,7 +6343,8 @@ text_sensor:
     name: "Heizkreispumpe M2"
     id: Ausgang_HKP_M2
     address: 0x7665
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:pump"
     disabled_by_default: true
     update_interval: 60s

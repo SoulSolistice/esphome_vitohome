@@ -48,7 +48,9 @@ sensor:
     name: "Start optimisation Max opt energy (Vitotwin_200C_Optimierung)"
     id: Vitotwin_200C_Optimierung
     address: 0x200C
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "s"
     device_class: duration
@@ -67,7 +69,9 @@ sensor:
     name: "Mixer increase (Vitotwin_02_2011_Mischererhoehung)"
     id: Vitotwin_02_2011_Mischererhoehung
     address: 0x2011
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -88,7 +92,9 @@ sensor:
     name: "Start optimisation Max opt energy (Vitotwin_300C_Optimierung)"
     id: Vitotwin_300C_Optimierung
     address: 0x300C
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "s"
     device_class: duration
@@ -107,7 +113,9 @@ sensor:
     name: "Mixer increase (Vitotwin_02_3011_Mischererhoehung)"
     id: Vitotwin_02_3011_Mischererhoehung
     address: 0x3011
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -128,7 +136,9 @@ sensor:
     name: "Start optimisation Max opt energy (Vitotwin_400C_Optimierung)"
     id: Vitotwin_400C_Optimierung
     address: 0x400C
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "s"
     device_class: duration
@@ -147,7 +157,9 @@ sensor:
     name: "Mixer increase (Vitotwin_02_4011_Mischererhoehung)"
     id: Vitotwin_02_4011_Mischererhoehung
     address: 0x4011
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -168,7 +180,9 @@ sensor:
     name: "Heat-up forward offset"
     id: Vitotwin_5003_Ladevorverlegungszeit
     address: 0x5003
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     unit_of_measurement: "s"
     device_class: duration
@@ -187,7 +201,8 @@ sensor:
     name: "Enable supplementary burner DHW earlier"
     id: Vitotwin_1000_Freigabe_TWW
     address: 0x1000
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "%"
     state_class: measurement
@@ -205,7 +220,8 @@ sensor:
     name: "Output limit main generator"
     id: Vitotwin_1013_Leistungsgrenze_Haupterzeuger
     address: 0x1013
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "%"
     state_class: measurement
@@ -218,11 +234,13 @@ sensor:
     name: "Heat delivered heating M1"
     id: Vitotwin_1452_Waerme_Heizen_M1
     address: 0x1452
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: div100
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 2
     disabled_by_default: true
     update_interval: 60s
@@ -232,11 +250,13 @@ sensor:
     name: "Heat transferred, DHW M1"
     id: Vitotwin_1498_Waerme_TWWM1
     address: 0x1498
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: div100
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 2
     disabled_by_default: true
     update_interval: 60s
@@ -245,11 +265,13 @@ sensor:
     name: "Electrical energy delivered M1"
     id: Vitotwin_1457_Elektr_Energie_M1
     address: 0x1457
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -258,7 +280,9 @@ sensor:
     name: "Amount of gas Stirling burner M1"
     id: Vitotwin_145C_Gasmenge_Stirlingbrenner_M1
     address: 0x145C
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "m³"
     icon: "mdi:fire"
@@ -270,7 +294,9 @@ sensor:
     name: "Hours run, Stirling burner M1"
     id: Vitotwin_1461_Betriebsstunden_Stirling_M1
     address: 0x1461
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     unit_of_measurement: "h"
     device_class: duration
@@ -282,7 +308,9 @@ sensor:
     name: "Burner starts, Stirling burner M1"
     id: Vitotwin_1464_Startzaehler_Stirling_M1
     address: 0x1464
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -293,11 +321,13 @@ sensor:
     name: "Heat delivered heating M2"
     id: Vitotwin_1472_Waerme_Heizen_M2
     address: 0x1472
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: div100
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 2
     disabled_by_default: true
     update_interval: 60s
@@ -307,11 +337,13 @@ sensor:
     name: "Heat transferred, DHW M2"
     id: Vitotwin_149D_Waerme_TWWM2
     address: 0x149D
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: div100
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 2
     disabled_by_default: true
     update_interval: 60s
@@ -320,11 +352,13 @@ sensor:
     name: "Electrical energy delivered M2"
     id: Vitotwin_1477_Elektr_Energie_M2
     address: 0x1477
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -333,7 +367,9 @@ sensor:
     name: "Amount of gas Stirling burner M2"
     id: Vitotwin_147C_Gasmenge_Stirlingbrenner_M2
     address: 0x147C
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "m³"
     icon: "mdi:fire"
@@ -345,7 +381,9 @@ sensor:
     name: "Hours run, Stirling burner M2"
     id: Vitotwin_1481_Betriebsstunden_Stirling_M2
     address: 0x1481
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     unit_of_measurement: "h"
     device_class: duration
@@ -357,7 +395,9 @@ sensor:
     name: "Burner starts, Stirling burner M2"
     id: Vitotwin_1484_Startzaehler_Stirling_M2
     address: 0x1484
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -369,11 +409,13 @@ sensor:
     name: "Heat delivered heating 1"
     id: Vitotwin_1412_Waerme_Heizen_1
     address: 0x1412
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: div100
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 2
     disabled_by_default: true
     update_interval: 60s
@@ -383,11 +425,13 @@ sensor:
     name: "Heat transferred, DHW 1"
     id: Vitotwin_148E_Waerme_TWW1
     address: 0x148E
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: div100
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 2
     disabled_by_default: true
     update_interval: 60s
@@ -397,11 +441,13 @@ sensor:
     name: "Electrical energy delivered 1"
     id: Vitotwin_1417_Elektr_Energie_1
     address: 0x1417
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -410,7 +456,9 @@ sensor:
     name: "Amount of gas Stirling burner 1"
     id: Vitotwin_141C_Gasmenge_Stirlingbrenner_1
     address: 0x141C
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "m³"
     icon: "mdi:fire"
@@ -422,7 +470,9 @@ sensor:
     name: "Hours run, Stirling burner 1"
     id: Vitotwin_1421_Betriebsstunden_Stirling_1
     address: 0x1421
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     unit_of_measurement: "h"
     device_class: duration
@@ -434,7 +484,9 @@ sensor:
     name: "Burner starts, Stirling burner 1"
     id: Vitotwin_1424_Startzaehler_Stirling_1
     address: 0x1424
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -445,11 +497,13 @@ sensor:
     name: "Heat delivered heating 2"
     id: Vitotwin_1432_Waerme_Heizen_2
     address: 0x1432
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: div100
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 2
     disabled_by_default: true
     update_interval: 60s
@@ -459,11 +513,13 @@ sensor:
     name: "Heat transferred, DHW 2"
     id: Vitotwin_1493_Waerme_TWW1
     address: 0x1493
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: div100
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 2
     disabled_by_default: true
     update_interval: 60s
@@ -473,11 +529,13 @@ sensor:
     name: "Electrical energy delivered 2"
     id: Vitotwin_1437_Elektr_Energie_2
     address: 0x1437
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -487,7 +545,9 @@ sensor:
     name: "Amount of gas Stirling burner 2"
     id: Vitotwin_143C_Gasmenge_Stirlingbrenner_2
     address: 0x143C
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     signed: true
     unit_of_measurement: "m³"
@@ -503,7 +563,9 @@ sensor:
     name: "Hours run, Stirling burner 2"
     id: Vitotwin_1441_Betriebsstunden_Stirling_2
     address: 0x1441
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     unit_of_measurement: "h"
     device_class: duration
@@ -515,7 +577,9 @@ sensor:
     name: "Burner starts, Stirling burner 2"
     id: Vitotwin_1444_Startzaehler_Stirling_2
     address: 0x1444
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -527,7 +591,9 @@ sensor:
     name: "Buffer cylinder temperature 1"
     id: Vitotwin_106F_Temperatur_Pufferspeicher
     address: 0x106F
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -541,7 +607,9 @@ sensor:
     name: "Buffer cylinder temperature 2"
     id: Vitotwin_1072_Temperatur_Pufferspeicher2
     address: 0x1072
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -556,7 +624,9 @@ sensor:
     name: "Stirling head temperature B24"
     id: Vitotwin_02_1050_Stirlingkopftemperatur_B24
     address: 0x1050
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     signed: true
     unit_of_measurement: "°C"
@@ -574,7 +644,9 @@ sensor:
     name: "Stirling head temperature B25"
     id: Vitotwin_02_1055_Stirlingkopftemperatur_B25
     address: 0x1055
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     signed: true
     unit_of_measurement: "°C"
@@ -591,7 +663,9 @@ sensor:
     name: "Sensor temperature BX3"
     id: Vitotwin_02_105D_F_hlertemperatur_BX3
     address: 0x105D
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -605,7 +679,9 @@ sensor:
     name: "Sensor temperature BX4"
     id: Vitotwin_02_1060_F_hlertemperatur_BX4
     address: 0x1060
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -619,7 +695,9 @@ sensor:
     name: "Sensor temperature BX5"
     id: Vitotwin_02_1063_F_hlertemperatur_BX5
     address: 0x1063
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -633,7 +711,9 @@ sensor:
     name: "Sensor temperature BX6"
     id: Vitotwin_02_1066_F_hlertemperatur_BX6
     address: 0x1066
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -647,7 +727,9 @@ sensor:
     name: "Sensor temperature BX7"
     id: Vitotwin_02_1069_F_hlertemperatur_BX7
     address: 0x1069
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -662,7 +744,9 @@ sensor:
     name: "Room temperature heating circuit 1"
     id: Vitotwin_02_1303_Raumtemperatur_1
     address: 0x1303
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -676,7 +760,9 @@ sensor:
     name: "Set room temperature, heating circuit 1"
     id: Vitotwin_02_1306_Raumsollwert_1
     address: 0x1306
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -691,7 +777,9 @@ sensor:
     name: "Room temperature heating circuit 2"
     id: Vitotwin_02_1309_Raumtemperatur_2
     address: 0x1309
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -705,7 +793,9 @@ sensor:
     name: "Set room temperature, heating circuit 2"
     id: Vitotwin_02_130C_Raumsollwert_2
     address: 0x130C
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -720,7 +810,9 @@ sensor:
     name: "Room temperature heating circuit 3"
     id: Vitotwin_02_130F_Raumtemperatur_3
     address: 0x130F
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -734,7 +826,9 @@ sensor:
     name: "Set room temperature, heating circuit 3"
     id: Vitotwin_02_1312_Raumsollwert_3
     address: 0x1312
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -749,7 +843,8 @@ sensor:
     name: "Boiler pump speed"
     id: Vitotwin_1200_Drehzahl_Kesselpumpe
     address: 0x1200
-    length: 1
+    length: 2
+    byte_offset: 0
     converter: noconv
     unit_of_measurement: "%"
     icon: "mdi:pump"
@@ -762,7 +857,9 @@ sensor:
     name: "Burner starts, Stirling burner"
     id: Vitotwin_120E_Startzaehler_Stirling
     address: 0x120E
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -773,11 +870,13 @@ sensor:
     name: "Heat delivered heating"
     id: Vitotwin_1220_Waerme_Heizen
     address: 0x1220
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: div100
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 2
     disabled_by_default: true
     update_interval: 60s
@@ -787,7 +886,9 @@ sensor:
     name: "Hours run, Stirling burner"
     id: Vitotwin_120B_Betriebsstunden_Stirling
     address: 0x120B
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     unit_of_measurement: "h"
     device_class: duration
@@ -800,7 +901,9 @@ sensor:
     name: "Boiler water temperature"
     id: Vitotwin_02_1202_Kesseltemperatur
     address: 0x1202
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -814,7 +917,9 @@ sensor:
     name: "Set boiler water temperature"
     id: Vitotwin_02_1205_Kesselsolltemperatur
     address: 0x1205
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -828,7 +933,9 @@ sensor:
     name: "Outside temperature"
     id: Vitotwin_02_1300_Aussentemperatur
     address: 0x1300
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -843,7 +950,9 @@ sensor:
     name: "Output"
     id: Vitotwin_1100_Leistung
     address: 0x1100
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     unit_of_measurement: "W"
     device_class: power
@@ -856,7 +965,9 @@ sensor:
     name: "Hours run, supplementary burner"
     id: Vitotwin_1213_Betriebsstunden_Zusatz
     address: 0x1213
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     unit_of_measurement: "h"
     device_class: duration
@@ -869,7 +980,9 @@ sensor:
     name: "Amount of gas Stirling burner"
     id: Vitotwin_121B_Gasmenge_Stirlingbrenner
     address: 0x121B
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "m³"
     icon: "mdi:fire"
@@ -882,11 +995,13 @@ sensor:
     name: "Heat transferred, DHW"
     id: Vitotwin_1489_Waerme_WW
     address: 0x1489
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: div100
     unit_of_measurement: "MWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     accuracy_decimals: 2
     disabled_by_default: true
     update_interval: 60s
@@ -896,7 +1011,9 @@ sensor:
     name: "Voltage"
     id: Vitotwin_1103_Spannung
     address: 0x1103
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     unit_of_measurement: "V"
     device_class: voltage
@@ -910,7 +1027,9 @@ sensor:
     name: "Current"
     id: Vitotwin_1106_Strom
     address: 0x1106
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div100
     unit_of_measurement: "A"
     device_class: current
@@ -924,7 +1043,9 @@ sensor:
     name: "Supplementary burner start counter"
     id: Vitotwin_1216_Startzaehler_Zusatz
     address: 0x1216
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     state_class: measurement
     disabled_by_default: true
@@ -935,11 +1056,13 @@ sensor:
     name: "Energy total"
     id: Vitotwin_02_1109_Energie_Total
     address: 0x1109
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     unit_of_measurement: "kWh"
     device_class: energy
-    state_class: measurement
+    state_class: total
     disabled_by_default: true
     update_interval: 60s
 
@@ -950,7 +1073,9 @@ sensor:
     name: "Boiler throughput"
     id: Vitotwin_122F_Kesseldurchfluss
     address: 0x122F
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "L/min"
     device_class: volume_flow_rate
@@ -964,7 +1089,9 @@ sensor:
     name: "Boiler return temperature"
     id: Vitotwin_02_1208_Kesselr_cklauftemperatur
     address: 0x1208
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -979,7 +1106,9 @@ sensor:
     name: "Stirling head temperature"
     id: Vitotwin_02_1225_Stirlingkopftemperatur
     address: 0x1225
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     signed: true
     unit_of_measurement: "°C"
@@ -997,7 +1126,9 @@ sensor:
     name: "Set Stirling head temperature"
     id: Vitotwin_02_122A_Stirlingkopfsollwert
     address: 0x122A
-    length: 4
+    length: 5
+    byte_offset: 0
+    byte_length: 4
     converter: noconv
     signed: true
     unit_of_measurement: "°C"
@@ -1015,7 +1146,9 @@ sensor:
     name: "DHW temperature"
     id: Vitotwin_106C_Temperatur_Trinkwasser
     address: 0x106C
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1029,7 +1162,9 @@ sensor:
     name: "Set DHW temperature"
     id: Vitotwin_5006_Trinkwassersollwert
     address: 0x5006
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: div10
     unit_of_measurement: "°C"
     device_class: temperature
@@ -1054,7 +1189,9 @@ sensor:
     id: Vitotwin_7009_Fehlercode_1
     entity_category: diagnostic
     address: 0x7009
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     icon: "mdi:alert-circle-outline"
     state_class: measurement
@@ -1066,7 +1203,9 @@ sensor:
     id: Vitotwin_7021_Fehlercode_3
     entity_category: diagnostic
     address: 0x7021
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     icon: "mdi:alert-circle-outline"
     state_class: measurement
@@ -1078,7 +1217,9 @@ sensor:
     id: Vitotwin_702D_Fehlercode_4
     entity_category: diagnostic
     address: 0x702D
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     icon: "mdi:alert-circle-outline"
     state_class: measurement
@@ -1090,7 +1231,9 @@ sensor:
     id: Vitotwin_7039_Fehlercode_5
     entity_category: diagnostic
     address: 0x7039
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     icon: "mdi:alert-circle-outline"
     state_class: measurement
@@ -1102,7 +1245,9 @@ sensor:
     id: Vitotwin_7045_Fehlercode_6
     entity_category: diagnostic
     address: 0x7045
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     icon: "mdi:alert-circle-outline"
     state_class: measurement
@@ -1114,7 +1259,9 @@ sensor:
     id: Vitotwin_7051_Fehlercode_7
     entity_category: diagnostic
     address: 0x7051
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     icon: "mdi:alert-circle-outline"
     state_class: measurement
@@ -1126,7 +1273,9 @@ sensor:
     id: Vitotwin_705D_Fehlercode_8
     entity_category: diagnostic
     address: 0x705D
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     icon: "mdi:alert-circle-outline"
     state_class: measurement
@@ -1138,7 +1287,9 @@ sensor:
     id: Vitotwin_7069_Fehlercode_9
     entity_category: diagnostic
     address: 0x7069
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     icon: "mdi:alert-circle-outline"
     state_class: measurement
@@ -1150,7 +1301,9 @@ sensor:
     id: Vitotwin_7075_Fehlercode_10
     entity_category: diagnostic
     address: 0x7075
-    length: 2
+    length: 3
+    byte_offset: 0
+    byte_length: 2
     converter: noconv
     icon: "mdi:alert-circle-outline"
     state_class: measurement
@@ -2023,7 +2176,8 @@ text_sensor:
     id: Vitotwin_1082_Status_Stirlingbrenner
     entity_category: diagnostic
     address: 0x1082
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
@@ -2044,7 +2198,8 @@ text_sensor:
     id: Vitotwin_1084_Status_Zusatzbrenner
     entity_category: diagnostic
     address: 0x1084
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
@@ -2065,7 +2220,8 @@ text_sensor:
     id: Vitotwin_1086_Status_Generator
     entity_category: diagnostic
     address: 0x1086
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2085,7 +2241,8 @@ text_sensor:
     id: Vitotwin_2050_Status_Heizkreis_1
     entity_category: diagnostic
     address: 0x2050
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2107,7 +2264,8 @@ text_sensor:
     id: Vitotwin_3050_Status_Heizkreis_2
     entity_category: diagnostic
     address: 0x3050
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2129,7 +2287,8 @@ text_sensor:
     id: Vitotwin_4050_Status_Heizkreis_3
     entity_category: diagnostic
     address: 0x4050
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2151,7 +2310,8 @@ text_sensor:
     id: Vitotwin_1080_Status_Kessel
     entity_category: diagnostic
     address: 0x1080
-    length: 1
+    length: 2
+    byte_offset: 0
     disabled_by_default: true
     update_interval: 60s
     options:
@@ -2316,7 +2476,8 @@ text_sensor:
     name: "Stirling burner block reason"
     id: Vitotwin_1088_Verrieg_Grund_Stirlingbrenner
     address: 0x1088
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
@@ -2333,7 +2494,8 @@ text_sensor:
     name: "Supplementary burner block reason"
     id: Vitotwin_108A_Verrieg_Grund_Zusatzbrenner
     address: 0x108A
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
@@ -2409,7 +2571,8 @@ text_sensor:
     id: Vitotwin_1232_Status_Brenner_Zus_Sterl
     entity_category: diagnostic
     address: 0x1232
-    length: 1
+    length: 2
+    byte_offset: 0
     icon: "mdi:fire"
     disabled_by_default: true
     update_interval: 60s
