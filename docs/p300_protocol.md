@@ -344,9 +344,11 @@ for the same (openv/openv#420). A WO1C reads 0 there or refuses.
 BlockLength. WO1C heat pumps refuse less at their 3-byte sensor blocks: three
 owners got no value for 2 bytes at `0x01C1`, `0x01CD` and `0x01D6` and one for 3
 (openv/openv#480, philippoo66/optolink-splitter#44), and the Vitocal 222-S of
-#23 reads them with 3. A WO1B answers `0x160D` only with 3 (openv/openv#420). VScotHO1_72 answers 1 byte of the 2-byte `0x7663`, and an
-owner read 2 bytes of the 4-byte `0x16A4`, so it depends on the controller or
-the address. The catalogs request the whole block and extract the field.
+#23 reads them with 3. A WO1B answers `0x160D` only with 3 (openv/openv#420). VScotHO1_72 answers both: 26 blocks of 2 to 32
+bytes, each read short and whole on 2026-12-12, over P300 and over KW, gave the
+same value every time and no error. An owner read 2 bytes of the 4-byte `0x16A4`
+on a WO1A. So it depends on the controller or the address. The catalogs request
+the whole block and extract the field.
 
 **Longer.**
 
