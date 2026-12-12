@@ -807,9 +807,8 @@ source = "openv/openv#480"
 name = { de = "Strom Warmwasser, Woche bis Sonntag", en = "Electricity for hot water, week to Sunday" }
 set = { address = 0xB800, conversion = "Div10", access_type = 1, block_length = 16, byte_length = 2, byte_position = 10, fc_read = "Remote_Procedure_Call", prefix_read = "0206", parameter_type = "Int", lower = "0", unit = "kWh" }
 
-# The momentary COP and the compressor's power are linked to the WO1C only. Both
-# older units answer the COP; the power in W is known from 0x2048 alone (the
-# WO1B owner scales it by 0.01, unit not stated).
+# The momentary COP and the compressor's power are linked to the WO1C only.
+# Both older units answer the COP; 0x2048 gives the power in W, the WO1B below.
 [[finding]]
 tech = "WPR_WO1H_COP_Heizbetrieb"
 action = "add"
@@ -896,3 +895,150 @@ unit = "Vitocal 300 with WO1B (owner's report)"
 source = "openv/openv#420"
 name = { de = "Wärme Heizen, laufende Woche", en = "Heat for heating, this week" }
 set = { address = 0x16D3, conversion = "Div10", access_type = 1, block_length = 2, byte_length = 2, byte_position = 0, fc_read = "Virtual_READ", parameter_type = "Int", lower = "0", unit = "kWh" }
+
+# The 2-byte temperatures of the WO1A. Vitosoft links them to the VBC700 tokens
+# only; the WO1B owner reads them, next to the 3-byte rows at 0x01C1 and up.
+[[finding]]
+tech = "WPR_Aussentemperatur"
+action = "add"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "outside temperature at 0x0101"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+group_of = "WPR3_Aussentemperatur"
+
+[[finding]]
+tech = "WPR_Vorlauftemperatur_Primaerquelle"
+action = "add"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "primary source inlet (air) at 0x0103"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+group_of = "WPR3_Aussentemperatur"
+
+[[finding]]
+tech = "WPR_Ruecklauftemperatur_Primaerquelle"
+action = "add"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "primary source outlet (air) at 0x0104"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+group_of = "WPR3_Aussentemperatur"
+
+[[finding]]
+tech = "WPR_Vorlauftemperatur_Sek"
+action = "add"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "secondary flow temperature at 0x0105"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+group_of = "WPR3_Aussentemperatur"
+
+[[finding]]
+tech = "WPR_Ruecklauftemperatur_Sek1"
+action = "add"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "secondary return temperature at 0x0106"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+group_of = "WPR3_Aussentemperatur"
+
+[[finding]]
+tech = "WPR_Warmwasser_TemperaturOben"
+action = "add"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "DHW cylinder temperature top at 0x010D"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+group_of = "WPR3_Aussentemperatur"
+
+[[finding]]
+tech = "WPR_Raumtemperatur_HK_A1_Vitotrol"
+action = "add"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "room temperature from the Vitotrol at 0x0116"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+group_of = "WPR3_Aussentemperatur"
+
+# The compressor's power counts 10 W here: the owner shows raw x 0.01 as kW.
+[[finding]]
+tech = "WPR3_Heizleistung_1"
+action = "add"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "heating output at 0x16A0 in steps of 10 W"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+group_of = "WPR_WO1H_JAZ_Heizen"
+set = { conv_factor = 10 }
+
+[[finding]]
+tech = "WPR3_Leistungsaufnahme_1"
+action = "add"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "electrical power of the compressor at 0x16A4 in steps of 10 W"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+group_of = "WPR_WO1H_JAZ_Heizen"
+set = { conv_factor = 10 }
+
+# The load class hours count 0.1 h on the WO1B. A WO1C owner reads them as whole
+# hours (openv/openv#480), so the CU401B rows stay.
+[[finding]]
+tech = "WPR_Belastungsklasse1_Verdichter1"
+action = "change"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "compressor hours in load class 1, 0.1 h"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+set = { conv_factor = 0.1 }
+
+[[finding]]
+tech = "WPR_Belastungsklasse2_Verdichter1"
+action = "change"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "compressor hours in load class 2, 0.1 h"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+set = { conv_factor = 0.1 }
+
+[[finding]]
+tech = "WPR_Belastungsklasse3_Verdichter1"
+action = "change"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "compressor hours in load class 3, 0.1 h"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+set = { conv_factor = 0.1 }
+
+[[finding]]
+tech = "WPR_Belastungsklasse4_Verdichter1"
+action = "change"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "compressor hours in load class 4, 0.1 h"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+set = { conv_factor = 0.1 }
+
+[[finding]]
+tech = "WPR_Belastungsklasse5_Verdichter1"
+action = "change"
+devices = ["VBC702_AW"]
+checked = "read"
+what = "compressor hours in load class 5, 0.1 h"
+unit = "Vitocal 300 with WO1B (owner's report)"
+source = "openv/openv#420; the owner's datapoint list, s0170071/VitoWifiApp datapoints.h"
+set = { conv_factor = 0.1 }
