@@ -46,10 +46,12 @@ void VitoHomeComponent::ident_handle_response_(const ResponseView &response) {
   }
   const IdentSequence::Step step = this->ident_.step();
   this->ident_.answer(response.data, response.data_length);
-  if (step == IdentSequence::Step::READ_GFA && this->ident_.ident().gfa < 0)
+  if (step == IdentSequence::Step::READ_GFA && this->ident_.ident().gfa < 0) {
     ESP_LOGD(TAG, "No burner-control chip at 0x7650");
-  if (step == IdentSequence::Step::READ_F0 && this->ident_.ident().f0 < 0)
+  }
+  if (step == IdentSequence::Step::READ_F0 && this->ident_.ident().f0 < 0) {
     ESP_LOGD(TAG, "No extended identification (F0) at 0x00F0");
+  }
   if (this->ident_.done())
     this->ident_finish_();
 }

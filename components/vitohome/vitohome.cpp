@@ -402,8 +402,9 @@ bool VitoHomeComponent::set_link_timing(TimingPoint point, uint32_t ms) {
     ESP_LOGW(TAG, "set_link_timing: the %s link has no %s", PROTOCOL_NAME, optolink::timing_name(point));
     return false;
   }
-  if (ms != asked)
+  if (ms != asked) {
     ESP_LOGW(TAG, "set_link_timing: %" PRIu32 " ms is past the bound, %" PRIu32 " ms set", asked, ms);
+  }
   // Before setup() the logger is not up yet; setup() warns then.
   if (this->is_ready())
     this->warn_link_timing_(point);
@@ -521,8 +522,9 @@ bool VitoHomeComponent::set_link_window(LinkWindow window, uint32_t ms) {
     ESP_LOGW(TAG, "set_link_window: the %s link has no %s", PROTOCOL_NAME, optolink::window_name(window));
     return false;
   }
-  if (ms != asked)
+  if (ms != asked) {
     ESP_LOGW(TAG, "set_link_window: %" PRIu32 " ms is out of bounds, %" PRIu32 " ms set", asked, ms);
+  }
   if (this->is_ready())
     this->warn_link_window_(window);
   return true;
