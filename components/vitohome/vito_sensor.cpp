@@ -23,6 +23,9 @@ void VitoSensor::dump_config() {
   if (this->field_mask_ != 0) {
     ESP_LOGCONFIG(TAG, "    Bit mask: 0x%02X", this->field_mask_);
   }
+  if (this->status_offset_ >= 0) {
+    ESP_LOGCONFIG(TAG, "    Sensor status: byte %d", this->status_offset_);
+  }
 }
 
 void VitoSensor::handle_response(const ResponseView &response) {
@@ -53,6 +56,14 @@ void VitoSensor::handle_response(const ResponseView &response) {
     ESP_LOGW(TAG, "%s: response too short (have %u bytes, need %u)", this->datapoint_.name(), response.data_length,
              this->field_end_());
     this->note_read_failure_();
+    return;
+  }
+
+  if (this->status_offset_ >= 0 && !sensor_status_ok(response.data, response.data_length, this->status_offset_)) {
+    // The device answered: not a failed read, so no waiting for repeats.
+    ESP_LOGD(TAG, "%s: sensor not fitted or faulty", this->datapoint_.name());
+    this->clear_read_failures_();
+    this->publish_state(NAN);
     return;
   }
 

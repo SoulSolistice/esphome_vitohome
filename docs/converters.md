@@ -76,7 +76,7 @@ A `converter:` is one of several ways a value is read. The full set:
 
 | platform | how the value is read | key options |
 |---|---|---|
-| `sensor` | scaled integer | `converter`, `length`, `signed`, `byte_offset`, `byte_length`, `bit_mask` |
+| `sensor` | scaled integer | `converter`, `length`, `signed`, `byte_offset`, `byte_length`, `status_offset`, `bit_mask` |
 | `number` (write) | scaled integer, encodable converters only | `converter` or `scale`, `value_offset`, `length`, `min_value` / `max_value` / `step`, `state_address`, `byte_offset`, `byte_length`, `bit_mask` |
 | `binary_sensor` | any bit of `bit_mask` set | `bit_mask`, `length`, `byte_offset` |
 | `text_sensor` `type: ascii` | raw bytes as an ASCII string | `length` |
@@ -122,7 +122,30 @@ The block read must stay within `MAX_P300_READ_LENGTH` (48 bytes -- the
 attempt ceiling; a 42-byte read is hardware-proven, see the constant's note in
 `components/vitohome/__init__.py`); a field in a larger block, or wider than
 4 bytes, can't be a scalar extract.
-`scripts/gen_catalog.py` emits this form automatically for interior fields.
+`scripts/gen_catalog.py` emits this form for every field smaller than its
+block, also with `byte_offset: 0`: some controllers answer only the whole block
+([p300_protocol.md, Read length](p300_protocol.md#read-length)).
+
+**Sensor status byte (`status_offset`).** A heat pump sends most temperatures
+and pressures as 3 bytes: the value and a status. A sensor that is not fitted
+reads `00 00 46`, a plausible 0 °C. With `status_offset`, the index of the
+status byte in the block, the sensor shows unknown unless the byte's low nibble
+is 0:
+
+```yaml
+- platform: vitohome
+  name: "DHW temperature top"
+  address: 0x01CD
+  length: 3            # DE 01 40 = 47.8 °C, sensor OK
+  byte_offset: 0
+  byte_length: 2
+  status_offset: 2
+  converter: div10
+```
+
+Vitosoft names the states: 0 OK, 1 short circuit, 2 lead break, 3 to 5 reference
+faults, 6 not available, 7 check, 8 fault, 9 communication fault. The catalogs
+set it wherever the export lists the status of a 3-byte sensor block.
 
 **Writable fields inside a block (block mode).** A writable `select`, `switch`
 or `number` with `byte_offset` and **no** `state_address` is in block mode:

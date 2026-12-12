@@ -36,6 +36,7 @@ const BASE_COLUMNS = [
   { key: "length",              label: "Length",            mono: true,  numeric: true },
   { key: "byte_offset",         label: "Byte Offset",       mono: true,  numeric: true },
   { key: "byte_length",         label: "Byte Length",       mono: true,  numeric: true },
+  { key: "status_offset",       label: "Status Offset",     mono: true,  numeric: true },
   { key: "bit_mask",            label: "Bit Mask",          mono: true,  numericHex: true },
   { key: "converter",           label: "Converter",         mono: true },
   { key: "scale",               label: "Scale",             mono: true,  numeric: true },

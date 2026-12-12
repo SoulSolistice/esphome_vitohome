@@ -80,6 +80,17 @@ def test_byte_length_extracts_a_multi_byte_field():
     assert cfg["byte_length"] == 2
 
 
+def test_status_offset_names_a_byte_beside_the_value():
+    ok = {"length": 3, "byte_offset": 0, "byte_length": 2, "converter": "div10"}
+    assert SENSOR_SCHEMA(_base(**ok, status_offset=2))["status_offset"] == 2
+    with pytest.raises(cv.Invalid, match="must be < length"):
+        SENSOR_SCHEMA(_base(**ok, status_offset=3))
+    with pytest.raises(cv.Invalid, match="inside the value"):
+        SENSOR_SCHEMA(_base(**ok, status_offset=1))
+    with pytest.raises(cv.Invalid, match="requires byte_offset"):
+        SENSOR_SCHEMA(_base(length=2, status_offset=1))
+
+
 def test_byte_length_requires_byte_offset():
     with pytest.raises(cv.Invalid, match="requires byte_offset"):
         SENSOR_SCHEMA(_base(length=4, byte_length=2))

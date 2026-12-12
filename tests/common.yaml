@@ -83,6 +83,15 @@ vitohome:
     persist: ${recorder_persist}
 
 sensor:
+  # A heat pump's 3-byte sensor block: the value and a status byte.
+  - platform: vitohome
+    name: "Test Sensor Status"
+    address: 0x01CD
+    length: 3
+    byte_offset: 0
+    byte_length: 2
+    status_offset: 2
+    converter: div10
   # div10 SIGNED via converter default
   - platform: vitohome
     name: "Test Temp Div10"

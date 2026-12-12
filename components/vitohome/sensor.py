@@ -44,6 +44,7 @@ VitoSensor = vitohome_ns.class_("VitoSensor", sensor.Sensor, cg.Component)
 VitoPartsSensor = vitohome_ns.class_("VitoPartsSensor", sensor.Sensor, cg.Component)
 # PartsSequence::MAX_PARTS (parts_read.h).
 PARTS_MAX = 4
+CONF_STATUS_OFFSET = "status_offset"
 
 
 def _validate_byte_offset(config):
@@ -64,6 +65,20 @@ def _validate_byte_offset(config):
             f"must be <= length ({config[CONF_LENGTH]})",
             path=[CONF_BYTE_OFFSET],
         )
+    return config
+
+
+def _validate_status_offset(config):
+    # The status byte is part of the block, outside the value.
+    if CONF_STATUS_OFFSET not in config:
+        return config
+    if CONF_BYTE_OFFSET not in config:
+        raise cv.Invalid("status_offset requires byte_offset", path=[CONF_STATUS_OFFSET])
+    status, start = config[CONF_STATUS_OFFSET], config[CONF_BYTE_OFFSET]
+    if status >= config[CONF_LENGTH]:
+        raise cv.Invalid(f"status_offset ({status}) must be < length ({config[CONF_LENGTH]})", path=[CONF_STATUS_OFFSET])
+    if start <= status < start + config.get(CONF_BYTE_LENGTH, 1):
+        raise cv.Invalid(f"status_offset ({status}) lies inside the value", path=[CONF_STATUS_OFFSET])
     return config
 
 
@@ -123,6 +138,8 @@ _SINGLE_SCHEMA = cv.All(
             cv.Optional(CONF_SIGNED): cv.boolean,
             cv.Optional(CONF_BYTE_OFFSET): cv.int_range(min=0, max=MAX_P300_READ_LENGTH - 1),
             cv.Optional(CONF_BYTE_LENGTH): cv.int_range(min=1, max=4),
+            # A heat pump's sensor status byte: unknown unless its low nibble is 0.
+            cv.Optional(CONF_STATUS_OFFSET): cv.int_range(min=0, max=MAX_P300_READ_LENGTH - 1),
             # A field of one byte (decode.h, "bit fields"): extracted, then
             # scaled by the converter. Read-only here, so any 1-byte shape.
             cv.Optional(CONF_BIT_MASK): BIT_MASK_SCHEMA,
@@ -140,6 +157,7 @@ _SINGLE_SCHEMA = cv.All(
     _validate_length,
     _validate_converter_length_effective,
     _validate_byte_offset,
+    _validate_status_offset,
     validate_bit_field(writable=False),
 )
 
@@ -223,6 +241,8 @@ async def to_code(config):
         cg.add(var.set_extract_byte(config[CONF_BYTE_OFFSET]))
         if CONF_BYTE_LENGTH in config:
             cg.add(var.set_extract_len(config[CONF_BYTE_LENGTH]))
+    if CONF_STATUS_OFFSET in config:
+        cg.add(var.set_status_offset(config[CONF_STATUS_OFFSET]))
     emit_bit_mask(var, config)
     emit_access(var, config)
     emit_poll_interval(var, poll_ms)

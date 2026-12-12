@@ -19,6 +19,8 @@ class VitoSensor final : public sensor::Sensor, public Component, public VitoEnt
   void set_signed(bool s) { this->signed_ = s; }
   // RotateBytes: assemble the raw integer big-endian (read_be) before scaling.
   void set_big_endian(bool b) { this->big_endian_ = b; }
+  // `status_offset`: the block's status byte (sensor_status_ok(), decode.h).
+  void set_status_offset(int8_t offset) { this->status_offset_ = offset; }
 
   void dump_config() override;
   void handle_response(const ResponseView &response) override;
@@ -33,6 +35,7 @@ class VitoSensor final : public sensor::Sensor, public Component, public VitoEnt
   double scale_{1.0};
   bool signed_{false};
   bool big_endian_{false};
+  int8_t status_offset_{-1};
 };
 
 class VitoPartsSensor;

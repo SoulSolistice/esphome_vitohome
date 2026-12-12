@@ -181,6 +181,14 @@ inline bool field_slice(const uint8_t *data, std::size_t have, int byte_offset, 
   return true;
 }
 
+// The status byte a heat pump sends behind a sensor value: the low nibble is
+// Vitosoft's sensor status, 0 = OK, 6 = not fitted. The high nibble varies on
+// working sensors (0x40, 0x80) and is ignored. False when the response does not
+// hold the byte.
+inline bool sensor_status_ok(const uint8_t *data, std::size_t have, std::size_t offset) {
+  return data != nullptr && offset < have && (data[offset] & 0x0F) == 0;
+}
+
 // The field's integer value: little-endian over its first four bytes, or, with
 // a non-zero bit_mask, the masked bits of its first byte shifted down. False
 // when the response is short or the mask is not contiguous.

@@ -65,6 +65,14 @@ int main() {
   // Bound check mirror: field at offset 2 width 1 needs 3 bytes; 2 received.
   check("switch field past short response is rejected", !(2 + 1 <= 2));
 
+  // The status byte behind a heat pump's sensor value (openv/openv#480).
+  const uint8_t dhw[3] = {0xDE, 0x01, 0x40}, room[3] = {0x01, 0x01, 0x80};
+  const uint8_t absent[3] = {0x00, 0x00, 0x46}, absent2[3] = {0x00, 0x00, 0x86}, absent3[3] = {0x00, 0x00, 0x06};
+  check("status 0x40 and 0x80 are OK", sensor_status_ok(dhw, 3, 2) && sensor_status_ok(room, 3, 2));
+  check("status 0x46, 0x86 and 0x06 are not",
+        !sensor_status_ok(absent, 3, 2) && !sensor_status_ok(absent2, 3, 2) && !sensor_status_ok(absent3, 3, 2));
+  check("a missing status byte is not OK", !sensor_status_ok(dhw, 2, 2) && !sensor_status_ok(nullptr, 3, 2));
+
   printf("proof_extract: %s\n", failures == 0 ? "ALL PASS" : "FAILURES");
   return failures == 0 ? 0 : 1;
 }
