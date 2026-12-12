@@ -205,7 +205,7 @@ jobs:
         run: esphome config tests/${{ matrix.config }}
 
       - name: Compile
-        run: esphome compile tests/${{ matrix.config }}
+        run: bash scripts/compile_check.sh tests/${{ matrix.config }}
 
   compile-idf-native:
     # The native ESP-IDF toolchain (esp32.toolchain: esp-idf) -- the DEFAULT as
@@ -223,6 +223,9 @@ jobs:
       matrix:
         config:
           - test.esp32-idf-native.yaml   # P300 / esp32 / native esp-idf
+          # Logging compiled out: every ESP_LOG* macro is empty, which the
+          # other configs, all at DEBUG, never show.
+          - test.esp32-idf-quiet.yaml    # P300 / esp32 / native esp-idf / no logs
           # Optolink head on a usb_uart (CH340) channel instead of a native
           # UART, ESP32-S3. Gates the config-time 8E2 check against usb_uart's
           # string-typed stop bits (esphome/esphome#20161, issue #19): `esphome
@@ -259,4 +262,4 @@ jobs:
         run: esphome config tests/${{ matrix.config }}
 
       - name: Compile
-        run: esphome compile tests/${{ matrix.config }}
+        run: bash scripts/compile_check.sh tests/${{ matrix.config }}

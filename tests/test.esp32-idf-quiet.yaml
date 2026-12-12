@@ -1,0 +1,23 @@
+# Logging compiled out. At `level: NONE` every ESP_LOG* macro expands to
+# nothing, so code that only holds together around a log statement warns here
+# (issue #45). The other configs build at DEBUG, where all but the verbose
+# macros expand to code.
+substitutions:
+  recorder_persist: "true"
+  name: vitohome-test-idf-quiet
+  protocol: P300
+  log_frames: "false"
+  identify_device: "true"
+
+esp32:
+  board: esp32dev
+  toolchain: esp-idf
+  framework:
+    type: esp-idf
+
+# Replaces common.yaml's logger block: the merge below keeps a key set here.
+logger:
+  level: NONE
+  boot_log_level: NONE
+
+<<: !include common.yaml

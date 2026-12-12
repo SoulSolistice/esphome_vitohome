@@ -2351,3 +2351,9 @@ rest.
   engine file sits at the component's top level (§3). Neither toolchain has run
   on hardware from this project's CI; the reference unit runs firmware built
   with the native one.
+- **Compiler warnings fail CI.** ESPHome builds with `-Wall -Wextra` and
+  `-Wno-error`, so a build succeeds with warnings;
+  `scripts/compile_check.sh` fails on any in this component.
+  `tests/test.esp32-idf-quiet.yaml` builds at `level: NONE`, where every
+  `ESP_LOG*` macro is empty: an `if` whose only body is a log statement needs
+  braces (issue #45).

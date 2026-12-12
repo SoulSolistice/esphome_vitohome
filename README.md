@@ -672,6 +672,8 @@ the other chips' burner-control datapoints are hidden. Details in
 - `bash scripts/clang_tidy.sh` runs clang-tidy over the engine and the hub
   headers that build without ESPHome; the checks are in
   [`.clang-tidy`](.clang-tidy).
+- `bash scripts/compile_check.sh tests/<config>.yaml` builds one test config
+  and fails on any compiler warning in the component, as CI does.
 - A live `esphome compile` / `run` on the target board is the final check for
   any change.
 
