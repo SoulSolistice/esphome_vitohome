@@ -1,6 +1,6 @@
 # Pinned for reproducible CI: the `compile` job in ci.yml gates every push
 # against this exact build. Bump deliberately after re-validating -- that also
-# busts the PlatformIO toolchain cache (its key hashes this file).
+# busts the SDK caches (their key hashes this file).
 #
 # Drift against the moving `beta`/`dev` channels is tracked separately and is
 # non-blocking: see .github/workflows/upstream-canary.yml.

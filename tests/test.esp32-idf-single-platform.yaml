@@ -36,17 +36,15 @@
 # gating (e.g. binary_sensor-only), add a sibling file rather than growing this
 # one.
 #
-# esp-idf framework on the PlatformIO toolchain: matches test.esp32-idf.yaml,
-# i.e. what this project actually ships. The axis under test here is the
-# USE_<PLATFORM> guard set, not the framework, so it is gated once.
+# esp-idf framework, like test.esp32-idf.yaml: what this project ships. The
+# axis under test here is the USE_<PLATFORM> guard set, not the framework, so it
+# is gated once.
 
 substitutions:
   name: vitohome-test-single-platform
 
 esp32:
   board: esp32dev
-  # See test.esp32-idf.yaml for why the toolchain is pinned explicitly.
-  toolchain: platformio
   framework:
     type: esp-idf
 

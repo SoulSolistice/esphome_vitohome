@@ -39,9 +39,8 @@ jobs:
           cache: pip
       # pytest/pytest-cov are installed HERE and deliberately NOT added to
       # requirements.txt: that file is the ESPHome pin, and the compile job's
-      # PlatformIO toolchain cache is keyed on hashFiles('requirements.txt').
-      # Adding a test-only dependency there would bust a ~2 min toolchain cache
-      # on every job for no build reason.
+      # SDK caches are keyed on hashFiles('requirements.txt'). Adding a
+      # test-only dependency there would bust them for no build reason.
       - run: pip install -r requirements.txt pytest pytest-cov
       # Coverage config lives in pyproject.toml ([tool.coverage.run] targets
       # scripts/, branch=True). Reported, NOT gated: this number is here to be
@@ -144,20 +143,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config:
+        include:
+          # `sdk` is the subdirectory of ~/.cache/esphome the build installs its
+          # SDK in: the cache below.
+          #
           # P300 (the validated protocol) on BOTH frameworks: the framework axis
           # mostly stresses the toolchain + shared transport/codegen, which is
           # protocol-independent, so it is covered here once per framework.
-          - test.esp32-arduino.yaml   # P300 / arduino
-          - test.esp32-idf.yaml       # P300 / esp-idf
+          - {sdk: idf, config: test.esp32-arduino.yaml}   # P300 / arduino
+          - {sdk: idf, config: test.esp32-idf.yaml}       # P300 / esp-idf
           # Each remaining protocol once (esp-idf, the modern default): the
           # protocol axis stresses that engine's translation units + the
           # protocol_select.h #if chain + the -DVITOHOME_PROTOCOL_* flow through
           # ESPHome's build. A compile gate only.
           # (The host `native` job already proves these engine branches
           # compile/link; this builds them end-to-end through ESPHome.)
-          - test.esp32-idf-gwg.yaml   # GWG  / esp-idf
-          - test.esp32-idf-kw.yaml    # KW   / esp-idf  (beyond P300+GWG; drop if leaner CI wanted)
+          - {sdk: idf, config: test.esp32-idf-gwg.yaml}   # GWG  / esp-idf
+          - {sdk: idf, config: test.esp32-idf-kw.yaml}    # KW   / esp-idf  (beyond P300+GWG; drop if leaner CI wanted)
           # Sensor-ONLY config: the only entry that does not include
           # common.yaml. common.yaml instantiates every platform, so under it
           # every USE_<PLATFORM> macro is defined and every `#ifdef` in
@@ -167,18 +169,27 @@ jobs:
           # #ifdef USE_<PLATFORM> architecture; do not delete it as "redundant
           # with the P300 entries", and do not add platforms to the config it
           # points at. See the file's own header.
-          - test.esp32-idf-single-platform.yaml   # P300 / esp-idf / sensor only
+          - {sdk: idf, config: test.esp32-idf-single-platform.yaml}   # P300 / esp-idf / sensor only
+          # Logging compiled out: every ESP_LOG* macro is empty, which the
+          # other configs, all at DEBUG, never show.
+          - {sdk: idf, config: test.esp32-idf-quiet.yaml}   # P300 / esp-idf / no logs
+          # Optolink head on a usb_uart (CH340) channel instead of a native
+          # UART, ESP32-S3. Gates the config-time 8E2 check against usb_uart's
+          # string-typed stop bits (esphome/esphome#20161, issue #19): `esphome
+          # config` here fails if the check regresses to a plain
+          # final_validate_device_schema(stop_bits=2). See the file's header.
+          - {sdk: idf, config: test.esp32s3-usb-uart.yaml}   # P300 / esp32-s3 / usb_uart
           # The only non-ESP32 target. Every ESP32 build (Arduino included)
           # defines ESP_PLATFORM, so optolink_clock.h's Arduino millis()
           # branch is reached ONLY here -- it shipped without <Arduino.h> and
           # broke every ESP8266 build while the whole ESP32 matrix stayed
           # green. Also the platform with the tightest heap budget the
           # component's allocation design targets. See the file's header.
-          - test.esp8266-arduino.yaml   # P300 / esp8266 arduino
+          - {sdk: arduino8266, config: test.esp8266-arduino.yaml}   # P300 / esp8266 arduino
           # KW and GWG on the same target: each engine through the ESP8266
           # toolchain and heap budget, which no ESP32 build reaches.
-          - test.esp8266-arduino-kw.yaml    # KW   / esp8266 arduino
-          - test.esp8266-arduino-gwg.yaml   # GWG  / esp8266 arduino
+          - {sdk: arduino8266, config: test.esp8266-arduino-kw.yaml}    # KW   / esp8266 arduino
+          - {sdk: arduino8266, config: test.esp8266-arduino-gwg.yaml}   # GWG  / esp8266 arduino
     steps:
       - uses: actions/checkout@v7
 
@@ -187,73 +198,14 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: Cache PlatformIO toolchain
+      - name: Cache the SDK
         uses: actions/cache@v6
         with:
-          path: ~/.platformio
-          # Keyed on deps + framework only — NOT on component source, so a
-          # code edit recompiles without re-downloading the toolchain.
-          key: pio-${{ runner.os }}-${{ matrix.config }}-${{ hashFiles('requirements.txt') }}
-          restore-keys: |
-            pio-${{ runner.os }}-${{ matrix.config }}-
-            pio-${{ runner.os }}-
-
-      - name: Install ESPHome
-        run: pip install -r requirements.txt
-
-      - name: Validate config
-        run: esphome config tests/${{ matrix.config }}
-
-      - name: Compile
-        run: bash scripts/compile_check.sh tests/${{ matrix.config }}
-
-  compile-idf-native:
-    # The native ESP-IDF toolchain (esp32.toolchain: esp-idf) -- the DEFAULT as
-    # of ESPHome 2026.7.0, and the path an unpinned deployment now uses. The
-    # `compile` matrix above pins toolchain: platformio, so nothing there
-    # exercises this build system. A dedicated job rather than a matrix leg
-    # because it does NOT use PlatformIO: it drives idf.py/CMake directly and
-    # caches its SDK under ~/.cache/esphome/idf, so the matrix's ~/.platformio
-    # cache key does not apply. See design_notes.md §11.
-    name: ${{ matrix.config }}
-    runs-on: ubuntu-latest
-    needs: [lint, unit, native, tidy]   # same gate as `compile`: don't fetch the IDF SDK for code that won't lint
-    strategy:
-      fail-fast: false
-      matrix:
-        config:
-          - test.esp32-idf-native.yaml   # P300 / esp32 / native esp-idf
-          # Logging compiled out: every ESP_LOG* macro is empty, which the
-          # other configs, all at DEBUG, never show.
-          - test.esp32-idf-quiet.yaml    # P300 / esp32 / native esp-idf / no logs
-          # Optolink head on a usb_uart (CH340) channel instead of a native
-          # UART, ESP32-S3. Gates the config-time 8E2 check against usb_uart's
-          # string-typed stop bits (esphome/esphome#20161, issue #19): `esphome
-          # config` here fails if the check regresses to a plain
-          # final_validate_device_schema(stop_bits=2). On the native toolchain
-          # because that is what an unpinned usb_uart user builds with. See the
-          # file's header.
-          - test.esp32s3-usb-uart.yaml   # P300 / esp32-s3 / usb_uart / native esp-idf
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - name: Cache ESP-IDF toolchain
-        uses: actions/cache@v6
-        with:
-          # ESPHome installs the ESP-IDF SDK + tools here for the native
-          # toolchain (espidf/framework.py::get_idf_tools_path -> platformdirs
-          # user cache / "idf"). Several GB uncompressed; keyed on the ESPHome
-          # pin so a new pin (which may want a new IDF) re-fetches, matching the
-          # `compile` matrix's cache pattern.
-          path: ~/.cache/esphome/idf
-          key: idf-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
-          restore-keys: |
-            idf-${{ runner.os }}-
+          # Several GB uncompressed for ESP-IDF. Keyed on the ESPHome pin only,
+          # so a code edit recompiles without a download. No restore-keys: a new
+          # pin usually wants a new SDK, and the old one would stay in the cache.
+          path: ~/.cache/esphome/${{ matrix.sdk }}
+          key: ${{ matrix.sdk }}-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
 
       - name: Install ESPHome
         run: pip install -r requirements.txt

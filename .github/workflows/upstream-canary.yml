@@ -32,32 +32,24 @@ jobs:
     strategy:
       fail-fast: false   # one channel breaking must not hide the others
       matrix:
-        # One representative config PER FRAMEWORK per channel is enough: the
+        # One representative config per framework and chip family is enough: the
         # channel axis stresses upstream ESPHome's codegen + toolchain
         # integration, which is protocol-independent. P300 is the validated
         # protocol, so probe with it. `dev` = max lead time; `beta` = imminent
         # release; `stable` = what an unpinned user installs today.
         # `esphome-spec` is passed UNQUOTED to `pip install` on purpose so the
         # shell splits it into separate arguments.
+        config: [test.esp32-idf.yaml, test.esp32-arduino.yaml, test.esp8266-arduino.yaml]
+        channel: [dev, beta, stable]
+        # Each entry adds its key to the legs it matches. `sdk` is the
+        # subdirectory of ~/.cache/esphome the build installs its SDK in.
         include:
-          - config: test.esp32-idf.yaml
-            channel: dev
-            esphome-spec: "--no-cache-dir https://github.com/esphome/esphome/archive/dev.zip"
-          - config: test.esp32-arduino.yaml
-            channel: dev
-            esphome-spec: "--no-cache-dir https://github.com/esphome/esphome/archive/dev.zip"
-          - config: test.esp32-idf.yaml
-            channel: beta
-            esphome-spec: "--pre esphome"
-          - config: test.esp32-arduino.yaml
-            channel: beta
-            esphome-spec: "--pre esphome"
-          - config: test.esp32-idf.yaml
-            channel: stable
-            esphome-spec: "--no-cache-dir esphome"
-          - config: test.esp32-arduino.yaml
-            channel: stable
-            esphome-spec: "--no-cache-dir esphome"
+          - {channel: dev, esphome-spec: "--no-cache-dir https://github.com/esphome/esphome/archive/dev.zip"}
+          - {channel: beta, esphome-spec: "--pre esphome"}
+          - {channel: stable, esphome-spec: "--no-cache-dir esphome"}
+          - {config: test.esp32-idf.yaml, sdk: idf}
+          - {config: test.esp32-arduino.yaml, sdk: idf}
+          - {config: test.esp8266-arduino.yaml, sdk: arduino8266}
     steps:
       - uses: actions/checkout@v7
 
@@ -65,23 +57,21 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Cache PlatformIO toolchain
-        uses: actions/cache@v6
-        with:
-          path: ~/.platformio
-          # Channel-scoped so a newer dev/beta toolchain never overwrites the
-          # pinned cache ci.yml relies on. Falls back to a warm neighbour.
-          key: pio-canary-${{ runner.os }}-${{ matrix.config }}-${{ matrix.channel }}
-          restore-keys: |
-            pio-canary-${{ runner.os }}-${{ matrix.config }}-
-            pio-${{ runner.os }}-${{ matrix.config }}-
-            pio-${{ runner.os }}-
-
       - name: Install ESPHome (${{ matrix.channel }} channel)
         run: pip install ${{ matrix.esphome-spec }}
 
       - name: Report resolved ESPHome version
-        run: esphome version
+        id: esphome
+        run: |
+          esphome version
+          esphome version | sed -n 's/^Version: /version=/p' >> "$GITHUB_OUTPUT"
+
+      - name: Cache the SDK
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/esphome/${{ matrix.sdk }}
+          # Not shared with ci.yml: a newer channel may want another SDK.
+          key: canary-${{ matrix.sdk }}-${{ runner.os }}-${{ steps.esphome.outputs.version }}
 
       - name: Validate config
         run: esphome config tests/${{ matrix.config }}

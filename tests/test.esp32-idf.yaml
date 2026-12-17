@@ -1,5 +1,5 @@
 substitutions:
-  recorder_persist: "false"
+  recorder_persist: "true"
   name: vitohome-test-idf
   protocol: P300
   log_frames: "false"
@@ -7,10 +7,6 @@ substitutions:
 
 esp32:
   board: esp32dev
-  # The PlatformIO toolchain, pinned: the ESP32 default is the native
-  # `esp-idf` one, which tests/test.esp32-idf-native.yaml builds, so both stay
-  # covered (design_notes.md, section 11, "Build").
-  toolchain: platformio
   framework:
     type: esp-idf
 

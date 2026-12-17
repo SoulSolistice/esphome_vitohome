@@ -1,5 +1,5 @@
 # KW (VS1) protocol on esp-idf. Compile gate for the KW exchange
-# (optolink_kw.h) through the real ESPHome+PlatformIO build.
+# (optolink_kw.h) through the real ESPHome build.
 # Force identify_device off to exercise the disabled path in CI. NOTE: the
 # DEFAULT for KW is now ON (identification is hardware-confirmed on KW); this
 # "false" is a test override, not the default.

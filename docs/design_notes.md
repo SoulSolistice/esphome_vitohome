@@ -2047,7 +2047,7 @@ python   : validators + catalog generator tests/unit/  (pytest)
 lint     : ruff check / ruff format, clang-tidy, eslint and html-validate (web/)
 format   : clang-format  (pinned v22.1.8)
 config   : esphome config   (every tests/test.*.yaml)
-compile  : esphome compile  (esp-idf AND arduino, PlatformIO and the native ESP-IDF toolchain, ESP8266)
+compile  : esphome compile  (ESP32 on esp-idf AND arduino, ESP8266)
 run      : esphome run       (real heater — the definitive gate)
 ```
 
@@ -2353,14 +2353,12 @@ rest.
 - **Two independent ESP32 settings.** `esp32.framework.type` (`arduino` /
   `esp-idf`) is the SDK the code is compiled against; `esp32.toolchain`
   (`platformio` / `esp-idf`) the build system. Since ESPHome 2026.7 the default
-  toolchain is `esp-idf`. `tests/test.esp32-idf.yaml` and
-  `tests/test.esp32-arduino.yaml` pin `platformio`, so both toolchains stay
-  covered: `tests/test.esp32-idf-native.yaml` builds the native one in its own
-  CI job (`compile-idf-native`, cached on the SDK under
-  `~/.cache/esphome/idf`). No library is registered on either, since every
-  engine file sits at the component's top level (§3). Neither toolchain has run
-  on hardware from this project's CI; the reference unit runs firmware built
-  with the native one.
+  toolchain is `esp-idf`; `platformio` is deprecated for ESP32 and goes in
+  2027.2.0, so no test config pins it any more. CI builds every config with the
+  native toolchains and caches their SDKs under `~/.cache/esphome/` (`idf`,
+  `arduino8266`). No library is registered, since every engine file sits at the
+  component's top level (§3). No CI build has run on hardware; the reference
+  unit runs firmware built with the native toolchain.
 - **Compiler warnings fail CI.** ESPHome builds with `-Wall -Wextra` and
   `-Wno-error`, so a build succeeds with warnings;
   `scripts/compile_check.sh` fails on any in this component.
