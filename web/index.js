@@ -403,7 +403,7 @@ function startPanel() {
       note("warn-note",
         el("p", {}, el("strong", {}, "Check before you flash:")),
         el("ul", {},
-          el("li", {}, "ESPHome 2026.11.0 or newer (the file says min_version)."),
+          el("li", {}, "ESPHome 2026.12.0 or newer (the file says min_version)."),
           el("li", {}, "Your secrets.yaml has ", el("code", {}, ssid.value.trim() || "wifi_ssid"), ", ",
             el("code", {}, password.value.trim() || "wifi_password"), ", ", el("code", {}, "wifi_ap_password"), " and ",
             el("code", {}, "esphome-api"), "."),

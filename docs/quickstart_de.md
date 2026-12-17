@@ -14,8 +14,11 @@ aufnehmen und Dateien kopieren gehen wie bei jedem Gerät.
 4. [Die Auswahl neben die Geräte-YAML legen](#4-die-auswahl-neben-die-geräte-yaml-legen)
 5. [Die endgültige Firmware bauen](#5-die-endgültige-firmware-bauen)
 
-Der Builder braucht ESPHome 2026.11.0 oder neuer; ältere Versionen brechen
-mit einer Meldung ab, die das sagt.
+Der Builder braucht ESPHome 2026.12.0 oder neuer; ältere Versionen brechen
+mit einer Meldung ab, die das sagt. Bevor du ein vorhandenes Gerät von einer
+älteren ESPHome-Version aktualisierst, bring Home Assistant auf 2026.9.0 oder
+neuer: Ältere Versionen entfernen alle Entitäten des Geräts und legen sie neu
+an.
 
 ## 1. Die Setup-Firmware erstellen
 

@@ -14,8 +14,10 @@ any device.
 4. [Put the selection next to the device YAML](#4-put-the-selection-next-to-the-device-yaml)
 5. [Build the final firmware](#5-build-the-final-firmware)
 
-You need ESPHome 2026.11.0 or newer in the Builder; older versions stop with
-a message that says so.
+You need ESPHome 2026.12.0 or newer in the Builder; older versions stop with
+a message that says so. Before you update an existing device from an older
+ESPHome, update Home Assistant to 2026.9.0 or newer: an older one removes and
+recreates all entities of the device.
 
 ## 1. Write the setup firmware
 

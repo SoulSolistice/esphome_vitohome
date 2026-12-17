@@ -116,7 +116,7 @@ firmware every step builds on, and the config to report problems with:
   and the two Optolink pins. A second block switches log level and frame
   logging (frame lines log at DEBUG, so `logging_frames: "true"` needs
   `logging_level: DEBUG`), a third names the component's repository and ref.
-- `min_version: 2026.11.0`, the oldest ESPHome the component accepts, so an
+- `min_version: 2026.12.0`, the oldest ESPHome the component accepts, so an
   old Device Builder fails with ESPHome's own message.
 - Wi-Fi with a recovery access point and captive portal, encrypted API and OTA.
 - Logs over the chip's own USB port where it has one, so both UARTs stay free
@@ -154,7 +154,7 @@ unchanged. Before the download it asks for:
   says so.
 
 What the page cannot know stays as a checklist next to the download: the
-ESPHome version in use (2026.11.0 or newer), the board's PlatformIO name if it
+ESPHome version in use (2026.12.0 or newer), the board's PlatformIO name if it
 is not the default one, that the secrets exist under the names the file uses,
 and that the pins match the wiring. A user who skips the wizard gets the same
 list from the file's header.
