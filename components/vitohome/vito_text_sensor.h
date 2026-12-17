@@ -21,9 +21,8 @@ enum class TextSensorType : uint8_t {
 class VitoTextSensor final : public text_sensor::TextSensor, public Component, public VitoEntityBase {
  public:
   void set_type(TextSensorType type) { this->type_ = type; }
-  // ENUM labels / ERROR_HISTORY code texts, as a codegen-emitted static table
-  // in .rodata (see VitoOption). Pointer + count only: no heap, and no
-  // per-row statement in the generated setup().
+  // ENUM labels / ERROR_HISTORY code texts, as a table in
+  // flash (VitoOption).
   void set_options(const VitoOption *options, uint16_t count) {
     this->options_ = options;
     this->option_count_ = count;
@@ -35,6 +34,7 @@ class VitoTextSensor final : public text_sensor::TextSensor, public Component, p
   const char *entity_kind() const override { return "text_sensor"; }
 
  protected:
+  // The label is in flash (VitoOption).
   const char *lookup_(uint32_t value) const;
   // Resolves (data, len) to the field span, honouring byte_offset/byte_length.
   // Returns false (and warns) if the field does not fit the response.

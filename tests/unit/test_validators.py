@@ -388,6 +388,11 @@ def test_datapoint_expression_is_qualified_and_hex():
     assert '\\"K\\"' in expr  # name escaping survived
 
 
+def test_datapoint_name_stays_in_flash():
+    # ESP8266 maps a plain literal into RAM.
+    assert 'Datapoint(ESPHOME_PSTR("Kessel"), ' in str(datapoint_expression("Kessel", 0x0802, 2))
+
+
 # --- F5: byte_offset extraction is little-endian only -----------------------
 #
 # vito_sensor.cpp's extraction branch decodes decode_scaled (LE) regardless of

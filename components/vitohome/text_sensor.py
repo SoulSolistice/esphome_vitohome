@@ -295,9 +295,6 @@ async def to_code(config):
         if CONF_BYTE_LENGTH in config:
             cg.add(var.set_extract_len(config[CONF_BYTE_LENGTH]))
 
-    # One `static const VitoOption[]` table in .rodata instead of one
-    # add_option() statement per row (see emit_option_table): no growing vector,
-    # so no boot-time realloc churn on a 94-entry fault map.
     mapping = config.get(CONF_OPTIONS) or config.get(CONF_CODES) or {}
     table, count = emit_option_table(config, mapping, "options")
     if count:

@@ -15,10 +15,10 @@ namespace esphome::vitohome {
 class VitoHomeComponent;
 
 // One {wire value -> label} row of a lookup table (text_sensor `options:` /
-// `codes:`, event `codes:`). Codegen emits the tables as static const arrays
-// in .rodata, so an entity holds a pointer and a count and setup() allocates
-// nothing per row: 1883 rows across the catalogs would otherwise be 662 boot
-// allocations, too many for an ESP8266's heap.
+// `codes:`, event `codes:`). Codegen emits the tables and their labels into
+// flash (PROGMEM), so an entity holds a pointer and a count. ESP8266 reads
+// flash in aligned words only: copy a row out with progmem_memcpy(), and read
+// its label with the _P string functions or a log call's %s.
 struct VitoOption {
   uint32_t value;
   const char *label;

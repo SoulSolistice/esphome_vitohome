@@ -1684,16 +1684,26 @@ source (`20.8C` "8c: ...", `24.8A` and `26.8A` "139: Fehler 8Ah"), passed
 through unchanged.
 
 **Shared option tables.** `emit_option_table` writes each `codes:`/`options:`
-map as a `static const VitoOption[]` (guideline A1). A catalog repeats one map
+map as one `VitoOption[]` table (guideline A1). A catalog repeats one map
 on many entities -- the ten system fault-history slots, and with a companion
 the twenty GFA slots -- and every copy cost 8 bytes per row of `.rodata` (the
 label strings themselves were already merged by the compiler). Identical
-tables are now emitted once and shared, keyed by their rows in `CORE.data`
-(guideline D1). VScotHO1_72 + the chip-24 companion, ESP-IDF build: flash
-400,303 -> 379,087 bytes (-21.2 KB), 28 distinct tables left. The same build
+tables are now emitted once and shared (`cg.shared_progmem_array`).
+VScotHO1_72 + the chip-24 companion, ESP-IDF build: flash 400,303 -> 379,087
+bytes (-21.2 KB), 28 distinct tables left. The same build
 surfaced a C++ trap in the texts: GFA code `0xFF` reads "Fehlermeldung
 vorhanden (unbekannt/neu??)", and `??)` is a trigraph -- GCC warned once per
 table. `cpp_string_literal` now escapes every `?`.
+
+**Tables and names in flash on ESP8266.** ESP8266 maps `.rodata` into RAM, so a
+`static const` table, its labels and a plain name literal all cost RAM there;
+on ESP32 they are in flash anyway. The `codes:`/`options:` tables, their labels,
+the select and switch value tables and the `Datapoint` names are therefore
+PROGMEM. Rows are copied out with `progmem_memcpy()`, labels and names are read
+only through the `_P` functions or a log call's `%s`. Static RAM, ESPHome
+2026.11.0, d1_mini: the curated VScotHO1_72 package plus its fault list
+49,564 -> 41,968 bytes, `tests/test.esp8266-arduino.yaml` 40,004 -> 39,204. The
+climate preset names and the `setup_probe` lists are still in RAM.
 
 The YAML had the same repetition: ten 110-line copies of the device's map per
 catalog. The generator now writes a repeated `codes:` block as an alias of its

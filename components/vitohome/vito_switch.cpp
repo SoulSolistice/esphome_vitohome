@@ -4,6 +4,7 @@
 #include <cinttypes>
 
 #include "decode.h"
+#include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 #include "vitohome.h"
 
@@ -66,7 +67,9 @@ void VitoSwitch::handle_response(const ResponseView &response) {
     return;
   }
   for (uint16_t i = 0; i < this->on_state_count_; i++) {
-    if (raw == this->on_state_values_[i]) {
+    uint32_t on_value;
+    progmem_memcpy(&on_value, &this->on_state_values_[i], sizeof(on_value));
+    if (raw == on_value) {
       ESP_LOGD(TAG, "%s = ON (raw 0x%02" PRIX32 ")", this->datapoint_.name(), raw);
       this->publish_state(true);
       return;

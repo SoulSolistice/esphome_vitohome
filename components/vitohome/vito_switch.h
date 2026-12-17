@@ -28,7 +28,7 @@ class VitoSwitch final : public switch_::Switch, public Component, public VitoWr
  public:
   void set_on_value(uint32_t v) { this->on_value_ = v; }
   void set_off_value(uint32_t v) { this->off_value_ = v; }
-  // Values that READ as on, as a codegen-emitted static array in .rodata.
+  // Values that READ as on, in flash (progmem_memcpy()).
   void set_on_state_values(const uint32_t *values, uint16_t count) {
     this->on_state_values_ = values;
     this->on_state_count_ = count;

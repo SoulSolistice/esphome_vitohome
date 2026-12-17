@@ -520,7 +520,7 @@ def emit_access(var, config):
 
 
 # One {wire value -> label} row of a lookup table (vito_entity.h). Emitted as a
-# `static const VitoOption name[] = {...}` array; see emit_option_table.
+# `VitoOption name[] PROGMEM` table; see emit_option_table.
 VitoOption = vitohome_ns.struct("VitoOption")
 
 # One Betriebsart preset row (vito_climate.h). Emitted as a
@@ -1010,58 +1010,53 @@ async def _emit_hub_sensor_tables():
     )
 
 
-# CORE.data["vitohome"] key: rows -> the emitted VitoOption array (emit_option_table).
-_OPTION_TABLES = "option_tables"
+def _flash_label(label):
+    """A label for a constexpr table, in flash on every target.
+
+    ESP8266 maps .rodata, and so a plain literal, into RAM: there each distinct
+    label is a PROGMEM array of its own. cg.shared_progmem_string does the same
+    but leaves ``??)`` in the literal, a trigraph (see cpp_string_literal).
+    """
+    literal = cg.RawExpression(cpp_string_literal(label))
+    if _target_is_esp8266():
+        return cg.shared_progmem_array("vitohome_label", cg.char, literal)
+    return literal
 
 
 def emit_option_table(config, mapping, suffix):
-    """Emit ``static const VitoOption <id>_<suffix>[] = {...}`` and return (array, count).
+    """Emit a ``VitoOption <id>_<suffix>[] PROGMEM`` table and return (array, count).
 
-    Replaces a run of one ``add_option()`` / ``add_code()`` statement per row.
-    Each of those did an ``emplace_back`` on a growing ``std::vector``, so a
-    94-entry fault map reallocated eight times (capacity 1 -> 128) and freed each
-    predecessor, interleaved with every other allocation ESPHome makes during
-    setup(). Over the complete catalog that is 1883 rows and 662 boot
-    allocations -- absorbed on an ESP32, disqualifying on an ESP8266 (~40 KiB
-    heap, umm_malloc, no MMU).
+    One table instead of an ``add_option()`` statement per row: no growing
+    vector, so no allocation at boot (1883 rows and 662 allocations over the
+    complete catalog). Table and labels are in flash; the entity holds a pointer
+    and a count and reads a row with ``progmem_memcpy()``.
 
-    The table lands in .rodata and the entity keeps only a pointer and a count,
-    so the runtime cost is zero heap. Labels are escaped with
-    :func:`cpp_string_literal` exactly as ``datapoint_expression`` does.
-
-    Identical tables are emitted ONCE and shared. A catalog repeats one map on
-    many entities -- the ten system fault-history slots carry the same codes,
-    and a GFA companion (example/catalogs/<lang>/gfa/) gives the same chip map to
-    all twenty burner-control slots -- and each copy cost 8 bytes per row of
-    .rodata (the label strings were already merged by the compiler). The cache
-    is keyed by the rows themselves and lives in CORE.data (guideline D1).
+    Identical tables are emitted once and shared (cg.shared_progmem_array): the
+    ten system fault-history slots carry the same codes, and a GFA companion
+    (example/catalogs/<lang>/gfa/) gives one chip map to twenty slots.
 
     Returns ``(None, 0)`` for an empty mapping: a zero-length array is not valid
     C++, and the entity's null/0 defaults already mean "no table".
     """
     if not mapping:
         return None, 0
-    rows = tuple(f"{{{int(value)}, {cpp_string_literal(label)}}}" for value, label in mapping.items())
-    cache = CORE.data.setdefault("vitohome", {}).setdefault(_OPTION_TABLES, {})
-    if rows not in cache:
-        table_id = ID(f"{config[CONF_ID]}_{suffix}", is_declaration=True, type=VitoOption)
-        initializer = cg.ArrayInitializer(*[cg.RawExpression(r) for r in rows], multiline=True)
-        cache[rows] = cg.static_const_array(table_id, initializer)
-    return cache[rows], len(rows)
+    rows = [cg.RawExpression(f"{{{int(value)}, {_flash_label(label)}}}") for value, label in mapping.items()]
+    initializer = cg.ArrayInitializer(*rows, multiline=True)
+    return cg.shared_progmem_array(f"{config[CONF_ID]}_{suffix}", VitoOption, initializer), len(rows)
 
 
 def emit_uint32_table(config, values, suffix):
-    """Emit ``static const uint32_t <id>_<suffix>[] = {...}`` and return (array, count).
+    """Emit a ``uint32_t <id>_<suffix>[] PROGMEM`` table and return (array, count).
 
     The plain-value counterpart of :func:`emit_option_table`, for select's
-    option values and switch's on-state values. Same rationale, same empty-input
-    contract.
+    option values and switch's on-state values: in flash, shared, and the same
+    empty-input contract.
     """
-    values = list(values)
+    values = [int(v) for v in values]
     if not values:
         return None, 0
-    table_id = ID(f"{config[CONF_ID]}_{suffix}", is_declaration=True, type=cg.uint32)
-    return cg.static_const_array(table_id, cg.ArrayInitializer(*[int(v) for v in values])), len(values)
+    initializer = cg.ArrayInitializer(*values)
+    return cg.shared_progmem_array(f"{config[CONF_ID]}_{suffix}", cg.uint32, initializer), len(values)
 
 
 def emit_write_target(var, config, read_addr, write_addr):
@@ -1152,11 +1147,14 @@ def cpp_string_literal(value: str) -> str:
 def datapoint_expression(name: str, address: int, length: int) -> cg.RawExpression:
     """Build the ``Datapoint`` constructor expression.
 
-    ``name`` is escaped; ``address`` is emitted as a 0x-prefixed 16-bit literal.
+    ``name`` is escaped and stays in flash (ESP8266 maps a plain literal into
+    RAM); ``address`` is emitted as a 0x-prefixed 16-bit literal.
     The type is fully qualified because the expression is emitted into the
     global-scope generated ``main.cpp``.
     """
-    return cg.RawExpression(f"esphome::vitohome::Datapoint({cpp_string_literal(name)}, {address:#06x}, {length})")
+    return cg.RawExpression(
+        f"esphome::vitohome::Datapoint(ESPHOME_PSTR({cpp_string_literal(name)}), {address:#06x}, {length})"
+    )
 
 
 # The longest interval the hub's schedules can hold: deadlines compare through a

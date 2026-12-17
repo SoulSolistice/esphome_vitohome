@@ -3,6 +3,7 @@
 
 #include <cstdio>
 
+#include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 #include "vitohome.h"
 
@@ -18,8 +19,10 @@ void VitoEvent::dump_config() {
 
 const char *VitoEvent::label_for_(uint8_t code) const {
   for (uint16_t i = 0; i < this->code_count_; i++) {
-    if (this->codes_[i].value == code)
-      return this->codes_[i].label;
+    VitoOption row;
+    progmem_memcpy(&row, &this->codes_[i], sizeof(row));
+    if (row.value == code)
+      return row.label;
   }
   return nullptr;
 }

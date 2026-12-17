@@ -102,8 +102,7 @@ async def to_code(config):
     var = await select.new_select(config, options=labels)
     await cg.register_component(var, config)
 
-    # Wire values in option-index order, as one static array in .rodata rather
-    # than one add_raw_value() statement per option.
+    # Wire values in option-index order.
     table, count = emit_uint32_table(config, options, "raw_values")
     if count:
         cg.add(var.set_raw_values(table, count))

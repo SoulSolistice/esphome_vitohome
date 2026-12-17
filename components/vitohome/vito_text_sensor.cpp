@@ -6,8 +6,10 @@
 #include <string>
 
 #include "decode.h"
+#include "esphome/core/hal.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
+#include "esphome/core/progmem.h"
 
 namespace esphome::vitohome {
 
@@ -58,8 +60,10 @@ void VitoTextSensor::dump_config() {
 
 const char *VitoTextSensor::lookup_(uint32_t value) const {
   for (uint16_t i = 0; i < this->option_count_; i++) {
-    if (this->options_[i].value == value)
-      return this->options_[i].label;
+    VitoOption row;
+    progmem_memcpy(&row, &this->options_[i], sizeof(row));
+    if (row.value == value)
+      return row.label;
   }
   return nullptr;
 }
@@ -87,7 +91,7 @@ void VitoTextSensor::publish_enum_(const uint8_t *data, uint8_t len) {
   }
   const char *label = this->lookup_(raw);
   if (label != nullptr) {
-    this->publish_state(label);
+    this->publish_state(reinterpret_cast<ProgmemStr>(label));
     return;
   }
   // The raw value, language-neutral: catalogs ship in German and English.
@@ -114,10 +118,10 @@ void VitoTextSensor::publish_error_history_(const uint8_t *data, uint8_t len) {
 
   char buf[160];
   if (text != nullptr && has_dt) {
-    snprintf(buf, sizeof(buf), "%s (0x%02X) @ %04u-%02u-%02u %02u:%02u:%02u", text, code, dt.year, dt.month, dt.day,
-             dt.hour, dt.minute, dt.second);
+    ESPHOME_snprintf_P(buf, sizeof(buf), ESPHOME_PSTR("%s (0x%02X) @ %04u-%02u-%02u %02u:%02u:%02u"), text, code,
+                       dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second);
   } else if (text != nullptr) {
-    snprintf(buf, sizeof(buf), "%s (0x%02X)", text, code);
+    ESPHOME_snprintf_P(buf, sizeof(buf), ESPHOME_PSTR("%s (0x%02X)"), text, code);
   } else if (has_dt) {
     // A code without a `codes:` text: the code alone, as for an unmapped enum.
     snprintf(buf, sizeof(buf), "0x%02X @ %04u-%02u-%02u %02u:%02u:%02u", code, dt.year, dt.month, dt.day, dt.hour,

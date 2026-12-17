@@ -11,6 +11,8 @@ class Datapoint {
   constexpr Datapoint(const char *name, uint16_t address, uint8_t length)
       : name_(name), address_(address), length_(length) {}
 
+  // In flash on ESP8266, which faults on a byte read there: pass it to a log
+  // call's %s only, as LOG_STR_ARG().
   const char *name() const { return this->name_; }
   uint16_t address() const { return this->address_; }
   uint8_t length() const { return this->length_; }

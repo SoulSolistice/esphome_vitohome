@@ -15,8 +15,7 @@ namespace esphome::vitohome {
 // string-based default forwards to it).
 class VitoSelect final : public select::Select, public Component, public VitoWritableEntity {
  public:
-  // Wire values in option-index order, as a codegen-emitted static array in
-  // .rodata: pointer + count, no heap and no per-option statement in setup().
+  // Wire values in option-index order, in flash (progmem_memcpy()).
   void set_raw_values(const uint32_t *values, uint16_t count) {
     this->raw_values_ = values;
     this->raw_value_count_ = count;

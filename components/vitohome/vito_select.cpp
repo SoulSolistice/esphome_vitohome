@@ -5,6 +5,7 @@
 #include <cinttypes>
 
 #include "decode.h"
+#include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 #include "vitohome.h"
 
@@ -34,7 +35,8 @@ void VitoSelect::control(size_t index) {
     ESP_LOGE(TAG, "%s: index %zu out of range", this->datapoint_.name(), index);
     return;
   }
-  const uint32_t raw = this->raw_values_[index];
+  uint32_t raw;
+  progmem_memcpy(&raw, &this->raw_values_[index], sizeof(raw));
   // Bit field: the option value is the FIELD value, staged as one byte; the hub
   // merges it into the byte it reads first (read-modify-write). select.py
   // checks every option against the mask width; this is the runtime twin.
@@ -72,7 +74,9 @@ void VitoSelect::handle_response(const ResponseView &response) {
     return;
   }
   for (uint16_t i = 0; i < this->raw_value_count_; i++) {
-    if (this->raw_values_[i] == raw) {
+    uint32_t option;
+    progmem_memcpy(&option, &this->raw_values_[i], sizeof(option));
+    if (option == raw) {
       ESP_LOGD(TAG, "%s = option %u (raw 0x%02" PRIX32 ")", this->datapoint_.name(), i, raw);
       this->publish_state(i);
       return;

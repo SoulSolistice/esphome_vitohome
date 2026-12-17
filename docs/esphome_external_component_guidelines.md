@@ -102,8 +102,10 @@ statement per row.
 
 **Use.** `cg.static_const_array()` — `esphome/cpp_generator.py:466`. Already used
 by `uart`, `sx127x`, `ble_client` and `remote_base`, so this is an established
-core idiom, not an invention. `cg.progmem_array()` (`:457`) is its PROGMEM
-sibling for AVR-style targets.
+core idiom, not an invention. On **ESP8266** `.rodata` is RAM: use
+`cg.shared_progmem_array()` there, with `cg.shared_progmem_string()` for the
+strings a table points to, and read rows with `progmem_memcpy()`. It also emits
+identical tables once.
 
 ```python
 # Python side

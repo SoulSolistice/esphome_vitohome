@@ -21,6 +21,7 @@ _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
+from esphome.const import KEY_CORE, KEY_TARGET_PLATFORM  # noqa: E402
 from esphome.core import CORE  # noqa: E402
 
 from components.vitohome import (  # noqa: E402
@@ -100,6 +101,41 @@ def test_shared_tables_do_not_survive_core_reset():
     CORE.reset()
     after, _ = emit_option_table(_CONFIG, codes, "options")
     assert after is not before
+
+
+# --- flash placement ---------------------------------------------------------
+#
+# ESP8266 maps .rodata into RAM: tables and labels have to be PROGMEM there.
+
+
+def _globals():
+    return [str(s) for s in CORE.global_statements_after_includes]
+
+
+def test_tables_are_progmem():
+    emit_option_table(_CONFIG, {0x10: "a"}, "options")
+    emit_uint32_table(_CONFIG, [0, 2], "raw_values")
+    assert len(_globals()) == 2
+    assert all("[] PROGMEM = " in s for s in _globals())
+
+
+def test_labels_are_plain_literals_off_esp8266():
+    CORE.data[KEY_CORE] = {KEY_TARGET_PLATFORM: "esp32"}
+    emit_option_table(_CONFIG, {0x10: "a"}, "options")
+    (table,) = _globals()
+    assert '{16, "a"}' in table
+
+
+def test_labels_are_progmem_arrays_on_esp8266():
+    CORE.data[KEY_CORE] = {KEY_TARGET_PLATFORM: "esp8266"}
+    emit_option_table(_CONFIG, {0x10: "a", 0x18: "neu??)", 0x20: "a"}, "options")
+    first, second, table = _globals()
+    assert 'vitohome_label[] PROGMEM = "a"' in first
+    assert 'vitohome_label_2[] PROGMEM = "neu\\?\\?)"' in second
+    assert "{16, vitohome_label}" in table
+    assert "{24, vitohome_label_2}" in table
+    assert "{32, vitohome_label}" in table
+    assert '"' not in table
 
 
 # --- label escaping ---------------------------------------------------------

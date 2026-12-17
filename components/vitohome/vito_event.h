@@ -23,9 +23,9 @@ namespace esphome::vitohome {
 // logbook on every reboot.
 class VitoEvent final : public event::Event, public Component, public VitoEntityBase {
  public:
-  // Fault-code table as a codegen-emitted static array in .rodata (VitoOption):
-  // pointer + count, no heap. Code 0x00 is filtered out by event.py -- it fires
-  // the built-in "cleared" type and never reaches label_for_().
+  // Fault-code table in flash (VitoOption). Code 0x00 is filtered out by
+  // event.py -- it fires the built-in "cleared" type and never reaches
+  // label_for_().
   void set_codes(const VitoOption *codes, uint16_t count) {
     this->codes_ = codes;
     this->code_count_ = count;
@@ -37,6 +37,7 @@ class VitoEvent final : public event::Event, public Component, public VitoEntity
   const char *entity_kind() const override { return "event"; }
 
  protected:
+  // The label is in flash (VitoOption).
   const char *label_for_(uint8_t code) const;
 
   const VitoOption *codes_{nullptr};
