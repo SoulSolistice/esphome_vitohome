@@ -6,7 +6,7 @@
 # The build has to be a fresh one: a cached object file prints no warnings.
 #
 # Usage:
-#   bash scripts/compile_check.sh tests/test.esp32-idf-quiet.yaml
+#   bash scripts/compile_check.sh tests/test.esp32c3-idf-quiet.yaml
 #   ESPHOME=/path/to/esphome bash scripts/compile_check.sh <config>
 set -euo pipefail
 

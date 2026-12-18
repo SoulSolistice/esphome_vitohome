@@ -1,0 +1,40 @@
+# Logging compiled out. At `level: NONE` every ESP_LOG* macro expands to
+# nothing, so code that only holds together around a log statement warns here
+# (issue #45). The other configs build at DEBUG, where all but the verbose
+# macros expand to code.
+#
+# On an ESP32-C3, the example configs' default chip and the only RISC-V build
+# in CI; with the RTC recorder. Its own pins: common.yaml's GPIO16/17 are flash
+# pins on a C3, and it has no GPIO22.
+substitutions:
+  recorder_persist: "true"
+  name: vitohome-test-c3-quiet
+  protocol: P300
+  log_frames: "false"
+  identify_device: "true"
+
+esp32:
+  variant: esp32c3
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+# These replace common.yaml's blocks: the merge below keeps a key set here.
+logger:
+  level: NONE
+  boot_log_level: NONE
+
+i2c:
+  sda: GPIO6
+  scl: GPIO7
+
+uart:
+  - id: uart_optolink
+    rx_pin: GPIO5
+    tx_pin: GPIO4
+    baud_rate: 4800
+    data_bits: 8
+    parity: EVEN
+    stop_bits: 2
+
+<<: !include common.yaml

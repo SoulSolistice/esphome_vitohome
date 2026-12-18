@@ -171,8 +171,9 @@ jobs:
           # points at. See the file's own header.
           - {sdk: idf, config: test.esp32-idf-single-platform.yaml}   # P300 / esp-idf / sensor only
           # Logging compiled out: every ESP_LOG* macro is empty, which the
-          # other configs, all at DEBUG, never show.
-          - {sdk: idf, config: test.esp32-idf-quiet.yaml}   # P300 / esp-idf / no logs
+          # other configs, all at DEBUG, never show. On an ESP32-C3, the only
+          # RISC-V chip in this matrix.
+          - {sdk: idf, config: test.esp32c3-idf-quiet.yaml}   # P300 / esp32-c3 / no logs
           # Optolink head on a usb_uart (CH340) channel instead of a native
           # UART, ESP32-S3. Gates the config-time 8E2 check against usb_uart's
           # string-typed stop bits (esphome/esphome#20161, issue #19): `esphome

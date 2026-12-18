@@ -2364,6 +2364,6 @@ rest.
 - **Compiler warnings fail CI.** ESPHome builds with `-Wall -Wextra` and
   `-Wno-error`, so a build succeeds with warnings;
   `scripts/compile_check.sh` fails on any in this component.
-  `tests/test.esp32-idf-quiet.yaml` builds at `level: NONE`, where every
+  `tests/test.esp32c3-idf-quiet.yaml` builds at `level: NONE`, where every
   `ESP_LOG*` macro is empty: an `if` whose only body is a log statement needs
   braces (issue #45).

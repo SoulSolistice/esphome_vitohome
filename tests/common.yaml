@@ -80,7 +80,7 @@ vitohome:
     after: 64
     dump_on_freeze: true
     # -DVITOHOME_RECORDER_PERSIST on test.esp32-idf.yaml and
-    # test.esp32-idf-quiet.yaml only.
+    # test.esp32c3-idf-quiet.yaml only.
     persist: ${recorder_persist}
 
 sensor:
