@@ -54,7 +54,7 @@ trap 'rm -rf "$WORK"' EXIT
 # caller. --coverage implies -fprofile-arcs -ftest-coverage.
 # -Werror matches the rest of the host gates (see tests/native/build_and_run.sh).
 cd "$WORK"
-g++ -std=c++17 -Wall -Wextra -Werror --coverage -O0 -o test_decode "$SRC"
+g++ -std=gnu++20 -Wall -Wextra -Werror --coverage -O0 -o test_decode "$SRC"
 ./test_decode
 
 # -b gives branch data (reported below for information; only lines are gated).

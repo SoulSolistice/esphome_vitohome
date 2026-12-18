@@ -42,7 +42,7 @@ export SAN="${SAN-"-fsanitize=address,undefined -fno-sanitize-recover=all"}"
 # as "$SAN" would pass one bogus argument. An empty SAN yields an empty array.
 read -r -a SAN_FLAGS <<<"$SAN"
 ROOT="${1:-../../components/vitohome}"
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
   -I"$ROOT" \
   test_p300_transaction.cpp \
   -o p300_transaction_harness
@@ -51,7 +51,7 @@ g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
 # Parser regression: a zero-payload P300 frame must not walk past the frame
 # buffer (P300Parser, optolink_codec_p300.h). Built under AddressSanitizer and
 # UBSan, so an out-of-bounds write traps.
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
   -I"$ROOT" \
   proof_vs2_zero_payload.cpp \
   -o proof_vs2_zero_payload
@@ -60,7 +60,7 @@ g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
 # Remote procedure call (P300 function code 0x07): the parameter rides in the
 # request, the answer is as long as its frame says, and reads/writes keep their
 # guards. Through the exchange, so the wire bytes are checked as well as the parse.
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -I"$ROOT" proof_p300_rpc.cpp -o proof_p300_rpc
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -I"$ROOT" proof_p300_rpc.cpp -o proof_p300_rpc
 ./proof_p300_rpc
 
 # Decode proof: multi-byte field extraction from a wide block read (the
@@ -93,7 +93,7 @@ g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
 # Scheduler proof: per-entity poll intervals must fire on every hub tick when
 # interval == the hub tick, must not drift, and must survive the millis() wrap.
 # (Anchoring the next due time on `now` made this a jitter-decided coin flip.)
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
   -I"$ROOT" proof_scheduler.cpp -o proof_scheduler
 ./proof_scheduler
 
@@ -104,18 +104,18 @@ g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
 # -DVITOHOME_NATIVE_TEST selects the header's no-op host mutex stand-in
 # (device builds use the real esphome::Mutex; ESPHome headers are not on the
 # host include path).
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
   -DVITOHOME_NATIVE_TEST \
   -I"$ROOT" proof_ring_buffer.cpp -o proof_ring_buffer
 ./proof_ring_buffer
 
 # vito_recorder.h: the ring, its freeze and its dump lines, then a KW read on
 # a port with the hub's hook.
-g++ -std=c++17 -Wall -Wextra -Werror -Wformat=2 "${SAN_FLAGS[@]}" -I"$ROOT" proof_recorder.cpp -o proof_recorder
+g++ -std=gnu++20 -Wall -Wextra -Werror -Wformat=2 "${SAN_FLAGS[@]}" -I"$ROOT" proof_recorder.cpp -o proof_recorder
 ./proof_recorder
 
 # vito_stats.h: the link counts and their stats line.
-g++ -std=c++17 -Wall -Wextra -Werror -Wformat=2 "${SAN_FLAGS[@]}" -I"$ROOT" proof_stats.cpp -o proof_stats
+g++ -std=gnu++20 -Wall -Wextra -Werror -Wformat=2 "${SAN_FLAGS[@]}" -I"$ROOT" proof_stats.cpp -o proof_stats
 ./proof_stats
 
 # P300 parser fuzz corpus, replayed deterministically. Same source file the
@@ -123,7 +123,7 @@ g++ -std=c++17 -Wall -Wextra -Werror -Wformat=2 "${SAN_FLAGS[@]}" -I"$ROOT" proo
 # walks the committed seeds in fuzz_corpus_vs2.h, so the oracles CI enforces
 # and the oracles a campaign enforces cannot drift apart. Sub-second, no clang
 # needed. The open-ended search is deliberately not run here -- see fuzz.sh.
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
   -I"$ROOT" \
   fuzz_parser_vs2.cpp \
   -o fuzz_parser_vs2
@@ -132,13 +132,13 @@ g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
 # raw_op.h: the generic raw operation's spec parser and safety class
 # (queue_raw_op()), then its fuzz corpus -- same two-build arrangement as the
 # VS2 parser's (fuzz.sh raw_spec for the open-ended search).
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}"   -I"$ROOT" proof_raw_op.cpp -o proof_raw_op
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}"   -I"$ROOT" proof_raw_op.cpp -o proof_raw_op
 ./proof_raw_op
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}"   -I"$ROOT" fuzz_raw_spec.cpp -o fuzz_raw_spec
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}"   -I"$ROOT" fuzz_raw_spec.cpp -o fuzz_raw_spec
 ./fuzz_raw_spec
 # raw_script.h: the runner of a timed open frame, on a scripted port and the
 # frozen host clock.
-g++ -std=c++17 -Wall -Wextra -Werror -Wformat=2 "${SAN_FLAGS[@]}" -I"$ROOT" proof_raw_script.cpp -o proof_raw_script
+g++ -std=gnu++20 -Wall -Wextra -Werror -Wformat=2 "${SAN_FLAGS[@]}" -I"$ROOT" proof_raw_script.cpp -o proof_raw_script
 ./proof_raw_script
 
 # decode.h fuzz corpus, the same two-build arrangement over the other half of
@@ -147,13 +147,13 @@ g++ -std=c++17 -Wall -Wextra -Werror -Wformat=2 "${SAN_FLAGS[@]}" -I"$ROOT" proo
 # string a PERSON typed into Home Assistant. decode.h is header-only and
 # includes itself relatively (as test_decode.cpp does), so this needs no -I and
 # no extra translation units.
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
   fuzz_decode.cpp -o fuzz_decode
 ./fuzz_decode
 
 # decode.h fuzz corpus over the value half: field extraction, scaling and the
 # encode inverses (fuzz.sh field).
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" \
   fuzz_field.cpp -o fuzz_field
 ./fuzz_field
 

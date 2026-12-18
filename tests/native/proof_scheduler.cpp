@@ -6,7 +6,7 @@
 // Two 2026-07-09 hardware logs from the SAME firmware binary disagreed on
 // whether the whole 60 s tier fired on the second tick.
 //
-// Build: g++ -std=c++17 -Wall -Wextra -I<component root> proof_scheduler.cpp
+// Build: g++ -std=gnu++20 -Wall -Wextra -I<component root> proof_scheduler.cpp
 
 #include <cassert>
 #include <cstdint>

@@ -15,7 +15,7 @@ cd "$ROOT"
 
 TIDY="${CLANG_TIDY:-clang-tidy}"
 COMP=components/vitohome
-FLAGS=(-std=c++17 -I"$COMP")
+FLAGS=(-std=gnu++20 -I"$COMP")
 
 "$TIDY" --version | head -2
 for proto in "" -DVITOHOME_PROTOCOL_KW -DVITOHOME_PROTOCOL_GWG; do

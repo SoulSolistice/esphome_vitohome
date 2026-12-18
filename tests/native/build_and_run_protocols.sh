@@ -28,7 +28,7 @@ echo "== protocol engine: compile + link for each protocol =="
 for sel in "P300:" "KW:-DVITOHOME_PROTOCOL_KW" "GWG:-DVITOHOME_PROTOCOL_GWG"; do
   name="${sel%%:*}"
   flag="${sel#*:}"
-  g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread ${flag:+"$flag"} -I"$ROOT" \
+  g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread ${flag:+"$flag"} -I"$ROOT" \
     engine_compile_proof.cpp -o engine_proof
   printf '  %-5s ' "$name"
   ./engine_proof
@@ -37,9 +37,9 @@ done
 echo "== address-space table (address_space.h), per protocol =="
 for sel in "P300:" "KW:-DVITOHOME_PROTOCOL_KW" "GWG:-DVITOHOME_PROTOCOL_GWG"; do
   flag="${sel#*:}"
-  g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread ${flag:+"$flag"} -I"$ROOT"     proof_address_space.cpp -o address_space
+  g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread ${flag:+"$flag"} -I"$ROOT"     proof_address_space.cpp -o address_space
   ./address_space
-  g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread ${flag:+"$flag"} -I"$ROOT" \
+  g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread ${flag:+"$flag"} -I"$ROOT" \
     proof_read_coalesce.cpp \
     -o read_coalesce
   ./read_coalesce
@@ -48,129 +48,129 @@ done
 echo "== hub requests against their recorded cases, per protocol =="
 for sel in "P300:" "KW:-DVITOHOME_PROTOCOL_KW" "GWG:-DVITOHOME_PROTOCOL_GWG"; do
   flag="${sel#*:}"
-  g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread ${flag:+"$flag"} -I"$ROOT" \
+  g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread ${flag:+"$flag"} -I"$ROOT" \
     proof_hub_requests.cpp -o hub_requests
   ./hub_requests
 done
 
 echo "== generic telegrams: P300 request / KW detour / KW / GWG (#28) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   proof_raw_engines.cpp -o raw_engines
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   proof_raw_engines.cpp -o raw_engines
 ./raw_engines
 
 echo "== generic telegrams: fuzz corpus (deterministic replay; fuzz.sh raw_engines) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   fuzz_raw_engines.cpp -o fuzz_raw_engines
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   fuzz_raw_engines.cpp -o fuzz_raw_engines
 ./fuzz_raw_engines
 
 echo "== GWG sessions: fuzz corpus (deterministic replay; fuzz.sh gwg_session) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   fuzz_gwg_session.cpp -o fuzz_gwg_session
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   fuzz_gwg_session.cpp -o fuzz_gwg_session
 ./fuzz_gwg_session
 
 echo "== KW sessions, native and over the P300 detour: fuzz corpus (fuzz.sh kw_session) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   fuzz_kw_session.cpp -o fuzz_kw_session
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   fuzz_kw_session.cpp -o fuzz_kw_session
 ./fuzz_kw_session
 
 echo "== the engines against the device simulators (sim/) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
   proof_sim.cpp -o proof_sim
 ./proof_sim
 
 echo "== the simulators against real frame logs (sim/trace_*.h) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
   proof_sim_traces.cpp -o proof_sim_traces
 ./proof_sim_traces
 
 echo "== simulator sessions: fuzz corpus (deterministic replay; fuzz.sh sim_session) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
   fuzz_sim_session.cpp -o fuzz_sim_session
 ./fuzz_sim_session
 
 echo "== the codecs: rules and round trips =="
-g++ -std=c++17 -O1 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
+g++ -std=gnu++20 -O1 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
   proof_codecs.cpp -o proof_codecs
 ./proof_codecs
 
 echo "== GWG burst: reuse a valid sync instead of waiting for the next ENQ =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
   proof_gwg_burst.cpp -o gwg_burst
 ./gwg_burst
 
 echo "== GWG write access modes (EEPROM/BE; KMBUS refused) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
   proof_gwg_write_access.cpp -o gwg_write_access
 ./gwg_write_access
 
 echo "== GWG access modes + timing instrument =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
   proof_gwg_access_mode.cpp -o gwg_access_mode
 ./gwg_access_mode
 
 echo "== GWG EEPROM complement pairs =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
   proof_gwg_eeprom_pairs.cpp -o gwg_eeprom_pairs
 ./gwg_eeprom_pairs
 
 echo "== GWG open frames (raw lane) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_GWG -I"$ROOT" \
   proof_gwg_frame.cpp -o gwg_frame
 ./gwg_frame
 
 echo "== KW open frames (raw lane) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_KW -I"$ROOT"   proof_kw_frame.cpp -o kw_frame
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_KW -I"$ROOT"   proof_kw_frame.cpp -o kw_frame
 ./kw_frame
 
 echo "== P300 open frames (raw lane) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   proof_p300_frame.cpp -o p300_frame
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   proof_p300_frame.cpp -o p300_frame
 ./p300_frame
 
 echo "== KW chaining and its two windows (#22) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_KW -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_KW -I"$ROOT" \
   proof_kw_chain.cpp -o kw_chain
 ./kw_chain
 
 echo "== KW link timing: same pass, retry after silence =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_KW -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_KW -I"$ROOT" \
   proof_kw_timing.cpp -o kw_timing
 ./kw_timing
 
 echo "== KW write-ack completion =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_KW -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_KW -I"$ROOT" \
   proof_kw_write.cpp -o kw_write
 ./kw_write
 
 echo "== KW GFA read: type 0x6B, the chained pause (#27) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_KW -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -DVITOHOME_PROTOCOL_KW -I"$ROOT" \
   proof_kw_gfa.cpp -o kw_gfa
 ./kw_gfa
 
 echo "== P300 GFA read: the KW detour (#27) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
   proof_p300_gfa.cpp -o p300_gfa
 ./p300_gfa
 
 echo "== P300 guards: ERROR-type frames + parser reset (#9 / #10) =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
   proof_p300_guards.cpp -o p300_guards
 ./p300_guards
 
 echo "== P300 link timing: the four timing points =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   proof_p300_timing.cpp -o p300_timing
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   proof_p300_timing.cpp -o p300_timing
 ./p300_timing
 
 echo "== P300 KW detour: the silence retry =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
   proof_p300_kw_retry.cpp -o p300_kw_retry
 ./p300_kw_retry
 
 echo "== P300: the EOT after the device's 15 =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   proof_p300_eot_refused.cpp -o p300_eot_refused
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   proof_p300_eot_refused.cpp -o p300_eot_refused
 ./p300_eot_refused
 
 echo "== the links' trace for the recorder =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   proof_link_trace.cpp -o link_trace
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT"   proof_link_trace.cpp -o link_trace
 ./link_trace
 
 echo "== GWG exchange: Request in, Result out =="
-g++ -std=c++17 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
+g++ -std=gnu++20 -Wall -Wextra -Werror "${SAN_FLAGS[@]}" -pthread -I"$ROOT" \
   proof_gwg_exchange.cpp -o gwg_exchange
 ./gwg_exchange
 

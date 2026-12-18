@@ -41,7 +41,7 @@
 // primitive.
 //
 // Build (see build_and_run.sh):
-//   g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined
+//   g++ -std=gnu++20 -Wall -Wextra -fsanitize=address,undefined
 //       -DVITOHOME_NATIVE_TEST -I<component root> proof_ring_buffer.cpp
 
 #include <cstdint>

@@ -64,7 +64,7 @@ jobs:
       # ran without it. -fno-sanitize-recover=all so a UBSan hit FAILS the job
       # rather than being printed into a green one.
       - run: >
-          g++ -std=c++17 -Wall -Wextra -Werror
+          g++ -std=gnu++20 -Wall -Wextra -Werror
           -fsanitize=address,undefined -fno-sanitize-recover=all
           -o /tmp/test_decode tests/native/test_decode.cpp
       - run: /tmp/test_decode

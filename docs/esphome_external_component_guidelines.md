@@ -744,7 +744,7 @@ includes**, so it compiles and runs on the host.
 
 ```
 components/mycomp/decode.h        # <cstdint>, <cmath> only
-tests/native/test_decode.cpp      # g++ -std=c++17 -Wall -Wextra -Werror
+tests/native/test_decode.cpp      # g++ -std=gnu++20 -Wall -Wextra -Werror
 ```
 
 **Why.** This is the only layer you can test exhaustively and instantly. Bit

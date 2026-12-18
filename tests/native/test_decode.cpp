@@ -3,7 +3,7 @@
 // These run on the build host (no ESPHome / VitoWiFi), exactly the logic that
 // turns raw Optolink bytes into ESPHome state and back. Build & run from the
 // repo root (the include is relative, so no -I is needed):
-//   g++ -std=c++17 -Wall -Wextra -Werror -o /tmp/test_decode tests/native/test_decode.cpp
+//   g++ -std=gnu++20 -Wall -Wextra -Werror -o /tmp/test_decode tests/native/test_decode.cpp
 //   /tmp/test_decode
 //
 // The CI workflow compiles and runs this on every push.

@@ -196,7 +196,7 @@ print(f"  {n} seeds exported to {out}")
 PY
 
 echo "== building the libFuzzer target '$TARGET' (clang) =="
-clang++ -std=c++17 -g -Wall -Wextra -Werror \
+clang++ -std=gnu++20 -g -Wall -Wextra -Werror \
   -DVITOHOME_FUZZ_LIBFUZZER \
   -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all \
   -I"$ROOT" \
