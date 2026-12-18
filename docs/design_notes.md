@@ -1699,9 +1699,11 @@ table. `cpp_string_literal` now escapes every `?`.
 `static const` table, its labels and a plain name literal all cost RAM there;
 on ESP32 they are in flash anyway. The `codes:`/`options:` tables, their labels,
 the select and switch value tables and the `Datapoint` names are therefore
-PROGMEM. Rows are copied out with `progmem_memcpy()`, labels and names are read
-only through the `_P` functions or a log call's `%s`. Static RAM, ESPHome
-2026.11.0, d1_mini: the curated VScotHO1_72 package plus its fault list
+PROGMEM. Rows are copied out with `progmem_memcpy()`, labels are read only
+through the `_P` functions or a log call's `%s`. A name is a `LogString`
+(`LOG_STR()`), so only `LOG_STR_ARG()` in a log call reads it: a byte read,
+which compiles on ESP32 and faults on ESP8266, does not compile. Static RAM,
+ESPHome 2026.11.0, d1_mini: the curated VScotHO1_72 package plus its fault list
 49,564 -> 41,968 bytes, `tests/test.esp8266-arduino.yaml` 40,004 -> 39,204. The
 climate preset names and the `setup_probe` lists are still in RAM.
 

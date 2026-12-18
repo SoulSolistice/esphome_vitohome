@@ -32,7 +32,7 @@ void VitoSelect::dump_config() {
 
 void VitoSelect::control(size_t index) {
   if (index >= this->raw_value_count_) {
-    ESP_LOGE(TAG, "%s: index %zu out of range", this->datapoint_.name(), index);
+    ESP_LOGE(TAG, "%s: index %zu out of range", LOG_STR_ARG(this->datapoint_.name()), index);
     return;
   }
   uint32_t raw;
@@ -42,7 +42,7 @@ void VitoSelect::control(size_t index) {
   // checks every option against the mask width; this is the runtime twin.
   if (this->field_mask_ != 0 && raw > bit_field_max(this->field_mask_)) {
     ESP_LOGE(TAG, "%s: option value 0x%02" PRIX32 " does not fit bit_mask 0x%02X - not written",
-             this->datapoint_.name(), raw, this->field_mask_);
+             LOG_STR_ARG(this->datapoint_.name()), raw, this->field_mask_);
     return;
   }
   // encode_raw_le() clamps the write length to the staging buffer and returns
@@ -51,33 +51,33 @@ void VitoSelect::control(size_t index) {
   uint8_t buf[4];
   const uint8_t len = encode_raw_le(raw, this->staged_width(), buf, sizeof(buf));
   if (len == 0) {
-    ESP_LOGE(TAG, "%s: zero-length write datapoint", this->datapoint_.name());
+    ESP_LOGE(TAG, "%s: zero-length write datapoint", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
   if (!this->set_write_payload_(buf, len)) {
-    ESP_LOGE(TAG, "%s: failed to stage write payload", this->datapoint_.name());
+    ESP_LOGE(TAG, "%s: failed to stage write payload", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
   this->pending_index_ = index;
   if (this->vh_parent_ == nullptr || !this->vh_parent_->request_write(this)) {
-    ESP_LOGE(TAG, "%s: write could not be queued", this->datapoint_.name());
+    ESP_LOGE(TAG, "%s: write could not be queued", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
-  ESP_LOGD(TAG, "%s: queued write option %zu (raw 0x%02" PRIX32 ")", this->datapoint_.name(), index, raw);
+  ESP_LOGD(TAG, "%s: queued write option %zu (raw 0x%02" PRIX32 ")", LOG_STR_ARG(this->datapoint_.name()), index, raw);
 }
 
 void VitoSelect::handle_response(const ResponseView &response) {
   uint32_t raw = 0;
   if (!this->field_value_(response, &raw)) {
-    ESP_LOGW(TAG, "%s: response too short (have %u bytes, need %u)", this->datapoint_.name(), response.data_length,
-             this->field_end_());
+    ESP_LOGW(TAG, "%s: response too short (have %u bytes, need %u)", LOG_STR_ARG(this->datapoint_.name()),
+             response.data_length, this->field_end_());
     return;
   }
   for (uint16_t i = 0; i < this->raw_value_count_; i++) {
     uint32_t option;
     progmem_memcpy(&option, &this->raw_values_[i], sizeof(option));
     if (option == raw) {
-      ESP_LOGD(TAG, "%s = option %u (raw 0x%02" PRIX32 ")", this->datapoint_.name(), i, raw);
+      ESP_LOGD(TAG, "%s = option %u (raw 0x%02" PRIX32 ")", LOG_STR_ARG(this->datapoint_.name()), i, raw);
       this->publish_state(i);
       return;
     }
@@ -89,10 +89,11 @@ void VitoSelect::handle_response(const ResponseView &response) {
   const uint8_t *bytes = nullptr;
   if (this->field_bytes_(response, &bytes) &&
       std::all_of(bytes, bytes + this->field_width_(), [](uint8_t b) { return b == 0xFF; })) {
-    ESP_LOGD(TAG, "%s: 0xFF, not an option: unknown", this->datapoint_.name());
+    ESP_LOGD(TAG, "%s: 0xFF, not an option: unknown", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
-  ESP_LOGW(TAG, "%s: device value 0x%02" PRIX32 " is not in the configured options", this->datapoint_.name(), raw);
+  ESP_LOGW(TAG, "%s: device value 0x%02" PRIX32 " is not in the configured options",
+           LOG_STR_ARG(this->datapoint_.name()), raw);
 }
 
 void VitoSelect::handle_write_response(const ResponseView & /*response*/) {

@@ -24,7 +24,7 @@ void VitoText::control(const std::string &value) {
   bool rounded = false;
   if (!encode_schaltzeiten_day(value.c_str(), buf, &rounded)) {
     // Nothing is sent: a partial program never reaches the device.
-    ESP_LOGE(TAG, "%s: '%s' is not a valid switching-time program - not written", this->datapoint_.name(),
+    ESP_LOGE(TAG, "%s: '%s' is not a valid switching-time program - not written", LOG_STR_ARG(this->datapoint_.name()),
              value.c_str());
     return;
   }
@@ -32,35 +32,35 @@ void VitoText::control(const std::string &value) {
   char canon[48];
   decode_schaltzeiten_day(buf, SCHALTZEITEN_LEN, canon, sizeof(canon));
   if (rounded) {
-    ESP_LOGW(TAG, "%s: switch points are stored in 10-minute steps; '%s' is written as '%s'", this->datapoint_.name(),
-             value.c_str(), canon);
+    ESP_LOGW(TAG, "%s: switch points are stored in 10-minute steps; '%s' is written as '%s'",
+             LOG_STR_ARG(this->datapoint_.name()), value.c_str(), canon);
   }
   if (!this->set_write_payload_(buf, SCHALTZEITEN_LEN)) {
-    ESP_LOGE(TAG, "%s: failed to stage write payload", this->datapoint_.name());
+    ESP_LOGE(TAG, "%s: failed to stage write payload", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
   this->pending_value_ = canon;
   if (this->vh_parent_ == nullptr || !this->vh_parent_->request_write(this)) {
-    ESP_LOGE(TAG, "%s: write could not be queued", this->datapoint_.name());
+    ESP_LOGE(TAG, "%s: write could not be queued", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
-  ESP_LOGD(TAG, "%s: queued write '%s'", this->datapoint_.name(), canon);
+  ESP_LOGD(TAG, "%s: queued write '%s'", LOG_STR_ARG(this->datapoint_.name()), canon);
 }
 
 void VitoText::handle_response(const ResponseView &response) {
   char out[64];
   bool malformed = false;
   if (decode_schaltzeiten_day(response.data, response.data_length, out, sizeof(out), &malformed) < 0) {
-    ESP_LOGW(TAG, "%s: response too short (have %u bytes, need %u)", this->datapoint_.name(), response.data_length,
-             this->datapoint_.length());
+    ESP_LOGW(TAG, "%s: response too short (have %u bytes, need %u)", LOG_STR_ARG(this->datapoint_.name()),
+             response.data_length, this->datapoint_.length());
     return;
   }
   if (malformed) {
     ESP_LOGW(TAG,
              "%s: '%s' holds a switch point that is no time (shown as !XX); enter the program in full to replace it",
-             this->datapoint_.name(), out);
+             LOG_STR_ARG(this->datapoint_.name()), out);
   } else {
-    ESP_LOGD(TAG, "%s = '%s'", this->datapoint_.name(), out);
+    ESP_LOGD(TAG, "%s = '%s'", LOG_STR_ARG(this->datapoint_.name()), out);
   }
   this->publish_state(out);  // const char *: reuses the state string, no temporary
 }

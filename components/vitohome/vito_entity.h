@@ -27,7 +27,7 @@ struct VitoOption {
 // What only a writable entity carries (VitoWritableEntity).
 struct VitoWritePath {
   // Distinct write target (command address); used only when has_datapoint.
-  Datapoint datapoint{"uninitialized", 0, 1};
+  Datapoint datapoint{};
   bool has_datapoint{false};
   // Block mode: the field is block_width bytes at block_offset of the write
   // datapoint; 0 = not block mode.
@@ -224,7 +224,7 @@ class VitoEntityBase {
   }
 
   // Set by codegen.
-  Datapoint datapoint_{"uninitialized", 0, 1};
+  Datapoint datapoint_{};
   VitoHomeComponent *vh_parent_{nullptr};
   uint32_t poll_interval_ms_{0};
   // int16_t: an offset reaches 254, and -1 means "no extraction".

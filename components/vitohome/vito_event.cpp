@@ -29,7 +29,7 @@ const char *VitoEvent::label_for_(uint8_t code) const {
 
 void VitoEvent::handle_response(const ResponseView &response) {
   if (response.data_length < 1 || response.data == nullptr) {
-    ESP_LOGW(TAG, "%s: empty response", this->datapoint_.name());
+    ESP_LOGW(TAG, "%s: empty response", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
   const uint8_t code = response.data[0];
@@ -38,14 +38,14 @@ void VitoEvent::handle_response(const ResponseView &response) {
     // would spam the HA logbook on every reboot. Record and wait for change.
     this->baseline_set_ = true;
     this->last_code_ = code;
-    ESP_LOGD(TAG, "%s: baseline fault code 0x%02X", this->datapoint_.name(), code);
+    ESP_LOGD(TAG, "%s: baseline fault code 0x%02X", LOG_STR_ARG(this->datapoint_.name()), code);
     return;
   }
   if (code == this->last_code_)
     return;
   this->last_code_ = code;
   if (code == 0x00) {
-    ESP_LOGI(TAG, "%s: fault cleared", this->datapoint_.name());
+    ESP_LOGI(TAG, "%s: fault cleared", LOG_STR_ARG(this->datapoint_.name()));
     this->trigger("cleared");
     return;
   }
@@ -53,10 +53,10 @@ void VitoEvent::handle_response(const ResponseView &response) {
   if (label != nullptr) {
     char type_buf[8];
     std::snprintf(type_buf, sizeof(type_buf), "0x%02X", code);
-    ESP_LOGW(TAG, "%s: new fault 0x%02X (%s)", this->datapoint_.name(), code, label);
+    ESP_LOGW(TAG, "%s: new fault 0x%02X (%s)", LOG_STR_ARG(this->datapoint_.name()), code, label);
     this->trigger(type_buf);
   } else {
-    ESP_LOGW(TAG, "%s: new fault 0x%02X (not in configured codes)", this->datapoint_.name(), code);
+    ESP_LOGW(TAG, "%s: new fault 0x%02X (not in configured codes)", LOG_STR_ARG(this->datapoint_.name()), code);
     this->trigger("unknown");
   }
 }

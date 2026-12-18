@@ -86,7 +86,8 @@ void VitoTextSensor::publish_raw_hex_(const uint8_t *data, uint8_t len) {
 void VitoTextSensor::publish_enum_(const uint8_t *data, uint8_t len) {
   uint32_t raw = 0;
   if (!extract_field(data, len, this->extract_byte_, this->field_width_(), this->field_mask_, &raw)) {
-    ESP_LOGW(TAG, "%s: response too short (have %u bytes, need %u)", this->datapoint_.name(), len, this->field_end_());
+    ESP_LOGW(TAG, "%s: response too short (have %u bytes, need %u)", LOG_STR_ARG(this->datapoint_.name()), len,
+             this->field_end_());
     return;
   }
   const char *label = this->lookup_(raw);
@@ -97,7 +98,7 @@ void VitoTextSensor::publish_enum_(const uint8_t *data, uint8_t len) {
   // The raw value, language-neutral: catalogs ship in German and English.
   char buf[24];
   snprintf(buf, sizeof(buf), "0x%02" PRIX32, raw);
-  ESP_LOGW(TAG, "%s: value 0x%02" PRIX32 " has no mapped option", this->datapoint_.name(), raw);
+  ESP_LOGW(TAG, "%s: value 0x%02" PRIX32 " has no mapped option", LOG_STR_ARG(this->datapoint_.name()), raw);
   this->publish_state(buf);
 }
 
@@ -107,7 +108,7 @@ void VitoTextSensor::publish_error_history_(const uint8_t *data, uint8_t len) {
   // weekday, hour, minute, second). Empty slots are 0xFF-filled, which
   // fails the BCD validity check -> code-only output.
   if (len < 1) {
-    ESP_LOGW(TAG, "%s: empty error-history response", this->datapoint_.name());
+    ESP_LOGW(TAG, "%s: empty error-history response", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
   const uint8_t code = data[0];
@@ -129,7 +130,7 @@ void VitoTextSensor::publish_error_history_(const uint8_t *data, uint8_t len) {
   } else {
     snprintf(buf, sizeof(buf), "0x%02X", code);
   }
-  ESP_LOGD(TAG, "%s: %s", this->datapoint_.name(), buf);
+  ESP_LOGD(TAG, "%s: %s", LOG_STR_ARG(this->datapoint_.name()), buf);
   this->publish_state(buf);
 }
 
@@ -141,8 +142,9 @@ bool VitoTextSensor::slice_(const uint8_t *data, uint8_t len, const uint8_t *&fi
   if (this->extract_byte_ < 0)
     return true;
   if (!field_slice(data, len, this->extract_byte_, this->extract_len_, &field)) {
-    ESP_LOGW(TAG, "%s: byte_offset %d + byte_length %u exceeds response (%u bytes)", this->datapoint_.name(),
-             this->extract_byte_, static_cast<unsigned>(this->extract_len_), static_cast<unsigned>(len));
+    ESP_LOGW(TAG, "%s: byte_offset %d + byte_length %u exceeds response (%u bytes)",
+             LOG_STR_ARG(this->datapoint_.name()), this->extract_byte_, static_cast<unsigned>(this->extract_len_),
+             static_cast<unsigned>(len));
     return false;
   }
   width = this->extract_len_;
@@ -161,10 +163,10 @@ void VitoTextSensor::publish_ascii_(const uint8_t *data, uint8_t len) {
   const uint8_t use = width > 32 ? 32 : width;
   char buf[40];
   if (decode_ascii(field, width, use, buf, sizeof(buf)) < 0) {
-    ESP_LOGW(TAG, "%s: ASCII decode failed (len=%u)", this->datapoint_.name(), width);
+    ESP_LOGW(TAG, "%s: ASCII decode failed (len=%u)", LOG_STR_ARG(this->datapoint_.name()), width);
     return;
   }
-  ESP_LOGD(TAG, "%s: \"%s\"", this->datapoint_.name(), buf);
+  ESP_LOGD(TAG, "%s: \"%s\"", LOG_STR_ARG(this->datapoint_.name()), buf);
   this->publish_state(buf);
 }
 
@@ -184,15 +186,15 @@ void VitoTextSensor::publish_utf16_(const uint8_t *data, uint8_t len) {
     use = utf16_label_bytes(data, len, static_cast<std::size_t>(this->extract_byte_), use);
   char buf[80];
   if (use == 0) {
-    ESP_LOGD(TAG, "%s: \"\" (empty label)", this->datapoint_.name());
+    ESP_LOGD(TAG, "%s: \"\" (empty label)", LOG_STR_ARG(this->datapoint_.name()));
     this->publish_state("");
     return;
   }
   if (decode_utf16(field, width, use, buf, sizeof(buf)) < 0) {
-    ESP_LOGW(TAG, "%s: UTF-16 decode failed (len=%u)", this->datapoint_.name(), width);
+    ESP_LOGW(TAG, "%s: UTF-16 decode failed (len=%u)", LOG_STR_ARG(this->datapoint_.name()), width);
     return;
   }
-  ESP_LOGD(TAG, "%s: \"%s\"", this->datapoint_.name(), buf);
+  ESP_LOGD(TAG, "%s: \"%s\"", LOG_STR_ARG(this->datapoint_.name()), buf);
   this->publish_state(buf);
 }
 
@@ -200,7 +202,7 @@ void VitoTextSensor::handle_response(const ResponseView &response) {
   const uint8_t *data = response.data;
   const uint8_t len = response.data_length;
   if (data == nullptr || len == 0) {
-    ESP_LOGW(TAG, "%s: empty response", this->datapoint_.name());
+    ESP_LOGW(TAG, "%s: empty response", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
   switch (this->type_) {

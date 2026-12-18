@@ -25,7 +25,7 @@ VitoClock::VitoClock() {
 // VitoWritePath::buf: the clock writes through the ordinary entity path.
 void VitoClock::set_clock_address(uint16_t address) {
   this->clock_address_ = address;
-  this->set_datapoint(Datapoint("clock", address, CLOCK_LEN));
+  this->set_datapoint(Datapoint(LOG_STR("clock"), address, CLOCK_LEN));
 }
 
 void VitoClock::tick(uint32_t now_ms) {

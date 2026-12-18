@@ -75,7 +75,7 @@ void VitoHomeComponent::register_entity(VitoEntityBase *entity) {
   // push_back silently and the entity would never poll.
   if (this->entities_.full()) {
     ESP_LOGE(TAG, "entity registry full (capacity %zu); '%s' dropped -- codegen entity count is wrong",
-             this->entities_.capacity(), entity->get_datapoint().name());
+             this->entities_.capacity(), LOG_STR_ARG(entity->get_datapoint().name()));
     this->mark_failed(LOG_STR("entity registry full"));
     return;
   }
@@ -241,7 +241,8 @@ void VitoHomeComponent::setup() {
       ESP_LOGW(TAG,
                "%s '%s': update_interval %" PRIu32 " ms is shorter than the hub's %" PRIu32
                " ms; effective rate is the hub interval",
-               entity->entity_kind(), entity->get_datapoint().name(), entity->poll_interval(), hub_interval);
+               entity->entity_kind(), LOG_STR_ARG(entity->get_datapoint().name()), entity->poll_interval(),
+               hub_interval);
     }
   }
 
@@ -339,7 +340,7 @@ void VitoHomeComponent::loop() {
                    operation == OpType::WRITE      ? "write"
                    : operation == OpType::RMW_READ ? "read-before-write"
                                                    : "read",
-                   entity->get_datapoint().name(), this->in_flight_watchdog_ms_);
+                   LOG_STR_ARG(entity->get_datapoint().name()), this->in_flight_watchdog_ms_);
           if (operation == OpType::READ) {
             if (this->rmw_verify_entity_ == entity)
               this->rmw_verify_entity_ = nullptr;  // the read-back is lost; never verify a later poll
@@ -638,8 +639,8 @@ bool VitoHomeComponent::dispatch_write_front_() {
     const Datapoint &wdp = entity->get_write_datapoint();
     if (wdp.length() == 0 || wdp.length() > MAX_RMW_BLOCK) {
       // Unreachable with a validated config; no partial block goes out.
-      ESP_LOGE(TAG, "%s: %u-byte read-modify-write exceeds %u bytes; dropping", entity->get_datapoint().name(),
-               wdp.length(), MAX_RMW_BLOCK);
+      ESP_LOGE(TAG, "%s: %u-byte read-modify-write exceeds %u bytes; dropping",
+               LOG_STR_ARG(entity->get_datapoint().name()), wdp.length(), MAX_RMW_BLOCK);
       this->write_queue_.drop_front();
       entity->write_queued_ = false;
       entity->handle_write_error(optolink::OptolinkResult::LENGTH);
@@ -648,7 +649,8 @@ bool VitoHomeComponent::dispatch_write_front_() {
     if (!this->send_read_(wdp.address(), wdp.length(), entity->space())) {
       if (this->vito_.busy())
         return true;  // transient: stays at the head
-      ESP_LOGE(TAG, "Engine refused read-before-write for %s (permanent); dropping", entity->get_datapoint().name());
+      ESP_LOGE(TAG, "Engine refused read-before-write for %s (permanent); dropping",
+               LOG_STR_ARG(entity->get_datapoint().name()));
       this->write_queue_.drop_front();
       entity->write_queued_ = false;
       entity->handle_write_error(optolink::OptolinkResult::ERROR);
@@ -658,8 +660,8 @@ bool VitoHomeComponent::dispatch_write_front_() {
     this->set_in_flight_(OpType::RMW_READ, entity, read_telegram_count(entity->space(), wdp.length()));
     entity->write_queued_ = false;
     entity->write_in_flight_ = true;
-    ESP_LOGV(TAG, "Dispatched read-before-write for %s (%u bytes, bit_mask 0x%02X)", entity->get_datapoint().name(),
-             wdp.length(), entity->field_mask());
+    ESP_LOGV(TAG, "Dispatched read-before-write for %s (%u bytes, bit_mask 0x%02X)",
+             LOG_STR_ARG(entity->get_datapoint().name()), wdp.length(), entity->field_mask());
     return true;
   }
 
@@ -675,7 +677,7 @@ bool VitoHomeComponent::dispatch_write_front_() {
     // wait forever.
     if (this->vito_.busy())
       return true;  // transient: stays at the head
-    ESP_LOGE(TAG, "Engine refused write for %s (permanent); dropping", entity->get_datapoint().name());
+    ESP_LOGE(TAG, "Engine refused write for %s (permanent); dropping", LOG_STR_ARG(entity->get_datapoint().name()));
     this->write_queue_.drop_front();
     entity->write_queued_ = false;
     entity->handle_write_error(optolink::OptolinkResult::ERROR);
@@ -690,7 +692,8 @@ bool VitoHomeComponent::dispatch_write_front_() {
   entity->write_queued_ = false;
   entity->write_in_flight_ = true;
 
-  ESP_LOGV(TAG, "Dispatched write for %s (%u bytes)", entity->get_datapoint().name(), entity->write_length());
+  ESP_LOGV(TAG, "Dispatched write for %s (%u bytes)", LOG_STR_ARG(entity->get_datapoint().name()),
+           entity->write_length());
   return true;
 }
 
@@ -714,7 +717,7 @@ void VitoHomeComponent::dispatch_read_front_() {
     // As in the write lane; a dropped read is scheduled again when next due.
     if (this->vito_.busy())
       return;  // transient: stays at the head
-    ESP_LOGE(TAG, "Engine refused read for %s (permanent); dropping", entity->get_datapoint().name());
+    ESP_LOGE(TAG, "Engine refused read for %s (permanent); dropping", LOG_STR_ARG(entity->get_datapoint().name()));
     this->read_queue_.drop_front();
     entity->read_queued_ = false;
     return;
@@ -724,7 +727,7 @@ void VitoHomeComponent::dispatch_read_front_() {
   this->set_in_flight_(OpType::READ, entity, read_telegram_count(entity->space(), datapoint.length()));
   this->last_space_ = entity->space();
 
-  ESP_LOGV(TAG, "Dispatched read for %s", entity->get_datapoint().name());
+  ESP_LOGV(TAG, "Dispatched read for %s", LOG_STR_ARG(entity->get_datapoint().name()));
 }
 
 bool VitoHomeComponent::request_priority_read(VitoEntityBase *entity) {
@@ -928,7 +931,7 @@ bool VitoHomeComponent::request_write(VitoEntityBase *entity) {
     entity->write_queued_ = false;
 
     ESP_LOGE(TAG, "write queue full (%zu/%zu); write for %s was not queued", this->write_queue_.size(),
-             this->write_queue_.capacity(), entity->get_datapoint().name());
+             this->write_queue_.capacity(), LOG_STR_ARG(entity->get_datapoint().name()));
 
     return false;
   }
@@ -1190,9 +1193,10 @@ void VitoHomeComponent::on_response_(const ResponseView &response, uint16_t requ
     // The acknowledgement byte of KW and GWG (see raw_handle_response_); P300
     // has none.
     if (response.data != nullptr && response.data_length >= 1) {
-      ESP_LOGD(TAG, "Write to %s acknowledged (answered 0x%02X)", entity->get_datapoint().name(), response.data[0]);
+      ESP_LOGD(TAG, "Write to %s acknowledged (answered 0x%02X)", LOG_STR_ARG(entity->get_datapoint().name()),
+               response.data[0]);
     } else {
-      ESP_LOGD(TAG, "Write to %s acknowledged", entity->get_datapoint().name());
+      ESP_LOGD(TAG, "Write to %s acknowledged", LOG_STR_ARG(entity->get_datapoint().name()));
     }
 
     // A newer value was queued meanwhile: this ACK is for the older one, while
@@ -1200,7 +1204,7 @@ void VitoHomeComponent::on_response_(const ResponseView &response, uint16_t requ
     // would show a value the device does not have yet; the newer write's ACK
     // does both.
     if (entity->write_queued_) {
-      ESP_LOGV(TAG, "Write ACK for %s superseded by a newer queued value", entity->get_datapoint().name());
+      ESP_LOGV(TAG, "Write ACK for %s superseded by a newer queued value", LOG_STR_ARG(entity->get_datapoint().name()));
       if (this->rmw_verify_entity_ == entity)
         this->rmw_verify_entity_ = nullptr;  // the newer write re-reads first
       return;
@@ -1217,7 +1221,7 @@ void VitoHomeComponent::on_response_(const ResponseView &response, uint16_t requ
     if (entity->wants_read_back()) {
       if (!this->request_priority_read(entity)) {
         ESP_LOGE(TAG, "read queue full (%zu/%zu); immediate read-back for %s was not queued", this->read_queue_.size(),
-                 this->read_queue_.capacity(), entity->get_datapoint().name());
+                 this->read_queue_.capacity(), LOG_STR_ARG(entity->get_datapoint().name()));
       }
     }
 
@@ -1234,7 +1238,7 @@ void VitoHomeComponent::on_response_(const ResponseView &response, uint16_t requ
     return;
   }
 
-  ESP_LOGW(TAG, "Response received for %s with no valid operation type", entity->get_datapoint().name());
+  ESP_LOGW(TAG, "Response received for %s with no valid operation type", LOG_STR_ARG(entity->get_datapoint().name()));
 }
 
 // ---------------------------------------------------------------------------
@@ -1273,8 +1277,8 @@ void VitoHomeComponent::share_read_response_(VitoEntityBase *reader, const Respo
     ++shared;
   }
   if (shared > 0) {
-    ESP_LOGV(TAG, "%s: answer shared with %u more entit%s reading 0x%04X", reader->get_datapoint().name(), shared,
-             shared == 1 ? "y" : "ies", reader->get_datapoint().address());
+    ESP_LOGV(TAG, "%s: answer shared with %u more entit%s reading 0x%04X", LOG_STR_ARG(reader->get_datapoint().name()),
+             shared, shared == 1 ? "y" : "ies", reader->get_datapoint().address());
   }
 }
 
@@ -1290,7 +1294,7 @@ void VitoHomeComponent::share_read_error_(VitoEntityBase *reader, optolink::Opto
     ++shared;
   }
   if (shared > 0) {
-    ESP_LOGD(TAG, "%s: %s also reported to %u more entit%s reading 0x%04X", reader->get_datapoint().name(),
+    ESP_LOGD(TAG, "%s: %s also reported to %u more entit%s reading 0x%04X", LOG_STR_ARG(reader->get_datapoint().name()),
              optolink::errorToString(error), shared, shared == 1 ? "y" : "ies", reader->get_datapoint().address());
   }
 }
@@ -1425,14 +1429,14 @@ void VitoHomeComponent::note_poll_timeout_(VitoEntityBase *entity) {
     ESP_LOGW(TAG,
              "%s: %u timeouts in a row while other datapoints answer; polling it less often (every %" PRIu32
              " s, up to %" PRIu32 "x) until it answers",
-             entity->get_datapoint().name(), static_cast<unsigned>(POLL_BACKOFF_AFTER),
+             LOG_STR_ARG(entity->get_datapoint().name()), static_cast<unsigned>(POLL_BACKOFF_AFTER),
              poll_backoff_interval(interval, entity->timeout_streak_) / 1000u, POLL_BACKOFF_MAX_FACTOR);
   }
 }
 
 void VitoHomeComponent::note_poll_answer_(VitoEntityBase *entity) {
   if (entity->timeout_streak_ >= POLL_BACKOFF_AFTER) {
-    ESP_LOGI(TAG, "%s answers again; polling every %" PRIu32 " s", entity->get_datapoint().name(),
+    ESP_LOGI(TAG, "%s answers again; polling every %" PRIu32 " s", LOG_STR_ARG(entity->get_datapoint().name()),
              entity->poll_interval() / 1000u);
   }
   entity->timeout_streak_ = 0;
@@ -1458,7 +1462,7 @@ void VitoHomeComponent::on_error_(const optolink::Result &result) {
     return;
   }
 
-  const char *name = entity != nullptr ? entity->get_datapoint().name() : "?";
+  const char *name = entity != nullptr ? LOG_STR_ARG(entity->get_datapoint().name()) : "?";
 
   switch (error) {
     case optolink::OptolinkResult::TIMEOUT:

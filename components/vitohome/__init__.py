@@ -1147,14 +1147,13 @@ def cpp_string_literal(value: str) -> str:
 def datapoint_expression(name: str, address: int, length: int) -> cg.RawExpression:
     """Build the ``Datapoint`` constructor expression.
 
-    ``name`` is escaped and stays in flash (ESP8266 maps a plain literal into
-    RAM); ``address`` is emitted as a 0x-prefixed 16-bit literal.
+    ``name`` is escaped and becomes a ``LOG_STR()``, in flash on ESP8266
+    (which maps a plain literal into RAM); ``address`` is emitted as a
+    0x-prefixed 16-bit literal.
     The type is fully qualified because the expression is emitted into the
     global-scope generated ``main.cpp``.
     """
-    return cg.RawExpression(
-        f"esphome::vitohome::Datapoint(ESPHOME_PSTR({cpp_string_literal(name)}), {address:#06x}, {length})"
-    )
+    return cg.RawExpression(f"esphome::vitohome::Datapoint(LOG_STR({cpp_string_literal(name)}), {address:#06x}, {length})")
 
 
 # The longest interval the hub's schedules can hold: deadlines compare through a

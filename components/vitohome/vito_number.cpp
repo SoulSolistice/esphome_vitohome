@@ -44,47 +44,47 @@ void VitoNumber::control(float value) {
     // outside the mask are never touched here. number.py checks min/max
     // against the mask width; this is the runtime twin of that check.
     if (!encode_scaled(raw_value, this->scale_, false, 1, buf) || buf[0] > bit_field_max(this->field_mask_)) {
-      ESP_LOGE(TAG, "%s: value %.3f does not fit bit_mask 0x%02X (scale %g) - not written", this->datapoint_.name(),
-               value, this->field_mask_, this->scale_);
+      ESP_LOGE(TAG, "%s: value %.3f does not fit bit_mask 0x%02X (scale %g) - not written",
+               LOG_STR_ARG(this->datapoint_.name()), value, this->field_mask_, this->scale_);
       return;
     }
     if (!this->set_write_payload_(buf, 1)) {
-      ESP_LOGE(TAG, "%s: failed to stage write payload", this->datapoint_.name());
+      ESP_LOGE(TAG, "%s: failed to stage write payload", LOG_STR_ARG(this->datapoint_.name()));
       return;
     }
     this->pending_value_ = value;
     if (this->vh_parent_ == nullptr || !this->vh_parent_->request_write(this)) {
-      ESP_LOGE(TAG, "%s: write could not be queued", this->datapoint_.name());
+      ESP_LOGE(TAG, "%s: write could not be queued", LOG_STR_ARG(this->datapoint_.name()));
       return;
     }
-    ESP_LOGD(TAG, "%s: queued write %.3f (field 0x%02X, mask 0x%02X)", this->datapoint_.name(), value, buf[0],
-             this->field_mask_);
+    ESP_LOGD(TAG, "%s: queued write %.3f (field 0x%02X, mask 0x%02X)", LOG_STR_ARG(this->datapoint_.name()), value,
+             buf[0], this->field_mask_);
     return;
   }
   if (!encode_scaled(raw_value, this->scale_, this->signed_, len, buf)) {
     // Out-of-range for the wire representation. The Python schema already
     // cross-checks min/max against the encodable range, so reaching this
     // means a runtime caller bypassed the traits — refuse to transmit.
-    ESP_LOGE(TAG, "%s: value %.3f not encodable (scale %g, %s, %u bytes) - not written", this->datapoint_.name(), value,
-             this->scale_, this->signed_ ? "signed" : "unsigned", len);
+    ESP_LOGE(TAG, "%s: value %.3f not encodable (scale %g, %s, %u bytes) - not written",
+             LOG_STR_ARG(this->datapoint_.name()), value, this->scale_, this->signed_ ? "signed" : "unsigned", len);
     return;
   }
   if (!this->set_write_payload_(buf, len)) {
-    ESP_LOGE(TAG, "%s: failed to stage write payload", this->datapoint_.name());
+    ESP_LOGE(TAG, "%s: failed to stage write payload", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
   this->pending_value_ = value;
   if (this->vh_parent_ == nullptr || !this->vh_parent_->request_write(this)) {
-    ESP_LOGE(TAG, "%s: write could not be queued", this->datapoint_.name());
+    ESP_LOGE(TAG, "%s: write could not be queued", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
-  ESP_LOGD(TAG, "%s: queued write %.3f", this->datapoint_.name(), value);
+  ESP_LOGD(TAG, "%s: queued write %.3f", LOG_STR_ARG(this->datapoint_.name()), value);
 }
 
 void VitoNumber::handle_response(const ResponseView &response) {
   // The read-back after a write, and the poll that reflects panel changes.
   if (response.data == nullptr) {
-    ESP_LOGW(TAG, "%s: null response payload", this->datapoint_.name());
+    ESP_LOGW(TAG, "%s: null response payload", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
   const uint8_t width = this->field_width_();
@@ -102,14 +102,14 @@ void VitoNumber::handle_response(const ResponseView &response) {
         this->field_bytes_(response, &field) && decode_scaled(field, width, width, this->signed_, this->scale_, &value);
   }
   if (!ok) {
-    ESP_LOGW(TAG, "%s: response too short (have %u bytes, need %u)", this->datapoint_.name(), response.data_length,
-             this->field_end_());
+    ESP_LOGW(TAG, "%s: response too short (have %u bytes, need %u)", LOG_STR_ARG(this->datapoint_.name()),
+             response.data_length, this->field_end_());
     this->handle_error(optolink::OptolinkResult::LENGTH);
     return;
   }
   const float out = static_cast<float>(value + this->value_offset_);
   if (std::isnan(out) || std::isinf(out)) {
-    ESP_LOGW(TAG, "%s: decoded non-finite value, skipping", this->datapoint_.name());
+    ESP_LOGW(TAG, "%s: decoded non-finite value, skipping", LOG_STR_ARG(this->datapoint_.name()));
     this->handle_error(optolink::OptolinkResult::LENGTH);
     return;
   }
@@ -119,13 +119,13 @@ void VitoNumber::handle_response(const ResponseView &response) {
   const uint8_t *bytes = nullptr;
   if (this->field_bytes_(response, &bytes) && std::all_of(bytes, bytes + width, [](uint8_t b) { return b == 0xFF; }) &&
       (out < this->traits.get_min_value() || out > this->traits.get_max_value())) {
-    ESP_LOGD(TAG, "%s: 0xFF, outside %.3f..%.3f: unknown", this->datapoint_.name(), this->traits.get_min_value(),
-             this->traits.get_max_value());
+    ESP_LOGD(TAG, "%s: 0xFF, outside %.3f..%.3f: unknown", LOG_STR_ARG(this->datapoint_.name()),
+             this->traits.get_min_value(), this->traits.get_max_value());
     this->clear_read_failures_();
     this->publish_state(NAN);
     return;
   }
-  ESP_LOGD(TAG, "%s = %.3f", this->datapoint_.name(), out);
+  ESP_LOGD(TAG, "%s = %.3f", LOG_STR_ARG(this->datapoint_.name()), out);
   this->clear_read_failures_();
   this->publish_state(out);
 }

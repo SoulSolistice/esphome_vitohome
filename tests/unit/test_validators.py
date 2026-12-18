@@ -388,9 +388,9 @@ def test_datapoint_expression_is_qualified_and_hex():
     assert '\\"K\\"' in expr  # name escaping survived
 
 
-def test_datapoint_name_stays_in_flash():
-    # ESP8266 maps a plain literal into RAM.
-    assert 'Datapoint(ESPHOME_PSTR("Kessel"), ' in str(datapoint_expression("Kessel", 0x0802, 2))
+def test_datapoint_name_is_a_log_string():
+    # In flash on ESP8266, and typed so that only a log call reads it.
+    assert 'Datapoint(LOG_STR("Kessel"), ' in str(datapoint_expression("Kessel", 0x0802, 2))
 
 
 # --- F5: byte_offset extraction is little-endian only -----------------------

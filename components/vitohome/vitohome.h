@@ -742,7 +742,7 @@ class VitoHomeComponent final : public PollingComponent, public uart::UARTDevice
   // in dispatch_next_().
   AddressSpace last_space_{AddressSpace::OWN};
 
-  Datapoint raw_dp_{"scan", 0, 1};
+  Datapoint raw_dp_{};
 
   // Length of the raw write in flight, for the ACK line.
   uint8_t raw_write_len_{0};

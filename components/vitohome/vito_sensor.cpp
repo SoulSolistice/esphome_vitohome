@@ -33,7 +33,7 @@ void VitoSensor::handle_response(const ResponseView &response) {
   // A WRITE frame can arrive with data == nullptr and a non-zero length
   // (P300Frame::data()).
   if (response.data == nullptr) {
-    ESP_LOGW(TAG, "%s: null response payload", this->datapoint_.name());
+    ESP_LOGW(TAG, "%s: null response payload", LOG_STR_ARG(this->datapoint_.name()));
     return;
   }
   const uint8_t width = this->field_width_();
@@ -53,15 +53,15 @@ void VitoSensor::handle_response(const ResponseView &response) {
                             : decode_scaled(field, width, width, this->signed_, this->scale_, &value));
   }
   if (!ok) {
-    ESP_LOGW(TAG, "%s: response too short (have %u bytes, need %u)", this->datapoint_.name(), response.data_length,
-             this->field_end_());
+    ESP_LOGW(TAG, "%s: response too short (have %u bytes, need %u)", LOG_STR_ARG(this->datapoint_.name()),
+             response.data_length, this->field_end_());
     this->note_read_failure_();
     return;
   }
 
   if (this->status_offset_ >= 0 && !sensor_status_ok(response.data, response.data_length, this->status_offset_)) {
     // The device answered: not a failed read, so no waiting for repeats.
-    ESP_LOGD(TAG, "%s: sensor not fitted or faulty", this->datapoint_.name());
+    ESP_LOGD(TAG, "%s: sensor not fitted or faulty", LOG_STR_ARG(this->datapoint_.name()));
     this->clear_read_failures_();
     this->publish_state(NAN);
     return;
@@ -69,11 +69,11 @@ void VitoSensor::handle_response(const ResponseView &response) {
 
   const float out = static_cast<float>(value);
   if (std::isnan(out) || std::isinf(out)) {
-    ESP_LOGW(TAG, "%s: decoded non-finite value, skipping", this->datapoint_.name());
+    ESP_LOGW(TAG, "%s: decoded non-finite value, skipping", LOG_STR_ARG(this->datapoint_.name()));
     this->note_read_failure_();
     return;
   }
-  ESP_LOGD(TAG, "%s = %.3f", this->datapoint_.name(), out);
+  ESP_LOGD(TAG, "%s = %.3f", LOG_STR_ARG(this->datapoint_.name()), out);
   this->clear_read_failures_();
   this->publish_state(out);
 }
@@ -119,7 +119,7 @@ void VitoPartsSensor::dump_config() {
 void VitoPartsSensor::on_part_(uint8_t index, const ResponseView &response) {
   const uint8_t length = this->part_(index)->get_datapoint().length();
   if (response.data == nullptr || response.data_length < length || response.unserved_eeprom) {
-    ESP_LOGW(TAG, "%s: part %u answered %s", this->datapoint_.name(), index + 1,
+    ESP_LOGW(TAG, "%s: part %u answered %s", LOG_STR_ARG(this->datapoint_.name()), index + 1,
              response.unserved_eeprom ? "FF FF (cell not in use)" : "too short");
     this->apply_(this->sequence_.on_error(index));
     return;
@@ -138,14 +138,14 @@ void VitoPartsSensor::apply_(PartsSequence::Step step) {
   switch (step.kind) {
     case PartsSequence::Step::READ:
       if (this->vh_parent_ == nullptr || !this->vh_parent_->request_priority_read(this->part_(step.part))) {
-        ESP_LOGW(TAG, "%s: read of part %u not queued", this->datapoint_.name(), step.part + 1);
+        ESP_LOGW(TAG, "%s: read of part %u not queued", LOG_STR_ARG(this->datapoint_.name()), step.part + 1);
         this->sequence_.abort();
         this->note_read_failure_();
       }
       return;
     case PartsSequence::Step::PUBLISH: {
       const auto out = static_cast<float>(step.value);
-      ESP_LOGD(TAG, "%s = %.0f", this->datapoint_.name(), out);
+      ESP_LOGD(TAG, "%s = %.0f", LOG_STR_ARG(this->datapoint_.name()), out);
       this->clear_read_failures_();
       this->publish_state(out);
       return;

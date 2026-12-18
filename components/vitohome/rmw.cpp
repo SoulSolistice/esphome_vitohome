@@ -16,7 +16,7 @@ static const char *const TAG = "vitohome";
 // ---------------------------------------------------------------------------
 
 void VitoHomeComponent::rmw_abort_(VitoEntityBase *entity, optolink::OptolinkResult error, const char *why) {
-  ESP_LOGW(TAG, "%s: read-modify-write NOT sent: %s", entity->get_datapoint().name(), why);
+  ESP_LOGW(TAG, "%s: read-modify-write NOT sent: %s", LOG_STR_ARG(entity->get_datapoint().name()), why);
   entity->write_in_flight_ = false;
   entity->handle_write_error(error);
 }
@@ -57,7 +57,7 @@ void VitoHomeComponent::rmw_handle_read_(VitoEntityBase *entity, const ResponseV
   format_hex_pretty_to(old_hex, response.data, block_len, ' ');
   format_hex_pretty_to(new_hex, this->rmw_buf_, block_len, ' ');
   ESP_LOGD(TAG, "%s: read-modify-write %s -> %s (field %u byte(s) at %u, bit_mask 0x%02X)",
-           entity->get_datapoint().name(), old_hex, new_hex, width, offset, entity->field_mask());
+           LOG_STR_ARG(entity->get_datapoint().name()), old_hex, new_hex, width, offset, entity->field_mask());
 }
 
 void VitoHomeComponent::rmw_dispatch_write_() {
@@ -80,7 +80,8 @@ void VitoHomeComponent::rmw_dispatch_write_() {
   this->rmw_verify_entity_ = entity;
   std::memcpy(this->rmw_verify_buf_, this->rmw_buf_, this->rmw_len_);
   this->rmw_verify_len_ = this->rmw_len_;
-  ESP_LOGV(TAG, "Dispatched merged write for %s (%u bytes)", entity->get_datapoint().name(), this->rmw_len_);
+  ESP_LOGV(TAG, "Dispatched merged write for %s (%u bytes)", LOG_STR_ARG(entity->get_datapoint().name()),
+           this->rmw_len_);
 }
 
 void VitoHomeComponent::rmw_verify_read_back_(VitoEntityBase *entity, const ResponseView &response) {
@@ -100,12 +101,12 @@ void VitoHomeComponent::rmw_verify_read_back_(VitoEntityBase *entity, const Resp
     ESP_LOGW(TAG,
              "%s: read-back %s differs from the written %s OUTSIDE the field -- another datapoint in this block "
              "changed between the read and the write, or the device did not take the write as sent",
-             entity->get_datapoint().name(), got_hex, put_hex);
+             LOG_STR_ARG(entity->get_datapoint().name()), got_hex, put_hex);
   } else if (verdict == ReadBack::FIELD_NOT_TAKEN) {
-    ESP_LOGW(TAG, "%s: device reports %s after writing %s -- the field did not take", entity->get_datapoint().name(),
-             got_hex, put_hex);
+    ESP_LOGW(TAG, "%s: device reports %s after writing %s -- the field did not take",
+             LOG_STR_ARG(entity->get_datapoint().name()), got_hex, put_hex);
   } else {
-    ESP_LOGD(TAG, "%s: read-back %s confirms the merged write", entity->get_datapoint().name(), got_hex);
+    ESP_LOGD(TAG, "%s: read-back %s confirms the merged write", LOG_STR_ARG(entity->get_datapoint().name()), got_hex);
   }
 }
 
@@ -128,7 +129,7 @@ void VitoHomeComponent::refresh_siblings_(VitoEntityBase *writer) {
       ++queued;
   }
   if (queued > 0) {
-    ESP_LOGD(TAG, "%s: refreshing %u entit%s sharing 0x%04X", writer->get_datapoint().name(), queued,
+    ESP_LOGD(TAG, "%s: refreshing %u entit%s sharing 0x%04X", LOG_STR_ARG(writer->get_datapoint().name()), queued,
              queued == 1 ? "y" : "ies", address);
   }
 }
