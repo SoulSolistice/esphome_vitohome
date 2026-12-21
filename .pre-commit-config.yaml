@@ -10,14 +10,14 @@ repos:
         args: [--unsafe]   # ESPHome YAML uses custom tags (!include, !lambda)
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.7
+    rev: v0.17.8
     hooks:
       - id: ruff
         args: [--fix]
       - id: ruff-format
 
   - repo: https://github.com/pre-commit/mirrors-clang-format
-    rev: v23.1.5
+    rev: v23.1.8
     hooks:
       - id: clang-format
         files: \.(c|h|cpp|hpp)$
@@ -27,7 +27,7 @@ repos:
   # wheel, so pre-commit installs it on Linux, macOS and Windows alike -- no
   # system package, no Haskell toolchain.
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1-1
+    rev: v0.12.0.1
     hooks:
       - id: shellcheck
 
