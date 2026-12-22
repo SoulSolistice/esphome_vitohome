@@ -111,8 +111,8 @@ for d in "$CUR"/*/; do
   done < <(grep -E '^[[:space:]]*(-[[:space:]]*)?url:' "$dev" || true)
   # A literal repo URL anywhere but the vitohome_repo definition would bypass
   # the override; shorthand / local sources are never allowed.
-  if grep -nE 'github\.com/SoulSolistice/esphome_vitohome|SoulSolistice/esphome_vitohome' "$dev" \
-    | grep -vqE '^[0-9]+:[[:space:]]+vitohome_repo:'; then
+  if grep -vqE '^[0-9]+:[[:space:]]+vitohome_repo:' \
+    < <(grep -nE 'github\.com/SoulSolistice/esphome_vitohome|SoulSolistice/esphome_vitohome' "$dev"); then
     fail "$name" "the repo URL appears outside the 'vitohome_repo' substitution;" \
       "reference it as \${vitohome_repo} so CI validates the PR, not GitHub."
     ok=0
