@@ -248,6 +248,22 @@ process.stdout.write(JSON.stringify({
 """
 
 
+@pytest.mark.skipif(_NODE is None, reason="node is not installed")
+def test_without_a_software_index_every_choice_names_its_range():
+    code = "process.stdout.write(JSON.stringify(require(process.argv[1]).lookup(require(process.argv[2]), 0x2098, 1, null, null)))"
+    index = os.path.join(_REPO_ROOT, "example", "catalogs", "resolve.json")
+    done = subprocess.run([_NODE, "-e", code, _LOOKUP_JS, index], capture_output=True, text=True, check=True)
+    found = json.loads(done.stdout)
+    assert found["kind"] == "need-sw"
+    # Vitosoft lists 6 to 15 for the last one; above that it is a guess.
+    assert {t["token"]: t["sw"] for t in found["tokens"]} == {
+        "V200KW2": [0, 3],
+        "V200KW2_4": [4, 4],
+        "V200KW2_5": [5, 5],
+        "V200KW2_6": [6, 15],
+    }
+
+
 _LOG_LINES = [
     "[09:25:58.421][C][vitohome:773]:   Device: 0x2053 (GWG_VBEM) HW=0x01 SW=0x7A",
     "[I][vitohome:1409]: Device identification: 0x20CB (VScotHO1) HW=0x03 SW=0x51",

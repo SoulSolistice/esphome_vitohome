@@ -159,19 +159,42 @@ function ruleText(rule, facts) {
   return parts.join(rule.all ? " and " : " or ");
 }
 
+// The byte or bits a fact is read from. Several facts can share them: the
+// export has other names and option lists for the same setting.
+const fieldOf = (fact) => [fact.probe, fact.offset, fact.width, fact.mask, fact.shift].join("/");
+
+// Whether the rules hide one of Vitosoft's rows, by which, or whether an
+// unknown setting leaves it open.
+function rowHidden(row, holds) {
+  const holding = (rules) => rules.filter((r) => holds[r] === true);
+  const own = holding(row.own);
+  const chains = row.menus.map(holding);
+  const byMenus = chains.length > 0 && chains.every((c) => c.length > 0);
+  const reasons = [...own, ...(byMenus ? chains.flat() : [])];
+  const unknown = (rules) => rules.some((r) => holds[r] === null);
+  const mayHide = chains.length > 0 && row.menus.every((menu, i) => chains[i].length > 0 || unknown(menu));
+  return { hidden: reasons.length > 0, reasons, open: !reasons.length && (unknown(row.own) || mayHide) };
+}
+
 // Everything the editor shows. overrides: { tech: value | "" } set by hand
-// ("" forces unknown). Returns { facts: { tech: info }, hidden: Map(id ->
-// [reasons]), open: count of entities a rule could hide once known }.
+// ("" forces unknown); one counts for every fact of the same field. Returns
+// { facts: { tech: info }, hidden: Map(id -> [reasons]), open: count of
+// entities a rule could hide once known }.
 function evaluateSetup(sidecar, values, gfa, overrides = {}) {
   const facts = {};
   const known = {};
+  const byHand = {};
+  for (const [tech, value] of Object.entries(overrides)) {
+    if ((sidecar.facts || {})[tech]) byHand[fieldOf(sidecar.facts[tech])] = value;
+  }
   for (const [tech, fact] of Object.entries(sidecar.facts || {})) {
     const read = factValue(fact, values, gfa);
     let value = read.plausible === false ? null : read.value;
     let source = value === null ? null : read.source || "probe";
-    if (Object.prototype.hasOwnProperty.call(overrides, tech)) {
-      const o = overrides[tech];
+    const o = byHand[fieldOf(fact)];
+    if (o !== undefined) {
       value = o === "" || o === null ? null : Number(o);
+      if (value !== null && !Object.hasOwn(overrides, tech) && !isPlausible(fact, value)) value = null;
       source = value === null ? null : "manual";
     }
     known[tech] = value;
@@ -182,33 +205,97 @@ function evaluateSetup(sidecar, values, gfa, overrides = {}) {
   const hidden = new Map();
   let open = 0;
   for (const group of sidecar.hides || []) {
-    const own = group.own.filter((r) => holds[r] === true);
-    const chains = group.menus.map((chain) => chain.filter((r) => holds[r] === true));
-    const byMenus = group.menus.length > 0 && chains.every((c) => c.length > 0);
-    const reasons = [...own, ...(byMenus ? chains.flat() : [])];
-    const undecided = !own.length && !byMenus &&
-      (group.own.some((r) => holds[r] === null) || group.menus.some((chain) => chain.some((r) => holds[r] === null)));
-    for (const id of group.ids) {
-      if (reasons.length) {
-        hidden.set(id, [...new Set(reasons)].map((r) => ruleText(sidecar.rules[r], sidecar.facts)));
-      } else if (undecided) {
-        open += 1;
-      }
+    // One field can have several rows, one per burner-control chip: one that is
+    // shown keeps the entity.
+    const rows = group.rows.map((row) => rowHidden(row, holds));
+    if (rows.every((row) => row.hidden)) {
+      const texts = [...new Set(rows.flatMap((row) => row.reasons))].map((r) => ruleText(sidecar.rules[r], sidecar.facts));
+      for (const id of group.ids) hidden.set(id, texts);
+    } else if (rows.every((row) => row.hidden || row.open)) {
+      open += group.ids.length;
     }
   }
   return { facts, hidden, open };
 }
 
+// evaluateSetup's facts as the settings of the unit, one per field: its
+// facts' techs, the name, the info that says most, and the options of all.
+function settingsOf(facts) {
+  const fields = new Map();
+  for (const [tech, info] of Object.entries(facts)) {
+    const key = fieldOf(info.fact);
+    fields.set(key, [...(fields.get(key) || []), { tech, info }]);
+  }
+  const rank = ({ info }) => (info.value === null ? 0 : 1000) + Object.keys(info.fact.options || {}).length;
+  const settings = [...fields.values()].map((group) => {
+    const best = [...group].sort((a, b) => rank(b) - rank(a))[0];
+    const names = [...new Set([best, ...group].map(({ tech, info }) => (info.fact.name || tech).trim()))];
+    const options = {};
+    for (const { info } of [best, ...group]) {
+      for (const [value, label] of Object.entries(info.fact.options || {})) if (!Object.hasOwn(options, value)) options[value] = label;
+    }
+    // "(54) Solar control unit": the name with the coding address.
+    return { techs: group.map(({ tech }) => tech), name: names.find((n) => n.startsWith("(")) || names[0], names, info: best.info, options };
+  });
+  const named = new Map();
+  for (const s of settings) named.set(s.name, (named.get(s.name) || 0) + 1);
+  for (const s of settings) if (named.get(s.name) > 1) s.name += ` · 0x${s.info.fact.probe.split("/")[0]}`;
+  return settings.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// The units in Vitosoft's product text, without their controllers:
+// "Vitodens 3xx-W/F mit Vitotronic 200 (Typ HO1C), Vitodens 2xx-W mit ..."
+// is "Vitodens 3xx-W/F, Vitodens 2xx-W".
+function unitsOf(product) {
+  const parts = (product || "").split(/,(?=\s*Vito)/).map((part) => part.replace(/ mit .*$/, "").replace(/\bTyp\b/g, "type").trim());
+  return [...new Set(parts)].join(", ");
+}
+
+// The VR20 catalogs have no product text: the operating unit is in the token.
+const GWG_PANELS = { VBEM: "BEM panel", VBES: "BES panel", VWMS: "BES panel, wall-mounting base WMS", VBT2: "BT2 panel", BT2: "BT2 panel" };
+
+// What a catalog is for, in the pages' words: the units, else the panel, else
+// Vitosoft's short name, else "".
+function catalogName(token, info) {
+  const panel = /^GWG_([A-Z0-9]+)/.exec(token || "");
+  return unitsOf(info.product) || (panel && GWG_PANELS[panel[1]] ? "Gas wall unit, " + GWG_PANELS[panel[1]] : "") || info.short || "";
+}
+
 // Boards the setup wizard offers: the values of example/vitohome-base.yaml's
 // first substitution block, and the ESP8266, which swaps the esp32: block.
 const SETUP_BOARDS = {
-  esp32c3: { label: "ESP32-C3 (USB on the chip)", variant: "esp32c3", board: "esp32-c3-devkitm-1", logger: "USB_SERIAL_JTAG", rx: "GPIO05", tx: "GPIO02" },
-  esp32s3: { label: "ESP32-S3 (USB on the chip)", variant: "esp32s3", board: "esp32-s3-devkitc-1", logger: "USB_SERIAL_JTAG", rx: "GPIO18", tx: "GPIO17" },
-  esp32s2: { label: "ESP32-S2", variant: "esp32s2", board: "esp32-s2-saola-1", logger: "USB_CDC", rx: "GPIO18", tx: "GPIO17" },
-  esp32c6: { label: "ESP32-C6", variant: "esp32c6", board: "esp32-c6-devkitc-1", logger: "USB_SERIAL_JTAG", rx: "GPIO5", tx: "GPIO4" },
-  esp32: { label: "ESP32 (classic, USB via a UART bridge)", variant: "esp32", board: "esp32dev", logger: "UART0", rx: "GPIO16", tx: "GPIO17" },
-  esp8266: { label: "ESP8266 (D1 mini)", esp8266: true, board: "d1_mini", rx: "GPIO13", tx: "GPIO15" },
+  esp32c3: { label: "ESP32-C3 (USB on the chip)", variant: "esp32c3", board: "esp32-c3-devkitm-1", logger: "USB_SERIAL_JTAG", rx: "GPIO05", tx: "GPIO02", lastPin: 21 },
+  esp32s3: { label: "ESP32-S3 (USB on the chip)", variant: "esp32s3", board: "esp32-s3-devkitc-1", logger: "USB_SERIAL_JTAG", rx: "GPIO18", tx: "GPIO17", lastPin: 48 },
+  esp32s2: { label: "ESP32-S2", variant: "esp32s2", board: "esp32-s2-saola-1", logger: "USB_CDC", rx: "GPIO18", tx: "GPIO17", lastPin: 46 },
+  esp32c6: { label: "ESP32-C6", variant: "esp32c6", board: "esp32-c6-devkitc-1", logger: "USB_SERIAL_JTAG", rx: "GPIO5", tx: "GPIO4", lastPin: 30 },
+  esp32: { label: "ESP32 (classic, USB via a UART bridge)", variant: "esp32", board: "esp32dev", logger: "UART0", rx: "GPIO16", tx: "GPIO17", lastPin: 39 },
+  esp8266: { label: "ESP8266 (D1 mini)", esp8266: true, board: "d1_mini", rx: "GPIO13", tx: "GPIO15", lastPin: 17 },
 };
+
+// What ESPHome would refuse in the wizard's text inputs: { input: message },
+// empty when all are good. opts as for setupFirmwareYaml.
+function setupInputErrors(opts) {
+  const board = SETUP_BOARDS[opts.board] || SETUP_BOARDS.esp32c3;
+  const errors = {};
+  if (!/^[a-z0-9_-]{1,31}$/.test(opts.deviceName)) {
+    errors.deviceName = "1 to 31 characters: a-z, 0-9 and hyphens, for example viessmann-optolink.";
+  }
+  const pinNumber = (text) => {
+    if (board.esp8266 && /^(D\d|RX|TX)$/.test(text)) return text;
+    const m = /^(?:GPIO)?(\d{1,2})$/.exec(text);
+    return m && Number(m[1]) <= board.lastPin ? Number(m[1]) : null;
+  };
+  for (const key of ["rx", "tx"]) {
+    if (pinNumber(opts[key]) === null) errors[key] = `GPIO0 to GPIO${board.lastPin} on this board${board.esp8266 ? ", or its D name" : ""}.`;
+  }
+  if (!errors.rx && !errors.tx && pinNumber(opts.rx) === pinNumber(opts.tx)) errors.tx = "RX and TX need two different pins.";
+  for (const key of ["ssidSecret", "passwordSecret"]) {
+    if (!/^[A-Za-z0-9_-]+$/.test(opts[key])) {
+      errors[key] = "The name of the entry in secrets.yaml, not the network name or password itself.";
+    }
+  }
+  return errors;
+}
 
 // The setup firmware shows the finder link in a text sensor and sends it to
 // Home Assistant as a notification, once Home Assistant is connected, and
@@ -271,6 +358,9 @@ function setupFirmwareYaml(base, opts) {
   if (board.esp8266) {
     text = text.replace(/^esp32:\n(?: {2}.*\n)+\n# esp8266:\n# {3}board: d1_mini\n/m, `esp8266:\n  board: ${board.board}\n`);
     text = text.replace(/^ {2}hardware_uart: \$\{logger_uart\}\n/m, "  baud_rate: 0 # the ESP8266's UART drives the Optolink\n");
+    text = text.replace(/^ {2}(esp32_variant|esp32_board|logger_uart): .*\n/gm, "");
+    text = text.replace(/^# {3}2\. Chip: (?:.*\n)+?(?=# {3}3\. )/m,
+      "#   2. Chip: an ESP8266. Its heap is small: keep the catalog selection short.\n");
   } else {
     sub("esp32_variant", board.variant);
     sub("esp32_board", board.board);
@@ -314,7 +404,7 @@ function setupFirmwareYaml(base, opts) {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    base64urlDecode, decodeProbeValues, parseSetupLines, factValue, factLabel, ruleHolds, evaluateSetup,
-    SETUP_BOARDS, setupFirmwareYaml,
+    base64urlDecode, decodeProbeValues, parseSetupLines, factValue, factLabel, ruleHolds, evaluateSetup, settingsOf, unitsOf, catalogName,
+    SETUP_BOARDS, setupInputErrors, setupFirmwareYaml,
   };
 }

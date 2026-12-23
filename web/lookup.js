@@ -105,7 +105,7 @@ function catalogOf(data, token) {
 // Returns one of:
 //   { kind: "unknown", ident }
 //   { kind: "family", ident, tokens: [{token, catalog}] }
-//   { kind: "need-sw", ident, tokens: [{token, catalog}] }
+//   { kind: "need-sw", ident, tokens: [{token, catalog, sw: [lo, hi]}] }
 //   { kind: "match", ident, token, catalog, how, hwIgnored, sw: [lo, hi],
 //     f0: null | "matched" | "missing" | "no-match", f0Value, candidates, unranged }
 // *f0* is the F0 value, its decimal text, or the hub's four raw hex digits
@@ -123,9 +123,15 @@ function lookup(data, id, hw, sw, f0) {
   const runs = hwKnown ? entry.hw[hwKey] : entry.any;
 
   if (sw === null || sw === undefined) {
-    const seen = new Set();
-    for (const run of runs) for (const c of run.candidates || [{ token: run.token }]) seen.add(c.token);
-    return { kind: "need-sw", ident, tokens: [...seen].map(describe) };
+    const seen = new Map(); // token -> the software indexes Vitosoft lists for it
+    for (const run of runs) {
+      for (const { token } of run.candidates || [run]) {
+        const span = seen.get(token);
+        if (!span) seen.set(token, [...run.sw]);
+        else if (run.how === "range") seen.set(token, [Math.min(span[0], run.sw[0]), Math.max(span[1], run.sw[1])]);
+      }
+    }
+    return { kind: "need-sw", ident, tokens: [...seen].map(([name, span]) => ({ ...describe(name), sw: span })) };
   }
 
   const run = runs.find((r) => r.sw[0] <= sw && sw <= r.sw[1]);

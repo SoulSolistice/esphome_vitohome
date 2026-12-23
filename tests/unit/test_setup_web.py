@@ -87,9 +87,9 @@ _SIDECAR = {
         "chip": {"all": True, "tests": [["G", "!=", 33], ["G", "!=", 36]]},
     },
     "hides": [
-        {"own": [], "menus": [["m2"]], "ids": ["HK2"]},
-        {"own": ["sol"], "menus": [], "ids": ["SolarPump"]},
-        {"own": ["chip"], "menus": [], "ids": ["NecOnly"]},
+        {"rows": [{"own": [], "menus": [["m2"]]}], "ids": ["HK2"]},
+        {"rows": [{"own": ["sol"], "menus": []}], "ids": ["SolarPump"]},
+        {"rows": [{"own": ["chip"], "menus": []}], "ids": ["NecOnly"]},
     ],
 }
 
@@ -114,6 +114,41 @@ def test_rules_hide_with_reasons():
     # The link's gfa= is the chip P80 names: 0x24 is 36, which the rule spares.
     nec = _call("evaluateSetup", _SIDECAR, _values(scheme=1, solar=0), "24", {})
     assert "NecOnly" not in nec["hidden"]
+
+
+def test_an_entity_is_hidden_when_all_its_rows_are():
+    side = {**_SIDECAR, "hides": [{"rows": [{"own": ["chip"], "menus": []}, {"own": ["sol"], "menus": []}], "ids": ["Fan"]}]}
+    assert _call("evaluateSetup", side, _values(solar=0), "20", {})["hidden"] == {
+        "Fan": ["Chip is none of 33, 36", "Solar = 0"]
+    }
+    assert _call("evaluateSetup", side, _values(solar=1), "20", {})["hidden"] == {}
+    # Open while the one row is hidden and the other's setting is not known.
+    open_ = _call("evaluateSetup", side, {}, "20", {})
+    assert (open_["hidden"], open_["open"]) == ({}, 1)
+
+
+_CHIPS = r"""
+const fs = require("fs"), path = require("path"), [, setup, editor, dir] = process.argv, wrong = [];
+const { evaluateSetup } = require(setup), { parseCatalogYaml } = require(editor);
+for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".setup.json"))) {
+  const side = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
+  const listed = parseCatalogYaml(fs.readFileSync(path.join(dir, file.replace(".setup.json", ".yaml")), "utf8")).entities
+    .filter((ent) => ent.gfaChips.length);
+  for (const chip of new Set(listed.flatMap((ent) => ent.gfaChips))) {
+    const { hidden } = evaluateSetup(side, {}, chip, {});
+    for (const ent of listed) if (ent.gfaChips.includes(chip) && hidden.has(ent.props.id)) wrong.push([file, chip, ent.props.id]);
+  }
+}
+process.stdout.write(JSON.stringify(wrong));
+"""
+
+
+def test_a_chip_hides_nothing_listed_for_it():
+    """With only the burner-control chip known, in every catalog."""
+    paths = [_SETUP_JS, os.path.join(_REPO_ROOT, "web", "editor.js"), os.path.join(_REPO_ROOT, "example", "catalogs", "en")]
+    done = subprocess.run([_NODE, "-e", _CHIPS, *paths], capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == []
 
 
 def test_unknown_facts_hide_nothing():
@@ -150,6 +185,62 @@ def test_a_value_set_by_hand_wins():
     assert out["facts"]["S"]["source"] == "manual"
     forced = _call("evaluateSetup", _SIDECAR, _values(scheme=1), None, {"S": ""})
     assert forced["hidden"] == {}
+
+
+_TWINS = {
+    "facts": {
+        "K54_Solar": {"probe": "7754/1", "offset": 0, "width": 1, "name": "Solar", "options": {"0": "none", "1": "V100"}},
+        "K54_2010": {
+            "probe": "7754/1",
+            "offset": 0,
+            "width": 1,
+            "name": "(54) Solar",
+            "options": {"0": "0", "1": "1", "4": "SM1"},
+        },
+        "Other": {"probe": "7755/1", "offset": 0, "width": 1, "name": "(54) Solar", "options": {"0": "0"}},
+    },
+    "rules": {
+        "a": {"all": True, "tests": [["K54_Solar", "==", 0]], "rules": []},
+        "b": {"all": True, "tests": [["K54_2010", "==", 0]], "rules": []},
+    },
+    "hides": [{"rows": [{"own": ["a"], "menus": []}], "ids": ["A"]}, {"rows": [{"own": ["b"], "menus": []}], "ids": ["B"]}],
+}
+
+
+@pytest.mark.parametrize("tech", ["K54_Solar", "K54_2010"])
+def test_one_byte_under_two_names_is_set_once(tech):
+    assert set(_call("evaluateSetup", _TWINS, {}, None, {tech: "0"})["hidden"]) == {"A", "B"}
+
+
+def test_a_value_set_for_a_twin_counts_only_where_it_is_an_option():
+    facts = _call("evaluateSetup", _TWINS, {}, None, {"K54_2010": "4"})["facts"]
+    assert (facts["K54_2010"]["value"], facts["K54_Solar"]["value"]) == (4, None)
+
+
+def test_the_settings_are_the_fields():
+    settings = _call("settingsOf", _call("evaluateSetup", _TWINS, {}, None, {})["facts"])
+    assert [s["name"] for s in settings] == ["(54) Solar · 0x7754", "(54) Solar · 0x7755"]
+    assert settings[0]["techs"] == ["K54_Solar", "K54_2010"]
+    assert set(settings[0]["options"]) == {"0", "1", "4"}
+
+
+@pytest.mark.parametrize(
+    ("token", "info", "name"),
+    [
+        (
+            "VScotHO1_72",
+            {"product": "Vitodens 3xx-W/F mit Vitotronic 200 (Typ HO1C), Vitodens 2xx-W mit X"},
+            "Vitodens 3xx-W/F, Vitodens 2xx-W",
+        ),
+        ("V200KW2_6", {"product": "Vitotronic 200 (Typ KW2 / KW5)"}, "Vitotronic 200 (type KW2 / KW5)"),
+        ("GWG_VBEM_21", {}, "Gas wall unit, BEM panel"),
+        ("GWG_BT2", {}, "Gas wall unit, BT2 panel"),
+        ("WILO", {}, ""),
+        ("X", {"short": "VT 200"}, "VT 200"),
+    ],
+)
+def test_a_catalog_is_named_by_its_units(token, info, name):
+    assert _call("catalogName", token, info) == name
 
 
 def _base():
@@ -191,6 +282,39 @@ def test_the_setup_firmware_sets_the_choices_and_lists():
         assert line in yaml.splitlines(), line
 
 
+_INPUTS = {"deviceName": "heizung", "rx": "GPIO05", "tx": "2", "ssidSecret": "wifi_ssid", "passwordSecret": "wifi-pw"}
+
+
+@pytest.mark.parametrize(
+    ("changed", "wrong"),
+    [
+        ({}, set()),
+        ({"deviceName": "Heizung Keller!"}, {"deviceName"}),
+        ({"deviceName": "a" * 32}, {"deviceName"}),
+        ({"rx": "banana", "tx": ""}, {"rx", "tx"}),
+        ({"rx": "GPIO22"}, {"rx"}),  # the ESP32-C3 ends at GPIO21
+        ({"rx": "GPIO22", "board": "esp32"}, set()),
+        ({"rx": "D7"}, {"rx"}),
+        ({"rx": "D7", "tx": "D8", "board": "esp8266"}, set()),
+        ({"tx": "GPIO5"}, {"tx"}),  # the RX pin
+        ({"ssidSecret": "my secret name", "passwordSecret": ""}, {"ssidSecret", "passwordSecret"}),
+    ],
+)
+def test_the_wizard_refuses_what_esphome_would(changed, wrong):
+    assert set(_call("setupInputErrors", {"board": "esp32c3", **_INPUTS, **changed})) == wrong
+
+
+def test_every_boards_default_pins_pass():
+    done = subprocess.run(
+        [_NODE, "-e", "process.stdout.write(JSON.stringify(require(process.argv[1]).SETUP_BOARDS))", _SETUP_JS],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    for key, board in json.loads(done.stdout).items():
+        assert _call("setupInputErrors", {**_INPUTS, "board": key, "rx": board["rx"], "tx": board["tx"]}) == {}, key
+
+
 def test_esp8266_swaps_the_chip_block_and_gwg_reads_nothing():
     yaml = _call(
         "setupFirmwareYaml",
@@ -201,6 +325,7 @@ def test_esp8266_swaps_the_chip_block_and_gwg_reads_nothing():
     assert "\nesp32:\n" not in yaml
     assert "  baud_rate: 0" in yaml
     assert "setup_probe" not in yaml
+    assert "esp32" not in yaml.lower() and "USB_SERIAL_JTAG" not in yaml
 
 
 def test_the_setup_firmware_sends_the_link_to_home_assistant():

@@ -7,6 +7,7 @@
 <meta name="description" content="Find the esphome_vitohome datapoint catalog that matches your Viessmann controller.">
 <style>
   :root {
+    color-scheme: light dark; accent-color: var(--accent);
     --bg: #f6f5f1; --panel: #ffffff; --ink: #1c1f23; --muted: #5d6670; --line: #d9d6cd;
     --accent: #b4441b; --ok: #1f6f43; --warn: #8a5a00; --stop: #a3261f;
     --ok-bg: #e6f2ea; --warn-bg: #fbf1d9; --stop-bg: #f9e4e2; --code: #f0eee8;
@@ -20,6 +21,8 @@
     }
   }
   * { box-sizing: border-box; }
+  /* "F61⁄62" in a name is no fraction. */
+  * { font-feature-settings: 'frac' 0, 'numr' 0, 'dnom' 0; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -31,6 +34,7 @@
   .lede { color: var(--muted); margin-bottom: 1.6rem; }
   a { color: var(--accent); }
   code, pre, input, textarea { font-family: var(--mono); font-size: 0.92rem; }
+  p code { overflow-wrap: anywhere; }
   code { background: var(--code); padding: 0.05rem 0.3rem; border-radius: 4px; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem 1.2rem; margin-bottom: 1.2rem; }
   label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; }
@@ -41,7 +45,15 @@
   textarea { min-height: 3.4rem; resize: vertical; }
   select { font: inherit; margin-bottom: 0.6rem; }
   input:focus-visible, textarea:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.7rem; margin-top: 0.9rem; }
+  .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin-top: 0.9rem; }
+  .field-help { font-size: 0.82rem; color: var(--muted); margin: 0.25rem 0 0; }
+  .field-help:empty, [hidden] { display: none !important; }
+  [aria-invalid="true"] { border-color: var(--stop); }
+  [aria-invalid="true"] + .field-help { color: var(--stop); }
+  details { margin: 0.7rem 0 0; }
+  summary { cursor: pointer; font-size: 0.9rem; color: var(--accent); }
+  details ul { margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.85rem; color: var(--muted); }
+  .actions { margin: 0.9rem 0 0; }
   fieldset.lang { border: 0; padding: 0; margin: 0.9rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; align-items: center; }
   fieldset.lang legend { float: left; font-size: 0.85rem; color: var(--muted); margin-right: 0.4rem; padding: 0; }
   fieldset.lang label { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0; font-size: 0.95rem; color: var(--ink); cursor: pointer; }
@@ -52,10 +64,12 @@
   .ok { color: var(--ok); background: var(--ok-bg); }
   .warn { color: var(--warn); background: var(--warn-bg); }
   .stop { color: var(--stop); background: var(--stop-bg); }
-  .token { font-family: var(--mono); font-size: 1.35rem; font-weight: 600; margin: 0.2rem 0 0.5rem; overflow-wrap: anywhere; }
-  .product { font-family: inherit; font-size: 0.85rem; font-weight: 400; color: var(--muted); margin: -0.3rem 0 0.5rem; }
+  .unit { font-size: 1.25rem; line-height: 1.3; font-weight: 600; margin: 0 0 0.3rem; overflow-wrap: anywhere; }
+  .product { font-size: 0.85rem; font-weight: 400; color: var(--muted); margin: 0 0 0.6rem; }
   td .product { margin: 0.1rem 0 0; }
   .note { border-left: 3px solid var(--line); padding: 0.1rem 0 0.1rem 0.8rem; margin: 0.8rem 0; }
+  .note p { margin-bottom: 0.3rem; }
+  .note details { margin-top: 0.2rem; }
   .note.warn-note { border-color: var(--warn); }
   .note.stop-note { border-color: var(--stop); }
   pre { background: var(--code); border: 1px solid var(--line); border-radius: 6px; padding: 0.7rem 0.8rem; overflow-x: auto; margin: 0.4rem 0 0.8rem; }
@@ -63,9 +77,19 @@
   th, td { text-align: left; padding: 0.3rem 0.6rem 0.3rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
   td.mono { font-family: var(--mono); white-space: nowrap; }
+  td .product { white-space: normal; }
+  .btn { white-space: nowrap; }
+  @media (max-width: 30rem) {
+    .types thead { display: none; }
+    .types :is(tbody, tr, td) { display: block; }
+    .types tr { padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+    .types td { padding: 0.15rem 0; border: 0; }
+    .types td.range::before { content: attr(data-range) " "; }
+  }
   td:last-child { overflow-wrap: anywhere; }
   @media (max-width: 30rem) { table { font-size: 0.8rem; } }
   .picked td { font-weight: 600; }
+  .actions button + button { margin-left: 0.6rem; }
   button, .btn {
     display: inline-block; font: inherit; font-size: 0.85rem; color: var(--ink);
     background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
@@ -83,10 +107,20 @@
   label.inline { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ink); font-size: 0.9rem; margin-top: 0.35rem; }
   label.inline input { width: auto; }
   .fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
-  .unit-list { max-height: 16rem; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; padding: 0.3rem 0.5rem; }
   .unit-row { display: block; font-size: 0.85rem; color: var(--ink); margin: 0.15rem 0; }
   .unit-row input { width: auto; }
   .yaml-out { min-height: 24rem; font-size: 0.8rem; white-space: pre; }
+  [tabindex="-1"]:focus { outline: none; }
+  @media (pointer: coarse) {
+    input, textarea, select { font-size: 1rem; }
+    input:not([type="checkbox"], [type="radio"]), select, button, .btn { min-height: 2.75rem; }
+    .btn, .actions button { padding: 0.65rem 1rem; }
+    input[type="checkbox"], input[type="radio"] { width: 1.4rem; height: 1.4rem; }
+    summary { padding: 0.65rem 0; }
+    .unit-row, label.inline, fieldset.lang label { min-height: 2.75rem; padding: 0.4rem 0; }
+    details { margin-top: 0.3rem; }
+    fieldset.lang legend { width: 100%; }
+  }
   footer { color: var(--muted); font-size: 0.85rem; margin-top: 2rem; }
 </style>
 </head>
@@ -98,29 +132,38 @@
   <section class="panel" aria-labelledby="input-title">
     <h2 id="input-title">Your device</h2>
     <label for="line">Log line from the hub</label>
-    <textarea id="line" spellcheck="false" autocomplete="off"
-      placeholder="Device: 0x20CB (VScotHO1) HW=0x03 SW=0x51 — or the hub's finder link with its Setup values lines"></textarea>
+    <textarea id="line" spellcheck="false" autocomplete="off" aria-describedby="line-error"
+      placeholder="Device: 0x20CB HW=0x03 SW=0x51"></textarea>
+    <p id="line-error" class="field-help" role="status"></p>
+    <p class="hint">Or the finder link the hub logs, with its <code>Setup values</code> lines. No line yet? The setup firmware below gets it.</p>
+    <p class="actions"><button id="clear" type="button" hidden>Clear</button></p>
+    <details id="values">
+    <summary>Enter or correct the values by hand</summary>
     <div class="fields">
-      <div><label for="id">Device id</label><input id="id" type="text" inputmode="text" autocomplete="off" placeholder="20CB"></div>
-      <div><label for="hw">HW index</label><input id="hw" type="text" autocomplete="off" placeholder="03"></div>
-      <div><label for="sw">SW index</label><input id="sw" type="text" autocomplete="off" placeholder="51"></div>
-      <div><label for="f0">F0 (optional)</label><input id="f0" type="text" autocomplete="off" placeholder=""></div>
-      <div><label for="gfa">GFA chip (optional)</label><input id="gfa" type="text" autocomplete="off" placeholder="24"></div>
-      <div><label for="panel">Panel (GWG, optional)</label><input id="panel" type="text" autocomplete="off" placeholder="BES"></div>
+      <div><label for="id">Device id</label><input id="id" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 20CB" aria-describedby="id-error"><p id="id-error" class="field-help"></p></div>
+      <div><label for="hw">HW index</label><input id="hw" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 03" aria-describedby="hw-error"><p id="hw-error" class="field-help"></p></div>
+      <div><label for="sw">SW index</label><input id="sw" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 51" aria-describedby="sw-error"><p id="sw-error" class="field-help"></p></div>
+      <div><label for="f0">F0 (optional)</label><input id="f0" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 1E00" aria-describedby="f0-error"><p id="f0-error" class="field-help"></p></div>
+      <div><label for="gfa">GFA chip (optional)</label><input id="gfa" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 24" aria-describedby="gfa-error"><p id="gfa-error" class="field-help"></p></div>
+      <div><label for="panel">Panel (GWG, optional)</label><input id="panel" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. BES" aria-describedby="panel-error"><p id="panel-error" class="field-help"></p></div>
     </div>
     <p class="hint">All values are hexadecimal, exactly as logged. The line appears as <code>Device identification: …</code> at start-up and as <code>Device: …</code> in the configuration dump. The GFA chip selects the burner-control fault texts and, in the editor, the burner-control datapoints; the hub logs it in the same line as <code>GFA=0x24</code> (read from <code>0x7650</code> on P300/KW units that have a burner control). F0 is logged as <code>F0=0x1E00</code>, the two raw bytes at <code>0x00F0</code>, which Vitosoft reads as one little-endian number (<code>1E00</code> is F0 30); it only matters where several variants share a software index. Up to three digits are taken as F0 in decimal, as Vitosoft writes it (<code>30</code> for <code>VScotHO1_200_30</code>). On a gas wall unit with id <code>0x2053</code> the hub logs <code>PANEL=0x0E0E03</code>, bytes of the VR20's memory that tell the operating unit, which picks the VBES or VBEM catalog; <code>BES</code> or <code>BEM</code> can be entered as well.</p>
+    </details>
     <fieldset class="lang">
       <legend>Catalog language</legend>
       <label><input type="radio" name="lang" value="de"> Deutsch</label>
       <label><input type="radio" name="lang" value="en"> English</label>
     </fieldset>
+    <details>
+    <summary>What the language changes</summary>
     <p class="hint">Entity names, option labels and fault texts come from Vitosoft in that language; units are the same in both. Home Assistant derives entity IDs from the names, so switching the language of an installed catalog creates new entities. Other languages: <code>scripts/gen_catalog.py --culture fr</code> (or it, nl, pl, …) from your own Vitosoft export.</p>
+    </details>
   </section>
 
   <section id="result" aria-live="polite"></section>
 
   <footer>
-    <p>Lookup data: <a href="resolve.json"><code>resolve.json</code></a>, generated by <code>scripts/gen_catalog.py --export-all</code> from the Vitosoft export. Project: <a href="https://github.com/SoulSolistice/esphome_vitohome">esphome_vitohome</a>.</p>
+    <p>Lookup data: <a href="resolve.json"><code>resolve.json</code></a>, generated by <code>scripts/gen_catalog.py --export-all</code> from the Vitosoft export. The catalogs are compared with that export field by field (<a href="https://github.com/SoulSolistice/esphome_vitohome/tree/main/verify"><code>verify/</code></a>). Project: <a href="https://github.com/SoulSolistice/esphome_vitohome">esphome_vitohome</a>.</p>
   </footer>
 </main>
 
