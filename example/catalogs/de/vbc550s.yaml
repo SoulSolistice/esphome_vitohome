@@ -42,10 +42,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 29 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 26 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 2 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -95,7 +94,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Aussentemperatur (NRF_TiefpassTemperaturwert_ATS)"
+    name: "Aussentemperatur (gefiltert, Adresse 0x080E)"
     id: NRF_TiefpassTemperaturwert_ATS
     address: 0x080E
     length: 2
@@ -252,7 +251,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Aussentemperatur (TiefpassTemperaturwert_ATS)"
+    name: "Aussentemperatur (gefiltert, Adresse 0x5525)"
     id: TiefpassTemperaturwert_ATS
     address: 0x5525
     length: 2
@@ -1119,7 +1118,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (NRF_Dauer_HKP_M2_MigrationChange_4)"
+    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (Heizkreispumpe M2)"
     id: NRF_Dauer_HKP_M2_MigrationChange_4
     address: 0x084E
     length: 4
@@ -1132,7 +1131,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (NRF_Dauer_HKP_M1)"
+    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (Heizkreispumpe M1)"
     id: NRF_Dauer_HKP_M1
     address: 0x0852
     length: 4
@@ -1145,7 +1144,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (NRF_Dauer_HKP_KP)"
+    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (Heizkreispumpe KP)"
     id: NRF_Dauer_HKP_KP
     address: 0x0856
     length: 4
@@ -1158,7 +1157,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (NRF_Dauer_Speicherladepumpe)"
+    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (Speicherladepumpe)"
     id: NRF_Dauer_Speicherladepumpe
     address: 0x085A
     length: 4
@@ -1171,7 +1170,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (NRF_Dauer_HKP_Zirkulationspumpe)"
+    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (Zirkulationspumpe)"
     id: NRF_Dauer_HKP_Zirkulationspumpe
     address: 0x085E
     length: 4
@@ -1184,7 +1183,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (NRF_Dauer_Sammelstoerung)"
+    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (Sammelstörung)"
     id: NRF_Dauer_Sammelstoerung
     entity_category: diagnostic
     address: 0x0862
@@ -1198,7 +1197,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (NRF_Dauer_LED_Gruen)"
+    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (LED grün)"
     id: NRF_Dauer_LED_Gruen
     address: 0x086E
     length: 4
@@ -1211,7 +1210,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (NRF_Dauer_LED_Rot)"
+    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (LED rot)"
     id: NRF_Dauer_LED_Rot
     address: 0x0872
     length: 4
@@ -1224,7 +1223,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (NRF_Dauer_M1Zu)"
+    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (Mischer M1 zu)"
     id: NRF_Dauer_M1Zu
     address: 0x0876
     length: 4
@@ -1237,7 +1236,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (NRF_Dauer_M1Auf)"
+    name: "Zustanddauer des Digitalausgangs in Sekunden: Ein-bzw. Aus-Zeit (Mischer M1 auf)"
     id: NRF_Dauer_M1Auf
     address: 0x087A
     length: 4
@@ -1391,7 +1390,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "SystemStatus (SystemStatus_MigrationChange_32)"
+    name: "SystemStatus (Adresse 0x0901)"
     id: SystemStatus_MigrationChange_32
     entity_category: diagnostic
     address: 0x0901
@@ -1402,7 +1401,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "SystemStatus (SystemStatus_MigrationChange_31)"
+    name: "SystemStatus (Adresse 0x0902)"
     id: SystemStatus_MigrationChange_31
     entity_category: diagnostic
     address: 0x0902
@@ -2779,7 +2778,7 @@ binary_sensor:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Heizkreispumpe A1M1 (nvoRelayState_Heizkreispumpe)"
+    name: "Heizkreispumpe A1M1 (LON)"
     id: nvoRelayState_Heizkreispumpe
     address: 0xA152
     length: 2
@@ -3419,7 +3418,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Heizkreispumpe A1M1 (HK_PumpenzustandA1M1)"
+    name: "Heizkreispumpe A1M1"
     id: HK_PumpenzustandA1M1
     address: 0x2906
     length: 1
@@ -3613,7 +3612,7 @@ number:
 
   # vito: circuit=hk1,hk2 quickcheck
   - platform: vitohome
-    name: "Warmwasser-Solltemperatur (Bedien_WW_Solltemperatur)"
+    name: "Warmwasser-Solltemperatur"
     id: Bedien_WW_Solltemperatur
     address: 0x6300
     length: 1
@@ -3753,7 +3752,7 @@ number:
   # --- Information / Warmwasser ---
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Warmwasser-Solltemperatur (NRF_WW_SolltemperaturAktuell)"
+    name: "Warmwasser-Solltemperatur (aktuell)"
     id: NRF_WW_SolltemperaturAktuell
     address: 0x6500
     length: 2
@@ -4676,7 +4675,7 @@ number:
 
   # --- (ohne Gruppenzuordnung) ---
   - platform: vitohome
-    name: "Temperaturanstieg für VS-Schnittstelle (NRF_Temperaturanstieg_ATS)"
+    name: "Temperaturanstieg für VS-Schnittstelle (Außentemperatursensor)"
     id: NRF_Temperaturanstieg_ATS
     address: 0x081C
     length: 2
@@ -4691,7 +4690,7 @@ number:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Temperaturanstieg für VS-Schnittstelle (NRF_Temperaturanstieg_PTSO)"
+    name: "Temperaturanstieg für VS-Schnittstelle (Pufferspeicher oben)"
     id: NRF_Temperaturanstieg_PTSO
     address: 0x081E
     length: 2
@@ -4706,7 +4705,7 @@ number:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Temperaturanstieg für VS-Schnittstelle (NRF_Temperaturanstieg_PTSU)"
+    name: "Temperaturanstieg für VS-Schnittstelle (Pufferspeicher unten)"
     id: NRF_Temperaturanstieg_PTSU
     address: 0x0820
     length: 2
@@ -4721,7 +4720,7 @@ number:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Temperaturanstieg für VS-Schnittstelle (NRF_Temperaturanstieg_STS)"
+    name: "Temperaturanstieg für VS-Schnittstelle (Speichertemperatursensor)"
     id: NRF_Temperaturanstieg_STS
     address: 0x0822
     length: 2
@@ -4736,7 +4735,7 @@ number:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Temperaturanstieg für VS-Schnittstelle (NRF_Temperaturanstieg_VTSM1)"
+    name: "Temperaturanstieg für VS-Schnittstelle (Vorlauftemperatursensor M1)"
     id: NRF_Temperaturanstieg_VTSM1
     address: 0x0824
     length: 2
@@ -4751,7 +4750,7 @@ number:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Temperaturanstieg für VS-Schnittstelle (NRF_Temperaturanstieg_VTSM2)"
+    name: "Temperaturanstieg für VS-Schnittstelle (Vorlauftemperatursensor M2)"
     id: NRF_Temperaturanstieg_VTSM2
     address: 0x0826
     length: 2
@@ -4766,7 +4765,7 @@ number:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Temperaturanstieg für VS-Schnittstelle (NRF_Temperaturanstieg_STSSOL)"
+    name: "Temperaturanstieg für VS-Schnittstelle (Speichertemperatursensor Solar)"
     id: NRF_Temperaturanstieg_STSSOL
     address: 0x0828
     length: 2
@@ -6718,7 +6717,7 @@ select:
   #  * The 'aktuelle Betriebsart' READ (a bit-field in the 0x2500 block)
   #    does NOT decode correctly and is intentionally not emitted.
   - platform: vitohome
-    name: "Betriebsart M2 (BedienBetriebsartM2)"
+    name: "Betriebsart M2"
     id: BedienBetriebsartM2
     address: 0x3301
     length: 1
@@ -6746,7 +6745,7 @@ select:
   #  * The 'aktuelle Betriebsart' READ (a bit-field in the 0x2500 block)
   #    does NOT decode correctly and is intentionally not emitted.
   - platform: vitohome
-    name: "Betriebsart M2 (BedienteilBA_GWGM2)"
+    name: "Betriebsart M2 (Bedienteil)"
     id: BedienteilBA_GWGM2
     address: 0x3323
     length: 1
@@ -6902,7 +6901,6 @@ select:
       0x02: "Parametersatz 2"
       0x03: "Parametersatz 3"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M2"
@@ -7438,7 +7436,7 @@ text:
   # --- BedienungA1 / Warmwasser ---
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 Montag"
+    name: "Schaltzeiten M1 WW Montag"
     id: schaltzeit_nrf_schaltzeiten_m1_mo
     address: 0x2080
     entity_category: config
@@ -7447,7 +7445,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 Dienstag"
+    name: "Schaltzeiten M1 WW Dienstag"
     id: schaltzeit_nrf_schaltzeiten_m1_di
     address: 0x2088
     entity_category: config
@@ -7456,7 +7454,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 Mittwoch"
+    name: "Schaltzeiten M1 WW Mittwoch"
     id: schaltzeit_nrf_schaltzeiten_m1_mi
     address: 0x2090
     entity_category: config
@@ -7465,7 +7463,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 Donnerstag"
+    name: "Schaltzeiten M1 WW Donnerstag"
     id: schaltzeit_nrf_schaltzeiten_m1_do
     address: 0x2098
     entity_category: config
@@ -7474,7 +7472,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 Freitag"
+    name: "Schaltzeiten M1 WW Freitag"
     id: schaltzeit_nrf_schaltzeiten_m1_fr
     address: 0x20A0
     entity_category: config
@@ -7483,7 +7481,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 Samstag"
+    name: "Schaltzeiten M1 WW Samstag"
     id: schaltzeit_nrf_schaltzeiten_m1_sa
     address: 0x20A8
     entity_category: config
@@ -7492,7 +7490,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 Sonntag"
+    name: "Schaltzeiten M1 WW Sonntag"
     id: schaltzeit_nrf_schaltzeiten_m1_so
     address: 0x20B0
     entity_category: config
@@ -7564,63 +7562,70 @@ text:
     update_interval: 3600s
 
   # --- BedienungM2 / Warmwasser ---
+  # texts: Vitosoft's token and address 0x3080, behind HC2's program at 0x3000; HC1's is at 0x2080
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 WW Montag"
+    name: "Schaltzeiten M2 WW Montag"
     id: schaltzeit_nrf_schaltzeiten_m2_ww_mo
     address: 0x3080
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3080, behind HC2's program at 0x3000; HC1's is at 0x2080
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 WW Dienstag"
+    name: "Schaltzeiten M2 WW Dienstag"
     id: schaltzeit_nrf_schaltzeiten_m2_ww_di
     address: 0x3088
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3080, behind HC2's program at 0x3000; HC1's is at 0x2080
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 WW Mittwoch"
+    name: "Schaltzeiten M2 WW Mittwoch"
     id: schaltzeit_nrf_schaltzeiten_m2_ww_mi
     address: 0x3090
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3080, behind HC2's program at 0x3000; HC1's is at 0x2080
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 WW Donnerstag"
+    name: "Schaltzeiten M2 WW Donnerstag"
     id: schaltzeit_nrf_schaltzeiten_m2_ww_do
     address: 0x3098
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3080, behind HC2's program at 0x3000; HC1's is at 0x2080
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 WW Freitag"
+    name: "Schaltzeiten M2 WW Freitag"
     id: schaltzeit_nrf_schaltzeiten_m2_ww_fr
     address: 0x30A0
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3080, behind HC2's program at 0x3000; HC1's is at 0x2080
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 WW Samstag"
+    name: "Schaltzeiten M2 WW Samstag"
     id: schaltzeit_nrf_schaltzeiten_m2_ww_sa
     address: 0x30A8
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3080, behind HC2's program at 0x3000; HC1's is at 0x2080
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 WW Sonntag"
+    name: "Schaltzeiten M2 WW Sonntag"
     id: schaltzeit_nrf_schaltzeiten_m2_ww_so
     address: 0x30B0
     entity_category: config
@@ -7628,63 +7633,70 @@ text:
     update_interval: 3600s
 
   # --- BedienungM2 / Zirkulation ---
+  # texts: Vitosoft's token and address 0x3100, behind HC2's program at 0x3000; HC1's is at 0x2100
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 ZP Montag"
+    name: "Schaltzeiten M2 ZP Montag"
     id: schaltzeit_nrf_schaltzeiten_m2_zp_mo
     address: 0x3100
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3100, behind HC2's program at 0x3000; HC1's is at 0x2100
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 ZP Dienstag"
+    name: "Schaltzeiten M2 ZP Dienstag"
     id: schaltzeit_nrf_schaltzeiten_m2_zp_di
     address: 0x3108
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3100, behind HC2's program at 0x3000; HC1's is at 0x2100
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 ZP Mittwoch"
+    name: "Schaltzeiten M2 ZP Mittwoch"
     id: schaltzeit_nrf_schaltzeiten_m2_zp_mi
     address: 0x3110
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3100, behind HC2's program at 0x3000; HC1's is at 0x2100
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 ZP Donnerstag"
+    name: "Schaltzeiten M2 ZP Donnerstag"
     id: schaltzeit_nrf_schaltzeiten_m2_zp_do
     address: 0x3118
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3100, behind HC2's program at 0x3000; HC1's is at 0x2100
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 ZP Freitag"
+    name: "Schaltzeiten M2 ZP Freitag"
     id: schaltzeit_nrf_schaltzeiten_m2_zp_fr
     address: 0x3120
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3100, behind HC2's program at 0x3000; HC1's is at 0x2100
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 ZP Samstag"
+    name: "Schaltzeiten M2 ZP Samstag"
     id: schaltzeit_nrf_schaltzeiten_m2_zp_sa
     address: 0x3128
     entity_category: config
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3100, behind HC2's program at 0x3000; HC1's is at 0x2100
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M2 ZP Sonntag"
+    name: "Schaltzeiten M2 ZP Sonntag"
     id: schaltzeit_nrf_schaltzeiten_m2_zp_so
     address: 0x3130
     entity_category: config
@@ -7693,7 +7705,7 @@ text:
 
   # --- (ohne Gruppenzuordnung) ---
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 ZP Montag"
+    name: "Schaltzeiten M1 ZP Montag"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_mo
     address: 0x2100
     entity_category: config
@@ -7701,7 +7713,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 ZP Dienstag"
+    name: "Schaltzeiten M1 ZP Dienstag"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_di
     address: 0x2108
     entity_category: config
@@ -7709,7 +7721,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 ZP Mittwoch"
+    name: "Schaltzeiten M1 ZP Mittwoch"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_mi
     address: 0x2110
     entity_category: config
@@ -7717,7 +7729,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 ZP Donnerstag"
+    name: "Schaltzeiten M1 ZP Donnerstag"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_do
     address: 0x2118
     entity_category: config
@@ -7725,7 +7737,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 ZP Freitag"
+    name: "Schaltzeiten M1 ZP Freitag"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_fr
     address: 0x2120
     entity_category: config
@@ -7733,7 +7745,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 ZP Samstag"
+    name: "Schaltzeiten M1 ZP Samstag"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_sa
     address: 0x2128
     entity_category: config
@@ -7741,7 +7753,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Schaltzeit NRF Schaltzeiten M1 ZP Sonntag"
+    name: "Schaltzeiten M1 ZP Sonntag"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_so
     address: 0x2130
     entity_category: config
@@ -7859,7 +7871,7 @@ text_sensor:
   # --- Diagnose System / Eingänge ---
   - platform: vitohome
     type: enum
-    name: "Außentemperatursensor (NRF_TemperaturFehler_ATS)"
+    name: "Außentemperatursensor (Adresse 0x083A)"
     id: NRF_TemperaturFehler_ATS
     entity_category: diagnostic
     address: 0x083A
@@ -8393,7 +8405,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Außentemperatursensor (NRF_Aussentemperatur_Fehler)"
+    name: "Außentemperatursensor (Adresse 0x0954)"
     id: NRF_Aussentemperatur_Fehler
     entity_category: diagnostic
     address: 0x0954

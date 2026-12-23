@@ -45,10 +45,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 6 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 3 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 3 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -1762,7 +1761,7 @@ binary_sensor:
   # --- Information / Heizkreis A1 ---
   # vito: circuit=hk1 overview trend
   - platform: vitohome
-    name: "Heizkreispumpe A1M1 (nvoRelayState_Heizkreispumpe)"
+    name: "Heizkreispumpe A1M1 (LON)"
     id: nvoRelayState_Heizkreispumpe
     address: 0xA152
     length: 2
@@ -2464,7 +2463,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Heizkreispumpe A1M1 (HK_PumpenzustandA1M1)"
+    name: "Heizkreispumpe A1M1"
     id: HK_PumpenzustandA1M1
     address: 0x2906
     length: 1
@@ -4475,7 +4474,7 @@ select:
   #  * The 'aktuelle Betriebsart' READ (a bit-field in the 0x2500 block)
   #    does NOT decode correctly and is intentionally not emitted.
   - platform: vitohome
-    name: "Betriebsart M2 (BedienteilBetriebsartM2)"
+    name: "Betriebsart M2 (Bedienteil)"
     id: BedienteilBetriebsartM2
     address: 0x3320
     length: 1
@@ -4501,7 +4500,7 @@ select:
   #  * The 'aktuelle Betriebsart' READ (a bit-field in the 0x2500 block)
   #    does NOT decode correctly and is intentionally not emitted.
   - platform: vitohome
-    name: "Betriebsart M3 (BedienteilBetriebsartM3)"
+    name: "Betriebsart M3 (Bedienteil)"
     id: BedienteilBetriebsartM3
     address: 0x4320
     length: 1
@@ -5328,7 +5327,6 @@ select:
       0x00: "0: Abschalt-Reduziert"
       0x01: "1: Heizbetrieb"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk2 level=td quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M2"
@@ -5501,7 +5499,6 @@ select:
       0x02: "Parametersatz 2"
       0x03: "Parametersatz 3"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk3 level=td quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M3"
@@ -5878,7 +5875,7 @@ select:
   #  * The 'aktuelle Betriebsart' READ (a bit-field in the 0x2500 block)
   #    does NOT decode correctly and is intentionally not emitted.
   - platform: vitohome
-    name: "Betriebsart M2 (BedienBetriebsartM2)"
+    name: "Betriebsart M2"
     id: BedienBetriebsartM2
     address: 0x3301
     length: 1
@@ -5971,7 +5968,7 @@ select:
   #  * The 'aktuelle Betriebsart' READ (a bit-field in the 0x2500 block)
   #    does NOT decode correctly and is intentionally not emitted.
   - platform: vitohome
-    name: "Betriebsart M3 (BedienBetriebsartM3)"
+    name: "Betriebsart M3"
     id: BedienBetriebsartM3
     address: 0x4301
     length: 1

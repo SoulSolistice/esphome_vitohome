@@ -44,10 +44,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 4 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 4 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 1 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -3407,7 +3406,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_Brenner)"
+    name: "nicht belegt (LON, Brenner)"
     id: nvoRelayState_Brenner
     address: 0xA152
     length: 2
@@ -3441,7 +3440,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_Abgas_WTPumpeGWG)"
+    name: "nicht belegt (LON, Abgas-Wärmetauscherpumpe)"
     id: nvoRelayState_Abgas_WTPumpeGWG
     address: 0xA152
     length: 2
@@ -3463,7 +3462,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_HKP3_GWG)"
+    name: "nicht belegt (LON, Heizkreispumpe 3)"
     id: nvoRelayState_HKP3_GWG
     address: 0xA152
     length: 2
@@ -3475,7 +3474,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_HKP3_Nachtkontakt_GWG)"
+    name: "nicht belegt (LON, Heizkreispumpe 3 Nachtkontakt)"
     id: nvoRelayState_HKP3_Nachtkontakt_GWG
     address: 0xA152
     length: 2
@@ -5665,7 +5664,6 @@ select:
       0x0E: "Default (0x0E)"
       0x0F: "Default (0x0F)"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M2"

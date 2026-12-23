@@ -44,10 +44,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 17 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 12 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 2 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -468,8 +467,9 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: translated: Vitosoft's English text is the German one
   - platform: vitohome
-    name: "Drehzahl Solarpumpe"
+    name: "Speed of solar circuit pump"
     id: SM1_Solarpumpe_Drehzahl
     address: 0x0F10
     length: 1
@@ -1546,7 +1546,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "(P05) Gas actuator control signal (VSKO_Scot_P5)"
+    name: "(P05) Gas actuator control signal"
     id: VSKO_Scot_P5
     address: 0x4005
     access: gfa  # Vitosoft GFA_READ
@@ -1559,7 +1559,7 @@ sensor:
 
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 0.3922)
   - platform: vitohome
-    name: "(P05) Gas actuator control signal (VSKO_Scot_CES_P5)"
+    name: "(P05) Gas actuator control signal (Scot CES)"
     id: VSKO_Scot_CES_P5
     address: 0x4005
     access: gfa  # Vitosoft GFA_READ
@@ -1679,8 +1679,9 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: Vitosoft's text in every other language; the set value is P15
   - platform: vitohome
-    name: "(P13) Io - set value"
+    name: "(P13) Io - actual value"
     id: VSKO_Scot_CES_P13
     address: 0x400D
     access: gfa  # Vitosoft GFA_READ
@@ -1770,7 +1771,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "(P26) Counter for ignition until the next calibration (VSKO_Scot_CES_P26)"
+    name: "(P26) Counter for ignition until the next calibration (Scot CES)"
     id: VSKO_Scot_CES_P26
     address: 0x401A
     access: gfa  # Vitosoft GFA_READ
@@ -1782,7 +1783,7 @@ sensor:
 
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 2 + -11)
   - platform: vitohome
-    name: "(P26) Counter for ignition until the next calibration (id_0x401A)"
+    name: "(P26) Counter for ignition until the next calibration"
     id: id_0x401A
     address: 0x401A
     access: gfa  # Vitosoft GFA_READ
@@ -2055,8 +2056,9 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: Vitosoft's token and address 0x4059; its text in every other language, the English one has P69
   - platform: vitohome
-    name: "(P69) 60 Hz"
+    name: "(P89) 60 Hz"
     id: VSKO_GFA_P89
     address: 0x4059
     access: gfa  # Vitosoft GFA_READ
@@ -2466,8 +2468,9 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: translated: Vitosoft's English text is the German one
   - platform: vitohome
-    name: "GWG AbsolutBegrMaxWWLeistung"
+    name: "Absolute limit of the maximum DHW output"
     id: GWG_AbsolutBegrMaxWWLeistung
     address: 0x885C
     length: 1
@@ -2477,8 +2480,9 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: translated: Vitosoft's English text is the German one
   - platform: vitohome
-    name: "GWG AbsolutBegrMaxHeizLeistung"
+    name: "Absolute limit of the maximum heating output"
     id: GWG_AbsolutBegrMaxHeizLeistung
     address: 0x885D
     length: 1
@@ -2989,7 +2993,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "CENTRAL FAULT"
+    name: "Central fault"
     id: ExtAE_Sammel
     entity_category: diagnostic
     address: 0x0A82
@@ -3068,7 +3072,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "BURNER"
+    name: "Burner"
     id: GWG_Flamme
     address: 0x55D3
     length: 9
@@ -3151,7 +3155,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Not allocated (nvoRelayState_Brenner)"
+    name: "Not allocated (LON, burner)"
     id: nvoRelayState_Brenner
     address: 0xA152
     length: 2
@@ -3171,7 +3175,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Not allocated (nvoRelayState_HKP3_Nachtkontakt_GWG)"
+    name: "Not allocated (LON, heating circuit pump 3 night contact)"
     id: nvoRelayState_HKP3_Nachtkontakt_GWG
     address: 0xA152
     length: 2
@@ -3257,7 +3261,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Not allocated (nvoRelayState_Abgas_WTPumpeGWG)"
+    name: "Not allocated (LON, flue gas heat exchanger pump)"
     id: nvoRelayState_Abgas_WTPumpeGWG
     address: 0xA152
     length: 2
@@ -3288,7 +3292,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Not allocated (nvoRelayState_HKP3_GWG)"
+    name: "Not allocated (LON, heating circuit pump 3)"
     id: nvoRelayState_HKP3_GWG
     address: 0xA152
     length: 2
@@ -4133,7 +4137,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D6) Heating circuit pump with external blocking (KD6_GWG_HKP1_Funktion_ExtSperren)"
+    name: "(D6) Heating circuit pump with external blocking (HC1)"
     id: KD6_GWG_HKP1_Funktion_ExtSperren
     address: 0x27D6
     length: 1
@@ -4148,7 +4152,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D7) Heating circuit pump with external demand (KD7_GWG_HKP1_Funktion_ExtAnforderung)"
+    name: "(D7) Heating circuit pump with external demand (HC1)"
     id: KD7_GWG_HKP1_Funktion_ExtAnforderung
     address: 0x27D7
     length: 1
@@ -4161,9 +4165,10 @@ select:
       0x01: "Force pump shutdown"
       0x02: "Force pump start"
 
+  # texts: the circuit from Vitosoft's token; its text leaves it out
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Operating mode changeover via digital input (KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Operating mode changeover via digital input A1M1"
     id: KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang
     address: 0x27D8
     length: 1
@@ -4192,7 +4197,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D6) Heating circuit pump with external blocking (KD6_GWG_HKP2_Funktion_ExtSperren)"
+    name: "(D6) Heating circuit pump with external blocking (HC2)"
     id: KD6_GWG_HKP2_Funktion_ExtSperren
     address: 0x37D6
     length: 1
@@ -4207,7 +4212,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D7) Heating circuit pump with external demand (KD7_GWG_HKP2_Funktion_ExtAnforderung)"
+    name: "(D7) Heating circuit pump with external demand (HC2)"
     id: KD7_GWG_HKP2_Funktion_ExtAnforderung
     address: 0x37D7
     length: 1
@@ -4220,9 +4225,10 @@ select:
       0x01: "Force pump shutdown"
       0x02: "Force pump start"
 
+  # texts: the circuit from Vitosoft's token; its text leaves it out
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Operating mode changeover via digital input (KD8_GWG_HK2_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Operating mode changeover via digital input M2"
     id: KD8_GWG_HK2_Zuordnung_BA_auf_DigEingang
     address: 0x37D8
     length: 1
@@ -4251,7 +4257,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D6) Heating circuit pump with external blocking (KD6_GWG_HKP3_Funktion_ExtSperren)"
+    name: "(D6) Heating circuit pump with external blocking (HC3)"
     id: KD6_GWG_HKP3_Funktion_ExtSperren
     address: 0x47D6
     length: 1
@@ -4266,7 +4272,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D7) Heating circuit pump with external demand (KD7_GWG_HKP3_Funktion_ExtAnforderung)"
+    name: "(D7) Heating circuit pump with external demand (HC3)"
     id: KD7_GWG_HKP3_Funktion_ExtAnforderung
     address: 0x47D7
     length: 1
@@ -4279,9 +4285,10 @@ select:
       0x01: "Force pump shutdown"
       0x02: "Force pump start"
 
+  # texts: the circuit from Vitosoft's token; its text leaves it out
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Operating mode changeover via digital input (KD8_GWG_HK3_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Operating mode changeover via digital input M3"
     id: KD8_GWG_HK3_Zuordnung_BA_auf_DigEingang
     address: 0x47D8
     length: 1
@@ -5334,7 +5341,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "INTERNAL PUMP"
+    name: "Internal pump"
     id: DigitalAusgang_InternePumpe
     address: 0x7660
     length: 2
@@ -5466,54 +5473,60 @@ text_sensor:
       0x00: "OFF"
       0x01: "ON"
 
+  # texts: translated: Vitosoft has no English text
   - platform: vitohome
     type: ascii
-    name: "GWG KM Sachnr Solarmodul"
+    name: "Part number solar module"
     id: GWG_KM_Sachnr_Solarmodul
     address: 0xC000
     length: 7
     icon: "mdi:identifier"
     entity_category: diagnostic
 
+  # texts: translated: Vitosoft has no English text
   - platform: vitohome
     type: ascii
-    name: "GWG KM Sachnr EA1"
+    name: "Part number extension EA1"
     id: GWG_KM_Sachnr_EA1
     address: 0xC007
     length: 7
     icon: "mdi:identifier"
     entity_category: diagnostic
 
+  # texts: translated: Vitosoft has no English text
   - platform: vitohome
     type: ascii
-    name: "GWG KM Sachnr AM1"
+    name: "Part number extension AM1"
     id: GWG_KM_Sachnr_AM1
     address: 0xC00E
     length: 7
     icon: "mdi:identifier"
     entity_category: diagnostic
 
+  # texts: translated: Vitosoft has no English text
   - platform: vitohome
     type: ascii
-    name: "GWG KM Sachnr DAP1"
+    name: "Part number DAP1"
     id: GWG_KM_Sachnr_DAP1
     address: 0xC015
     length: 7
     icon: "mdi:identifier"
     entity_category: diagnostic
 
+  # texts: translated: Vitosoft has no English text
   - platform: vitohome
     type: ascii
-    name: "GWG KM Sachnr Mischer HK2"
+    name: "Part number mixer HC2"
     id: GWG_KM_Sachnr_Mischer_HK2
     address: 0xC023
     length: 7
     icon: "mdi:identifier"
     entity_category: diagnostic
 
+  # texts: translated: Vitosoft has no English text
   - platform: vitohome
     type: ascii
-    name: "GWG KM Sachnr Mischer HK3"
+    name: "Part number mixer HC3"
     id: GWG_KM_Sachnr_Mischer_HK3
     address: 0xC02A
     length: 7

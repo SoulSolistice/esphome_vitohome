@@ -58,10 +58,9 @@
 # Vitosoft data was corrected or completed there from what a real unit
 # showed; the line names it (scripts/vitocatalog/confirmed.toml).
 #
-# 2 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 2 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # Built from the codings (49) and (50): a burner hours sensor that reads
 # both cells together, first in its section. Disabled by default, like
@@ -1859,7 +1858,7 @@ switch:
   # vito: quickcheck
     # NOTE: Vitosoft also defines this field as '(19) Raumaufschaltung' (GWG_BEMK19Raumaufschaltung)
   - platform: vitohome
-    name: "(20) Fernbediengerät-WS oder -RS (GWG_BEMK20FernbedienungAnalog)"
+    name: "(20) Fernbediengerät-WS oder -RS (Adresse 0x0013)"
     id: GWG_BEMK20FernbedienungAnalog
     address: 0x0013
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE
@@ -1928,7 +1927,7 @@ switch:
 
   # --- (ohne Gruppenzuordnung) ---
   - platform: vitohome
-    name: "(20) Fernbediengerät-WS oder -RS (GWG_K20FernbedienungAnalog)"
+    name: "(20) Fernbediengerät-WS oder -RS (Adresse 0x0006)"
     id: GWG_K20FernbedienungAnalog
     address: 0x0006
     access: eeprom  # Vitosoft EEPROM_READ / EEPROM_WRITE

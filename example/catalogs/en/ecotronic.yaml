@@ -44,10 +44,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 70 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 49 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 22 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -110,8 +109,9 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: translated: Vitosoft has no English text
   - platform: vitohome
-    name: "Betriebsminuten Einschubschnecke"
+    name: "Runtime of feed screw, minutes"
     id: Ecotronic_Betriebsminuten_Einschubschnecke
     address: 0x57B6
     length: 2
@@ -122,8 +122,9 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: translated: Vitosoft has no English text
   - platform: vitohome
-    name: "Betriebsstunden Einschubschnecke"
+    name: "Runtime of feed screw, hours"
     id: Ecotronic_Betriebsstunden_Einschubschnecke
     address: 0x57B8
     length: 2
@@ -215,7 +216,7 @@ sensor:
 
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Boiler water temperature (SC100_KesselIsttemperatur)"
+    name: "Boiler water temperature"
     id: SC100_KesselIsttemperatur
     address: 0x0B12
     length: 2
@@ -415,7 +416,7 @@ sensor:
     # NOTE: Vitosoft also defines this field as 'Temperature increase for VS interface' (NRF_Temperaturanstieg_STSSOL)
     # NOTE: Vitosoft hides this one when Ecotronic_Anzahl_Puffer == 0
   - platform: vitohome
-    name: "Set buffer temperature (Ecotronic_Puffertemperatur_Soll)"
+    name: "Set buffer temperature (address 0x0828)"
     id: Ecotronic_Puffertemperatur_Soll
     address: 0x0828
     length: 2
@@ -443,7 +444,7 @@ sensor:
 
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Outside temperature (NRF_TiefpassTemperaturwert_ATS)"
+    name: "Outside temperature (filtered, address 0x080E)"
     id: NRF_TiefpassTemperaturwert_ATS
     address: 0x080E
     length: 2
@@ -462,7 +463,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "Burner starts (Ecotronic_Kesselstarts)"
+    name: "Burner starts (address 0x08A3)"
     id: Ecotronic_Kesselstarts
     address: 0x08A3
     length: 2
@@ -526,7 +527,7 @@ sensor:
 
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Fuel consumption (NRF_Brennstoffverbrauch_Bedien)"
+    name: "Fuel consumption (address 0x08B4)"
     id: NRF_Brennstoffverbrauch_Bedien
     address: 0x08B4
     length: 4
@@ -566,7 +567,7 @@ sensor:
   # --- Information / Heating circuit 1 ---
   # vito: circuit=hk1 overview trend
   - platform: vitohome
-    name: "Actual room temperature (Ecotronic_Heizung_Raumtemperatur_HK1)"
+    name: "Actual room temperature (HC1)"
     id: Ecotronic_Heizung_Raumtemperatur_HK1
     address: 0x2610
     length: 2
@@ -608,7 +609,7 @@ sensor:
   # --- Information / Heating circuit 2 ---
   # vito: circuit=hk2 overview
   - platform: vitohome
-    name: "Actual room temperature (Ecotronic_Heizung_Raumtemperatur_HK2)"
+    name: "Actual room temperature (HC2)"
     id: Ecotronic_Heizung_Raumtemperatur_HK2
     address: 0x3610
     length: 2
@@ -667,7 +668,7 @@ sensor:
 
   # vito: circuit=hk3 overview
   - platform: vitohome
-    name: "Actual room temperature (Ecotronic_Heizung_Raumtemperatur_HK3)"
+    name: "Actual room temperature (HC3)"
     id: Ecotronic_Heizung_Raumtemperatur_HK3
     address: 0x4610
     length: 2
@@ -724,7 +725,7 @@ sensor:
 
   # vito: circuit=hk4 overview
   - platform: vitohome
-    name: "Actual room temperature (Ecotronic_Heizung_Raumtemperatur_HK4)"
+    name: "Actual room temperature (HC4)"
     id: Ecotronic_Heizung_Raumtemperatur_HK4
     address: 0x8610
     length: 2
@@ -1082,7 +1083,7 @@ sensor:
   # --- Plant diagnosis / Heating circuit 1 ---
   # vito: circuit=hk1 trend
   - platform: vitohome
-    name: "Set flow temperature A1M1 (VT_SolltemperaturA1M1)"
+    name: "Set flow temperature A1M1 (address 0x2544)"
     id: VT_SolltemperaturA1M1
     address: 0x2544
     length: 2
@@ -1098,7 +1099,7 @@ sensor:
   # --- Plant diagnosis / Heating circuit 2 ---
   # vito: circuit=hk2 trend
   - platform: vitohome
-    name: "Set flow temperature M2 (VT_SolltemperaturM2)"
+    name: "Set flow temperature M2 (address 0x3544)"
     id: VT_SolltemperaturM2
     address: 0x3544
     length: 2
@@ -1130,7 +1131,7 @@ sensor:
   # --- Plant diagnosis / Heating circuit 4 ---
   # vito: circuit=hk4 trend
   - platform: vitohome
-    name: "Set flow temperature (Ecotronic_VT_SolltemperaturM4)"
+    name: "Set flow temperature (HC4)"
     id: Ecotronic_VT_SolltemperaturM4
     address: 0x8544
     length: 2
@@ -1242,7 +1243,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Software index Vitosolic (Ecotronic_0D0B)"
+    name: "Software index Vitosolic (address 0x0D0B)"
     id: Ecotronic_0D0B
     address: 0x0D0B
     length: 1
@@ -2110,7 +2111,7 @@ sensor:
     update_interval: 3600s
 
   # vito: quickcheck
-    # NOTE: Vitosoft also defines this field as '(3D) Relative stop time of the diverter valve' (NRF_K3E_KonfiAusschaltpunktUV); Vitosoft hides this one when Ecotronic_Beschickungsschema != 4; Vitosoft hides this one when Ecotronic_Kesseltype_ohne_kW != 4 and Ecotronic_Kesseltype_ohne_kW != 6. Read-only
+    # NOTE: Vitosoft also defines this field as '(3E) Relative stop time of the diverter valve' (NRF_K3E_KonfiAusschaltpunktUV); Vitosoft hides this one when Ecotronic_Beschickungsschema != 4; Vitosoft hides this one when Ecotronic_Kesseltype_ohne_kW != 4 and Ecotronic_Kesseltype_ohne_kW != 6. Read-only
   - platform: vitohome
     name: "Changeover unit, runtime, probe 7"
     id: Ecotronic_Umschalteinheit_Laufzeit_Sonde_7
@@ -2273,7 +2274,7 @@ sensor:
 
     # NOTE: Vitosoft also defines this field as 'Buffer temperature 3' (Ecotronic_Puffertemperatur_3); only that one is in this device's menus. Read-only
   - platform: vitohome
-    name: "Temperature increase for VS interface (NRF_Temperaturanstieg_PTSU)"
+    name: "Temperature increase for VS interface (buffer cylinder bottom)"
     id: NRF_Temperaturanstieg_PTSU
     address: 0x0820
     length: 2
@@ -2286,7 +2287,7 @@ sensor:
 
     # NOTE: Vitosoft also defines this field as 'Buffer temperature 4' (Ecotronic_Puffertemperatur_4); only that one is in this device's menus. Read-only
   - platform: vitohome
-    name: "Temperature increase for VS interface (NRF_Temperaturanstieg_STS)"
+    name: "Temperature increase for VS interface (cylinder temperature sensor)"
     id: NRF_Temperaturanstieg_STS
     address: 0x0822
     length: 2
@@ -2299,7 +2300,7 @@ sensor:
 
     # NOTE: Vitosoft also defines this field as 'Buffer temperature 5' (Ecotronic_Puffertemperatur_5); only that one is in this device's menus. Read-only
   - platform: vitohome
-    name: "Temperature increase for VS interface (NRF_Temperaturanstieg_VTSM1)"
+    name: "Temperature increase for VS interface (flow temperature sensor M1)"
     id: NRF_Temperaturanstieg_VTSM1
     address: 0x0824
     length: 2
@@ -2312,7 +2313,7 @@ sensor:
 
     # NOTE: Vitosoft also defines this field as 'Buffer temperature average' (Ecotronic_Puffertemperatur); only that one is in this device's menus. Read-only
   - platform: vitohome
-    name: "Temperature increase for VS interface (NRF_Temperaturanstieg_VTSM2)"
+    name: "Temperature increase for VS interface (flow temperature sensor M2)"
     id: NRF_Temperaturanstieg_VTSM2
     address: 0x0826
     length: 2
@@ -2325,7 +2326,7 @@ sensor:
 
     # NOTE: Vitosoft also defines this field as 'Set buffer temperature' (Ecotronic_Puffertemperatur_Soll); only that one is in this device's menus. Read-only
   - platform: vitohome
-    name: "Temperature increase for VS interface (NRF_Temperaturanstieg_STSSOL)"
+    name: "Temperature increase for VS interface (cylinder temperature sensor solar)"
     id: NRF_Temperaturanstieg_STSSOL
     address: 0x0828
     length: 2
@@ -2338,7 +2339,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Status duration of the digital output in seconds: ON or OFF time (NRF_Dauer_HKP_M2_MigrationChange_4)"
+    name: "Status duration of the digital output in seconds: ON or OFF time (heating circuit pump M2)"
     id: NRF_Dauer_HKP_M2_MigrationChange_4
     address: 0x084E
     length: 4
@@ -2351,7 +2352,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Status duration of the digital output in seconds: ON or OFF time (NRF_Dauer_HKP_M1)"
+    name: "Status duration of the digital output in seconds: ON or OFF time (heating circuit pump M1)"
     id: NRF_Dauer_HKP_M1
     address: 0x0852
     length: 4
@@ -2364,7 +2365,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Status duration of the digital output in seconds: ON or OFF time (NRF_Dauer_HKP_KP)"
+    name: "Status duration of the digital output in seconds: ON or OFF time (heating circuit pump KP)"
     id: NRF_Dauer_HKP_KP
     address: 0x0856
     length: 4
@@ -2377,7 +2378,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Status duration of the digital output in seconds: ON or OFF time (NRF_Dauer_Speicherladepumpe)"
+    name: "Status duration of the digital output in seconds: ON or OFF time (cylinder primary pump)"
     id: NRF_Dauer_Speicherladepumpe
     address: 0x085A
     length: 4
@@ -2390,7 +2391,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Status duration of the digital output in seconds: ON or OFF time (NRF_Dauer_HKP_Zirkulationspumpe)"
+    name: "Status duration of the digital output in seconds: ON or OFF time (DHW circulation pump)"
     id: NRF_Dauer_HKP_Zirkulationspumpe
     address: 0x085E
     length: 4
@@ -2403,7 +2404,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Status duration of the digital output in seconds: ON or OFF time (NRF_Dauer_Sammelstoerung)"
+    name: "Status duration of the digital output in seconds: ON or OFF time (central fault)"
     id: NRF_Dauer_Sammelstoerung
     entity_category: diagnostic
     address: 0x0862
@@ -2417,7 +2418,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Status duration of the digital output in seconds: ON or OFF time (NRF_Dauer_LED_Gruen)"
+    name: "Status duration of the digital output in seconds: ON or OFF time (green LED)"
     id: NRF_Dauer_LED_Gruen
     address: 0x086E
     length: 4
@@ -2430,7 +2431,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Status duration of the digital output in seconds: ON or OFF time (NRF_Dauer_LED_Rot)"
+    name: "Status duration of the digital output in seconds: ON or OFF time (red LED)"
     id: NRF_Dauer_LED_Rot
     address: 0x0872
     length: 4
@@ -2443,7 +2444,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Status duration of the digital output in seconds: ON or OFF time (NRF_Dauer_M1Zu)"
+    name: "Status duration of the digital output in seconds: ON or OFF time (mixer M1 close)"
     id: NRF_Dauer_M1Zu
     address: 0x0876
     length: 4
@@ -2456,7 +2457,7 @@ sensor:
 
     # NOTE: Vitosoft has Sec2Hour with the unit s here, read as the seconds they are
   - platform: vitohome
-    name: "Status duration of the digital output in seconds: ON or OFF time (NRF_Dauer_M1Auf)"
+    name: "Status duration of the digital output in seconds: ON or OFF time (mixer M1 open)"
     id: NRF_Dauer_M1Auf
     address: 0x087A
     length: 4
@@ -2481,7 +2482,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Burner starts (NRF_K8A_Brennerstarts)"
+    name: "Burner starts (address 0x088A)"
     id: NRF_K8A_Brennerstarts
     address: 0x088A
     length: 4
@@ -2546,7 +2547,7 @@ sensor:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Fuel consumption (NRF_Brennstoffverbrauch)"
+    name: "Fuel consumption (address 0x08B0)"
     id: NRF_Brennstoffverbrauch
     address: 0x08B0
     length: 4
@@ -2658,7 +2659,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "System status (SystemStatus_MigrationChange_32)"
+    name: "System status (address 0x0901)"
     id: SystemStatus_MigrationChange_32
     entity_category: diagnostic
     address: 0x0901
@@ -2669,7 +2670,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "System status (SystemStatus_MigrationChange_31)"
+    name: "System status (address 0x0902)"
     id: SystemStatus_MigrationChange_31
     entity_category: diagnostic
     address: 0x0902
@@ -2783,7 +2784,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Software index Vitosolic (SWIndex_Vitosolic)"
+    name: "Software index Vitosolic (address 0x0A58)"
     id: SWIndex_Vitosolic
     address: 0x0A58
     length: 4
@@ -2967,7 +2968,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Set room temperature A1M1 (HK_RaumsolltemperaturaktuellA1M1)"
+    name: "Set room temperature A1M1 (address 0x2500, byte 12)"
     id: HK_RaumsolltemperaturaktuellA1M1
     address: 0x2500
     length: 22
@@ -2983,7 +2984,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Set flow temperature A1M1 (NRF_HK_VT_Solltemperatur_A1M1)"
+    name: "Set flow temperature A1M1 (address 0x2500)"
     id: NRF_HK_VT_Solltemperatur_A1M1
     address: 0x2500
     length: 17
@@ -2998,7 +2999,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Set room temperature A1M1 (NRF_HK_RaumsolltemperaturaktuellA1M1)"
+    name: "Set room temperature A1M1 (address 0x2500, byte 7)"
     id: NRF_HK_RaumsolltemperaturaktuellA1M1
     address: 0x2500
     length: 17
@@ -3141,7 +3142,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Set flow temperature M2 (NRF_HK_VT_Solltemperatur_M2)"
+    name: "Set flow temperature M2 (address 0x3500)"
     id: NRF_HK_VT_Solltemperatur_M2
     address: 0x3500
     length: 17
@@ -3156,7 +3157,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Set room temperature M2 (NRF_HK_RaumsolltemperaturaktuellM2)"
+    name: "Set room temperature M2 (address 0x3500, byte 7)"
     id: NRF_HK_RaumsolltemperaturaktuellM2
     address: 0x3500
     length: 17
@@ -3171,7 +3172,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Set room temperature M2 (HK_RaumsolltemperaturaktuellM2)"
+    name: "Set room temperature M2 (address 0x3500, byte 12)"
     id: HK_RaumsolltemperaturaktuellM2
     address: 0x3500
     length: 22
@@ -3298,7 +3299,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Outside temperature (TiefpassTemperaturwert_ATS)"
+    name: "Outside temperature (filtered, address 0x5525)"
     id: TiefpassTemperaturwert_ATS
     address: 0x5525
     length: 2
@@ -3609,7 +3610,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Set buffer temperature (NRF_PufferSolltemperaturwert)"
+    name: "Set buffer temperature (address 0x6620)"
     id: NRF_PufferSolltemperaturwert
     address: 0x6620
     length: 2
@@ -4085,7 +4086,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Boiler water temperature (nvoSupplyTemp_BLR)"
+    name: "Boiler water temperature (LON)"
     id: nvoSupplyTemp_BLR
     address: 0xA309
     length: 2
@@ -4168,7 +4169,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Set flow temperature (nvoConsumerDmd_Temp_LFDM)"
+    name: "Set flow temperature (LON)"
     id: nvoConsumerDmd_Temp_LFDM
     address: 0xA346
     length: 10
@@ -4221,7 +4222,7 @@ binary_sensor:
 
   # vito: overview
   - platform: vitohome
-    name: "Additional boiler (Ecotronic_Zus_tzlicher_Kessel)"
+    name: "Additional boiler"
     id: Ecotronic_Zus_tzlicher_Kessel
     address: 0x5130
     length: 1
@@ -4704,7 +4705,7 @@ binary_sensor:
 
   # vito: trend
   - platform: vitohome
-    name: "Additional boiler (Ecotronic_DA_Zus_Kessel)"
+    name: "Additional boiler (digital output)"
     id: Ecotronic_DA_Zus_Kessel
     address: 0x5210
     length: 2
@@ -4714,7 +4715,7 @@ binary_sensor:
 
   # vito: trend
   - platform: vitohome
-    name: "CENTRAL FAULT"
+    name: "Central fault"
     id: Ecotronic_DA_Sammelst_rung
     entity_category: diagnostic
     address: 0x5210
@@ -5327,7 +5328,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "OUTPUT 52 CLOSED"
+    name: "Output 52 closed"
     id: DigitalAusgang_52Zu
     address: 0x084C
     length: 1
@@ -5479,7 +5480,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Heating circuit pump A1M1 (HK_PumpenzustandA1M1)"
+    name: "Heating circuit pump A1M1"
     id: HK_PumpenzustandA1M1
     address: 0x2906
     length: 1
@@ -5562,7 +5563,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "HEATING CIRCUIT PUMP M2"
+    name: "Heating circuit pump M2"
     id: HK_PumpenzustandM2
     address: 0x3906
     length: 1
@@ -5597,7 +5598,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Heating circuit pump A1M1 (nvoRelayState_Heizkreispumpe)"
+    name: "Heating circuit pump A1M1 (LON)"
     id: nvoRelayState_Heizkreispumpe
     address: 0xA152
     length: 2
@@ -5919,7 +5920,7 @@ number:
     # NOTE: Vitosoft also defines this field as 'Set DHW temperature' (Bedien_WW_Solltemperatur)
     # NOTE: Vitosoft hides this one when Ecotronic_WW_Angeschlossen == 0
   - platform: vitohome
-    name: "Set DHW temperature (Ecotronic_Bedien_WW_Solltemperatur)"
+    name: "Set DHW temperature"
     id: Ecotronic_Bedien_WW_Solltemperatur
     address: 0x6300
     length: 2
@@ -6877,7 +6878,7 @@ number:
   # --- Codes / Heating circuit HC1 ---
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
-    name: "(F2) Party function time limit A1M1 (KF2_KonfiPartyzeitA1M1)"
+    name: "(F2) Party function time limit A1M1"
     id: KF2_KonfiPartyzeitA1M1
     address: 0x27F2
     length: 1
@@ -6911,9 +6912,10 @@ number:
     update_interval: 3600s
 
   # --- Codes / Heating circuit HC2 ---
+  # texts: Vitosoft's token and address 0x37F2; its German text is right, the others repeat A1M1's
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
-    name: "(F2) Party function time limit A1M1 (KF2_KonfiPartyzeitM2)"
+    name: "(F2) Party function time limit HC2"
     id: KF2_KonfiPartyzeitM2
     address: 0x37F2
     length: 1
@@ -6947,9 +6949,10 @@ number:
     update_interval: 3600s
 
   # --- Codes / Heating circuit HC3 ---
+  # texts: Vitosoft's token and address 0x47F2; its German text is right, the others repeat A1M1's
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
-    name: "(F2) Party function time limit A1M1 (KF2_KonfiPartyzeitM3)"
+    name: "(F2) Party function time limit HC3"
     id: KF2_KonfiPartyzeitM3
     address: 0x47F2
     length: 1
@@ -6982,9 +6985,10 @@ number:
     update_interval: 3600s
 
   # --- Codes / Heating circuit HC4 ---
+  # texts: Vitosoft's token and address 0x87F2; its German text is right, the others repeat A1M1's
   # vito: circuit=hk4 quickcheck
   - platform: vitohome
-    name: "(F2) Party function time limit A1M1 (Ecotronic_KF2_KonfiPartyzeitM4)"
+    name: "(F2) Party function time limit HC4"
     id: Ecotronic_KF2_KonfiPartyzeitM4
     address: 0x87F2
     length: 1
@@ -7165,7 +7169,7 @@ number:
 
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
-    name: "(B5) Room controller summer eco function (Ecotronic_KonfiRaumSommersparM3)"
+    name: "(B5) Room controller summer eco function (HC3)"
     id: Ecotronic_KonfiRaumSommersparM3
     address: 0x47B5
     length: 1
@@ -7230,7 +7234,7 @@ number:
 
   # vito: circuit=hk4 quickcheck
   - platform: vitohome
-    name: "(B5) Room controller summer eco function (Ecotronic_KonfiRaumSommersparM4)"
+    name: "(B5) Room controller summer eco function (HC4)"
     id: Ecotronic_KonfiRaumSommersparM4
     address: 0x87B5
     length: 1
@@ -7348,10 +7352,11 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x573E; its German text is right, the English one repeats the code before it, 3D
   # vito: circuit=cascade quickcheck
     # NOTE: Vitosoft also defines this field as 'Changeover unit, runtime, probe 7' (Ecotronic_Umschalteinheit_Laufzeit_Sonde_7)
   - platform: vitohome
-    name: "(3D) Relative stop time of the diverter valve"
+    name: "(3E) Relative stop time of the diverter valve"
     id: NRF_K3E_KonfiAusschaltpunktUV
     address: 0x573E
     length: 1
@@ -7511,7 +7516,7 @@ number:
   # --- Commissioning / HK / Heating circuit HC1 ---
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
-    name: "(A6) Absolute summer economy control A1M1 (KA6_KonfiAbsolutSommersparA1M1)"
+    name: "(A6) Absolute summer economy control A1M1"
     id: KA6_KonfiAbsolutSommersparA1M1
     address: 0x27A6
     length: 1
@@ -7528,7 +7533,7 @@ number:
 
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
-    name: "(C5) Flow - minimum limit A1M1 (KC5_KonfiMinimalbegrenzungA1M1)"
+    name: "(C5) Flow - minimum limit A1M1"
     id: KC5_KonfiMinimalbegrenzungA1M1
     address: 0x27C5
     length: 1
@@ -7545,7 +7550,7 @@ number:
 
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
-    name: "(C6) Maximum limit set flow temp A1M1 (NRF_KC6_KonfiVTMaxA1M1)"
+    name: "(C6) Maximum limit set flow temp A1M1"
     id: NRF_KC6_KonfiVTMaxA1M1
     address: 0x27C6
     length: 1
@@ -7561,9 +7566,10 @@ number:
     update_interval: 3600s
 
   # --- Commissioning / HK / Heating circuit HC3 ---
+  # texts: Vitosoft's token and address 0x47A6; its German text is right, the others repeat A1M1's
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
-    name: "(A6) Absolute summer economy control A1M1 (KA6_KonfiAbsolutSommersparM3)"
+    name: "(A6) Absolute summer economy control M3"
     id: KA6_KonfiAbsolutSommersparM3
     address: 0x47A6
     length: 1
@@ -7578,9 +7584,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x47C5; its German text is right, the others repeat A1M1's
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
-    name: "(C5) Flow - minimum limit A1M1 (KC5_KonfiMinimalbegrenzungM3)"
+    name: "(C5) Flow - minimum limit M3"
     id: KC5_KonfiMinimalbegrenzungM3
     address: 0x47C5
     length: 1
@@ -7595,9 +7602,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x47C6; its German text is right, the others repeat A1M1's
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
-    name: "(C6) Maximum limit set flow temp A1M1 (Ecotronic_KC6_KonfiVTMaxM3)"
+    name: "(C6) Maximum limit set flow temp HC3"
     id: Ecotronic_KC6_KonfiVTMaxM3
     address: 0x47C6
     length: 1
@@ -7630,9 +7638,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x87C5; its German text is right, the others repeat A1M1's
   # vito: circuit=hk4 quickcheck
   - platform: vitohome
-    name: "(C5) Flow - minimum limit A1M1 (KC5_KonfiMinimalbegrenzungM4)"
+    name: "(C5) Flow - minimum limit HC4"
     id: KC5_KonfiMinimalbegrenzungM4
     address: 0x87C5
     length: 1
@@ -7647,9 +7656,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x87C6; its German text is right, the others repeat A1M1's
   # vito: circuit=hk4 quickcheck
   - platform: vitohome
-    name: "(C6) Maximum limit set flow temp A1M1 (Ecotronic_KC6_KonfiVTMaxM4)"
+    name: "(C6) Maximum limit set flow temp HC4"
     id: Ecotronic_KC6_KonfiVTMaxM4
     address: 0x87C6
     length: 1
@@ -7665,9 +7675,10 @@ number:
     update_interval: 3600s
 
   # --- Commissioning / HK / Heating circuit HC2 ---
+  # texts: Vitosoft's token and address 0x37A6; its German text is right, the others repeat A1M1's
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
-    name: "(A6) Absolute summer economy control A1M1 (KA6_KonfiAbsolutSommersparM2)"
+    name: "(A6) Absolute summer economy control M2"
     id: KA6_KonfiAbsolutSommersparM2
     address: 0x37A6
     length: 1
@@ -7682,9 +7693,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x37C5; its German text is right, the others repeat A1M1's
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
-    name: "(C5) Flow - minimum limit A1M1 (KC5_KonfiMinimalbegrenzungM2)"
+    name: "(C5) Flow - minimum limit M2"
     id: KC5_KonfiMinimalbegrenzungM2
     address: 0x37C5
     length: 1
@@ -7699,9 +7711,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x37C6; its German text is right, the others repeat A1M1's
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
-    name: "(C6) Maximum limit set flow temp A1M1 (NRF_KC6_KonfiVTMaxM2)"
+    name: "(C6) Maximum limit set flow temp M2"
     id: NRF_KC6_KonfiVTMaxM2
     address: 0x37C6
     length: 1
@@ -7753,7 +7766,7 @@ number:
 
   # --- (in no menu) ---
   - platform: vitohome
-    name: "Temperature increase for VS interface (NRF_Temperaturanstieg_ATS)"
+    name: "Temperature increase for VS interface (outside temperature sensor)"
     id: NRF_Temperaturanstieg_ATS
     address: 0x081C
     length: 2
@@ -7768,7 +7781,7 @@ number:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Temperature increase for VS interface (NRF_Temperaturanstieg_PTSO)"
+    name: "Temperature increase for VS interface (buffer cylinder top)"
     id: NRF_Temperaturanstieg_PTSO
     address: 0x081E
     length: 2
@@ -7917,10 +7930,11 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x27FB; its German text is right, the English one repeats the code before it, FA
   # vito: quickcheck
     # NOTE: step 1 is below the raw step 2 -> step 2
   - platform: vitohome
-    name: "(FA) Duration excess set flow temperature HC1"
+    name: "(FB) Duration excess set flow temperature HC1"
     id: KFB_KonfiDauerUeberhoehungVTSollA1
     address: 0x27FB
     length: 1
@@ -8592,7 +8606,7 @@ number:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Set DHW temperature (NRF_WW_SolltemperaturAktuell)"
+    name: "Set DHW temperature (current)"
     id: NRF_WW_SolltemperaturAktuell
     address: 0x6500
     length: 2
@@ -8774,9 +8788,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x674C; its German text is right, the English one repeats the code before it, 4B
   # vito: quickcheck
   - platform: vitohome
-    name: "(4B) Stop time stratification mode top"
+    name: "(4C) Stop time stratification mode top"
     id: NRF_K4C_KonfiSchichtladenObenAus
     address: 0x674C
     length: 1
@@ -9598,9 +9613,10 @@ select:
       0x00: "Standby mode"
       0x01: "Standard mode"
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: circuit=hk4 overview quickcheck trend
   - platform: vitohome
-    name: "Party mode"
+    name: "Party mode HC4"
     id: Ecotronic_BedienPartybetriebM4
     address: 0x8300
     length: 1
@@ -9732,7 +9748,7 @@ select:
   # --- Codes / Heating circuit HC1 ---
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
-    name: "(A0) recognition remote control A1M1 (KA0_KonfiKennungFernbedienungA1M1)"
+    name: "(A0) recognition remote control A1M1"
     id: KA0_KonfiKennungFernbedienungA1M1
     address: 0x27A0
     length: 1
@@ -9759,7 +9775,6 @@ select:
       0x00: "0: Without"
       0x01: "1: Mixer economy function"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
     name: "(F1) Screed function set value HC1"
@@ -9808,7 +9823,6 @@ select:
       0x00: "0: Without"
       0x01: "1: Mixer economy function"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
     name: "(F1) Screed function set value HC2"
@@ -9872,7 +9886,6 @@ select:
       0x00: "0: Without"
       0x01: "1: Mixer economy function"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
     name: "(F1) Screed function set value HC3"
@@ -9906,9 +9919,10 @@ select:
       0x01: "1: Dissipate excess heat"
 
   # --- Codes / Heating circuit HC4 ---
+  # texts: Vitosoft's token and address 0x87A0; its German text is right, the others repeat A1M1's
   # vito: circuit=hk4 quickcheck
   - platform: vitohome
-    name: "(A0) recognition remote control A1M1 (Ecotronic_KA0_KonfiKennungFernbedienungM4)"
+    name: "(A0) recognition remote control HC4"
     id: Ecotronic_KA0_KonfiKennungFernbedienungM4
     address: 0x87A0
     length: 1
@@ -9935,7 +9949,6 @@ select:
       0x00: "0: Without"
       0x01: "1: Mixer economy function"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk4 quickcheck
   - platform: vitohome
     name: "(F1) Screed function HC4"
@@ -11759,7 +11772,7 @@ text:
   # --- Operation HC1 / Heating times HC1 ---
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Monday"
+    name: "Switching times A1M1 Monday"
     id: schaltzeit_a1m1_hk_mo
     address: 0x2000
     entity_category: config
@@ -11768,7 +11781,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Tuesday"
+    name: "Switching times A1M1 Tuesday"
     id: schaltzeit_a1m1_hk_di
     address: 0x2008
     entity_category: config
@@ -11777,7 +11790,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Wednesday"
+    name: "Switching times A1M1 Wednesday"
     id: schaltzeit_a1m1_hk_mi
     address: 0x2010
     entity_category: config
@@ -11786,7 +11799,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Thursday"
+    name: "Switching times A1M1 Thursday"
     id: schaltzeit_a1m1_hk_do
     address: 0x2018
     entity_category: config
@@ -11795,7 +11808,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Friday"
+    name: "Switching times A1M1 Friday"
     id: schaltzeit_a1m1_hk_fr
     address: 0x2020
     entity_category: config
@@ -11804,7 +11817,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Saturday"
+    name: "Switching times A1M1 Saturday"
     id: schaltzeit_a1m1_hk_sa
     address: 0x2028
     entity_category: config
@@ -11813,7 +11826,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Sunday"
+    name: "Switching times A1M1 Sunday"
     id: schaltzeit_a1m1_hk_so
     address: 0x2030
     entity_category: config
@@ -11822,7 +11835,7 @@ text:
 
   # --- BedienungPuffer / Buffer heating times ---
   - platform: vitohome
-    name: "Switching times Ecotronic Puffer Schaltzeiten Monday"
+    name: "Buffer switching times Monday"
     id: schaltzeit_ecotronic_puffer_schaltzeiten_mo
     address: 0x5900
     entity_category: config
@@ -11830,7 +11843,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Ecotronic Puffer Schaltzeiten Tuesday"
+    name: "Buffer switching times Tuesday"
     id: schaltzeit_ecotronic_puffer_schaltzeiten_di
     address: 0x5908
     entity_category: config
@@ -11838,7 +11851,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Ecotronic Puffer Schaltzeiten Wednesday"
+    name: "Buffer switching times Wednesday"
     id: schaltzeit_ecotronic_puffer_schaltzeiten_mi
     address: 0x5910
     entity_category: config
@@ -11846,7 +11859,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Ecotronic Puffer Schaltzeiten Thursday"
+    name: "Buffer switching times Thursday"
     id: schaltzeit_ecotronic_puffer_schaltzeiten_do
     address: 0x5918
     entity_category: config
@@ -11854,7 +11867,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Ecotronic Puffer Schaltzeiten Friday"
+    name: "Buffer switching times Friday"
     id: schaltzeit_ecotronic_puffer_schaltzeiten_fr
     address: 0x5920
     entity_category: config
@@ -11862,7 +11875,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Ecotronic Puffer Schaltzeiten Saturday"
+    name: "Buffer switching times Saturday"
     id: schaltzeit_ecotronic_puffer_schaltzeiten_sa
     address: 0x5928
     entity_category: config
@@ -11870,7 +11883,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Ecotronic Puffer Schaltzeiten Sunday"
+    name: "Buffer switching times Sunday"
     id: schaltzeit_ecotronic_puffer_schaltzeiten_so
     address: 0x5930
     entity_category: config
@@ -11880,7 +11893,7 @@ text:
   # --- Operation HC2 / Heating times HC2 ---
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Monday"
+    name: "Switching times M2 Monday"
     id: schaltzeit_m2_hk_mo
     address: 0x3000
     entity_category: config
@@ -11889,7 +11902,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Tuesday"
+    name: "Switching times M2 Tuesday"
     id: schaltzeit_m2_hk_di
     address: 0x3008
     entity_category: config
@@ -11898,7 +11911,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Wednesday"
+    name: "Switching times M2 Wednesday"
     id: schaltzeit_m2_hk_mi
     address: 0x3010
     entity_category: config
@@ -11907,7 +11920,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Thursday"
+    name: "Switching times M2 Thursday"
     id: schaltzeit_m2_hk_do
     address: 0x3018
     entity_category: config
@@ -11916,7 +11929,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Friday"
+    name: "Switching times M2 Friday"
     id: schaltzeit_m2_hk_fr
     address: 0x3020
     entity_category: config
@@ -11925,7 +11938,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Saturday"
+    name: "Switching times M2 Saturday"
     id: schaltzeit_m2_hk_sa
     address: 0x3028
     entity_category: config
@@ -11934,7 +11947,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Sunday"
+    name: "Switching times M2 Sunday"
     id: schaltzeit_m2_hk_so
     address: 0x3030
     entity_category: config
@@ -11944,7 +11957,7 @@ text:
   # --- Operation M3 / Heating times HC3 ---
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times M3 HK Monday"
+    name: "Switching times M3 Monday"
     id: schaltzeit_m3_hk_mo
     address: 0x4000
     entity_category: config
@@ -11953,7 +11966,7 @@ text:
 
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times M3 HK Tuesday"
+    name: "Switching times M3 Tuesday"
     id: schaltzeit_m3_hk_di
     address: 0x4008
     entity_category: config
@@ -11962,7 +11975,7 @@ text:
 
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times M3 HK Wednesday"
+    name: "Switching times M3 Wednesday"
     id: schaltzeit_m3_hk_mi
     address: 0x4010
     entity_category: config
@@ -11971,7 +11984,7 @@ text:
 
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times M3 HK Thursday"
+    name: "Switching times M3 Thursday"
     id: schaltzeit_m3_hk_do
     address: 0x4018
     entity_category: config
@@ -11980,7 +11993,7 @@ text:
 
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times M3 HK Friday"
+    name: "Switching times M3 Friday"
     id: schaltzeit_m3_hk_fr
     address: 0x4020
     entity_category: config
@@ -11989,7 +12002,7 @@ text:
 
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times M3 HK Saturday"
+    name: "Switching times M3 Saturday"
     id: schaltzeit_m3_hk_sa
     address: 0x4028
     entity_category: config
@@ -11998,7 +12011,7 @@ text:
 
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times M3 HK Sunday"
+    name: "Switching times M3 Sunday"
     id: schaltzeit_m3_hk_so
     address: 0x4030
     entity_category: config
@@ -12008,7 +12021,7 @@ text:
   # --- BedienungM4 / Heating times HC4 ---
   # vito: circuit=hk4
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten M4 HK Monday"
+    name: "Switching times HC4 Monday"
     id: schaltzeit_ecotronic_schaltzeiten_m4_hk_mo
     address: 0x8000
     entity_category: config
@@ -12017,7 +12030,7 @@ text:
 
   # vito: circuit=hk4
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten M4 HK Tuesday"
+    name: "Switching times HC4 Tuesday"
     id: schaltzeit_ecotronic_schaltzeiten_m4_hk_di
     address: 0x8008
     entity_category: config
@@ -12026,7 +12039,7 @@ text:
 
   # vito: circuit=hk4
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten M4 HK Wednesday"
+    name: "Switching times HC4 Wednesday"
     id: schaltzeit_ecotronic_schaltzeiten_m4_hk_mi
     address: 0x8010
     entity_category: config
@@ -12035,7 +12048,7 @@ text:
 
   # vito: circuit=hk4
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten M4 HK Thursday"
+    name: "Switching times HC4 Thursday"
     id: schaltzeit_ecotronic_schaltzeiten_m4_hk_do
     address: 0x8018
     entity_category: config
@@ -12044,7 +12057,7 @@ text:
 
   # vito: circuit=hk4
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten M4 HK Friday"
+    name: "Switching times HC4 Friday"
     id: schaltzeit_ecotronic_schaltzeiten_m4_hk_fr
     address: 0x8020
     entity_category: config
@@ -12053,7 +12066,7 @@ text:
 
   # vito: circuit=hk4
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten M4 HK Saturday"
+    name: "Switching times HC4 Saturday"
     id: schaltzeit_ecotronic_schaltzeiten_m4_hk_sa
     address: 0x8028
     entity_category: config
@@ -12062,7 +12075,7 @@ text:
 
   # vito: circuit=hk4
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten M4 HK Sunday"
+    name: "Switching times HC4 Sunday"
     id: schaltzeit_ecotronic_schaltzeiten_m4_hk_so
     address: 0x8030
     entity_category: config
@@ -12072,7 +12085,7 @@ text:
   # --- Boiler / DHW boiler ---
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 Monday"
+    name: "Switching times M1 DHW Monday"
     id: schaltzeit_nrf_schaltzeiten_m1_mo
     address: 0x2080
     entity_category: config
@@ -12081,7 +12094,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 Tuesday"
+    name: "Switching times M1 DHW Tuesday"
     id: schaltzeit_nrf_schaltzeiten_m1_di
     address: 0x2088
     entity_category: config
@@ -12090,7 +12103,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 Wednesday"
+    name: "Switching times M1 DHW Wednesday"
     id: schaltzeit_nrf_schaltzeiten_m1_mi
     address: 0x2090
     entity_category: config
@@ -12099,7 +12112,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 Thursday"
+    name: "Switching times M1 DHW Thursday"
     id: schaltzeit_nrf_schaltzeiten_m1_do
     address: 0x2098
     entity_category: config
@@ -12108,7 +12121,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 Friday"
+    name: "Switching times M1 DHW Friday"
     id: schaltzeit_nrf_schaltzeiten_m1_fr
     address: 0x20A0
     entity_category: config
@@ -12117,7 +12130,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 Saturday"
+    name: "Switching times M1 DHW Saturday"
     id: schaltzeit_nrf_schaltzeiten_m1_sa
     address: 0x20A8
     entity_category: config
@@ -12126,7 +12139,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 Sunday"
+    name: "Switching times M1 DHW Sunday"
     id: schaltzeit_nrf_schaltzeiten_m1_so
     address: 0x20B0
     entity_category: config
@@ -12136,7 +12149,7 @@ text:
   # --- Boiler / DHW circulation boiler ---
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 ZP Monday"
+    name: "Switching times M1 DHWCP Monday"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_mo
     address: 0x2100
     entity_category: config
@@ -12145,7 +12158,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 ZP Tuesday"
+    name: "Switching times M1 DHWCP Tuesday"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_di
     address: 0x2108
     entity_category: config
@@ -12154,7 +12167,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 ZP Wednesday"
+    name: "Switching times M1 DHWCP Wednesday"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_mi
     address: 0x2110
     entity_category: config
@@ -12163,7 +12176,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 ZP Thursday"
+    name: "Switching times M1 DHWCP Thursday"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_do
     address: 0x2118
     entity_category: config
@@ -12172,7 +12185,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 ZP Friday"
+    name: "Switching times M1 DHWCP Friday"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_fr
     address: 0x2120
     entity_category: config
@@ -12181,7 +12194,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 ZP Saturday"
+    name: "Switching times M1 DHWCP Saturday"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_sa
     address: 0x2128
     entity_category: config
@@ -12190,7 +12203,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times NRF Schaltzeiten M1 ZP Sunday"
+    name: "Switching times M1 DHWCP Sunday"
     id: schaltzeit_nrf_schaltzeiten_m1_zp_so
     address: 0x2130
     entity_category: config
@@ -12199,7 +12212,7 @@ text:
 
   # --- Boiler / Supply times ---
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten FT Monday"
+    name: "Switching times FT Monday"
     id: schaltzeit_ecotronic_schaltzeiten_ft_mo
     address: 0x2180
     entity_category: config
@@ -12207,7 +12220,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten FT Tuesday"
+    name: "Switching times FT Tuesday"
     id: schaltzeit_ecotronic_schaltzeiten_ft_di
     address: 0x2188
     entity_category: config
@@ -12215,7 +12228,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten FT Wednesday"
+    name: "Switching times FT Wednesday"
     id: schaltzeit_ecotronic_schaltzeiten_ft_mi
     address: 0x2190
     entity_category: config
@@ -12223,7 +12236,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten FT Thursday"
+    name: "Switching times FT Thursday"
     id: schaltzeit_ecotronic_schaltzeiten_ft_do
     address: 0x2198
     entity_category: config
@@ -12231,7 +12244,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten FT Friday"
+    name: "Switching times FT Friday"
     id: schaltzeit_ecotronic_schaltzeiten_ft_fr
     address: 0x21A0
     entity_category: config
@@ -12239,7 +12252,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten FT Saturday"
+    name: "Switching times FT Saturday"
     id: schaltzeit_ecotronic_schaltzeiten_ft_sa
     address: 0x21A8
     entity_category: config
@@ -12247,7 +12260,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Ecotronic Schaltzeiten FT Sunday"
+    name: "Switching times FT Sunday"
     id: schaltzeit_ecotronic_schaltzeiten_ft_so
     address: 0x21B0
     entity_category: config

@@ -44,10 +44,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 205 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 203 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 21 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -238,7 +237,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Januar (Vitovalor_Historie_EEE_FCU_Vorjahr_01)"
+    name: "Januar (erzeugter Strom Vorjahr)"
     id: Vitovalor_Historie_EEE_FCU_Vorjahr_01
     entity_category: diagnostic
     address: 0xD528
@@ -254,7 +253,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Februar (Vitovalor_Historie_EEE_FCU_Vorjahr_02)"
+    name: "Februar (erzeugter Strom Vorjahr)"
     id: Vitovalor_Historie_EEE_FCU_Vorjahr_02
     entity_category: diagnostic
     address: 0xD534
@@ -270,7 +269,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "März (Vitovalor_Historie_EEE_FCU_Vorjahr_03)"
+    name: "März (erzeugter Strom Vorjahr)"
     id: Vitovalor_Historie_EEE_FCU_Vorjahr_03
     entity_category: diagnostic
     address: 0xD540
@@ -286,7 +285,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "April (Vitovalor_Historie_EEE_FCU_Vorjahr_04)"
+    name: "April (erzeugter Strom Vorjahr)"
     id: Vitovalor_Historie_EEE_FCU_Vorjahr_04
     entity_category: diagnostic
     address: 0xD54C
@@ -302,7 +301,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Mai (Vitovalor_Historie_EEE_FCU_Vorjahr_05)"
+    name: "Mai (erzeugter Strom Vorjahr)"
     id: Vitovalor_Historie_EEE_FCU_Vorjahr_05
     entity_category: diagnostic
     address: 0xD558
@@ -318,7 +317,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Juni (Vitovalor_Historie_EEE_FCU_Vorjahr_06)"
+    name: "Juni (erzeugter Strom Vorjahr)"
     id: Vitovalor_Historie_EEE_FCU_Vorjahr_06
     entity_category: diagnostic
     address: 0xD564
@@ -334,7 +333,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Juli (Vitovalor_Historie_EEE_FCU_Vorjahr_07)"
+    name: "Juli (erzeugter Strom Vorjahr)"
     id: Vitovalor_Historie_EEE_FCU_Vorjahr_07
     entity_category: diagnostic
     address: 0xD570
@@ -350,7 +349,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "August (Vitovalor_Historie_EEE_FCU_Vorjahr_08)"
+    name: "August (erzeugter Strom Vorjahr)"
     id: Vitovalor_Historie_EEE_FCU_Vorjahr_08
     entity_category: diagnostic
     address: 0xD57C
@@ -366,7 +365,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "September (Vitovalor_Historie_EEE_FCU_Vorjahr_09)"
+    name: "September (erzeugter Strom Vorjahr)"
     id: Vitovalor_Historie_EEE_FCU_Vorjahr_09
     entity_category: diagnostic
     address: 0xD588
@@ -382,7 +381,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Oktober (Vitovalor_Historie_EEE_FCU_Vorjahr_10)"
+    name: "Oktober (erzeugter Strom Vorjahr)"
     id: Vitovalor_Historie_EEE_FCU_Vorjahr_10
     entity_category: diagnostic
     address: 0xD594
@@ -398,7 +397,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "November (Vitovalor_Historie_EEE_FCU_Vorjahr_11)"
+    name: "November (erzeugter Strom Vorjahr)"
     id: Vitovalor_Historie_EEE_FCU_Vorjahr_11
     entity_category: diagnostic
     address: 0xD5A0
@@ -414,7 +413,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Dezember (Vitovalor_Historie_EEE_FCU_Vorjahr_12)"
+    name: "Dezember (erzeugter Strom Vorjahr)"
     id: Vitovalor_Historie_EEE_FCU_Vorjahr_12
     entity_category: diagnostic
     address: 0xD5AC
@@ -430,7 +429,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Januar (Vitovalor_Historie_EEE_FCU_akt_jahr_01)"
+    name: "Januar (erzeugter Strom dieses Jahr)"
     id: Vitovalor_Historie_EEE_FCU_akt_jahr_01
     entity_category: diagnostic
     address: 0xD5B8
@@ -446,7 +445,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Februar (Vitovalor_Historie_EEE_FCU_akt_jahr_02)"
+    name: "Februar (erzeugter Strom dieses Jahr)"
     id: Vitovalor_Historie_EEE_FCU_akt_jahr_02
     entity_category: diagnostic
     address: 0xD5C4
@@ -462,7 +461,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "März (Vitovalor_Historie_EEE_FCU_akt_jahr_03)"
+    name: "März (erzeugter Strom dieses Jahr)"
     id: Vitovalor_Historie_EEE_FCU_akt_jahr_03
     entity_category: diagnostic
     address: 0xD5D0
@@ -478,7 +477,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "April (Vitovalor_Historie_EEE_FCU_akt_jahr_04)"
+    name: "April (erzeugter Strom dieses Jahr)"
     id: Vitovalor_Historie_EEE_FCU_akt_jahr_04
     entity_category: diagnostic
     address: 0xD5DC
@@ -494,7 +493,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Mai (Vitovalor_Historie_EEE_FCU_akt_jahr_05)"
+    name: "Mai (erzeugter Strom dieses Jahr)"
     id: Vitovalor_Historie_EEE_FCU_akt_jahr_05
     entity_category: diagnostic
     address: 0xD5E8
@@ -510,7 +509,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Juni (Vitovalor_Historie_EEE_FCU_akt_jahr_06)"
+    name: "Juni (erzeugter Strom dieses Jahr)"
     id: Vitovalor_Historie_EEE_FCU_akt_jahr_06
     entity_category: diagnostic
     address: 0xD5F4
@@ -526,7 +525,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Juli (Vitovalor_Historie_EEE_FCU_akt_jahr_07)"
+    name: "Juli (erzeugter Strom dieses Jahr)"
     id: Vitovalor_Historie_EEE_FCU_akt_jahr_07
     entity_category: diagnostic
     address: 0xD600
@@ -542,7 +541,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "August (Vitovalor_Historie_EEE_FCU_akt_jahr_08)"
+    name: "August (erzeugter Strom dieses Jahr)"
     id: Vitovalor_Historie_EEE_FCU_akt_jahr_08
     entity_category: diagnostic
     address: 0xD60C
@@ -558,7 +557,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "September (Vitovalor_Historie_EEE_FCU_akt_jahr_09)"
+    name: "September (erzeugter Strom dieses Jahr)"
     id: Vitovalor_Historie_EEE_FCU_akt_jahr_09
     entity_category: diagnostic
     address: 0xD618
@@ -574,7 +573,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Oktober (Vitovalor_Historie_EEE_FCU_akt_jahr_10)"
+    name: "Oktober (erzeugter Strom dieses Jahr)"
     id: Vitovalor_Historie_EEE_FCU_akt_jahr_10
     entity_category: diagnostic
     address: 0xD624
@@ -590,7 +589,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "November (Vitovalor_Historie_EEE_FCU_akt_jahr_11)"
+    name: "November (erzeugter Strom dieses Jahr)"
     id: Vitovalor_Historie_EEE_FCU_akt_jahr_11
     entity_category: diagnostic
     address: 0xD630
@@ -606,7 +605,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Dezember (Vitovalor_Historie_EEE_FCU_akt_jahr_12)"
+    name: "Dezember (erzeugter Strom dieses Jahr)"
     id: Vitovalor_Historie_EEE_FCU_akt_jahr_12
     entity_category: diagnostic
     address: 0xD63C
@@ -622,7 +621,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Januar (Vitovalor_Historie_CO2_Ersparnis_Vorjahr_01)"
+    name: "Januar (CO2-Ersparnis Vorjahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Vorjahr_01
     entity_category: diagnostic
     address: 0xD528
@@ -638,7 +637,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Februar (Vitovalor_Historie_CO2_Ersparnis_Vorjahr_02)"
+    name: "Februar (CO2-Ersparnis Vorjahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Vorjahr_02
     entity_category: diagnostic
     address: 0xD534
@@ -654,7 +653,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "März (Vitovalor_Historie_CO2_Ersparnis_Vorjahr_03)"
+    name: "März (CO2-Ersparnis Vorjahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Vorjahr_03
     entity_category: diagnostic
     address: 0xD540
@@ -670,7 +669,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "April (Vitovalor_Historie_CO2_Ersparnis_Vorjahr_04)"
+    name: "April (CO2-Ersparnis Vorjahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Vorjahr_04
     entity_category: diagnostic
     address: 0xD54C
@@ -686,7 +685,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Mai (Vitovalor_Historie_CO2_Ersparnis_Vorjahr_05)"
+    name: "Mai (CO2-Ersparnis Vorjahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Vorjahr_05
     entity_category: diagnostic
     address: 0xD558
@@ -702,7 +701,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Juni (Vitovalor_Historie_CO2_Ersparnis_Vorjahr_06)"
+    name: "Juni (CO2-Ersparnis Vorjahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Vorjahr_06
     entity_category: diagnostic
     address: 0xD564
@@ -718,7 +717,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Juli (Vitovalor_Historie_CO2_Ersparnis_Vorjahr_07)"
+    name: "Juli (CO2-Ersparnis Vorjahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Vorjahr_07
     entity_category: diagnostic
     address: 0xD570
@@ -734,7 +733,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "August (Vitovalor_Historie_CO2_Ersparnis_Vorjahr_08)"
+    name: "August (CO2-Ersparnis Vorjahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Vorjahr_08
     entity_category: diagnostic
     address: 0xD57C
@@ -750,7 +749,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "September (Vitovalor_Historie_CO2_Ersparnis_Vorjahr_09)"
+    name: "September (CO2-Ersparnis Vorjahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Vorjahr_09
     entity_category: diagnostic
     address: 0xD588
@@ -766,7 +765,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Oktober (Vitovalor_Historie_CO2_Ersparnis_Vorjahr_10)"
+    name: "Oktober (CO2-Ersparnis Vorjahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Vorjahr_10
     entity_category: diagnostic
     address: 0xD594
@@ -782,7 +781,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "November (Vitovalor_Historie_CO2_Ersparnis_Vorjahr_11)"
+    name: "November (CO2-Ersparnis Vorjahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Vorjahr_11
     entity_category: diagnostic
     address: 0xD5A0
@@ -798,7 +797,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Dezember (Vitovalor_Historie_CO2_Ersparnis_Vorjahr_12)"
+    name: "Dezember (CO2-Ersparnis Vorjahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Vorjahr_12
     entity_category: diagnostic
     address: 0xD5AC
@@ -814,7 +813,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Januar (Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_01)"
+    name: "Januar (CO2-Ersparnis dieses Jahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_01
     entity_category: diagnostic
     address: 0xD5B8
@@ -830,7 +829,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Februar (Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_02)"
+    name: "Februar (CO2-Ersparnis dieses Jahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_02
     entity_category: diagnostic
     address: 0xD5C4
@@ -846,7 +845,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "März (Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_03)"
+    name: "März (CO2-Ersparnis dieses Jahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_03
     entity_category: diagnostic
     address: 0xD5D0
@@ -862,7 +861,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "April (Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_04)"
+    name: "April (CO2-Ersparnis dieses Jahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_04
     entity_category: diagnostic
     address: 0xD5DC
@@ -878,7 +877,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Mai (Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_05)"
+    name: "Mai (CO2-Ersparnis dieses Jahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_05
     entity_category: diagnostic
     address: 0xD5E8
@@ -894,7 +893,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Juni (Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_06)"
+    name: "Juni (CO2-Ersparnis dieses Jahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_06
     entity_category: diagnostic
     address: 0xD5F4
@@ -910,7 +909,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Juli (Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_07)"
+    name: "Juli (CO2-Ersparnis dieses Jahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_07
     entity_category: diagnostic
     address: 0xD600
@@ -926,7 +925,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "August (Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_08)"
+    name: "August (CO2-Ersparnis dieses Jahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_08
     entity_category: diagnostic
     address: 0xD60C
@@ -942,7 +941,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "September (Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_09)"
+    name: "September (CO2-Ersparnis dieses Jahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_09
     entity_category: diagnostic
     address: 0xD618
@@ -958,7 +957,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Oktober (Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_10)"
+    name: "Oktober (CO2-Ersparnis dieses Jahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_10
     entity_category: diagnostic
     address: 0xD624
@@ -974,7 +973,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "November (Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_11)"
+    name: "November (CO2-Ersparnis dieses Jahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_11
     entity_category: diagnostic
     address: 0xD630
@@ -990,7 +989,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Dezember (Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_12)"
+    name: "Dezember (CO2-Ersparnis dieses Jahr)"
     id: Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_12
     entity_category: diagnostic
     address: 0xD63C
@@ -1006,7 +1005,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "1. (Vitovalor_Historie_EEE_FCU_akt_monat_01)"
+    name: "1. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_01
     entity_category: diagnostic
     address: 0xD3B4
@@ -1022,7 +1021,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "2. (Vitovalor_Historie_EEE_FCU_akt_monat_02)"
+    name: "2. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_02
     entity_category: diagnostic
     address: 0xD3C0
@@ -1038,7 +1037,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "3. (Vitovalor_Historie_EEE_FCU_akt_monat_03)"
+    name: "3. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_03
     entity_category: diagnostic
     address: 0xD3CC
@@ -1054,7 +1053,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "4. (Vitovalor_Historie_EEE_FCU_akt_monat_04)"
+    name: "4. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_04
     entity_category: diagnostic
     address: 0xD3D8
@@ -1070,7 +1069,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "5. (Vitovalor_Historie_EEE_FCU_akt_monat_05)"
+    name: "5. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_05
     entity_category: diagnostic
     address: 0xD3E4
@@ -1086,7 +1085,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "6. (Vitovalor_Historie_EEE_FCU_akt_monat_06)"
+    name: "6. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_06
     entity_category: diagnostic
     address: 0xD3F0
@@ -1102,7 +1101,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "7. (Vitovalor_Historie_EEE_FCU_akt_monat_07)"
+    name: "7. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_07
     entity_category: diagnostic
     address: 0xD3FC
@@ -1118,7 +1117,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "8. (Vitovalor_Historie_EEE_FCU_akt_monat_08)"
+    name: "8. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_08
     entity_category: diagnostic
     address: 0xD408
@@ -1134,7 +1133,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "9. (Vitovalor_Historie_EEE_FCU_akt_monat_09)"
+    name: "9. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_09
     entity_category: diagnostic
     address: 0xD414
@@ -1150,7 +1149,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "10. (Vitovalor_Historie_EEE_FCU_akt_monat_10)"
+    name: "10. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_10
     entity_category: diagnostic
     address: 0xD420
@@ -1166,7 +1165,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "11. (Vitovalor_Historie_EEE_FCU_akt_monat_11)"
+    name: "11. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_11
     entity_category: diagnostic
     address: 0xD42C
@@ -1182,7 +1181,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "12. (Vitovalor_Historie_EEE_FCU_akt_monat_12)"
+    name: "12. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_12
     entity_category: diagnostic
     address: 0xD438
@@ -1198,7 +1197,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "13. (Vitovalor_Historie_EEE_FCU_akt_monat_13)"
+    name: "13. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_13
     entity_category: diagnostic
     address: 0xD444
@@ -1214,7 +1213,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "14. (Vitovalor_Historie_EEE_FCU_akt_monat_14)"
+    name: "14. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_14
     entity_category: diagnostic
     address: 0xD450
@@ -1230,7 +1229,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "15. (Vitovalor_Historie_EEE_FCU_akt_monat_15)"
+    name: "15. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_15
     entity_category: diagnostic
     address: 0xD45C
@@ -1246,7 +1245,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "16. (Vitovalor_Historie_EEE_FCU_akt_monat_16)"
+    name: "16. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_16
     entity_category: diagnostic
     address: 0xD468
@@ -1262,7 +1261,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "17. (Vitovalor_Historie_EEE_FCU_akt_monat_17)"
+    name: "17. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_17
     entity_category: diagnostic
     address: 0xD474
@@ -1278,7 +1277,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "18. (Vitovalor_Historie_EEE_FCU_akt_monat_18)"
+    name: "18. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_18
     entity_category: diagnostic
     address: 0xD480
@@ -1294,7 +1293,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "19. (Vitovalor_Historie_EEE_FCU_akt_monat_19)"
+    name: "19. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_19
     entity_category: diagnostic
     address: 0xD48C
@@ -1310,7 +1309,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "20. (Vitovalor_Historie_EEE_FCU_akt_monat_20)"
+    name: "20. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_20
     entity_category: diagnostic
     address: 0xD498
@@ -1326,7 +1325,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "21. (Vitovalor_Historie_EEE_FCU_akt_monat_21)"
+    name: "21. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_21
     entity_category: diagnostic
     address: 0xD4A4
@@ -1342,7 +1341,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "22. (Vitovalor_Historie_EEE_FCU_akt_monat_22)"
+    name: "22. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_22
     entity_category: diagnostic
     address: 0xD4B0
@@ -1358,7 +1357,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "23. (Vitovalor_Historie_EEE_FCU_akt_monat_23)"
+    name: "23. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_23
     entity_category: diagnostic
     address: 0xD4BC
@@ -1374,7 +1373,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "24. (Vitovalor_Historie_EEE_FCU_akt_monat_24)"
+    name: "24. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_24
     entity_category: diagnostic
     address: 0xD4C8
@@ -1390,7 +1389,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "25. (Vitovalor_Historie_EEE_FCU_akt_monat_25)"
+    name: "25. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_25
     entity_category: diagnostic
     address: 0xD4D4
@@ -1406,7 +1405,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "26. (Vitovalor_Historie_EEE_FCU_akt_monat_26)"
+    name: "26. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_26
     entity_category: diagnostic
     address: 0xD4E0
@@ -1422,7 +1421,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "27. (Vitovalor_Historie_EEE_FCU_akt_monat_27)"
+    name: "27. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_27
     entity_category: diagnostic
     address: 0xD4EC
@@ -1438,7 +1437,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "28. (Vitovalor_Historie_EEE_FCU_akt_monat_28)"
+    name: "28. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_28
     entity_category: diagnostic
     address: 0xD4F8
@@ -1454,7 +1453,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "29. (Vitovalor_Historie_EEE_FCU_akt_monat_29)"
+    name: "29. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_29
     entity_category: diagnostic
     address: 0xD504
@@ -1470,7 +1469,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "30. (Vitovalor_Historie_EEE_FCU_akt_monat_30)"
+    name: "30. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_30
     entity_category: diagnostic
     address: 0xD510
@@ -1486,7 +1485,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "31. (Vitovalor_Historie_EEE_FCU_akt_monat_31)"
+    name: "31. (erzeugter Strom dieser Monat)"
     id: Vitovalor_Historie_EEE_FCU_akt_monat_31
     entity_category: diagnostic
     address: 0xD51C
@@ -1502,7 +1501,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "1. (Vitovalor_Historie_EEE_FCU_vor_monat_01)"
+    name: "1. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_01
     entity_category: diagnostic
     address: 0xD240
@@ -1518,7 +1517,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "2. (Vitovalor_Historie_EEE_FCU_vor_monat_02)"
+    name: "2. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_02
     entity_category: diagnostic
     address: 0xD24C
@@ -1534,7 +1533,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "3. (Vitovalor_Historie_EEE_FCU_vor_monat_03)"
+    name: "3. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_03
     entity_category: diagnostic
     address: 0xD258
@@ -1550,7 +1549,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "4. (Vitovalor_Historie_EEE_FCU_vor_monat_04)"
+    name: "4. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_04
     entity_category: diagnostic
     address: 0xD264
@@ -1566,7 +1565,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "5. (Vitovalor_Historie_EEE_FCU_vor_monat_05)"
+    name: "5. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_05
     entity_category: diagnostic
     address: 0xD270
@@ -1582,7 +1581,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "6. (Vitovalor_Historie_EEE_FCU_vor_monat_06)"
+    name: "6. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_06
     entity_category: diagnostic
     address: 0xD27C
@@ -1598,7 +1597,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "7. (Vitovalor_Historie_EEE_FCU_vor_monat_07)"
+    name: "7. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_07
     entity_category: diagnostic
     address: 0xD288
@@ -1614,7 +1613,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "8. (Vitovalor_Historie_EEE_FCU_vor_monat_08)"
+    name: "8. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_08
     entity_category: diagnostic
     address: 0xD294
@@ -1630,7 +1629,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "9. (Vitovalor_Historie_EEE_FCU_vor_monat_09)"
+    name: "9. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_09
     entity_category: diagnostic
     address: 0xD2A0
@@ -1646,7 +1645,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "10. (Vitovalor_Historie_EEE_FCU_vor_monat_10)"
+    name: "10. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_10
     entity_category: diagnostic
     address: 0xD2AC
@@ -1662,7 +1661,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "11. (Vitovalor_Historie_EEE_FCU_vor_monat_11)"
+    name: "11. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_11
     entity_category: diagnostic
     address: 0xD2B8
@@ -1678,7 +1677,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "12. (Vitovalor_Historie_EEE_FCU_vor_monat_12)"
+    name: "12. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_12
     entity_category: diagnostic
     address: 0xD2C4
@@ -1694,7 +1693,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "13. (Vitovalor_Historie_EEE_FCU_vor_monat_13)"
+    name: "13. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_13
     entity_category: diagnostic
     address: 0xD2D0
@@ -1710,7 +1709,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "14. (Vitovalor_Historie_EEE_FCU_vor_monat_14)"
+    name: "14. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_14
     entity_category: diagnostic
     address: 0xD2DC
@@ -1726,7 +1725,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "15. (Vitovalor_Historie_EEE_FCU_vor_monat_15)"
+    name: "15. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_15
     entity_category: diagnostic
     address: 0xD2E8
@@ -1742,7 +1741,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "16. (Vitovalor_Historie_EEE_FCU_vor_monat_16)"
+    name: "16. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_16
     entity_category: diagnostic
     address: 0xD2F4
@@ -1758,7 +1757,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "17. (Vitovalor_Historie_EEE_FCU_vor_monat_17)"
+    name: "17. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_17
     entity_category: diagnostic
     address: 0xD300
@@ -1774,7 +1773,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "18. (Vitovalor_Historie_EEE_FCU_vor_monat_18)"
+    name: "18. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_18
     entity_category: diagnostic
     address: 0xD30C
@@ -1790,7 +1789,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "19. (Vitovalor_Historie_EEE_FCU_vor_monat_19)"
+    name: "19. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_19
     entity_category: diagnostic
     address: 0xD318
@@ -1806,7 +1805,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "20. (Vitovalor_Historie_EEE_FCU_vor_monat_20)"
+    name: "20. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_20
     entity_category: diagnostic
     address: 0xD324
@@ -1822,7 +1821,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "21. (Vitovalor_Historie_EEE_FCU_vor_monat_21)"
+    name: "21. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_21
     entity_category: diagnostic
     address: 0xD330
@@ -1838,7 +1837,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "22. (Vitovalor_Historie_EEE_FCU_vor_monat_22)"
+    name: "22. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_22
     entity_category: diagnostic
     address: 0xD33C
@@ -1854,7 +1853,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "23. (Vitovalor_Historie_EEE_FCU_vor_monat_23)"
+    name: "23. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_23
     entity_category: diagnostic
     address: 0xD348
@@ -1870,7 +1869,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "24. (Vitovalor_Historie_EEE_FCU_vor_monat_24)"
+    name: "24. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_24
     entity_category: diagnostic
     address: 0xD354
@@ -1886,7 +1885,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "25. (Vitovalor_Historie_EEE_FCU_vor_monat_25)"
+    name: "25. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_25
     entity_category: diagnostic
     address: 0xD360
@@ -1902,7 +1901,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "26. (Vitovalor_Historie_EEE_FCU_vor_monat_26)"
+    name: "26. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_26
     entity_category: diagnostic
     address: 0xD36C
@@ -1918,7 +1917,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "27. (Vitovalor_Historie_EEE_FCU_vor_monat_27)"
+    name: "27. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_27
     entity_category: diagnostic
     address: 0xD378
@@ -1934,7 +1933,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "28. (Vitovalor_Historie_EEE_FCU_vor_monat_28)"
+    name: "28. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_28
     entity_category: diagnostic
     address: 0xD384
@@ -1950,7 +1949,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "29. (Vitovalor_Historie_EEE_FCU_vor_monat_29)"
+    name: "29. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_29
     entity_category: diagnostic
     address: 0xD390
@@ -1966,7 +1965,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "30. (Vitovalor_Historie_EEE_FCU_vor_monat_30)"
+    name: "30. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_30
     entity_category: diagnostic
     address: 0xD39C
@@ -1982,7 +1981,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "31. (Vitovalor_Historie_EEE_FCU_vor_monat_31)"
+    name: "31. (erzeugter Strom Vormonat)"
     id: Vitovalor_Historie_EEE_FCU_vor_monat_31
     entity_category: diagnostic
     address: 0xD3A8
@@ -1998,7 +1997,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "1. (Vitovalor_Historie_CO2_FCU_akt_monat_01)"
+    name: "1. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_01
     entity_category: diagnostic
     address: 0xD3B4
@@ -2014,7 +2013,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "2. (Vitovalor_Historie_CO2_FCU_akt_monat_02)"
+    name: "2. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_02
     entity_category: diagnostic
     address: 0xD3C0
@@ -2030,7 +2029,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "3. (Vitovalor_Historie_CO2_FCU_akt_monat_03)"
+    name: "3. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_03
     entity_category: diagnostic
     address: 0xD3CC
@@ -2046,7 +2045,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "4. (Vitovalor_Historie_CO2_FCU_akt_monat_04)"
+    name: "4. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_04
     entity_category: diagnostic
     address: 0xD3D8
@@ -2062,7 +2061,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "5. (Vitovalor_Historie_CO2_FCU_akt_monat_05)"
+    name: "5. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_05
     entity_category: diagnostic
     address: 0xD3E4
@@ -2078,7 +2077,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "6. (Vitovalor_Historie_CO2_FCU_akt_monat_06)"
+    name: "6. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_06
     entity_category: diagnostic
     address: 0xD3F0
@@ -2094,7 +2093,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "7. (Vitovalor_Historie_CO2_FCU_akt_monat_07)"
+    name: "7. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_07
     entity_category: diagnostic
     address: 0xD3FC
@@ -2110,7 +2109,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "8. (Vitovalor_Historie_CO2_FCU_akt_monat_08)"
+    name: "8. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_08
     entity_category: diagnostic
     address: 0xD408
@@ -2126,7 +2125,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "9. (Vitovalor_Historie_CO2_FCU_akt_monat_09)"
+    name: "9. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_09
     entity_category: diagnostic
     address: 0xD414
@@ -2142,7 +2141,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "10. (Vitovalor_Historie_CO2_FCU_akt_monat_10)"
+    name: "10. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_10
     entity_category: diagnostic
     address: 0xD420
@@ -2158,7 +2157,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "11. (Vitovalor_Historie_CO2_FCU_akt_monat_11)"
+    name: "11. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_11
     entity_category: diagnostic
     address: 0xD42C
@@ -2174,7 +2173,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "12. (Vitovalor_Historie_CO2_FCU_akt_monat_12)"
+    name: "12. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_12
     entity_category: diagnostic
     address: 0xD438
@@ -2190,7 +2189,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "13. (Vitovalor_Historie_CO2_FCU_akt_monat_13)"
+    name: "13. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_13
     entity_category: diagnostic
     address: 0xD444
@@ -2206,7 +2205,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "14. (Vitovalor_Historie_CO2_FCU_akt_monat_14)"
+    name: "14. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_14
     entity_category: diagnostic
     address: 0xD450
@@ -2222,7 +2221,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "15. (Vitovalor_Historie_CO2_FCU_akt_monat_15)"
+    name: "15. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_15
     entity_category: diagnostic
     address: 0xD45C
@@ -2238,7 +2237,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "16. (Vitovalor_Historie_CO2_FCU_akt_monat_16)"
+    name: "16. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_16
     entity_category: diagnostic
     address: 0xD468
@@ -2254,7 +2253,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "17. (Vitovalor_Historie_CO2_FCU_akt_monat_17)"
+    name: "17. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_17
     entity_category: diagnostic
     address: 0xD474
@@ -2270,7 +2269,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "18. (Vitovalor_Historie_CO2_FCU_akt_monat_18)"
+    name: "18. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_18
     entity_category: diagnostic
     address: 0xD480
@@ -2286,7 +2285,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "19. (Vitovalor_Historie_CO2_FCU_akt_monat_19)"
+    name: "19. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_19
     entity_category: diagnostic
     address: 0xD48C
@@ -2302,7 +2301,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "20. (Vitovalor_Historie_CO2_FCU_akt_monat_20)"
+    name: "20. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_20
     entity_category: diagnostic
     address: 0xD498
@@ -2318,7 +2317,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "21. (Vitovalor_Historie_CO2_FCU_akt_monat_21)"
+    name: "21. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_21
     entity_category: diagnostic
     address: 0xD4A4
@@ -2334,7 +2333,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "22. (Vitovalor_Historie_CO2_FCU_akt_monat_22)"
+    name: "22. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_22
     entity_category: diagnostic
     address: 0xD4B0
@@ -2350,7 +2349,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "23. (Vitovalor_Historie_CO2_FCU_akt_monat_23)"
+    name: "23. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_23
     entity_category: diagnostic
     address: 0xD4BC
@@ -2366,7 +2365,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "24. (Vitovalor_Historie_CO2_FCU_akt_monat_24)"
+    name: "24. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_24
     entity_category: diagnostic
     address: 0xD4C8
@@ -2382,7 +2381,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "25. (Vitovalor_Historie_CO2_FCU_akt_monat_25)"
+    name: "25. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_25
     entity_category: diagnostic
     address: 0xD4D4
@@ -2398,7 +2397,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "26. (Vitovalor_Historie_CO2_FCU_akt_monat_26)"
+    name: "26. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_26
     entity_category: diagnostic
     address: 0xD4E0
@@ -2414,7 +2413,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "27. (Vitovalor_Historie_CO2_FCU_akt_monat_27)"
+    name: "27. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_27
     entity_category: diagnostic
     address: 0xD4EC
@@ -2430,7 +2429,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "28. (Vitovalor_Historie_CO2_FCU_akt_monat_28)"
+    name: "28. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_28
     entity_category: diagnostic
     address: 0xD4F8
@@ -2446,7 +2445,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "29. (Vitovalor_Historie_CO2_FCU_akt_monat_29)"
+    name: "29. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_29
     entity_category: diagnostic
     address: 0xD504
@@ -2462,7 +2461,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "30. (Vitovalor_Historie_CO2_FCU_akt_monat_30)"
+    name: "30. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_30
     entity_category: diagnostic
     address: 0xD510
@@ -2478,7 +2477,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "31. (Vitovalor_Historie_CO2_FCU_akt_monat_31)"
+    name: "31. (CO2 dieser Monat)"
     id: Vitovalor_Historie_CO2_FCU_akt_monat_31
     entity_category: diagnostic
     address: 0xD51C
@@ -2494,7 +2493,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "1. (Vitovalor_Historie_CO2_FCU_vor_monat_01)"
+    name: "1. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_01
     entity_category: diagnostic
     address: 0xD240
@@ -2510,7 +2509,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "2. (Vitovalor_Historie_CO2_FCU_vor_monat_02)"
+    name: "2. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_02
     entity_category: diagnostic
     address: 0xD24C
@@ -2526,7 +2525,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "3. (Vitovalor_Historie_CO2_FCU_vor_monat_03)"
+    name: "3. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_03
     entity_category: diagnostic
     address: 0xD258
@@ -2542,7 +2541,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "4. (Vitovalor_Historie_CO2_FCU_vor_monat_04)"
+    name: "4. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_04
     entity_category: diagnostic
     address: 0xD264
@@ -2558,7 +2557,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "5. (Vitovalor_Historie_CO2_FCU_vor_monat_05)"
+    name: "5. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_05
     entity_category: diagnostic
     address: 0xD270
@@ -2574,7 +2573,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "6. (Vitovalor_Historie_CO2_FCU_vor_monat_06)"
+    name: "6. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_06
     entity_category: diagnostic
     address: 0xD27C
@@ -2590,7 +2589,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "7. (Vitovalor_Historie_CO2_FCU_vor_monat_07)"
+    name: "7. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_07
     entity_category: diagnostic
     address: 0xD288
@@ -2606,7 +2605,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "8. (Vitovalor_Historie_CO2_FCU_vor_monat_08)"
+    name: "8. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_08
     entity_category: diagnostic
     address: 0xD294
@@ -2622,7 +2621,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "9. (Vitovalor_Historie_CO2_FCU_vor_monat_09)"
+    name: "9. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_09
     entity_category: diagnostic
     address: 0xD2A0
@@ -2638,7 +2637,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "10. (Vitovalor_Historie_CO2_FCU_vor_monat_10)"
+    name: "10. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_10
     entity_category: diagnostic
     address: 0xD2AC
@@ -2654,7 +2653,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "11. (Vitovalor_Historie_CO2_FCU_vor_monat_11)"
+    name: "11. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_11
     entity_category: diagnostic
     address: 0xD2B8
@@ -2670,7 +2669,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "12. (Vitovalor_Historie_CO2_FCU_vor_monat_12)"
+    name: "12. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_12
     entity_category: diagnostic
     address: 0xD2C4
@@ -2686,7 +2685,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "13. (Vitovalor_Historie_CO2_FCU_vor_monat_13)"
+    name: "13. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_13
     entity_category: diagnostic
     address: 0xD2D0
@@ -2702,7 +2701,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "14. (Vitovalor_Historie_CO2_FCU_vor_monat_14)"
+    name: "14. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_14
     entity_category: diagnostic
     address: 0xD2DC
@@ -2718,7 +2717,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "15. (Vitovalor_Historie_CO2_FCU_vor_monat_15)"
+    name: "15. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_15
     entity_category: diagnostic
     address: 0xD2E8
@@ -2734,7 +2733,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "16. (Vitovalor_Historie_CO2_FCU_vor_monat_16)"
+    name: "16. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_16
     entity_category: diagnostic
     address: 0xD2F4
@@ -2750,7 +2749,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "17. (Vitovalor_Historie_CO2_FCU_vor_monat_17)"
+    name: "17. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_17
     entity_category: diagnostic
     address: 0xD300
@@ -2766,7 +2765,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "18. (Vitovalor_Historie_CO2_FCU_vor_monat_18)"
+    name: "18. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_18
     entity_category: diagnostic
     address: 0xD30C
@@ -2782,7 +2781,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "19. (Vitovalor_Historie_CO2_FCU_vor_monat_19)"
+    name: "19. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_19
     entity_category: diagnostic
     address: 0xD318
@@ -2798,7 +2797,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "20. (Vitovalor_Historie_CO2_FCU_vor_monat_20)"
+    name: "20. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_20
     entity_category: diagnostic
     address: 0xD324
@@ -2814,7 +2813,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "21. (Vitovalor_Historie_CO2_FCU_vor_monat_21)"
+    name: "21. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_21
     entity_category: diagnostic
     address: 0xD330
@@ -2830,7 +2829,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "22. (Vitovalor_Historie_CO2_FCU_vor_monat_22)"
+    name: "22. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_22
     entity_category: diagnostic
     address: 0xD33C
@@ -2846,7 +2845,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "23. (Vitovalor_Historie_CO2_FCU_vor_monat_23)"
+    name: "23. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_23
     entity_category: diagnostic
     address: 0xD348
@@ -2862,7 +2861,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "24. (Vitovalor_Historie_CO2_FCU_vor_monat_24)"
+    name: "24. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_24
     entity_category: diagnostic
     address: 0xD354
@@ -2878,7 +2877,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "25. (Vitovalor_Historie_CO2_FCU_vor_monat_25)"
+    name: "25. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_25
     entity_category: diagnostic
     address: 0xD360
@@ -2894,7 +2893,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "26. (Vitovalor_Historie_CO2_FCU_vor_monat_26)"
+    name: "26. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_26
     entity_category: diagnostic
     address: 0xD36C
@@ -2910,7 +2909,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "27. (Vitovalor_Historie_CO2_FCU_vor_monat_27)"
+    name: "27. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_27
     entity_category: diagnostic
     address: 0xD378
@@ -2926,7 +2925,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "28. (Vitovalor_Historie_CO2_FCU_vor_monat_28)"
+    name: "28. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_28
     entity_category: diagnostic
     address: 0xD384
@@ -2942,7 +2941,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "29. (Vitovalor_Historie_CO2_FCU_vor_monat_29)"
+    name: "29. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_29
     entity_category: diagnostic
     address: 0xD390
@@ -2958,7 +2957,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "30. (Vitovalor_Historie_CO2_FCU_vor_monat_30)"
+    name: "30. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_30
     entity_category: diagnostic
     address: 0xD39C
@@ -2974,7 +2973,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "31. (Vitovalor_Historie_CO2_FCU_vor_monat_31)"
+    name: "31. (CO2 Vormonat)"
     id: Vitovalor_Historie_CO2_FCU_vor_monat_31
     entity_category: diagnostic
     address: 0xD3A8
@@ -3247,7 +3246,7 @@ sensor:
 
   # vito: circuit=hk2 overview trend
   - platform: vitohome
-    name: "Heizkreispumpe Drehzahl (HKP_M2Drehzahl)"
+    name: "Heizkreispumpe Drehzahl (HK2)"
     id: HKP_M2Drehzahl
     address: 0x7665
     length: 2
@@ -3292,7 +3291,7 @@ sensor:
 
   # vito: circuit=hk3 overview trend
   - platform: vitohome
-    name: "Heizkreispumpe Drehzahl (HKP_M3Drehzahl)"
+    name: "Heizkreispumpe Drehzahl (HK3)"
     id: HKP_M3Drehzahl
     address: 0x7667
     length: 2
@@ -7742,7 +7741,7 @@ sensor:
   # vito: gfa=20,22,23,24
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 0.3922)
   - platform: vitohome
-    name: "(P05) Ansteuersignal Gasstellglied (VSKO_Scot_CES_P5)"
+    name: "(P05) Ansteuersignal Gasstellglied (Scot CES)"
     id: VSKO_Scot_CES_P5
     address: 0x4005
     access: gfa  # Vitosoft GFA_READ
@@ -7857,7 +7856,7 @@ sensor:
 
   # vito: gfa=23,24
   - platform: vitohome
-    name: "(P26) Zähler für Zündungen bis zur nächsten Kalibration (VSKO_Scot_CES_P26)"
+    name: "(P26) Zähler für Zündungen bis zur nächsten Kalibration (Scot CES)"
     id: VSKO_Scot_CES_P26
     address: 0x401A
     access: gfa  # Vitosoft GFA_READ
@@ -8544,7 +8543,7 @@ sensor:
 
   # vito: gfa=21,25,26
   - platform: vitohome
-    name: "(P05) Ansteuersignal Gasstellglied (VSKO_Scot_P5)"
+    name: "(P05) Ansteuersignal Gasstellglied"
     id: VSKO_Scot_P5
     address: 0x4005
     access: gfa  # Vitosoft GFA_READ
@@ -8640,7 +8639,7 @@ sensor:
   # vito: gfa=21,25,26
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 2 + -11)
   - platform: vitohome
-    name: "(P26) Zähler für Zündungen bis zur nächsten Kalibration (id_0x401A)"
+    name: "(P26) Zähler für Zündungen bis zur nächsten Kalibration"
     id: id_0x401A
     address: 0x401A
     access: gfa  # Vitosoft GFA_READ
@@ -11435,7 +11434,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_Brenner)"
+    name: "nicht belegt (LON, Brenner)"
     id: nvoRelayState_Brenner
     address: 0xA152
     length: 2
@@ -11469,7 +11468,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_Abgas_WTPumpeGWG)"
+    name: "nicht belegt (LON, Abgas-Wärmetauscherpumpe)"
     id: nvoRelayState_Abgas_WTPumpeGWG
     address: 0xA152
     length: 2
@@ -11491,7 +11490,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_HKP3_GWG)"
+    name: "nicht belegt (LON, Heizkreispumpe 3)"
     id: nvoRelayState_HKP3_GWG
     address: 0xA152
     length: 2
@@ -11503,7 +11502,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_HKP3_Nachtkontakt_GWG)"
+    name: "nicht belegt (LON, Heizkreispumpe 3 Nachtkontakt)"
     id: nvoRelayState_HKP3_Nachtkontakt_GWG
     address: 0xA152
     length: 2
@@ -13320,7 +13319,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(23) Ausschaltpunkt dT2-Regler (SM1_K23_NRx_Ausschaltpunkt_dT2_Regler)"
+    name: "(23) Ausschaltpunkt dT2-Regler (Adresse 0xCF23)"
     id: SM1_K23_NRx_Ausschaltpunkt_dT2_Regler
     address: 0xCF23
     length: 1
@@ -13336,7 +13335,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(24) Einschalttemperatur Thermostat (SM1_K24_NRx_Einschalttemp_Thermostat)"
+    name: "(24) Einschalttemperatur Thermostat (Adresse 0xCF24)"
     id: SM1_K24_NRx_Einschalttemp_Thermostat
     address: 0xCF24
     length: 1
@@ -13353,7 +13352,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(25) Ausschalttemperatur Thermostat (SM1_K25_NRx_Ausschalttemp_Thermostat)"
+    name: "(25) Ausschalttemperatur Thermostat (Adresse 0xCF25)"
     id: SM1_K25_NRx_Ausschalttemp_Thermostat
     address: 0xCF25
     length: 1
@@ -13370,7 +13369,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(27) Pendelladezeit (SM1_K27_NRx_Pendelladezeit)"
+    name: "(27) Pendelladezeit (Adresse 0xCF27)"
     id: SM1_K27_NRx_Pendelladezeit
     address: 0xCF27
     length: 1
@@ -13387,7 +13386,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(28) Pendelpausenzeit (SM1_K28_NRx_Pendelpausenzeit)"
+    name: "(28) Pendelpausenzeit (Adresse 0xCF28)"
     id: SM1_K28_NRx_Pendelpausenzeit
     address: 0xCF28
     length: 1
@@ -13509,7 +13508,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(23) Ausschaltpunkt dT2-Regler (SM1_K23_Ausschaltpunkt_dT2_Regler)"
+    name: "(23) Ausschaltpunkt dT2-Regler (Adresse 0xCF16)"
     id: SM1_K23_Ausschaltpunkt_dT2_Regler
     address: 0xCF16
     length: 1
@@ -13525,7 +13524,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(24) Einschalttemperatur Thermostat (SM1_K24_Einschalttemp_Thermostat)"
+    name: "(24) Einschalttemperatur Thermostat (Adresse 0xCF17)"
     id: SM1_K24_Einschalttemp_Thermostat
     address: 0xCF17
     length: 1
@@ -13542,7 +13541,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(25) Ausschalttemperatur Thermostat (SM1_K25_Ausschalttemp_Thermostat)"
+    name: "(25) Ausschalttemperatur Thermostat (Adresse 0xCF18)"
     id: SM1_K25_Ausschalttemp_Thermostat
     address: 0xCF18
     length: 1
@@ -13559,7 +13558,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(27) Pendelladezeit (SM1_K27_Pendelladezeit)"
+    name: "(27) Pendelladezeit (Adresse 0xCF1A)"
     id: SM1_K27_Pendelladezeit
     address: 0xCF1A
     length: 1
@@ -13576,7 +13575,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(28) Pendelpausenzeit (SM1_K28_Pendelpausenzeit)"
+    name: "(28) Pendelpausenzeit (Adresse 0xCF1B)"
     id: SM1_K28_Pendelpausenzeit
     address: 0xCF1B
     length: 1
@@ -14779,7 +14778,6 @@ select:
       0x0E: "Default (0x0E)"
       0x0F: "Default (0x0F)"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M2"
@@ -14808,7 +14806,6 @@ select:
       0x0E: "Default (0x0E)"
       0x0F: "Default (0x0F)"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M3"
@@ -14917,7 +14914,7 @@ select:
   # --- Codierungen / Heizkreis M2 ---
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
-    name: "(A8) Einfluss auf Interne Pumpe (KA8_KonfiWirkung_aufPumpe)"
+    name: "(A8) Einfluss auf Interne Pumpe (HK2)"
     id: KA8_KonfiWirkung_aufPumpe
     address: 0x37A8
     length: 1
@@ -14932,7 +14929,7 @@ select:
   # --- Codierungen / Heizkreis M3 ---
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
-    name: "(A8) Einfluss auf Interne Pumpe (KA8_KonfiWirkung_aufPumpe_2)"
+    name: "(A8) Einfluss auf Interne Pumpe (HK3)"
     id: KA8_KonfiWirkung_aufPumpe_2
     address: 0x47A8
     length: 1
@@ -14997,7 +14994,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(26) Pendelladung (SM1_K26_NRx_Pendelladung)"
+    name: "(26) Pendelladung (Adresse 0xCF26)"
     id: SM1_K26_NRx_Pendelladung
     address: 0xCF26
     length: 1
@@ -15140,7 +15137,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D6) Heizkreispumpe bei Extern Sperren (KD6_GWG_HKP1_Funktion_ExtSperren)"
+    name: "(D6) Heizkreispumpe bei Extern Sperren (HK1)"
     id: KD6_GWG_HKP1_Funktion_ExtSperren
     address: 0x27D6
     length: 1
@@ -15155,7 +15152,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D7) Heizkreispumpe bei Extern Anfordern (KD7_GWG_HKP1_Funktion_ExtAnforderung)"
+    name: "(D7) Heizkreispumpe bei Extern Anfordern (HK1)"
     id: KD7_GWG_HKP1_Funktion_ExtAnforderung
     address: 0x27D7
     length: 1
@@ -15170,7 +15167,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (HK1)"
     id: KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang
     address: 0x27D8
     length: 1
@@ -15199,7 +15196,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D6) Heizkreispumpe bei Extern Sperren (KD6_GWG_HKP2_Funktion_ExtSperren)"
+    name: "(D6) Heizkreispumpe bei Extern Sperren (HK2)"
     id: KD6_GWG_HKP2_Funktion_ExtSperren
     address: 0x37D6
     length: 1
@@ -15214,7 +15211,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D7) Heizkreispumpe bei Extern Anfordern (KD7_GWG_HKP2_Funktion_ExtAnforderung)"
+    name: "(D7) Heizkreispumpe bei Extern Anfordern (HK2)"
     id: KD7_GWG_HKP2_Funktion_ExtAnforderung
     address: 0x37D7
     length: 1
@@ -15229,7 +15226,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (KD8_GWG_HK2_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (HK2)"
     id: KD8_GWG_HK2_Zuordnung_BA_auf_DigEingang
     address: 0x37D8
     length: 1
@@ -15258,7 +15255,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D6) Heizkreispumpe bei Extern Sperren (KD6_GWG_HKP3_Funktion_ExtSperren)"
+    name: "(D6) Heizkreispumpe bei Extern Sperren (HK3)"
     id: KD6_GWG_HKP3_Funktion_ExtSperren
     address: 0x47D6
     length: 1
@@ -15273,7 +15270,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D7) Heizkreispumpe bei Extern Anfordern (KD7_GWG_HKP3_Funktion_ExtAnforderung)"
+    name: "(D7) Heizkreispumpe bei Extern Anfordern (HK3)"
     id: KD7_GWG_HKP3_Funktion_ExtAnforderung
     address: 0x47D7
     length: 1
@@ -15288,7 +15285,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (KD8_GWG_HK3_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (HK3)"
     id: KD8_GWG_HK3_Zuordnung_BA_auf_DigEingang
     address: 0x47D8
     length: 1
@@ -15345,7 +15342,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(26) Pendelladung (SM1_K26_Pendelladung)"
+    name: "(26) Pendelladung (Adresse 0xCF19)"
     id: SM1_K26_Pendelladung
     address: 0xCF19
     length: 1

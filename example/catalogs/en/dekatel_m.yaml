@@ -245,7 +245,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "CENTRAL FAULT"
+    name: "Central fault"
     id: ExtAE_Sammel
     entity_category: diagnostic
     address: 0x0A82
@@ -406,7 +406,7 @@ text_sensor:
   # --- Commissioning ---
   - platform: vitohome
     type: enum
-    name: "INTERNAL PUMP"
+    name: "Internal pump"
     id: DigitalAusgang_InternePumpe
     address: 0x7660
     length: 2
@@ -454,7 +454,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "HEATING CIRCUIT PUMP M2"
+    name: "Heating circuit pump M2"
     id: Ausgang_HKP_M2
     address: 0x7665
     length: 2

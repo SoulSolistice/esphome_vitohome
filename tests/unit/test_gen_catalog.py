@@ -1041,6 +1041,12 @@ def test_schaltzeiten_standard_shape_expands_to_seven_text_entities():
     assert entries[6]["name"] == "Schaltzeit A1M1 HK Sonntag"
     # seeds are unique per day
     assert len({e["seed"] for e in entries}) == 7
+    # Vitosoft's name for the program where German has no form of its own.
+    english = _schaltzeiten_entries(replace(ev, name="Switching times A1M1"), "en")
+    assert english[0]["name"] == "Switching times A1M1 Monday"
+    assert [e["seed"] for e in english] == [e["seed"] for e in entries]
+    other = replace(ev, tech="Vitotwin_2100_Zeitprogramm_HK1", name="Zeitprogramm Heizkreis 1")
+    assert _schaltzeiten_entries(other)[1]["name"] == "Zeitprogramm Heizkreis 1 Dienstag"
 
 
 @pytest.mark.parametrize(

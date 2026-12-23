@@ -520,7 +520,6 @@ text_sensor:
     entity_category: diagnostic
 
   # --- System configuration / General ---
-  # texts: Vitosoft's help text: 0=LAN, 1=ISDN, 2=Analog, 3=GSM, 4=GPRS
   # vito: level=td
   - platform: vitohome
     type: enum

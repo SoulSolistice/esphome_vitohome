@@ -48,10 +48,9 @@
 # screen, quick check and trend recorder), and gfa=<chips> (the burner-
 # control chips a GFA datapoint is listed for). ESPHome ignores them.
 #
-# 2 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 1 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # VERIFY ON HARDWARE: not every address answers on every firmware.
 # Run `esphome config` then `esphome compile`/`run` before relying
@@ -261,7 +260,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Status Warmwasserbereitung (GWG_BT2StatusWarmwasserbereitung)"
+    name: "Status Warmwasserbereitung"
     id: GWG_BT2StatusWarmwasserbereitung
     entity_category: diagnostic
     address: 0x0023
@@ -285,7 +284,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Status Warmwasserbereitung (GWG_BT2StatusWarmwasserbereitungByte)"
+    name: "Status Warmwasserbereitung (Rohwert)"
     id: GWG_BT2StatusWarmwasserbereitungByte
     entity_category: diagnostic
     address: 0x0023

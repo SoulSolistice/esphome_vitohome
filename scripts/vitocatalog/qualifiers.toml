@@ -1,0 +1,418 @@
+# What tells entities of one name apart, in words. See qualifiers.py.
+#
+# Vitosoft shows a name below a menu heading ("Statistics / Hours run"), so one
+# name may stand for several datapoints. Each entry gives the words for the
+# technical ids its pattern matches; the first match counts. {1} is the pattern's
+# first group, through [words] where that has it. Only a name that repeats within
+# one catalog gets them. An id nothing matches is one whose rows say no
+# difference.
+
+[words]
+bhkwkuehlwas = { de = "BHKW-Kühlwasser", en = "CHP coolant" }
+bhkwkuehlwass = { de = "BHKW-Kühlwasser", en = "CHP coolant" }
+bhkwnotab = { de = "BHKW-Notabwahl", en = "CHP emergency deselection" }
+dk = { de = "Drosselklappe", en = "butterfly valve" }
+kesselanw = { de = "Kesselanwahl", en = "boiler selection" }
+mod = { de = "Modulanwahl", en = "module selection" }
+sommer = { de = "Sommerbetrieb", en = "summer mode" }
+winter = { de = "Winterbetrieb", en = "winter mode" }
+ein = { de = "ein", en = "on" }
+aus = { de = "aus", en = "off" }
+auf = { de = "auf", en = "open" }
+zu = { de = "zu", en = "close" }
+Auf = { de = "auf", en = "open" }
+Zu = { de = "zu", en = "close" }
+bhkwpumpe = { de = "BHKW-Pumpe", en = "CHP pump" }
+kesselpumpe = { de = "Kesselpumpe", en = "boiler pump" }
+gasbhkw = { de = "Gaszähler BHKW", en = "gas meter CHP" }
+gasges = { de = "Gaszähler gesamt", en = "gas meter total" }
+strom = { de = "Stromzähler BHKW", en = "electricity meter CHP" }
+
+# --- Heating circuits ---------------------------------------------------------
+
+[[qualifier]]
+tech = '(?:K20_NRP|K[A-F]\d_GWG|Ecotronic_Heizung_Raumtemperatur|WPR3_Beschriftung|NRP_BDE)_HKP?(\d)(?:_.*)?'
+de = "HK{1}"
+en = "HC{1}"
+
+[[qualifier]]
+tech = '(?:HKP_M|RuecklauftemperaturM|KB1_KonfiRaumregelungM|Ecotronic_KonfiRaumSommersparM|Ecotronic_VT_SolltemperaturM|VT_SollKesselM)(\d)(?:Drehzahl|_NR1)?'
+de = "HK{1}"
+en = "HC{1}"
+
+# The three circuits' blocks are at 0x2xxx, 0x3xxx and 0x4xxx.
+[[qualifier]]
+tech = '(?:Vitotwin_(?:02_)?2[0-9A-F]{3}_.*|KB1_KonfiRaumaufschaltungA1M1|VT_SollKesselA1M1_NR1)'
+de = "HK1"
+en = "HC1"
+
+[[qualifier]]
+tech = '(?:Vitotwin_(?:02_)?3[0-9A-F]{3}_.*|KA8_KonfiWirkung_aufPumpe)'
+de = "HK2"
+en = "HC2"
+
+[[qualifier]]
+tech = '(?:Vitotwin_(?:02_)?4[0-9A-F]{3}_.*|KA8_KonfiWirkung_aufPumpe_2)'
+de = "HK3"
+en = "HC3"
+
+# --- Burner and boiler --------------------------------------------------------
+
+[[qualifier]]
+tech = 'KS_Karte_Gas.*'
+de = "Codierkarte Gas"
+en = "coding card gas"
+
+[[qualifier]]
+tech = 'KS_Karte_Oel.*'
+de = "Codierkarte Öl"
+en = "coding card oil"
+
+[[qualifier]]
+tech = 'SR13_K\d+_WE(\d)_.*'
+de = "Wärmeerzeuger {1}"
+en = "heat source {1}"
+
+[[qualifier]]
+tech = 'K\d+_NRP_CAN_.*'
+de = "Feuerungsautomat CAN-Bus"
+en = "burner control CAN bus"
+
+[[qualifier]]
+tech = 'VSKO_Scot_CES_P\d+'
+de = "Scot CES"
+en = "Scot CES"
+
+[[qualifier]]
+tech = 'RKR_GWG_VSDatenKTSoll'
+de = "VS-Daten"
+en = "VS data"
+
+[[qualifier]]
+tech = 'GWG_Bedien(?:_Trinkwasser_Solltemp|Kesselsolltemperatur)'
+de = "nur am Gerät"
+en = "only on the device"
+
+[[qualifier]]
+tech = 'GWG_BT2StatusWarmwasserbereitungByte'
+de = "Rohwert"
+en = "raw value"
+
+[[qualifier]]
+tech = '(?:NRF_|NRx_)?TiefpassTemperaturwert_.*'
+de = "gefiltert"
+en = "filtered"
+
+[[qualifier]]
+tech = 'NRF_WW_SolltemperaturAktuell'
+de = "aktuell"
+en = "current"
+
+[[qualifier]]
+tech = '(?:DigitalAusgang|Ecotronic_DA)_.*'
+de = "Digitalausgang"
+en = "digital output"
+
+[[qualifier]]
+tech = 'BedienteilB(?:etriebsart|A_).*'
+de = "Bedienteil"
+en = "programming unit"
+
+[[qualifier]]
+tech = 'ADC_Isttemperaturwert_.*'
+de = "ADC"
+en = "ADC"
+
+[[qualifier]]
+tech = 'D2_Ex_BA_M2'
+de = "Schaltmodul V"
+en = "switching module V"
+
+[[qualifier]]
+tech = '(?:K92_Reglerkennung_Klartext|HO2B_Geraetetyp)'
+de = "Regelung"
+en = "control unit"
+
+[[qualifier]]
+tech = 'SC100_Resetcounter'
+de = "SC100"
+en = "SC100"
+
+[[qualifier]]
+tech = 'SC100_digitale_Eingaenge2_b(\d)'
+de = "Bit {1}"
+en = "bit {1}"
+
+# How long an output has been in its state.
+[[qualifier]]
+tech = 'NRF_Dauer_HKP_KP'
+de = "Heizkreispumpe KP"
+en = "heating circuit pump KP"
+
+[[qualifier]]
+tech = 'NRF_Dauer_HKP_M([12])(?:_.*)?'
+de = "Heizkreispumpe M{1}"
+en = "heating circuit pump M{1}"
+
+[[qualifier]]
+tech = 'NRF_Dauer_HKP_Zirkulationspumpe'
+de = "Zirkulationspumpe"
+en = "DHW circulation pump"
+
+[[qualifier]]
+tech = 'NRF_Dauer_LED_Gruen'
+de = "LED grün"
+en = "green LED"
+
+[[qualifier]]
+tech = 'NRF_Dauer_LED_Rot'
+de = "LED rot"
+en = "red LED"
+
+[[qualifier]]
+tech = 'NRF_Dauer_M1(Auf|Zu)'
+de = "Mischer M1 {1}"
+en = "mixer M1 {1}"
+
+[[qualifier]]
+tech = 'NRF_Dauer_Sammelstoerung'
+de = "Sammelstörung"
+en = "central fault"
+
+[[qualifier]]
+tech = 'NRF_Dauer_Speicherladepumpe'
+de = "Speicherladepumpe"
+en = "cylinder primary pump"
+
+# The sensors by Vitosoft's abbreviations (docs/datapoint_acronyms.md).
+[[qualifier]]
+tech = 'NRF_Temperaturanstieg_ATS'
+de = "Außentemperatursensor"
+en = "outside temperature sensor"
+
+[[qualifier]]
+tech = 'NRF_Temperaturanstieg_PTSO'
+de = "Pufferspeicher oben"
+en = "buffer cylinder top"
+
+[[qualifier]]
+tech = 'NRF_Temperaturanstieg_PTSU'
+de = "Pufferspeicher unten"
+en = "buffer cylinder bottom"
+
+[[qualifier]]
+tech = 'NRF_Temperaturanstieg_STS'
+de = "Speichertemperatursensor"
+en = "cylinder temperature sensor"
+
+[[qualifier]]
+tech = 'NRF_Temperaturanstieg_STSSOL'
+de = "Speichertemperatursensor Solar"
+en = "cylinder temperature sensor solar"
+
+[[qualifier]]
+tech = 'NRF_Temperaturanstieg_VTSM(\d)'
+de = "Vorlauftemperatursensor M{1}"
+en = "flow temperature sensor M{1}"
+
+# --- Wireless and LON ---------------------------------------------------------
+
+[[qualifier]]
+tech = 'RF_TeilnehmerInfo_(\d)_.*'
+de = "RF-Teilnehmer {1}"
+en = "RF subscriber {1}"
+
+[[qualifier]]
+tech = 'nvoRelayState_Brenner'
+de = "LON, Brenner"
+en = "LON, burner"
+
+[[qualifier]]
+tech = 'nvoRelayState_Abgas_WTPumpeGWG'
+de = "LON, Abgas-Wärmetauscherpumpe"
+en = "LON, flue gas heat exchanger pump"
+
+[[qualifier]]
+tech = 'nvoRelayState_HKP3_GWG'
+de = "LON, Heizkreispumpe 3"
+en = "LON, heating circuit pump 3"
+
+[[qualifier]]
+tech = 'nvoRelayState_HKP3_Nachtkontakt_GWG'
+de = "LON, Heizkreispumpe 3 Nachtkontakt"
+en = "LON, heating circuit pump 3 night contact"
+
+[[qualifier]]
+tech = 'nvo.*'
+de = "LON"
+en = "LON"
+
+[[qualifier]]
+tech = 'Notfax_Leerzeichen'
+de = "Zeichen"
+en = "characters"
+
+[[qualifier]]
+tech = 'Notfax_Leerzeilen'
+de = "Zeilen"
+en = "lines"
+
+# --- Heat pumps ---------------------------------------------------------------
+
+[[qualifier]]
+tech = '(?:WPR_RelaisLaufzeiten_.*|WPR3_05BC_Freigabe_Absorberpumpe)'
+de = "Betriebsstunden"
+en = "hours run"
+
+[[qualifier]]
+tech = '(?:WPR_RelaisZyklen_.*|WPR3_053C)'
+de = "Schaltzyklen"
+en = "switching cycles"
+
+[[qualifier]]
+tech = 'WPR_RelaisStatus_.*'
+de = "Relaisstatus"
+en = "relay status"
+
+[[qualifier]]
+tech = '(?:WPR_RelaisZustand_.*|WPR3_\w+_Zustand)'
+de = "Zustand"
+en = "state"
+
+[[qualifier]]
+tech = 'WPR3_B4[2A]3_Leistung_.*'
+de = "Leistung"
+en = "power"
+
+[[qualifier]]
+tech = '\w+_EEV(\d)(?:_Sensorstatus)?'
+de = "EEV{1}"
+en = "EEV{1}"
+
+# 0x51xx repeats the block at 0x50xx for the second compressor.
+[[qualifier]]
+tech = 'WPR_S_\w+_2'
+de = "Verdichter 2"
+en = "compressor 2"
+
+[[qualifier]]
+tech = 'WPR_S_\w+'
+de = "Verdichter 1"
+en = "compressor 1"
+
+[[qualifier]]
+tech = 'WPR_Mischer_HK_M\d_Status_Vorhanden'
+de = "vorhanden"
+en = "available"
+
+[[qualifier]]
+tech = '(?:WPR_GueltBetriebsart|WPR3_12\d\d_Guelt_BAMTL_BA)_.*'
+de = "Programm"
+en = "programme"
+
+[[qualifier]]
+tech = '(?:WPR_GueltBetriebsmodus|WPR3_12\d\d_Guelt_BAMTL_BM)_.*'
+de = "Heizen oder Kühlen"
+en = "heating or cooling"
+
+# --- CHP units and fuel cells -------------------------------------------------
+
+[[qualifier]]
+tech = 'para(sommer|winter)_(?:fuehl|gw|verzoeg)_([a-z]+)_(ein|aus|auf|zu)'
+de = "{1}, {2} {3}"
+en = "{1}, {2} {3}"
+
+[[qualifier]]
+tech = 'verzoeg_mod_ein'
+de = "Sommerbetrieb, Modulanwahl ein"
+en = "summer mode, module selection on"
+
+[[qualifier]]
+tech = 'paraallg_(?:fuehl|gw|verzoeg)_sommer_(ein|aus)'
+de = "Umschaltung Sommerbetrieb {1}"
+en = "changeover to summer mode {1}"
+
+[[qualifier]]
+tech = 'para(sommer|winter)_(bhkwpumpe|kesselpumpe)_nachlaufzeit'
+de = "{1}, {2}"
+en = "{1}, {2}"
+
+[[qualifier]]
+tech = 'para(sommer|winter)_.*'
+de = "{1}"
+en = "{1}"
+
+[[qualifier]]
+tech = 'paraallg_(gasbhkw|gasges|strom)_impuls_[xy]'
+de = "{1}"
+en = "{1}"
+
+[[qualifier]]
+tech = 'generatorstrom_l2_em5'
+de = "EM5"
+en = "EM5"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_CO2_Ersparnis_Akt_Jahr_\d+'
+de = "CO2-Ersparnis dieses Jahr"
+en = "CO2 savings this year"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_CO2_Ersparnis_Vorjahr_\d+'
+de = "CO2-Ersparnis Vorjahr"
+en = "CO2 savings last year"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_CO2_FCU_akt_monat_\d+'
+de = "CO2 dieser Monat"
+en = "CO2 this month"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_CO2_FCU_vor_monat_\d+'
+de = "CO2 Vormonat"
+en = "CO2 last month"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_EEE_FCU_akt_jahr_\d+'
+de = "erzeugter Strom dieses Jahr"
+en = "electricity generated this year"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_EEE_FCU_Vorjahr_\d+'
+de = "erzeugter Strom Vorjahr"
+en = "electricity generated last year"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_EEE_FCU_akt_monat_\d+'
+de = "erzeugter Strom dieser Monat"
+en = "electricity generated this month"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_EEE_FCU_vor_monat_\d+'
+de = "erzeugter Strom Vormonat"
+en = "electricity generated last month"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_EEE_FCU_tag_.*'
+de = "erzeugter Strom"
+en = "electricity generated"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_FCU_Gas_Verbrauch_tag_.*'
+de = "Gasverbrauch"
+en = "gas consumption"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_FCU_heat_gen_tag_.*'
+de = "erzeugte Wärme"
+en = "heat generated"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_Kauf_EE_FCU_tag_.*'
+de = "bezogener Strom"
+en = "electricity purchased"
+
+[[qualifier]]
+tech = 'Vitovalor_Historie_Verkauf_EE_FCU_tag_.*'
+de = "verkaufter Strom"
+en = "electricity sold"

@@ -135,10 +135,14 @@ def _text(texts: dict, culture: str) -> str:
 def _relabel(ev: Event, lab: Label, culture: str) -> Event:
     values = list(ev.values)
     by_value = {v.enum_address_value: i for i, v in enumerate(values)}
+    name = _text(lab.name, culture) if lab.name else ev.name
+    changed = name != ev.name
     for value, texts in lab.options.items():
         # German catalogs read description first, the others label
         # (transforms._enum_options); both carry the manual's text.
         text = _text(texts, culture)
+        old = values[by_value[value]] if value in by_value else None
+        changed |= old is None or text != (old.description if culture == "de" else old.label)
         if value in by_value:
             i = by_value[value]
             values[i] = dataclasses.replace(values[i], description=texts["de"], label=text, label_de=texts["de"])
@@ -154,10 +158,11 @@ def _relabel(ev: Event, lab: Label, culture: str) -> Event:
         values.sort(key=lambda v: v.enum_address_value)
     return dataclasses.replace(
         ev,
-        name=_text(lab.name, culture) if lab.name else ev.name,
+        name=name,
         name_de=lab.name["de"] if lab.name else ev.name_de,
         values=values,
-        labelled=lab.source,
+        # Nothing to explain where the language has the text already.
+        labelled=lab.source if changed else "",
     )
 
 

@@ -303,7 +303,7 @@ def test_an_added_entity_takes_the_name_qualifier_alone():
     cat.culture = "en"
     cat.use_findings([_finding(tech="GWG_New", action="define", devices=["GWG_A"], name=_NAME, set=_DEFINE)])
     out = generate(cat, "GWG_A", "full", None, None, protocol=PROTO_GWG)
-    assert 'name: "New value (GWG_New)"' in out
+    assert 'name: "New value (address 0x0040)"' in out
     assert 'name: "New value"' in out
 
 

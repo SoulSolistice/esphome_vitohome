@@ -40,10 +40,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 3 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 2 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 1 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -93,9 +92,10 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: the circuit from Vitosoft's token; its text leaves it out
   # vito: circuit=hk1 overview
   - platform: vitohome
-    name: "Return temperature"
+    name: "Return temperature A1M1"
     id: RuecklauftemperaturM1
     address: 0x2902
     length: 2
@@ -691,7 +691,7 @@ binary_sensor:
   # --- Information / Heating circuit M1 ---
   # vito: circuit=hk1 overview
   - platform: vitohome
-    name: "Heating circuit pump A1M1 (HK_PumpenzustandA1M1)"
+    name: "Heating circuit pump A1M1"
     id: HK_PumpenzustandA1M1
     address: 0x2906
     length: 1
@@ -1001,7 +1001,7 @@ binary_sensor:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Heating circuit pump A1M1 (nvoRelayState_Heizkreispumpe)"
+    name: "Heating circuit pump A1M1 (LON)"
     id: nvoRelayState_Heizkreispumpe
     address: 0xA152
     length: 2
@@ -1436,10 +1436,11 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x27FB; its German text is right, the English one repeats the code before it, FA
   # vito: circuit=hk1 quickcheck
     # NOTE: step 1 is below the raw step 2 -> step 2
   - platform: vitohome
-    name: "(FA) Duration excess set flow temperature HC1"
+    name: "(FB) Duration excess set flow temperature HC1"
     id: KFB_KonfiDauerUeberhoehungVTSollA1
     address: 0x27FB
     length: 1
@@ -2052,9 +2053,10 @@ select:
       0x00: "0: Standby reduced"
       0x01: "1: Heating mode"
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
-    name: "(F1) Screed function"
+    name: "(F1) Screed function A1M1"
     id: KF1_KonfiTemperaturprogrammM1
     address: 0x27F1
     length: 1
@@ -2316,7 +2318,7 @@ text:
   # --- Operation M1 / Heating periods ---
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Monday"
+    name: "Switching times A1M1 Monday"
     id: schaltzeit_a1m1_hk_mo
     address: 0x2000
     entity_category: config
@@ -2325,7 +2327,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Tuesday"
+    name: "Switching times A1M1 Tuesday"
     id: schaltzeit_a1m1_hk_di
     address: 0x2008
     entity_category: config
@@ -2334,7 +2336,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Wednesday"
+    name: "Switching times A1M1 Wednesday"
     id: schaltzeit_a1m1_hk_mi
     address: 0x2010
     entity_category: config
@@ -2343,7 +2345,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Thursday"
+    name: "Switching times A1M1 Thursday"
     id: schaltzeit_a1m1_hk_do
     address: 0x2018
     entity_category: config
@@ -2352,7 +2354,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Friday"
+    name: "Switching times A1M1 Friday"
     id: schaltzeit_a1m1_hk_fr
     address: 0x2020
     entity_category: config
@@ -2361,7 +2363,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Saturday"
+    name: "Switching times A1M1 Saturday"
     id: schaltzeit_a1m1_hk_sa
     address: 0x2028
     entity_category: config
@@ -2370,7 +2372,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Sunday"
+    name: "Switching times A1M1 Sunday"
     id: schaltzeit_a1m1_hk_so
     address: 0x2030
     entity_category: config
@@ -2380,7 +2382,7 @@ text:
   # --- HC1 ---
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Monday"
+    name: "Switching times DHW A1M1 Monday"
     id: schaltzeit_a1m1_ww_mo
     address: 0x2100
     entity_category: config
@@ -2389,7 +2391,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Tuesday"
+    name: "Switching times DHW A1M1 Tuesday"
     id: schaltzeit_a1m1_ww_di
     address: 0x2108
     entity_category: config
@@ -2398,7 +2400,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Wednesday"
+    name: "Switching times DHW A1M1 Wednesday"
     id: schaltzeit_a1m1_ww_mi
     address: 0x2110
     entity_category: config
@@ -2407,7 +2409,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Thursday"
+    name: "Switching times DHW A1M1 Thursday"
     id: schaltzeit_a1m1_ww_do
     address: 0x2118
     entity_category: config
@@ -2416,7 +2418,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Friday"
+    name: "Switching times DHW A1M1 Friday"
     id: schaltzeit_a1m1_ww_fr
     address: 0x2120
     entity_category: config
@@ -2425,7 +2427,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Saturday"
+    name: "Switching times DHW A1M1 Saturday"
     id: schaltzeit_a1m1_ww_sa
     address: 0x2128
     entity_category: config
@@ -2434,7 +2436,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Sunday"
+    name: "Switching times DHW A1M1 Sunday"
     id: schaltzeit_a1m1_ww_so
     address: 0x2130
     entity_category: config
@@ -2443,7 +2445,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Monday"
+    name: "Switching times DHWCP A1M1 Monday"
     id: schaltzeit_a1m1_zp_mo
     address: 0x2200
     entity_category: config
@@ -2452,7 +2454,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Tuesday"
+    name: "Switching times DHWCP A1M1 Tuesday"
     id: schaltzeit_a1m1_zp_di
     address: 0x2208
     entity_category: config
@@ -2461,7 +2463,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Wednesday"
+    name: "Switching times DHWCP A1M1 Wednesday"
     id: schaltzeit_a1m1_zp_mi
     address: 0x2210
     entity_category: config
@@ -2470,7 +2472,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Thursday"
+    name: "Switching times DHWCP A1M1 Thursday"
     id: schaltzeit_a1m1_zp_do
     address: 0x2218
     entity_category: config
@@ -2479,7 +2481,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Friday"
+    name: "Switching times DHWCP A1M1 Friday"
     id: schaltzeit_a1m1_zp_fr
     address: 0x2220
     entity_category: config
@@ -2488,7 +2490,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Saturday"
+    name: "Switching times DHWCP A1M1 Saturday"
     id: schaltzeit_a1m1_zp_sa
     address: 0x2228
     entity_category: config
@@ -2497,7 +2499,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Sunday"
+    name: "Switching times DHWCP A1M1 Sunday"
     id: schaltzeit_a1m1_zp_so
     address: 0x2230
     entity_category: config
@@ -2551,7 +2553,7 @@ text_sensor:
   # --- System diagnosis / Control unit ---
   - platform: vitohome
     type: enum
-    name: "Device identification (K92_Reglerkennung_Klartext)"
+    name: "Device identification (control unit)"
     id: K92_Reglerkennung_Klartext
     address: 0x7792
     length: 1
@@ -2696,9 +2698,10 @@ text_sensor:
       0x05: "Reference fault (0x05)"
       0x06: "NOT AVAILABLE"
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   - platform: vitohome
     type: enum
-    name: "Status of measured flow temperature"
+    name: "Status of measured flow temperature A1M1"
     id: VorlauftemperaturstatusA1M1
     entity_category: diagnostic
     address: 0x2904

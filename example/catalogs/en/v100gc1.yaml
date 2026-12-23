@@ -41,10 +41,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 3 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 2 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 4 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -740,7 +739,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Hours run burner stage 1 (nvoBoCState_OperatTime_BLR)"
+    name: "Hours run burner stage 1 (LON)"
     id: nvoBoCState_OperatTime_BLR
     address: 0xA30B
     length: 10
@@ -1407,7 +1406,7 @@ sensor:
 
   # --- InvisibleDataPoints ---
   - platform: vitohome
-    name: "Hours run burner stage 1 (BetriebsstundenBrenner1)"
+    name: "Hours run burner stage 1"
     id: BetriebsstundenBrenner1
     address: 0x0886
     length: 4
@@ -1880,7 +1879,7 @@ binary_sensor:
 
   # vito: circuit=dhw,boiler overview
   - platform: vitohome
-    name: "OUTPUT 52 CLOSED"
+    name: "Output 52 closed"
     id: DigitalAusgang_52Zu
     address: 0x084C
     length: 1
@@ -1890,7 +1889,7 @@ binary_sensor:
 
   # vito: circuit=boiler overview
   - platform: vitohome
-    name: "BURNER STAGE 1"
+    name: "Burner stage 1"
     id: DigitalAusgang_Brenner
     address: 0x0842
     length: 1
@@ -3897,7 +3896,7 @@ text_sensor:
   # --- System diagnosis / Control unit ---
   - platform: vitohome
     type: enum
-    name: "Device identification (K92_Reglerkennung_Klartext)"
+    name: "Device identification (control unit)"
     id: K92_Reglerkennung_Klartext
     address: 0x7792
     length: 1

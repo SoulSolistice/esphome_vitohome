@@ -46,10 +46,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 51 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 45 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 39 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -71,7 +70,7 @@ sensor:
   # --- Information / Heizkreis A1 ---
   # vito: circuit=hk1 overview trend
   - platform: vitohome
-    name: "Raumtemperatur (NRP_BDE_HK1_Raumtemperatur)"
+    name: "Raumtemperatur (HK1)"
     id: NRP_BDE_HK1_Raumtemperatur
     address: 0x2340
     length: 16
@@ -119,7 +118,7 @@ sensor:
   # --- Information / Heizkreis M2 ---
   # vito: circuit=hk2 overview trend
   - platform: vitohome
-    name: "Raumtemperatur (NRP_BDE_HK2_Raumtemperatur)"
+    name: "Raumtemperatur (HK2)"
     id: NRP_BDE_HK2_Raumtemperatur
     address: 0x3340
     length: 16
@@ -154,7 +153,7 @@ sensor:
   # --- Information / Heizkreis M3 ---
   # vito: circuit=hk3 overview trend
   - platform: vitohome
-    name: "Raumtemperatur (NRP_BDE_HK3_Raumtemperatur)"
+    name: "Raumtemperatur (HK3)"
     id: NRP_BDE_HK3_Raumtemperatur
     address: 0x4340
     length: 16
@@ -308,7 +307,7 @@ sensor:
   # --- Information / Solar ---
   # vito: overview
   - platform: vitohome
-    name: "Drehzahl Solarpumpe (NRP_SM1_Solarpumpe_Drehzahl)"
+    name: "Drehzahl Solarpumpe (Adresse 0x0431)"
     id: NRP_SM1_Solarpumpe_Drehzahl
     address: 0x0431
     length: 1
@@ -350,7 +349,7 @@ sensor:
   # vito: overview trend
     # NOTE: Vitosoft gives no unit here, °C like NRP_SM1_Sensor_10
   - platform: vitohome
-    name: "Sensor 7 (NRP_SM1_Sensor_7)"
+    name: "Sensor 7 (Adresse 0x0438)"
     id: NRP_SM1_Sensor_7
     address: 0x0438
     length: 2
@@ -364,7 +363,7 @@ sensor:
 
   # vito: overview trend
   - platform: vitohome
-    name: "Sensor 10 (NRP_SM1_Sensor_10)"
+    name: "Sensor 10 (Adresse 0x043B)"
     id: NRP_SM1_Sensor_10
     address: 0x043B
     length: 2
@@ -973,7 +972,7 @@ sensor:
 
   # --- Diagnose System / KM-Bus-Teiln. ---
   - platform: vitohome
-    name: "Fernbedienung A1 Software-Index (SWIndex_FB1_NRP)"
+    name: "Fernbedienung A1 Software-Index (Adresse 0x7E04)"
     id: SWIndex_FB1_NRP
     address: 0x7E04
     length: 4
@@ -984,7 +983,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Fernbedienung M2 Software-Index (SWIndex_FB2_NRP)"
+    name: "Fernbedienung M2 Software-Index (Adresse 0x7E08)"
     id: SWIndex_FB2_NRP
     address: 0x7E08
     length: 4
@@ -995,7 +994,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Fernbedienung M3 Software-Index (SWIndex_FB3_NRP)"
+    name: "Fernbedienung M3 Software-Index (Adresse 0x7E0C)"
     id: SWIndex_FB3_NRP
     address: 0x7E0C
     length: 4
@@ -1414,7 +1413,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "(02) Maximale Leistung im Betrieb (GW6B_K02_KonfiMaxLeistungBetrieb)"
+    name: "(02) Maximale Leistung im Betrieb"
     id: GW6B_K02_KonfiMaxLeistungBetrieb
     address: 0x5802
     length: 1
@@ -1432,7 +1431,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "(06) Kesselmaximalbegrenzung (GW6B_K06_KonfiKesselMaxTemp)"
+    name: "(06) Kesselmaximalbegrenzung"
     id: GW6B_K06_KonfiKesselMaxTemp
     address: 0x5806
     length: 1
@@ -1450,7 +1449,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "(08) Integralschwellwert Regler (GW6B_K08_KonfiIntegralSchwelle)"
+    name: "(08) Integralschwellwert Regler"
     id: GW6B_K08_KonfiIntegralSchwelle
     address: 0x5808
     length: 1
@@ -1468,7 +1467,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "(09) Laufzeitoptimierung (GW6B_K09_KonfiLaufzeitOpt)"
+    name: "(09) Laufzeitoptimierung"
     id: GW6B_K09_KonfiLaufzeitOpt
     address: 0x5809
     length: 1
@@ -2087,7 +2086,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "(02) Maximale Leistung im Betrieb (K02_NRP_CAN_KonfiMaxLeistungBetrieb)"
+    name: "(02) Maximale Leistung im Betrieb (Feuerungsautomat CAN-Bus)"
     id: K02_NRP_CAN_KonfiMaxLeistungBetrieb
     address: 0x5882
     length: 1
@@ -2105,7 +2104,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "(06) Kesselmaximalbegrenzung (K06_NRP_CAN_KonfiKesselMaxTemp)"
+    name: "(06) Kesselmaximalbegrenzung (Feuerungsautomat CAN-Bus)"
     id: K06_NRP_CAN_KonfiKesselMaxTemp
     address: 0x5886
     length: 1
@@ -2123,7 +2122,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "(08) Integralschwellwert Regler (K08_NRP_CAN_KonfiIntegralSchwelle)"
+    name: "(08) Integralschwellwert Regler (Feuerungsautomat CAN-Bus)"
     id: K08_NRP_CAN_KonfiIntegralSchwelle
     address: 0x5888
     length: 1
@@ -2141,7 +2140,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "(09) Laufzeitoptimierung (K09_NRP_CAN_KonfiLaufzeitOpt)"
+    name: "(09) Laufzeitoptimierung (Feuerungsautomat CAN-Bus)"
     id: K09_NRP_CAN_KonfiLaufzeitOpt
     address: 0x5889
     length: 1
@@ -2256,7 +2255,7 @@ sensor:
   # --- Überblick / Brenner ---
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Brenner-Betriebsstunden 1. Stufe (NRP_BetriebsstundenBrenner1Bedienung)"
+    name: "Brenner-Betriebsstunden 1. Stufe (Adresse 0x0688)"
     id: NRP_BetriebsstundenBrenner1Bedienung
     address: 0x0688
     length: 4
@@ -2270,7 +2269,7 @@ sensor:
 
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Brenner-Betriebsstunden 2. Stufe (NRP_BetriebsstundenBrenner2Bedienung)"
+    name: "Brenner-Betriebsstunden 2. Stufe (Adresse 0x068C)"
     id: NRP_BetriebsstundenBrenner2Bedienung
     address: 0x068C
     length: 4
@@ -2436,7 +2435,7 @@ sensor:
 
   # --- (ohne Gruppenzuordnung) ---
   - platform: vitohome
-    name: "Brenner-Betriebsstunden 1. Stufe (BetriebsstundenBrenner1Bedienung)"
+    name: "Brenner-Betriebsstunden 1. Stufe (Adresse 0x08A7)"
     id: BetriebsstundenBrenner1Bedienung
     address: 0x08A7
     length: 4
@@ -2450,7 +2449,7 @@ sensor:
 
     # NOTE: converter 'sec2hour' is read-only -> demoted to sensor
   - platform: vitohome
-    name: "Brenner-Betriebsstunden 2. Stufe (BetriebsstundenBrenner2Bedienung)"
+    name: "Brenner-Betriebsstunden 2. Stufe (Adresse 0x08AB)"
     id: BetriebsstundenBrenner2Bedienung
     address: 0x08AB
     length: 4
@@ -2577,7 +2576,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Drehzahl Solarpumpe (SM1_Solarpumpe_Drehzahl)"
+    name: "Drehzahl Solarpumpe (Adresse 0x0F10)"
     id: SM1_Solarpumpe_Drehzahl
     address: 0x0F10
     length: 1
@@ -2602,7 +2601,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Sensor 7 (SM1_Sensor_7)"
+    name: "Sensor 7 (Adresse 0x0F17)"
     id: SM1_Sensor_7
     address: 0x0F17
     length: 2
@@ -2615,7 +2614,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Sensor 10 (SM1_Sensor_10)"
+    name: "Sensor 10 (Adresse 0x0F1A)"
     id: SM1_Sensor_10
     address: 0x0F1A
     length: 2
@@ -2919,7 +2918,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Fernbedienung A1 Software-Index (SWIndex_FB1_NRx)"
+    name: "Fernbedienung A1 Software-Index (Adresse 0x76C0)"
     id: SWIndex_FB1_NRx
     address: 0x76C0
     length: 4
@@ -2930,7 +2929,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Fernbedienung M2 Software-Index (SWIndex_FB2_NRx)"
+    name: "Fernbedienung M2 Software-Index (Adresse 0x76C4)"
     id: SWIndex_FB2_NRx
     address: 0x76C4
     length: 4
@@ -2941,7 +2940,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Fernbedienung M3 Software-Index (SWIndex_FB3_NRx)"
+    name: "Fernbedienung M3 Software-Index (Adresse 0x76C8)"
     id: SWIndex_FB3_NRx
     address: 0x76C8
     length: 4
@@ -3692,7 +3691,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_Brenner)"
+    name: "nicht belegt (LON, Brenner)"
     id: nvoRelayState_Brenner
     address: 0xA152
     length: 2
@@ -3726,7 +3725,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_Abgas_WTPumpeGWG)"
+    name: "nicht belegt (LON, Abgas-Wärmetauscherpumpe)"
     id: nvoRelayState_Abgas_WTPumpeGWG
     address: 0xA152
     length: 2
@@ -3748,7 +3747,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_HKP3_GWG)"
+    name: "nicht belegt (LON, Heizkreispumpe 3)"
     id: nvoRelayState_HKP3_GWG
     address: 0xA152
     length: 2
@@ -3760,7 +3759,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_HKP3_Nachtkontakt_GWG)"
+    name: "nicht belegt (LON, Heizkreispumpe 3 Nachtkontakt)"
     id: nvoRelayState_HKP3_Nachtkontakt_GWG
     address: 0xA152
     length: 2
@@ -9413,7 +9412,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (HK1)"
     id: KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang
     address: 0x27D8
     length: 1
@@ -9429,7 +9428,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (KD8_GWG_HK2_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (HK2)"
     id: KD8_GWG_HK2_Zuordnung_BA_auf_DigEingang
     address: 0x37D8
     length: 1
@@ -9445,7 +9444,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (KD8_GWG_HK3_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (HK3)"
     id: KD8_GWG_HK3_Zuordnung_BA_auf_DigEingang
     address: 0x47D8
     length: 1
@@ -9532,7 +9531,6 @@ select:
       0x0E: "Default (0x0E)"
       0x0F: "Default (0x0F)"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M2"
@@ -9561,7 +9559,6 @@ select:
       0x0E: "Default (0x0E)"
       0x0F: "Default (0x0F)"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M3"
@@ -9836,7 +9833,7 @@ select:
 
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
-    name: "(20) Betriebsarten-umschaltung über Digitaleingang (K20_NRP_HK1_Zuordnung_BA_auf_DigEingang)"
+    name: "(20) Betriebsarten-umschaltung über Digitaleingang (HK1)"
     id: K20_NRP_HK1_Zuordnung_BA_auf_DigEingang
     address: 0x2720
     length: 1
@@ -10006,7 +10003,7 @@ select:
 
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
-    name: "(20) Betriebsarten-umschaltung über Digitaleingang (K20_NRP_HK2_Zuordnung_BA_auf_DigEingang)"
+    name: "(20) Betriebsarten-umschaltung über Digitaleingang (HK2)"
     id: K20_NRP_HK2_Zuordnung_BA_auf_DigEingang
     address: 0x3720
     length: 1
@@ -10162,7 +10159,7 @@ select:
 
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
-    name: "(20) Betriebsarten-umschaltung über Digitaleingang (K20_NRP_HK3_Zuordnung_BA_auf_DigEingang)"
+    name: "(20) Betriebsarten-umschaltung über Digitaleingang (HK3)"
     id: K20_NRP_HK3_Zuordnung_BA_auf_DigEingang
     address: 0x4720
     length: 1
@@ -10761,7 +10758,7 @@ select:
   # --- Codierungen / Feuerungsautomat KM-Bus ---
   # vito: circuit=boiler overview quickcheck
   - platform: vitohome
-    name: "(03) Gasart (GW6B_K03_KonfiGasart)"
+    name: "(03) Gasart"
     id: GW6B_K03_KonfiGasart
     address: 0x5803
     length: 1
@@ -10775,7 +10772,7 @@ select:
 
   # vito: circuit=boiler overview quickcheck
   - platform: vitohome
-    name: "(04) Aufstellhöhe (GW6B_K04_KonfiAufstellhoehe)"
+    name: "(04) Aufstellhöhe"
     id: GW6B_K04_KonfiAufstellhoehe
     address: 0x5804
     length: 1
@@ -10937,7 +10934,7 @@ select:
   # --- Codierungen / Feuerungsautomat CAN-Bus ---
   # vito: circuit=boiler overview quickcheck
   - platform: vitohome
-    name: "(03) Gasart (K03_NRP_CAN_KonfiGasart)"
+    name: "(03) Gasart (Feuerungsautomat CAN-Bus)"
     id: K03_NRP_CAN_KonfiGasart
     address: 0x5883
     length: 1
@@ -10951,7 +10948,7 @@ select:
 
   # vito: circuit=boiler overview quickcheck
   - platform: vitohome
-    name: "(04) Aufstellhöhe (K04_NRP_CAN_KonfiAufstellhoehe)"
+    name: "(04) Aufstellhöhe (Feuerungsautomat CAN-Bus)"
     id: K04_NRP_CAN_KonfiAufstellhoehe
     address: 0x5884
     length: 1
@@ -12586,7 +12583,7 @@ text_sensor:
   # --- Diagnose System / KM-Bus-Teiln. ---
   - platform: vitohome
     type: enum
-    name: "SW-Index Solarmodul SM1 (SWIndex_SM1_NRP)"
+    name: "SW-Index Solarmodul SM1 (Adresse 0x7E28)"
     id: SWIndex_SM1_NRP
     address: 0x7E28
     length: 4
@@ -12603,7 +12600,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "HW-Index Solarmodul SM1 (HWIndex_SM1_NRP)"
+    name: "HW-Index Solarmodul SM1 (Adresse 0x7E28)"
     id: HWIndex_SM1_NRP
     address: 0x7E28
     length: 4
@@ -12669,7 +12666,7 @@ text_sensor:
   # --- Diagnose System / Solar ---
   - platform: vitohome
     type: enum
-    name: "Status Sensor 7 (NRP_SM1_Sensor_7_Status)"
+    name: "Status Sensor 7 (Adresse 0x0437)"
     id: NRP_SM1_Sensor_7_Status
     entity_category: diagnostic
     address: 0x0437
@@ -12687,7 +12684,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Status Sensor 10 (NRP_SM1_Sensor_10_Status)"
+    name: "Status Sensor 10 (Adresse 0x043A)"
     id: NRP_SM1_Sensor_10_Status
     entity_category: diagnostic
     address: 0x043A
@@ -12706,7 +12703,7 @@ text_sensor:
   # --- Diagnose System / ext. Sicherheitsadapter ---
   - platform: vitohome
     type: enum
-    name: "Eingang STB-Störung (DigitalEingang_STB)"
+    name: "Eingang STB-Störung (Adresse 0x0882)"
     id: DigitalEingang_STB
     address: 0x0882
     length: 1
@@ -13294,7 +13291,7 @@ text_sensor:
   # vito: trend
   - platform: vitohome
     type: enum
-    name: "Eingang STB-Störung (NRP_DigitalEingang_STB)"
+    name: "Eingang STB-Störung (Adresse 0x0704)"
     id: NRP_DigitalEingang_STB
     address: 0x0704
     length: 1
@@ -13968,7 +13965,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Status Sensor 7 (SM1_Sensor_7_Status)"
+    name: "Status Sensor 7 (Adresse 0x0F16)"
     id: SM1_Sensor_7_Status
     entity_category: diagnostic
     address: 0x0F16
@@ -13986,7 +13983,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Status Sensor 10 (SM1_Sensor_10_Status)"
+    name: "Status Sensor 10 (Adresse 0x0F19)"
     id: SM1_Sensor_10_Status
     entity_category: diagnostic
     address: 0x0F19
@@ -14167,7 +14164,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "SW-Index Solarmodul SM1 (SWIndex_SM1_NRx)"
+    name: "SW-Index Solarmodul SM1 (Adresse 0x76E0)"
     id: SWIndex_SM1_NRx
     address: 0x76E0
     length: 4
@@ -14184,7 +14181,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "HW-Index Solarmodul SM1 (HWIndex_SM1_NRx)"
+    name: "HW-Index Solarmodul SM1 (Adresse 0x76E0)"
     id: HWIndex_SM1_NRx
     address: 0x76E0
     length: 4

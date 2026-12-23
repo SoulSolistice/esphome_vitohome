@@ -4631,7 +4631,6 @@ select:
       0x00: "0: Abschalt-Reduziert"
       0x01: "1: Heizbetrieb"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk2 level=td quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M2"
@@ -4804,7 +4803,6 @@ select:
       0x02: "Parametersatz 2"
       0x03: "Parametersatz 3"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk3 level=td quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M3"

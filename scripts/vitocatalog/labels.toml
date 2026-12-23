@@ -147,7 +147,6 @@ source = "Vitosoft's description 0 = IFEEL off, the other half of 1 = IFEEL on"
 # language; the German UI text alone calls 6 "Diagramm 6".
 [[label]]
 tech = [
-  "KF1_KonfiTemperaturprogrammM2", "KF1_KonfiTemperaturprogrammM3",
   "Ecotronic_KF1_KonfiTemperaturprogrammHK1", "Ecotronic_KF1_KonfiTemperaturprogrammHK2",
   "Ecotronic_KF1_KonfiTemperaturprogrammHK3", "Ecotronic_KF1_KonfiTemperaturprogrammM4",
 ]
@@ -163,3 +162,711 @@ devices = ["*"]
 source = "Vitosoft's help text: 0=LAN, 1=ISDN, 2=Analog, 3=GSM, 4=GPRS"
 [label.options]
 "00" = { de = "LAN", en = "LAN" }
+
+# ---- A name of another heating circuit, compressor or coding ---------------
+# One name was copied to the next datapoint and not changed, mostly in every
+# language but German. Token and address say which one it is.
+[[label]]
+tech = "NRF_Schaltzeiten_M2_WW"
+devices = ["*"]
+source = "Vitosoft's token and address 0x3080, behind HC2's program at 0x3000; HC1's is at 0x2080"
+name = { de = "Schaltzeiten M2 WW", en = "Switching times M2 DHW" }
+
+[[label]]
+tech = "NRF_Schaltzeiten_M2_ZP"
+devices = ["*"]
+source = "Vitosoft's token and address 0x3100, behind HC2's program at 0x3000; HC1's is at 0x2100"
+name = { de = "Schaltzeiten M2 ZP", en = "Switching times M2 DHWCP" }
+
+[[label]]
+tech = "KA6_KonfiAbsolutSommersparM2"
+devices = ["*"]
+source = "Vitosoft's token and address 0x37A6; its German text is right, the others repeat A1M1's"
+name = { de = "(A6) Absolute Sommersparschaltung M2", en = "(A6) Absolute summer economy control M2" }
+
+[[label]]
+tech = "KA6_KonfiAbsolutSommersparM3"
+devices = ["*"]
+source = "Vitosoft's token and address 0x47A6; its German text is right, the others repeat A1M1's"
+name = { de = "(A6) Absolute Sommersparschaltung M3", en = "(A6) Absolute summer economy control M3" }
+
+[[label]]
+tech = "KC5_KonfiMinimalbegrenzungM2"
+devices = ["*"]
+source = "Vitosoft's token and address 0x37C5; its German text is right, the others repeat A1M1's"
+name = { de = "(C5) Vorlauf - Minimalbegrenzung M2", en = "(C5) Flow - minimum limit M2" }
+
+[[label]]
+tech = "KC5_KonfiMinimalbegrenzungM3"
+devices = ["*"]
+source = "Vitosoft's token and address 0x47C5; its German text is right, the others repeat A1M1's"
+name = { de = "(C5) Vorlauf - Minimalbegrenzung M3", en = "(C5) Flow - minimum limit M3" }
+
+[[label]]
+tech = "KC5_KonfiMinimalbegrenzungM4"
+devices = ["*"]
+source = "Vitosoft's token and address 0x87C5; its German text is right, the others repeat A1M1's"
+name = { de = "(C5) Vorlauf - Minimalbegrenzung HK4", en = "(C5) Flow - minimum limit HC4" }
+
+[[label]]
+tech = "KF2_KonfiPartyzeitM2"
+devices = ["*"]
+source = "Vitosoft's token and address 0x37F2; its German text is right, the others repeat A1M1's"
+name = { de = "(F2) Partyfunktion Zeitbegrenzung HK2", en = "(F2) Party function time limit HC2" }
+
+[[label]]
+tech = "KF2_KonfiPartyzeitM3"
+devices = ["*"]
+source = "Vitosoft's token and address 0x47F2; its German text is right, the others repeat A1M1's"
+name = { de = "(F2) Partyfunktion Zeitbegrenzung HK3", en = "(F2) Party function time limit HC3" }
+
+[[label]]
+tech = "Ecotronic_KF2_KonfiPartyzeitM4"
+devices = ["*"]
+source = "Vitosoft's token and address 0x87F2; its German text is right, the others repeat A1M1's"
+name = { de = "(F2) Partyfunktion Zeitbegrenzung HK4", en = "(F2) Party function time limit HC4" }
+
+[[label]]
+tech = "NRF_KC6_KonfiVTMaxM2"
+devices = ["*"]
+source = "Vitosoft's token and address 0x37C6; its German text is right, the others repeat A1M1's"
+name = { de = "(C6) Maximalbegrenzung VT-Sollwert M2", en = "(C6) Maximum limit set flow temp M2" }
+
+[[label]]
+tech = "Ecotronic_KC6_KonfiVTMaxM3"
+devices = ["*"]
+source = "Vitosoft's token and address 0x47C6; its German text is right, the others repeat A1M1's"
+name = { de = "(C6) Maximalbegrenzung VT-Sollwert HK3", en = "(C6) Maximum limit set flow temp HC3" }
+
+[[label]]
+tech = "Ecotronic_KC6_KonfiVTMaxM4"
+devices = ["*"]
+source = "Vitosoft's token and address 0x87C6; its German text is right, the others repeat A1M1's"
+name = { de = "(C6) Maximalbegrenzung VT-Sollwert HK4", en = "(C6) Maximum limit set flow temp HC4" }
+
+[[label]]
+tech = "Ecotronic_KA0_KonfiKennungFernbedienungM4"
+devices = ["*"]
+source = "Vitosoft's token and address 0x87A0; its German text is right, the others repeat A1M1's"
+name = { de = "(A0) Kennung Fernbedienung HK4", en = "(A0) recognition remote control HC4" }
+
+[[label]]
+tech = "WPR_RelaisZustand_Verdichter1"
+devices = ["*"]
+source = "Vitosoft's token and address 0x0400; its German text is right, the others repeat compressor 2's at 0x0401"
+name = { de = "Verdichter 1 (Schütz)", en = "Relay compressor 1 (contactor)" }
+
+[[label]]
+tech = "WPR3_Soll_Leistung_Verdichter_2"
+devices = ["*"]
+source = "Vitosoft's token and address 0x06D1, behind compressor 1's at 0x06D0; its English text"
+name = { de = "Soll-Leistung Verdichter 2", en = "Set output compressor 2" }
+
+[[label]]
+tech = "WPR3_160E"
+devices = ["*"]
+source = "Vitosoft's token and address 0x160E; its German text is right, the others repeat heat pump 2's at 0x160F"
+name = { de = "Mittlere Verdampfungstemperatur WP1", en = "Average evaporation temperature HP1" }
+
+[[label]]
+tech = "KD4_KonfiNiveau"
+devices = ["*"]
+source = "Vitosoft's token and address 0x57D4; its German text is right, the others repeat the code of the slope, D3"
+name = { de = "(D4) Niveau Heizkennlinie bei witterungsgef. Betrieb", en = "(D4) Heating curve level in weather-compensated mode" }
+
+[[label]]
+tech = "WPR_HK2_Totband_HKMischer"
+devices = ["*"]
+source = "Vitosoft's token and address 0x3019; its German text is right, the others repeat the code of the active zone, 3018"
+name = { de = "(3019) Totband Mischer Heizkreis HK2", en = "(3019) HC2 dead zone heating circuit mixer" }
+
+[[label]]
+tech = "WPR_SepNCKreis_NatCooling_Kuehlkreis"
+devices = ["*"]
+source = "Vitosoft's token and address 0x7101; its German text is right, the others repeat the code before it, 7100"
+name = { de = "(7101) Kühlkreis", en = "(7101) Cooling" }
+
+[[label]]
+tech = "WPR_Solaranlage_Rueckschlagklappenfehler"
+devices = ["*"]
+source = "Vitosoft's token and address 0x7A09; its German text is right, the others repeat the code before it, 7A08"
+name = { de = "(7A09) Anzeige Meldung Fehlzirkulation", en = "(7A09) Solar thermal system check valve fault" }
+
+[[label]]
+tech = ["KFB_KonfiDauerUeberhoehungVTSollA1", "KFB_KonfiDauerUeberhoehungVTSollA1_GWG2010"]
+devices = ["*"]
+source = "Vitosoft's token and address 0x27FB; its German text is right, the English one repeats the code before it, FA"
+name = { de = "(FB) Dauer Überhöhung Vorlauftemperatur Soll HK1", en = "(FB) Duration excess set flow temperature HC1" }
+
+[[label]]
+tech = "NRF_K3E_KonfiAusschaltpunktUV"
+devices = ["*"]
+source = "Vitosoft's token and address 0x573E; its German text is right, the English one repeats the code before it, 3D"
+name = { de = "(3E) Relativer Ausschaltpunkt des Umschaltventils", en = "(3E) Relative stop time of the diverter valve" }
+
+[[label]]
+tech = "NRF_K4C_KonfiSchichtladenObenAus"
+devices = ["*"]
+source = "Vitosoft's token and address 0x674C; its German text is right, the English one repeats the code before it, 4B"
+name = { de = "(4C) Ausschaltpunkt Schichtladebetrieb Oben", en = "(4C) Stop time stratification mode top" }
+
+[[label]]
+tech = "VSKO_GFA_P89"
+devices = ["*"]
+source = "Vitosoft's token and address 0x4059; its text in every other language, the English one has P69"
+name = { de = "(P89) 60 Hz", en = "(P89) 60 Hz" }
+
+[[label]]
+tech = "VSKO_Vi_P192"
+devices = ["*"]
+source = "Vitosoft's token and address 0x40C0; its German text is right, the others repeat the code of the set value, P190"
+name = { de = "(P192) Gebläse Drehzahl Istwert", en = "(P192) Fan speed actual value" }
+
+# ---- English texts older than the German one -------------------------------
+# Vitosoft changed the German text, and Spanish, Swedish, Turkish and others
+# with it. The English one says something else.
+[[label]]
+tech = "WPR_Hydraulik_hysterese_vorlauf"
+devices = ["*"]
+source = "Vitosoft's German text, which Spanish, Swedish and Turkish follow"
+name = { de = "(7304) Hysterese Rücklauf-temperatur Sekundärkreis", en = "(7304) Hysteresis return temperature secondary circuit" }
+
+[[label]]
+tech = "WPR3_Lueftung_7D16"
+devices = ["*"]
+source = "Vitosoft's German text, which Spanish, Swedish and Turkish follow; 0x7D15 is the same for the outdoor air"
+name = { de = "(7D16) Hysterese Ablufttemp. für Bypass", en = "(7D16) Hysteresis, extract air temp for bypass" }
+
+[[label]]
+tech = "WPR3_Lueftung_7D1A"
+devices = ["*"]
+source = "Vitosoft's German text, which Spanish, Swedish and Turkish follow"
+name = { de = "(7D1A) Neustart nach Notabschaltung (minuten)", en = "(7D1A) Restart after emergency shutdown (minutes)" }
+
+[[label]]
+tech = ["VSKO_Scot_CES_P13", "VSKO_Scot_P13"]
+devices = ["*"]
+source = "Vitosoft's text in every other language; the set value is P15"
+name = { de = "(P13) Io-Istwert", en = "(P13) Io - actual value" }
+
+[[label]]
+tech = "WPR3_DELTA_UNTERKUEHLUNG"
+devices = ["*"]
+source = "Vitosoft's text in every other language, and its sensor status row"
+name = { de = "Unterkühlung Ist oder Delta Unterkühlung berechnet", en = "Actual supercooling or calculated supercooling delta" }
+
+[[label]]
+tech = "NRP_SA171_WLAN_Channel"
+devices = ["*"]
+source = "the Wi-Fi module's channel, not an air duct"
+name = { de = "Kanal", en = "Channel" }
+
+# ---- German names in Vitosoft's English text ------------------------------
+[[label]]
+tech = ["SM1_Solarpumpe_Drehzahl", "NRP_SM1_Solarpumpe_Drehzahl"]
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "Drehzahl Solarpumpe", en = "Speed of solar circuit pump" }
+
+[[label]]
+tech = "GWG_AbsolutBegrMaxWWLeistung"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "GWG AbsolutBegrMaxWWLeistung", en = "Absolute limit of the maximum DHW output" }
+
+[[label]]
+tech = "GWG_AbsolutBegrMaxHeizLeistung"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "GWG AbsolutBegrMaxHeizLeistung", en = "Absolute limit of the maximum heating output" }
+
+[[label]]
+tech = ["SM1_DigitalAusgang_22_Laufzeit", "SM1_DigitalAusgang_22_GWG_Laufzeit"]
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "Laufzeit Ausgang 22", en = "Solar module output 22 runtime" }
+
+[[label]]
+tech = "NRP_SM1_DigitalAusgang_22_Laufzeit"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "SM1 Ausgang 22 Laufzeit", en = "Solar module output 22 runtime" }
+
+[[label]]
+tech = ["SM1_DigitalAusgang_22", "SM1_DigitalAusgang_22_GWG"]
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "Ausgang 22", en = "Solar module output 22" }
+
+[[label]]
+tech = "WPR3_KK_Kennung"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "KK Kennung", en = "KK identifier" }
+
+[[label]]
+tech = "WPR3_Geraetename"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "Gerätename", en = "Name of the unit" }
+
+[[label]]
+tech = "WPR3_Lueftung_0A1E_Bypass_Oeffnung"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "Bypass Öffnungsstellung (%)", en = "Bypass opening position (%)" }
+
+[[label]]
+tech = "WPR3_Lueftung_Geraetekennung"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "Lüftung Gerätekennung", en = "Ventilation device identifier" }
+
+[[label]]
+tech = "WPR3_Lueftung_HW_SW_Kennung"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "Lüftung HW-SW-Kennung", en = "Ventilation HW-SW identifier" }
+
+[[label]]
+tech = "WPR3_Lueftung_Aktive_Frostschutzmethode"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "Aktive Frostschutzmethode Lüftung", en = "Active frost protection method, ventilation" }
+
+[[label]]
+tech = "WPR3_Lueftung_Drehzahl_Zuluft"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "Drehzahl Zuluft", en = "Supply air fan speed" }
+
+[[label]]
+tech = "WPR3_Lueftung_Drehzahl_Fortluft"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "Drehzahl Fortluft", en = "Exhaust air fan speed" }
+
+[[label]]
+tech = "VCaldens_Faktor_Energiepreise"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "Faktor Energiepreise", en = "Factor for energy prices" }
+
+[[label]]
+tech = "K0C_NRP_CAN_KonfiBrennerEinschaltdiff"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "(0C) Brenner Einschaltdifferenz", en = "(0C) Burner start differential" }
+
+[[label]]
+tech = "K0D_NRP_CAN_KonfiBrennerAusschaltdiff"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "(0D) Brenner Ausschaltdifferenz", en = "(0D) Burner stop differential" }
+
+[[label]]
+tech = "K0A_NRP_CAN_KonfiSchema"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "(0A) Motorisierte Entlüftungsklappe (Schema)", en = "(0A) Motorised vent damper (scheme)" }
+
+[[label]]
+tech = "K0B_NRP_CAN_KonfiGDWLackLockOut"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "(0B) Abschaltung des GDW Lack Lock Out (Ein/Aus)", en = "(0B) GDW lack lock out shutdown (ON/OFF)" }
+
+[[label]]
+tech = "WPR3_Ueberhitzung_Ist_2_SensorStatus"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "WPR3 Ueberhitzung Ist 2 SensorStatus", en = "Sensor status, actual superheat 2" }
+
+[[label]]
+tech = "WPR_Verdichter2_optimaleLaufzeit_WPR_S"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "WPR Verdichter2 optimaleLaufzeit WPR S", en = "Compressor2 optimum runtime heat pump" }
+
+[[label]]
+tech = "VCaldens_Korrekturfaktor_Energieblianz"
+devices = ["*"]
+source = "translated: Vitosoft's English texts are the German ones"
+name = { de = "Korrekturfaktor Energieblianz", en = "Correction factor, energy balance" }
+[label.options]
+"00" = { de = "keine Anzeige der Energiebilanz", en = "Energy balance not shown" }
+
+# ---- An option Vitosoft leaves out ----------------------------------------
+[[label]]
+tech = "WPR3_PV_Schwimmbad"
+devices = ["*"]
+source = "0x7E10 to 0x7E13 and 0x7E15 to 0x7E17 beside it are 0 = off, 1 = on; Vitosoft lists only 0 here"
+[label.options]
+"01" = { de = "Ein", en = "ON" }
+
+# ---- The heating circuit, left out in English ------------------------------
+[[label]]
+tech = "WPR3_Vorlaufsolltemperatur_HK1"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Vorlauftemp. Soll HK1", en = "Flow temp Set HC1" }
+
+[[label]]
+tech = "WPR3_HK1_PartySolltemperatur"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "(2022) Raumtemperatur im Partybetrieb Heizkreis A1/HK1", en = "(2022) Room temperature in party mode HC1" }
+
+[[label]]
+tech = "WPR3_Betriebsart_HK1"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Betriebsstatus Heizkreis A1/HK1", en = "Operating status HC1" }
+
+[[label]]
+tech = "WPR3_Beschriftung_HK1"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Heizkreisname", en = "Heating circuit name HC1" }
+
+[[label]]
+tech = "WPR3_Vorlaufsolltemperatur_HK2"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Vorlauftemp. Soll HK2", en = "Flow temp Set HC2" }
+
+[[label]]
+tech = "WPR3_HK2_PartySolltemperatur"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "(3022) Raumtemperatur im Partybetrieb Heizkreis M2/HK2", en = "(3022) Room temperature in party mode HC2" }
+
+[[label]]
+tech = "WPR3_Betriebsart_HK2"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Betriebsstatus Heizkreis M2/HK2", en = "Operating status HC2" }
+
+[[label]]
+tech = "WPR3_Beschriftung_HK2"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Heizkreisname", en = "Heating circuit name HC2" }
+
+[[label]]
+tech = "WPR3_Vorlaufsolltemperatur_HK3"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Vorlauftemp. Soll HK3", en = "Flow temp Set HC3" }
+
+[[label]]
+tech = "WPR3_HK3_PartySolltemperatur"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "(4022) Raumtemperatur im Partybetrieb Heizkreis M3/HK3", en = "(4022) Room temperature in party mode HC3" }
+
+[[label]]
+tech = "WPR3_Betriebsart_HK3"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Betriebsstatus Heizkreis M3/HK3", en = "Operating status HC3" }
+
+[[label]]
+tech = "WPR3_Beschriftung_HK3"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Heizkreisname", en = "Heating circuit name HC3" }
+
+[[label]]
+tech = "NRx_PartybetriebA1M1_D"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Zustand Partybetrieb A1M1", en = "Status party mode A1M1" }
+
+[[label]]
+tech = "NRx_SparbetriebA1M1_D"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Zustand Sparbetrieb A1M1", en = "Status economy mode A1M1" }
+
+[[label]]
+tech = "KF1_KonfiTemperaturprogrammM1"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "(F1) Estrichfunktion A1M1", en = "(F1) Screed function A1M1" }
+
+[[label]]
+tech = "RuecklauftemperaturM1"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Rücklauftemperatur", en = "Return temperature A1M1" }
+
+[[label]]
+tech = "NRP_BDE_HK1_Raumtemperatur"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Raumtemperatur", en = "Room temperature A1M1" }
+
+[[label]]
+tech = "KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "(D8) Betriebsarten-umschaltung über Digitaleingang", en = "(D8) Operating mode changeover via digital input A1M1" }
+
+[[label]]
+tech = "K20_NRP_HK1_Zuordnung_BA_auf_DigEingang"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "(20) Betriebsarten-umschaltung über Digitaleingang", en = "(20) Operating mode changeover via digital input A1M1" }
+
+[[label]]
+tech = "KB1_KonfiRaumaufschaltungA1M1"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "(B1) Raumregelung", en = "(B1) Room control unit A1M1" }
+
+[[label]]
+tech = "NRx_PartybetriebM2_D"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Zustand Partybetrieb M2", en = "Status party mode M2" }
+
+[[label]]
+tech = "NRx_SparbetriebM2_D"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Zustand Sparbetrieb M2", en = "Status economy mode M2" }
+
+[[label]]
+tech = "KF1_KonfiTemperaturprogrammM2"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "(F1) Estrichfunktion M2", en = "(F1) Screed function M2" }
+[label.options]
+"06" = { de = "Default", en = "Default" }  # as for 7 to 15
+
+[[label]]
+tech = "RuecklauftemperaturM2"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Rücklauftemperatur", en = "Return temperature M2" }
+
+[[label]]
+tech = "NRP_BDE_HK2_Raumtemperatur"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Raumtemperatur", en = "Room temperature M2" }
+
+[[label]]
+tech = "KD8_GWG_HK2_Zuordnung_BA_auf_DigEingang"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "(D8) Betriebsarten-umschaltung über Digitaleingang", en = "(D8) Operating mode changeover via digital input M2" }
+
+[[label]]
+tech = "K20_NRP_HK2_Zuordnung_BA_auf_DigEingang"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "(20) Betriebsarten-umschaltung über Digitaleingang", en = "(20) Operating mode changeover via digital input M2" }
+
+[[label]]
+tech = "KB1_KonfiRaumregelungM2"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "(B1) Raumregelung", en = "(B1) Room control unit M2" }
+
+[[label]]
+tech = "NRx_PartybetriebM3_D"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Zustand Partybetrieb M3", en = "Status party mode M3" }
+
+[[label]]
+tech = "NRx_SparbetriebM3_D"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Zustand Sparbetrieb M3", en = "Status economy mode M3" }
+
+[[label]]
+tech = "KF1_KonfiTemperaturprogrammM3"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "(F1) Estrichfunktion M3", en = "(F1) Screed function M3" }
+[label.options]
+"06" = { de = "Default", en = "Default" }  # as for 7 to 15
+
+[[label]]
+tech = "RuecklauftemperaturM3"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Rücklauftemperatur", en = "Return temperature M3" }
+
+[[label]]
+tech = "NRP_BDE_HK3_Raumtemperatur"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Raumtemperatur", en = "Room temperature M3" }
+
+[[label]]
+tech = "KD8_GWG_HK3_Zuordnung_BA_auf_DigEingang"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "(D8) Betriebsarten-umschaltung über Digitaleingang", en = "(D8) Operating mode changeover via digital input M3" }
+
+[[label]]
+tech = "K20_NRP_HK3_Zuordnung_BA_auf_DigEingang"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "(20) Betriebsarten-umschaltung über Digitaleingang", en = "(20) Operating mode changeover via digital input M3" }
+
+[[label]]
+tech = "KB1_KonfiRaumregelungM3"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "(B1) Raumregelung", en = "(B1) Room control unit M3" }
+
+[[label]]
+tech = ["VorlauftemperaturM3", "NRP_BDE_HK3_Vorlauftemperatur"]
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Vorlauftemperatur M3", en = "Flow temperature M3" }
+
+[[label]]
+tech = "VorlauftemperaturstatusA1M1"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Status Vorlauftemperatursensor A1M1", en = "Status of measured flow temperature A1M1" }
+
+[[label]]
+tech = "Ecotronic_BedienPartybetriebM4"
+devices = ["*"]
+source = "Vitosoft's token and German text name the circuit; the English one leaves it out"
+name = { de = "Partybetrieb HK4", en = "Party mode HC4" }
+
+[[label]]
+tech = "HKP_M2Drehzahl"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Heizkreispumpe Drehzahl", en = "Heating circuit pump M2 speed" }
+
+[[label]]
+tech = "HKP_M3Drehzahl"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Heizkreispumpe Drehzahl", en = "Heating circuit pump M3 speed" }
+
+[[label]]
+tech = "VT_SollKesselA1M1_NR1"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Vorlaufsolltemperatur Kessel", en = "Set flow temperature boiler A1M1" }
+
+[[label]]
+tech = "VT_SollKesselM3_NR1"
+devices = ["*"]
+source = "the circuit from Vitosoft's token; its text leaves it out"
+name = { de = "Vorlaufsolltemperatur Kessel", en = "Set flow temperature boiler M3" }
+
+# One register for all circuits, with a row and a name for each.
+[[label]]
+tech = ["WPR3_Neigung_Kuehlkennlinie_HK1", "WPR3_Neigung_Kuehlkennlinie_HK2", "WPR3_Neigung_Kuehlkennlinie_HK3"]
+devices = ["*"]
+source = "the export has the rows of HC1, HC2 and HC3 at one register"
+name = { de = "Neigung Kühlkennlinie", en = "Cooling curve slope" }
+
+[[label]]
+tech = ["WPR3_Niveau_Kuehlkennlinie_HK1", "WPR3_Niveau_Kuehlkennlinie_HK2", "WPR3_Niveau_Kuehlkennlinie_HK3"]
+devices = ["*"]
+source = "the export has the rows of HC1, HC2 and HC3 at one register"
+name = { de = "Niveau Kühlkennlinie", en = "Cooling curve level" }
+
+[[label]]
+tech = ["WPR3_AktiverKuehlbetrieb_HK1", "WPR3_AktiverKuehlbetrieb_HK2", "WPR3_AktiverKuehlbetrieb_HK3"]
+devices = ["*"]
+source = "the export has the rows of HC1, HC2 and HC3 at one register"
+name = { de = "Aktiver Kühlbetrieb", en = "Active cooling mode" }
+
+# ---- English names that say what it is --------------------------------------
+[[label]]
+tech = "GWG_KM_Sachnr_Solarmodul"
+devices = ["*"]
+source = "translated: Vitosoft has no English text"
+name = { de = "GWG KM Sachnr Solarmodul", en = "Part number solar module" }
+
+[[label]]
+tech = "GWG_KM_Sachnr_EA1"
+devices = ["*"]
+source = "translated: Vitosoft has no English text"
+name = { de = "GWG KM Sachnr EA1", en = "Part number extension EA1" }
+
+[[label]]
+tech = "GWG_KM_Sachnr_AM1"
+devices = ["*"]
+source = "translated: Vitosoft has no English text"
+name = { de = "GWG KM Sachnr AM1", en = "Part number extension AM1" }
+
+[[label]]
+tech = "GWG_KM_Sachnr_DAP1"
+devices = ["*"]
+source = "translated: Vitosoft has no English text"
+name = { de = "GWG KM Sachnr DAP1", en = "Part number DAP1" }
+
+[[label]]
+tech = "GWG_KM_Sachnr_DAP2"
+devices = ["*"]
+source = "translated: Vitosoft has no English text"
+name = { de = "GWG KM Sachnr DAP2", en = "Part number DAP2" }
+
+[[label]]
+tech = "GWG_KM_Sachnr_Mischer_HK2"
+devices = ["*"]
+source = "translated: Vitosoft has no English text"
+name = { de = "GWG KM Sachnr Mischer HK2", en = "Part number mixer HC2" }
+
+[[label]]
+tech = "GWG_KM_Sachnr_Mischer_HK3"
+devices = ["*"]
+source = "translated: Vitosoft has no English text"
+name = { de = "GWG KM Sachnr Mischer HK3", en = "Part number mixer HC3" }
+
+[[label]]
+tech = "NRP_TemperaturFehler_KTS"
+devices = ["*"]
+source = "translated: Vitosoft has no English text"
+name = { de = "Status Kesselsensor", en = "Status boiler sensor" }
+
+[[label]]
+tech = "Ecotronic_Betriebsminuten_Einschubschnecke"
+devices = ["*"]
+source = "translated: Vitosoft has no English text"
+name = { de = "Betriebsminuten Einschubschnecke", en = "Runtime of feed screw, minutes" }
+
+[[label]]
+tech = "Ecotronic_Betriebsstunden_Einschubschnecke"
+devices = ["*"]
+source = "translated: Vitosoft has no English text"
+name = { de = "Betriebsstunden Einschubschnecke", en = "Runtime of feed screw, hours" }
+
+[[label]]
+tech = ["SM1_Sensor_7", "SM1_Sensor_7_GWG", "NRP_SM1_Sensor_7"]
+devices = ["*"]
+source = "the solar module's, by Vitosoft's token"
+name = { de = "Sensor 7", en = "Solar module sensor 7" }
+
+[[label]]
+tech = ["SM1_Sensor_10", "SM1_Sensor_10_GWG", "NRP_SM1_Sensor_10"]
+devices = ["*"]
+source = "the solar module's, by Vitosoft's token"
+name = { de = "Sensor 10", en = "Solar module sensor 10" }
+
+[[label]]
+tech = "Neptun_ParamFoerderhoehe"
+devices = ["*"]
+source = "the internal pump's, by its menu"
+name = { de = "Förderhöhe", en = "Internal pump head" }
+
+[[label]]
+tech = "WPR3_RelaisZustand_Ausgang22"
+devices = ["*"]
+source = "translated: Vitosoft's English text is the German one"
+name = { de = "Ausgang 22", en = "Output 22" }

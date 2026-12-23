@@ -62,7 +62,7 @@ binary_sensor:
   # --- Boiler ---
   # vito: circuit=boiler overview
   - platform: vitohome
-    name: "BURNER"
+    name: "Burner"
     id: GWG_Flamme
     address: 0x55D3
     length: 9

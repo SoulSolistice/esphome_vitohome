@@ -29,10 +29,9 @@
 # factory state or delete stored data (lists, error history, trend
 # channels). Nothing undoes them. Uncomment one only to run it on purpose.
 #
-# 98 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 97 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 3 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -86,7 +85,7 @@ sensor:
 
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Boiler water temperature (TiefpassTemperaturwert_KTS)"
+    name: "Boiler water temperature (filtered)"
     id: TiefpassTemperaturwert_KTS
     address: 0x0810
     length: 2
@@ -224,7 +223,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with stage1 ON (KS_Karte_GasMinTempSt1Ein)"
+    name: "Minimum temperature with stage1 ON (coding card gas)"
     id: KS_Karte_GasMinTempSt1Ein
     address: 0x1060
     length: 16
@@ -238,7 +237,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with stage1 OFF (KS_Karte_GasMinTempSt1Aus)"
+    name: "Minimum temperature with stage1 OFF (coding card gas)"
     id: KS_Karte_GasMinTempSt1Aus
     address: 0x1060
     length: 16
@@ -252,7 +251,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with stage2 ON (KS_Karte_GasMinTempSt2Ein)"
+    name: "Minimum temperature with stage2 ON (coding card gas)"
     id: KS_Karte_GasMinTempSt2Ein
     address: 0x1060
     length: 16
@@ -266,7 +265,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with stage2 OFF (KS_Karte_GasMinTempSt2Aus)"
+    name: "Minimum temperature with stage2 OFF (coding card gas)"
     id: KS_Karte_GasMinTempSt2Aus
     address: 0x1060
     length: 16
@@ -280,7 +279,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with mod. burner ON (KS_Karte_GasMinTempModBrennerEin)"
+    name: "Minimum temperature with mod. burner ON (coding card gas)"
     id: KS_Karte_GasMinTempModBrennerEin
     address: 0x1060
     length: 16
@@ -294,7 +293,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with mod. burner OFF (KS_Karte_GasMinTempModBrennerAus)"
+    name: "Minimum temperature with mod. burner OFF (coding card gas)"
     id: KS_Karte_GasMinTempModBrennerAus
     address: 0x1060
     length: 16
@@ -308,7 +307,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature stop time 2 (KS_Karte_GasMinTempAusschaltPkt_2)"
+    name: "Minimum temperature stop time 2 (coding card gas)"
     id: KS_Karte_GasMinTempAusschaltPkt_2
     address: 0x1060
     length: 16
@@ -399,7 +398,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum temperature with mod. burner OFF (KS_Karte_OelMinTempModBrennerAus)"
+    name: "Minimum temperature with mod. burner OFF (coding card oil)"
     id: KS_Karte_OelMinTempModBrennerAus
     address: 0x1030
     length: 16
@@ -412,7 +411,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum temperature with stage1 ON (KS_Karte_OelMinTempSt1Ein)"
+    name: "Minimum temperature with stage1 ON (coding card oil)"
     id: KS_Karte_OelMinTempSt1Ein
     address: 0x1030
     length: 16
@@ -425,7 +424,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum temperature with stage2 ON (KS_Karte_OelMinTempSt2Ein)"
+    name: "Minimum temperature with stage2 ON (coding card oil)"
     id: KS_Karte_OelMinTempSt2Ein
     address: 0x1030
     length: 16
@@ -438,7 +437,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum temperature stop time 2 (KS_Karte_OelMinTempAusschaltPkt_2)"
+    name: "Minimum temperature stop time 2 (coding card oil)"
     id: KS_Karte_OelMinTempAusschaltPkt_2
     address: 0x1030
     length: 16
@@ -451,7 +450,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum temperature with stage1 OFF (KS_Karte_OelMinTempSt1Aus)"
+    name: "Minimum temperature with stage1 OFF (coding card oil)"
     id: KS_Karte_OelMinTempSt1Aus
     address: 0x1030
     length: 16
@@ -464,7 +463,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum temperature with mod. burner ON (KS_Karte_OelMinTempModBrennerEin)"
+    name: "Minimum temperature with mod. burner ON (coding card oil)"
     id: KS_Karte_OelMinTempModBrennerEin
     address: 0x1030
     length: 16
@@ -477,7 +476,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum temperature with stage2 OFF (KS_Karte_OelMinTempSt2Aus)"
+    name: "Minimum temperature with stage2 OFF (coding card oil)"
     id: KS_Karte_OelMinTempSt2Aus
     address: 0x1030
     length: 16
@@ -503,8 +502,9 @@ sensor:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: the circuit from Vitosoft's token; its text leaves it out
   - platform: vitohome
-    name: "Set flow temperature boiler"
+    name: "Set flow temperature boiler A1M1"
     id: VT_SollKesselA1M1_NR1
     address: 0x2546
     length: 2
@@ -517,7 +517,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Boiler water temperature (Kesselisttemperatur_NR1)"
+    name: "Boiler water temperature"
     id: Kesselisttemperatur_NR1
     address: 0x5500
     length: 2
@@ -725,7 +725,7 @@ binary_sensor:
   # --- Plant diagnosis / Boiler ---
   # vito: circuit=boiler overview
   - platform: vitohome
-    name: "BURNER STAGE 1"
+    name: "Burner stage 1"
     id: DigitalAusgang_Brenner
     address: 0x0842
     length: 1
@@ -787,7 +787,7 @@ binary_sensor:
   # --- Extended diagnosis / Coding card gas ---
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk constant standby (KS_Karte_GasMinStBeifFrostgefahrDAbschalt)"
+    name: "Minimum stage in case of frost risk constant standby (coding card gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrDAbschalt
     address: 0x1070
     length: 16
@@ -799,7 +799,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk constant standby (KS_Karte_GasMinStfMitOhneFrostgefahrDAbschalt)"
+    name: "Minimum stage with⁄without frost risk constant standby (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrDAbschalt
     address: 0x1070
     length: 16
@@ -811,7 +811,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve constant standby (KS_Karte_GasEinNachHeizkurveDAbschalt)"
+    name: "ON according to heating curve constant standby (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurveDAbschalt
     address: 0x1070
     length: 16
@@ -823,7 +823,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 constant standby (KS_Karte_GasMinStfBrenner2DAbschalt)"
+    name: "Minimum stage for burner stage2 constant standby (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2DAbschalt
     address: 0x1070
     length: 16
@@ -835,7 +835,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value constant standby (KS_Karte_GasMinStfTrotzSollwertDAbschalt)"
+    name: "Minimum stage despite missing set value constant standby (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertDAbschalt
     address: 0x1070
     length: 16
@@ -846,7 +846,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage constant standby (KS_Karte_Gas2terAusschPktMinStfDAbschalt)"
+    name: "Second stop time minimum stage constant standby (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfDAbschalt
     address: 0x1070
     length: 16
@@ -857,7 +857,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk summer mode (KS_Karte_GasMinStBeifFrostgefahrSomerBtr)"
+    name: "Minimum stage in case of frost risk summer mode (coding card gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrSomerBtr
     address: 0x1070
     length: 16
@@ -869,7 +869,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk summer mode (KS_Karte_GasMinStfMitOhneFrostgefahrSommerBtr)"
+    name: "Minimum stage with⁄without frost risk summer mode (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrSommerBtr
     address: 0x1070
     length: 16
@@ -881,7 +881,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve summer mode (KS_Karte_GasEinNachHeizkurveSommerBtr)"
+    name: "ON according to heating curve summer mode (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurveSommerBtr
     address: 0x1070
     length: 16
@@ -893,7 +893,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 summer mode (KS_Karte_GasMinStfBrenner2SommerBtr)"
+    name: "Minimum stage for burner stage2 summer mode (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2SommerBtr
     address: 0x1070
     length: 16
@@ -905,7 +905,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value summer mode (KS_Karte_GasMinStfTrotzSollwertSommerBtr)"
+    name: "Minimum stage despite missing set value summer mode (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertSommerBtr
     address: 0x1070
     length: 16
@@ -916,7 +916,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage summer mode (KS_Karte_Gas2terAusschPktMinStfSommerBtr)"
+    name: "Second stop time minimum stage summer mode (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfSommerBtr
     address: 0x1070
     length: 16
@@ -927,7 +927,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk heating mode (KS_Karte_GasMinStBeifFrostgefahrHeizbetrieb)"
+    name: "Minimum stage in case of frost risk heating mode (coding card gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrHeizbetrieb
     address: 0x1070
     length: 16
@@ -939,7 +939,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk heating mode (KS_Karte_GasMinStfMitOhneFrostgefahrHeizBtr)"
+    name: "Minimum stage with⁄without frost risk heating mode (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrHeizBtr
     address: 0x1070
     length: 16
@@ -951,7 +951,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve heating mode (KS_Karte_GasEinNachHeizkurveHeizBtr)"
+    name: "ON according to heating curve heating mode (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurveHeizBtr
     address: 0x1070
     length: 16
@@ -963,7 +963,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 heating mode (KS_Karte_GasMinStfBrenner2HeizBtr)"
+    name: "Minimum stage for burner stage2 heating mode (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2HeizBtr
     address: 0x1070
     length: 16
@@ -975,7 +975,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value heating mode (KS_Karte_GasMinStfTrotzSollwertHeizBtr)"
+    name: "Minimum stage despite missing set value heating mode (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertHeizBtr
     address: 0x1070
     length: 16
@@ -986,7 +986,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage heating mode (KS_Karte_Gas2terAusschPktMinStfHeizbetrieb)"
+    name: "Second stop time minimum stage heating mode (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfHeizbetrieb
     address: 0x1070
     length: 16
@@ -997,7 +997,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk standby mode (KS_Karte_GasMinStBeifFrostgefahrAbschaltBtr)"
+    name: "Minimum stage in case of frost risk standby mode (coding card gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrAbschaltBtr
     address: 0x1070
     length: 16
@@ -1009,7 +1009,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk standby mode (KS_Karte_GasMinStfMitOhneFrostgefahrAbschaltBtr)"
+    name: "Minimum stage with⁄without frost risk standby mode (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrAbschaltBtr
     address: 0x1070
     length: 16
@@ -1021,7 +1021,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve standby mode (KS_Karte_GasEinNachHeizkurveAbschaltBtr)"
+    name: "ON according to heating curve standby mode (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurveAbschaltBtr
     address: 0x1070
     length: 16
@@ -1033,7 +1033,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 standby mode (KS_Karte_GasMinStfBrenner2AbschaltBtr)"
+    name: "Minimum stage for burner stage2 standby mode (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2AbschaltBtr
     address: 0x1070
     length: 16
@@ -1045,7 +1045,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value standby mode (KS_Karte_GasMinStfTrotzSollwertAbschaltBtr)"
+    name: "Minimum stage despite missing set value standby mode (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertAbschaltBtr
     address: 0x1070
     length: 16
@@ -1056,7 +1056,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage standby mode (KS_Karte_Gas2terAusschPktMinStfAbschaltBtr)"
+    name: "Second stop time minimum stage standby mode (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfAbschaltBtr
     address: 0x1070
     length: 16
@@ -1079,7 +1079,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk reduced mode (KS_Karte_GasMinStfMitOhneFrostgefahrReduzBtr)"
+    name: "Minimum stage with⁄without frost risk reduced mode (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrReduzBtr
     address: 0x1070
     length: 16
@@ -1091,7 +1091,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve reduced mode (KS_Karte_GasEinNachHeizkurveReduzBtr)"
+    name: "ON according to heating curve reduced mode (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurveReduzBtr
     address: 0x1070
     length: 16
@@ -1103,7 +1103,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 reduced mode (KS_Karte_GasMinStfBrenner2ReduzBtr)"
+    name: "Minimum stage for burner stage2 reduced mode (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2ReduzBtr
     address: 0x1070
     length: 16
@@ -1115,7 +1115,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value const. reduc. mode (KS_Karte_GasMinStfTrotzSollwertDReduzBtr)"
+    name: "Minimum stage despite missing set value const. reduc. mode (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertDReduzBtr
     address: 0x1070
     length: 16
@@ -1126,7 +1126,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage reduced mode (KS_Karte_Gas2terAusschPktMinStfReduzBtr)"
+    name: "Second stop time minimum stage reduced mode (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfReduzBtr
     address: 0x1070
     length: 16
@@ -1137,7 +1137,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk const. reduced mode (KS_Karte_GasMinStBeifFrostgefahrDReduzBtr)"
+    name: "Minimum stage in case of frost risk const. reduced mode (coding card gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrDReduzBtr
     address: 0x1070
     length: 16
@@ -1149,7 +1149,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk const. reduc. mode (KS_Karte_GasMinStfMitOhneFrostgefahrDReduzBtr)"
+    name: "Minimum stage with⁄without frost risk const. reduc. mode (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrDReduzBtr
     address: 0x1070
     length: 16
@@ -1161,7 +1161,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve const. reduc. mode (KS_Karte_GasEinNachHeizkurveDReduzrBtr)"
+    name: "ON according to heating curve const. reduc. mode (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurveDReduzrBtr
     address: 0x1070
     length: 16
@@ -1173,7 +1173,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 const. reduc. mode (KS_Karte_GasMinStfBrenner2DReduzBtr)"
+    name: "Minimum stage for burner stage2 const. reduc. mode (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2DReduzBtr
     address: 0x1070
     length: 16
@@ -1185,7 +1185,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value reduced mode (KS_Karte_GasMinStfTrotzSollwertReduzBtr)"
+    name: "Minimum stage despite missing set value reduced mode (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertReduzBtr
     address: 0x1070
     length: 16
@@ -1196,7 +1196,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage const. reduc. mode (KS_Karte_Gas2terAusschPktMinStfDReduzBtr)"
+    name: "Second stop time minimum stage const. reduc. mode (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfDReduzBtr
     address: 0x1070
     length: 16
@@ -1207,7 +1207,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk constant heating mode (KS_Karte_GasMinStBeifFrostgefahrDHeizBtr)"
+    name: "Minimum stage in case of frost risk constant heating mode (coding card gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrDHeizBtr
     address: 0x1070
     length: 16
@@ -1219,7 +1219,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk const. heating mode (KS_Karte_GasMinStfMitOhneFrostgefahrDHeizBtr)"
+    name: "Minimum stage with⁄without frost risk const. heating mode (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrDHeizBtr
     address: 0x1070
     length: 16
@@ -1231,7 +1231,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve const. heating mode (KS_Karte_GasEinNachHeizkurverDHeizBtr)"
+    name: "ON according to heating curve const. heating mode (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurverDHeizBtr
     address: 0x1070
     length: 16
@@ -1243,7 +1243,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 const. heating mode (KS_Karte_GasMinStfBrenner2DHeizBtr)"
+    name: "Minimum stage for burner stage2 const. heating mode (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2DHeizBtr
     address: 0x1070
     length: 16
@@ -1255,7 +1255,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value const. heating mode (KS_Karte_GasMinStfTrotzSollwertDHeizrBtr)"
+    name: "Minimum stage despite missing set value const. heating mode (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertDHeizrBtr
     address: 0x1070
     length: 16
@@ -1266,7 +1266,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage constant heating mode (KS_Karte_Gas2terAusschPktMinStfDHeizbetrieb)"
+    name: "Second stop time minimum stage constant heating mode (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfDHeizbetrieb
     address: 0x1070
     length: 16
@@ -1277,7 +1277,7 @@ binary_sensor:
 
   # --- (in no menu) ---
   - platform: vitohome
-    name: "Second stop time minimum stage standby mode (KS_Karte_Oel2terAusschPktMinStfAbschaltBtr)"
+    name: "Second stop time minimum stage standby mode (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfAbschaltBtr
     address: 0x1040
     length: 16
@@ -1287,7 +1287,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Second stop time minimum stage const. reduc. mode (KS_Karte_Oel2terAusschPktMinStfDReduzBtr)"
+    name: "Second stop time minimum stage const. reduc. mode (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfDReduzBtr
     address: 0x1040
     length: 16
@@ -1297,7 +1297,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "ON according to heating curve heating mode (KS_Karte_OelEinNachHeizkurveHeizBtr)"
+    name: "ON according to heating curve heating mode (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurveHeizBtr
     address: 0x1040
     length: 16
@@ -1308,7 +1308,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "ON according to heating curve summer mode (KS_Karte_OelEinNachHeizkurveSommerBtr)"
+    name: "ON according to heating curve summer mode (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurveSommerBtr
     address: 0x1040
     length: 16
@@ -1319,7 +1319,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage in case of frost risk summer mode (KS_Karte_OelMinStBeifFrostgefahrSomerBtr)"
+    name: "Minimum stage in case of frost risk summer mode (coding card oil)"
     id: KS_Karte_OelMinStBeifFrostgefahrSomerBtr
     address: 0x1040
     length: 16
@@ -1330,7 +1330,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage for burner stage2 const. heating mode (KS_Karte_OelMinStfBrenner2DHeizBtr)"
+    name: "Minimum stage for burner stage2 const. heating mode (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2DHeizBtr
     address: 0x1040
     length: 16
@@ -1341,7 +1341,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage for burner stage2 reduced mode (KS_Karte_OelMinStfBrenner2ReduzBtr)"
+    name: "Minimum stage for burner stage2 reduced mode (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2ReduzBtr
     address: 0x1040
     length: 16
@@ -1352,7 +1352,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk standby mode (KS_Karte_OelMinStfMitOhneFrostgefahrAbschaltBtr)"
+    name: "Minimum stage with⁄without frost risk standby mode (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrAbschaltBtr
     address: 0x1040
     length: 16
@@ -1363,7 +1363,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk const. reduc. mode (KS_Karte_OelMinStfMitOhneFrostgefahrDReduzBtr)"
+    name: "Minimum stage with⁄without frost risk const. reduc. mode (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrDReduzBtr
     address: 0x1040
     length: 16
@@ -1374,7 +1374,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "ON according to heating curve constant standby (KS_Karte_OelEinNachHeizkurveDAbschalt)"
+    name: "ON according to heating curve constant standby (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurveDAbschalt
     address: 0x1040
     length: 16
@@ -1385,7 +1385,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "ON according to heating curve const. heating mode (KS_Karte_OelEinNachHeizkurverDHeizBtr)"
+    name: "ON according to heating curve const. heating mode (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurverDHeizBtr
     address: 0x1040
     length: 16
@@ -1396,7 +1396,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage in case of frost risk constant standby (KS_Karte_OelMinStBeifFrostgefahrDAbschalt)"
+    name: "Minimum stage in case of frost risk constant standby (coding card oil)"
     id: KS_Karte_OelMinStBeifFrostgefahrDAbschalt
     address: 0x1040
     length: 16
@@ -1407,7 +1407,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage in case of frost risk heating mode (KS_Karte_OelMinStBeifFrostgefahrHeizbetrieb)"
+    name: "Minimum stage in case of frost risk heating mode (coding card oil)"
     id: KS_Karte_OelMinStBeifFrostgefahrHeizbetrieb
     address: 0x1040
     length: 16
@@ -1418,7 +1418,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage for burner stage2 standby mode (KS_Karte_OelMinStfBrenner2AbschaltBtr)"
+    name: "Minimum stage for burner stage2 standby mode (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2AbschaltBtr
     address: 0x1040
     length: 16
@@ -1429,7 +1429,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage despite missing set value const. reduc. mode (KS_Karte_OelMinStfTrotzSollwertDReduzBtr)"
+    name: "Minimum stage despite missing set value const. reduc. mode (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertDReduzBtr
     address: 0x1040
     length: 16
@@ -1439,7 +1439,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage despite missing set value summer mode (KS_Karte_OelMinStfTrotzSollwertSommerBtr)"
+    name: "Minimum stage despite missing set value summer mode (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertSommerBtr
     address: 0x1040
     length: 16
@@ -1449,7 +1449,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Second stop time minimum stage constant standby (KS_Karte_Oel2terAusschPktMinStfDAbschalt)"
+    name: "Second stop time minimum stage constant standby (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfDAbschalt
     address: 0x1040
     length: 16
@@ -1459,7 +1459,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Second stop time minimum stage heating mode (KS_Karte_Oel2terAusschPktMinStfHeizbetrieb)"
+    name: "Second stop time minimum stage heating mode (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfHeizbetrieb
     address: 0x1040
     length: 16
@@ -1469,7 +1469,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk constant standby (KS_Karte_OelMinStfMitOhneFrostgefahrDAbschalt)"
+    name: "Minimum stage with⁄without frost risk constant standby (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrDAbschalt
     address: 0x1040
     length: 16
@@ -1480,7 +1480,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk heating mode (KS_Karte_OelMinStfMitOhneFrostgefahrHeizBtr)"
+    name: "Minimum stage with⁄without frost risk heating mode (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrHeizBtr
     address: 0x1040
     length: 16
@@ -1491,7 +1491,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage despite missing set value standby mode (KS_Karte_OelMinStfTrotzSollwertAbschaltBtr)"
+    name: "Minimum stage despite missing set value standby mode (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertAbschaltBtr
     address: 0x1040
     length: 16
@@ -1501,7 +1501,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Second stop time minimum stage summer mode (KS_Karte_Oel2terAusschPktMinStfSommerBtr)"
+    name: "Second stop time minimum stage summer mode (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfSommerBtr
     address: 0x1040
     length: 16
@@ -1511,7 +1511,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "ON according to heating curve standby mode (KS_Karte_OelEinNachHeizkurveAbschaltBtr)"
+    name: "ON according to heating curve standby mode (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurveAbschaltBtr
     address: 0x1040
     length: 16
@@ -1522,7 +1522,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage in case of frost risk standby mode (KS_Karte_OelMinStBeifFrostgefahrAbschaltBtr)"
+    name: "Minimum stage in case of frost risk standby mode (coding card oil)"
     id: KS_Karte_OelMinStBeifFrostgefahrAbschaltBtr
     address: 0x1040
     length: 16
@@ -1533,7 +1533,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage in case of frost risk const. reduced mode (KS_Karte_OelMinStBeifFrostgefahrDReduzBtr)"
+    name: "Minimum stage in case of frost risk const. reduced mode (coding card oil)"
     id: KS_Karte_OelMinStBeifFrostgefahrDReduzBtr
     address: 0x1040
     length: 16
@@ -1544,7 +1544,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk summer mode (KS_Karte_OelMinStfMitOhneFrostgefahrSommerBtr)"
+    name: "Minimum stage with⁄without frost risk summer mode (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrSommerBtr
     address: 0x1040
     length: 16
@@ -1555,7 +1555,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage despite missing set value const. heating mode (KS_Karte_OelMinStfTrotzSollwertDHeizrBtr)"
+    name: "Minimum stage despite missing set value const. heating mode (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertDHeizrBtr
     address: 0x1040
     length: 16
@@ -1565,7 +1565,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage despite missing set value reduced mode (KS_Karte_OelMinStfTrotzSollwertReduzBtr)"
+    name: "Minimum stage despite missing set value reduced mode (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertReduzBtr
     address: 0x1040
     length: 16
@@ -1575,7 +1575,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "ON according to heating curve const. reduc. mode (KS_Karte_OelEinNachHeizkurveDReduzrBtr)"
+    name: "ON according to heating curve const. reduc. mode (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurveDReduzrBtr
     address: 0x1040
     length: 16
@@ -1586,7 +1586,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "ON according to heating curve reduced mode (KS_Karte_OelEinNachHeizkurveReduzBtr)"
+    name: "ON according to heating curve reduced mode (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurveReduzBtr
     address: 0x1040
     length: 16
@@ -1597,7 +1597,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage for burner stage2 constant standby (KS_Karte_OelMinStfBrenner2DAbschalt)"
+    name: "Minimum stage for burner stage2 constant standby (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2DAbschalt
     address: 0x1040
     length: 16
@@ -1608,7 +1608,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage for burner stage2 heating mode (KS_Karte_OelMinStfBrenner2HeizBtr)"
+    name: "Minimum stage for burner stage2 heating mode (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2HeizBtr
     address: 0x1040
     length: 16
@@ -1619,7 +1619,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage despite missing set value heating mode (KS_Karte_OelMinStfTrotzSollwertHeizBtr)"
+    name: "Minimum stage despite missing set value heating mode (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertHeizBtr
     address: 0x1040
     length: 16
@@ -1629,7 +1629,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Second stop time minimum stage constant heating mode (KS_Karte_Oel2terAusschPktMinStfDHeizbetrieb)"
+    name: "Second stop time minimum stage constant heating mode (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfDHeizbetrieb
     address: 0x1040
     length: 16
@@ -1639,7 +1639,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Second stop time minimum stage reduced mode (KS_Karte_Oel2terAusschPktMinStfReduzBtr)"
+    name: "Second stop time minimum stage reduced mode (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfReduzBtr
     address: 0x1040
     length: 16
@@ -1649,7 +1649,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage in case of frost risk constant heating mode (KS_Karte_OelMinStBeifFrostgefahrDHeizBtr)"
+    name: "Minimum stage in case of frost risk constant heating mode (coding card oil)"
     id: KS_Karte_OelMinStBeifFrostgefahrDHeizBtr
     address: 0x1040
     length: 16
@@ -1660,7 +1660,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk reduced mode (KS_Karte_OelMinStfMitOhneFrostgefahrReduzBtr)"
+    name: "Minimum stage with⁄without frost risk reduced mode (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrReduzBtr
     address: 0x1040
     length: 16
@@ -1671,7 +1671,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage despite missing set value constant standby (KS_Karte_OelMinStfTrotzSollwertDAbschalt)"
+    name: "Minimum stage despite missing set value constant standby (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertDAbschalt
     address: 0x1040
     length: 16
@@ -1681,7 +1681,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage for burner stage2 const. reduc. mode (KS_Karte_OelMinStfBrenner2DReduzBtr)"
+    name: "Minimum stage for burner stage2 const. reduc. mode (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2DReduzBtr
     address: 0x1040
     length: 16
@@ -1692,7 +1692,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage for burner stage2 summer mode (KS_Karte_OelMinStfBrenner2SommerBtr)"
+    name: "Minimum stage for burner stage2 summer mode (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2SommerBtr
     address: 0x1040
     length: 16
@@ -1703,7 +1703,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk const. heating mode (KS_Karte_OelMinStfMitOhneFrostgefahrDHeizBtr)"
+    name: "Minimum stage with⁄without frost risk const. heating mode (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrDHeizBtr
     address: 0x1040
     length: 16

@@ -35,10 +35,9 @@
 # list and LON identity, read by P300 function code 0x07). Without a LON
 # module they hold only the unit's own defaults. --profile full includes them.
 #
-# 12 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 12 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 4 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -73,7 +72,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "Number of blank spaces before emergency fax (Notfax_Leerzeichen)"
+    name: "Number of blank spaces before emergency fax (characters)"
     id: Notfax_Leerzeichen
     address: 0xAC05
     length: 1
@@ -88,7 +87,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "Number of blank spaces before emergency fax (Notfax_Leerzeilen)"
+    name: "Number of blank spaces before emergency fax (lines)"
     id: Notfax_Leerzeilen
     address: 0xAC06
     length: 1
@@ -529,7 +528,7 @@ number:
 
   # vito: level=td quickcheck
   - platform: vitohome
-    name: "Subscriber no. fault manager system 1 (TeilnehmerFehlermanager1)"
+    name: "Subscriber no. fault manager system 1 (address 0xAEDB)"
     id: TeilnehmerFehlermanager1
     address: 0xAEDB
     length: 1
@@ -545,7 +544,7 @@ number:
 
   # vito: level=td quickcheck
   - platform: vitohome
-    name: "Subscriber no. fault manager system 2 (TeilnehmerFehlermanager2)"
+    name: "Subscriber no. fault manager system 2 (address 0xAEDD)"
     id: TeilnehmerFehlermanager2
     address: 0xAEDD
     length: 1
@@ -561,7 +560,7 @@ number:
 
   # vito: level=td quickcheck
   - platform: vitohome
-    name: "Subscriber no. fault manager system 3 (TeilnehmerFehlermanager3)"
+    name: "Subscriber no. fault manager system 3 (address 0xAEDF)"
     id: TeilnehmerFehlermanager3
     address: 0xAEDF
     length: 1
@@ -577,7 +576,7 @@ number:
 
   # vito: level=td quickcheck
   - platform: vitohome
-    name: "Subscriber no. fault manager system 4 (TeilnehmerFehlermanager4)"
+    name: "Subscriber no. fault manager system 4 (address 0xAEE1)"
     id: TeilnehmerFehlermanager4
     address: 0xAEE1
     length: 1
@@ -593,7 +592,7 @@ number:
 
   # vito: level=td quickcheck
   - platform: vitohome
-    name: "Subscriber no. fault manager system 5 (TeilnehmerFehlermanager5)"
+    name: "Subscriber no. fault manager system 5 (address 0xAEE3)"
     id: TeilnehmerFehlermanager5
     address: 0xAEE3
     length: 1
@@ -724,7 +723,7 @@ number:
   # --- (in no menu) ---
   # vito: quickcheck
   - platform: vitohome
-    name: "Subscriber no. fault manager system 1 (TeilnehmerFehlermanager1_10)"
+    name: "Subscriber no. fault manager system 1 (address 0xAEDA)"
     id: TeilnehmerFehlermanager1_10
     address: 0xAEDA
     length: 2
@@ -740,7 +739,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Subscriber no. fault manager system 2 (TeilnehmerFehlermanager2_10)"
+    name: "Subscriber no. fault manager system 2 (address 0xAEDC)"
     id: TeilnehmerFehlermanager2_10
     address: 0xAEDC
     length: 2
@@ -756,7 +755,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Subscriber no. fault manager system 3 (TeilnehmerFehlermanager3_10)"
+    name: "Subscriber no. fault manager system 3 (address 0xAEDE)"
     id: TeilnehmerFehlermanager3_10
     address: 0xAEDE
     length: 2
@@ -772,7 +771,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Subscriber no. fault manager system 4 (TeilnehmerFehlermanager4_10)"
+    name: "Subscriber no. fault manager system 4 (address 0xAEE0)"
     id: TeilnehmerFehlermanager4_10
     address: 0xAEE0
     length: 2
@@ -788,7 +787,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Subscriber no. fault manager system 5 (TeilnehmerFehlermanager5_10)"
+    name: "Subscriber no. fault manager system 5 (address 0xAEE2)"
     id: TeilnehmerFehlermanager5_10
     address: 0xAEE2
     length: 2

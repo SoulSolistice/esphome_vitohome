@@ -44,10 +44,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 19 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 16 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 8 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -2108,7 +2107,7 @@ sensor:
   # vito: gfa=20,22,23
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 0.3922)
   - platform: vitohome
-    name: "(P05) Ansteuersignal Gasstellglied (VSKO_Scot_CES_P5)"
+    name: "(P05) Ansteuersignal Gasstellglied (Scot CES)"
     id: VSKO_Scot_CES_P5
     address: 0x4005
     access: gfa  # Vitosoft GFA_READ
@@ -2223,7 +2222,7 @@ sensor:
 
   # vito: gfa=23
   - platform: vitohome
-    name: "(P26) Zähler für Zündungen bis zur nächsten Kalibration (VSKO_Scot_CES_P26)"
+    name: "(P26) Zähler für Zündungen bis zur nächsten Kalibration (Scot CES)"
     id: VSKO_Scot_CES_P26
     address: 0x401A
     access: gfa  # Vitosoft GFA_READ
@@ -2788,7 +2787,7 @@ sensor:
 
   # vito: gfa=21
   - platform: vitohome
-    name: "(P05) Ansteuersignal Gasstellglied (VSKO_Scot_P5)"
+    name: "(P05) Ansteuersignal Gasstellglied"
     id: VSKO_Scot_P5
     address: 0x4005
     access: gfa  # Vitosoft GFA_READ
@@ -2884,7 +2883,7 @@ sensor:
   # vito: gfa=21
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 2 + -11)
   - platform: vitohome
-    name: "(P26) Zähler für Zündungen bis zur nächsten Kalibration (id_0x401A)"
+    name: "(P26) Zähler für Zündungen bis zur nächsten Kalibration"
     id: id_0x401A
     address: 0x401A
     access: gfa  # Vitosoft GFA_READ
@@ -3744,7 +3743,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_Brenner)"
+    name: "nicht belegt (LON, Brenner)"
     id: nvoRelayState_Brenner
     address: 0xA152
     length: 2
@@ -3778,7 +3777,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_Abgas_WTPumpeGWG)"
+    name: "nicht belegt (LON, Abgas-Wärmetauscherpumpe)"
     id: nvoRelayState_Abgas_WTPumpeGWG
     address: 0xA152
     length: 2
@@ -3800,7 +3799,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_HKP3_GWG)"
+    name: "nicht belegt (LON, Heizkreispumpe 3)"
     id: nvoRelayState_HKP3_GWG
     address: 0xA152
     length: 2
@@ -3812,7 +3811,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_HKP3_Nachtkontakt_GWG)"
+    name: "nicht belegt (LON, Heizkreispumpe 3 Nachtkontakt)"
     id: nvoRelayState_HKP3_Nachtkontakt_GWG
     address: 0xA152
     length: 2
@@ -5942,7 +5941,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D6) Heizkreispumpe bei Extern Sperren (KD6_GWG_HKP1_Funktion_ExtSperren)"
+    name: "(D6) Heizkreispumpe bei Extern Sperren (HK1)"
     id: KD6_GWG_HKP1_Funktion_ExtSperren
     address: 0x27D6
     length: 1
@@ -5957,7 +5956,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D7) Heizkreispumpe bei Extern Anfordern (KD7_GWG_HKP1_Funktion_ExtAnforderung)"
+    name: "(D7) Heizkreispumpe bei Extern Anfordern (HK1)"
     id: KD7_GWG_HKP1_Funktion_ExtAnforderung
     address: 0x27D7
     length: 1
@@ -5972,7 +5971,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (HK1)"
     id: KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang
     address: 0x27D8
     length: 1
@@ -6001,7 +6000,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D6) Heizkreispumpe bei Extern Sperren (KD6_GWG_HKP2_Funktion_ExtSperren)"
+    name: "(D6) Heizkreispumpe bei Extern Sperren (HK2)"
     id: KD6_GWG_HKP2_Funktion_ExtSperren
     address: 0x37D6
     length: 1
@@ -6016,7 +6015,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D7) Heizkreispumpe bei Extern Anfordern (KD7_GWG_HKP2_Funktion_ExtAnforderung)"
+    name: "(D7) Heizkreispumpe bei Extern Anfordern (HK2)"
     id: KD7_GWG_HKP2_Funktion_ExtAnforderung
     address: 0x37D7
     length: 1
@@ -6031,7 +6030,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (KD8_GWG_HK2_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (HK2)"
     id: KD8_GWG_HK2_Zuordnung_BA_auf_DigEingang
     address: 0x37D8
     length: 1
@@ -6060,7 +6059,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D6) Heizkreispumpe bei Extern Sperren (KD6_GWG_HKP3_Funktion_ExtSperren)"
+    name: "(D6) Heizkreispumpe bei Extern Sperren (HK3)"
     id: KD6_GWG_HKP3_Funktion_ExtSperren
     address: 0x47D6
     length: 1
@@ -6075,7 +6074,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D7) Heizkreispumpe bei Extern Anfordern (KD7_GWG_HKP3_Funktion_ExtAnforderung)"
+    name: "(D7) Heizkreispumpe bei Extern Anfordern (HK3)"
     id: KD7_GWG_HKP3_Funktion_ExtAnforderung
     address: 0x47D7
     length: 1
@@ -6090,7 +6089,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (KD8_GWG_HK3_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (HK3)"
     id: KD8_GWG_HK3_Zuordnung_BA_auf_DigEingang
     address: 0x47D8
     length: 1
@@ -6502,7 +6501,7 @@ text_sensor:
   # vito: circuit=boiler
   - platform: vitohome
     type: enum
-    name: "Brennertyp (GWG_8853_Brennertyp)"
+    name: "Brennertyp"
     id: GWG_8853_Brennertyp
     address: 0x8853
     length: 1
@@ -7086,7 +7085,7 @@ text_sensor:
   # vito: level=td
   - platform: vitohome
     type: enum
-    name: "Brennertyp (nvoBoCState_BurnerState_BLR)"
+    name: "Brennertyp (LON)"
     id: nvoBoCState_BurnerState_BLR
     address: 0xA30B
     length: 10

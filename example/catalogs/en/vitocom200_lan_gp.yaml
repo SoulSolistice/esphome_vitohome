@@ -77,7 +77,6 @@ text_sensor:
     entity_category: diagnostic
 
   # --- Device identification ---
-  # texts: Vitosoft's help text: 0=LAN, 1=ISDN, 2=Analog, 3=GSM, 4=GPRS
   # vito: overview
   - platform: vitohome
     type: enum

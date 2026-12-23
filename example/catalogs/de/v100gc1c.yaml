@@ -46,10 +46,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 6 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 4 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 9 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -257,7 +256,7 @@ sensor:
 
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Kesseltemperatur (NRx_Kesseltemperatur)"
+    name: "Kesseltemperatur"
     id: NRx_Kesseltemperatur
     address: 0x5640
     length: 2
@@ -287,7 +286,7 @@ sensor:
 
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Abgastemperatur (NRx_Abgastemperatur)"
+    name: "Abgastemperatur"
     id: NRx_Abgastemperatur
     address: 0x5642
     length: 2
@@ -452,7 +451,7 @@ sensor:
 
   # vito: circuit=boiler overview
   - platform: vitohome
-    name: "Abgastemperatur (TiefpassTemperaturwert_AGTS)"
+    name: "Abgastemperatur (gefiltert)"
     id: TiefpassTemperaturwert_AGTS
     address: 0x0816
     length: 2
@@ -1992,7 +1991,7 @@ sensor:
 
   # --- (ohne Gruppenzuordnung) ---
   - platform: vitohome
-    name: "Kesseltemperatur (TiefpassTemperaturwert_KTS)"
+    name: "Kesseltemperatur (gefiltert)"
     id: TiefpassTemperaturwert_KTS
     address: 0x0810
     length: 2
@@ -4483,7 +4482,7 @@ select:
   # --- Codierungen / Kessel ---
   # vito: circuit=boiler quickcheck
   - platform: vitohome
-    name: "(02) Brennertyp (SR13_K02_KonfiBrennertyp)"
+    name: "(02) Brennertyp (Adresse 0x5802)"
     id: SR13_K02_KonfiBrennertyp
     address: 0x5802
     length: 1
@@ -4781,7 +4780,7 @@ select:
   # --- Codierung 2 / Alle Codierungen ---
   # vito: quickcheck
   - platform: vitohome
-    name: "(02) Brennertyp (K02_KonfiBrennertyp_G)"
+    name: "(02) Brennertyp (Adresse 0x5702)"
     id: K02_KonfiBrennertyp_G
     address: 0x5702
     length: 1

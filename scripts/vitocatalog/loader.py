@@ -203,6 +203,15 @@ def _without_csv_quotes(text: str) -> str:
     return text[:-1] if text.count('"') == 1 and text.endswith('"') else text
 
 
+def _without_shouting(text: str) -> str:
+    """ "HEATING CIRCUIT PUMP M2" as "Heating circuit pump M2": a few English names
+    are in capitals throughout, "Heating circuit pump M3" beside them is not."""
+    if re.search(r"[a-z]", text) or not re.search(r"[A-Z]{5}", text):
+        return text
+    words = [w if re.search(r"\d", w) or len(w) < 4 else w.lower() for w in text.split(" ")]
+    return " ".join([words[0].capitalize(), *words[1:]])
+
+
 def _load_textresources(path: str | None, culture: str = "de") -> dict[str, str]:
     """Build {Label: Value} from Textresource.xml, preferring *culture*."""
     if not path:
@@ -221,6 +230,8 @@ def _load_textresources(path: str | None, culture: str = "de") -> dict[str, str]
             if lab is None or val is None:
                 continue
             val = _without_csv_quotes(val)
+            if culture != "de" and ".eventtype.name." in lab:
+                val = _without_shouting(val)
             fallback.setdefault(lab, val)
             if e.attrib.get("CultureId") == want:
                 primary[lab] = val
@@ -354,6 +365,9 @@ def _readable(label: str) -> str:
     if not isinstance(label, str) or not label.startswith("@@"):
         return label
     s = label[2:]
+    if s.startswith("BatteryEnergyStorageSystem."):  # .Battery.StateOfCharge -> Battery state of charge
+        words = re.findall(r"[A-Z]{2,}(?![a-z])|[A-Z][a-z]*\d*", s.split(".", 1)[1])
+        return " ".join([words[0], *(w if w.isupper() else w.lower() for w in words[1:])])
     if ".name." in s:  # ...eventtype.name.Outside_Temp -> Outside_Temp
         return s.split(".name.", 1)[1]
     parts = s.split(".")  # ...eventvaluetype.K52_KonfiWeiche~0 -> K52_KonfiWeiche~0

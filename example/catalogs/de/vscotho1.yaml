@@ -44,10 +44,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 12 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 9 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 3 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -98,7 +97,7 @@ sensor:
 
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Kesselsolltemperatur (Kesselsoll_eff)"
+    name: "Kesselsolltemperatur"
     id: Kesselsoll_eff
     address: 0x555A
     length: 2
@@ -541,7 +540,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Solarregelung Software-Index (SWIndex_Solar)"
+    name: "Solarregelung Software-Index (Adresse 0x0A40)"
     id: SWIndex_Solar
     address: 0x0A40
     length: 4
@@ -1892,7 +1891,7 @@ sensor:
   # vito: gfa=20,22,23
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 0.3922)
   - platform: vitohome
-    name: "(P05) Ansteuersignal Gasstellglied (VSKO_Scot_CES_P5)"
+    name: "(P05) Ansteuersignal Gasstellglied (Scot CES)"
     id: VSKO_Scot_CES_P5
     address: 0x4005
     access: gfa  # Vitosoft GFA_READ
@@ -2007,7 +2006,7 @@ sensor:
 
   # vito: gfa=23
   - platform: vitohome
-    name: "(P26) Zähler für Zündungen bis zur nächsten Kalibration (VSKO_Scot_CES_P26)"
+    name: "(P26) Zähler für Zündungen bis zur nächsten Kalibration (Scot CES)"
     id: VSKO_Scot_CES_P26
     address: 0x401A
     access: gfa  # Vitosoft GFA_READ
@@ -2559,7 +2558,7 @@ sensor:
 
   # vito: gfa=21
   - platform: vitohome
-    name: "(P05) Ansteuersignal Gasstellglied (VSKO_Scot_P5)"
+    name: "(P05) Ansteuersignal Gasstellglied"
     id: VSKO_Scot_P5
     address: 0x4005
     access: gfa  # Vitosoft GFA_READ
@@ -2655,7 +2654,7 @@ sensor:
   # vito: gfa=21
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 2 + -11)
   - platform: vitohome
-    name: "(P26) Zähler für Zündungen bis zur nächsten Kalibration (id_0x401A)"
+    name: "(P26) Zähler für Zündungen bis zur nächsten Kalibration"
     id: id_0x401A
     address: 0x401A
     access: gfa  # Vitosoft GFA_READ
@@ -3131,7 +3130,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Kesselsolltemperatur (RKR_GWG_VSDatenKTSoll)"
+    name: "Kesselsolltemperatur (VS-Daten)"
     id: RKR_GWG_VSDatenKTSoll
     address: 0x55E0
     length: 17
@@ -3158,7 +3157,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Solarregelung Software-Index (SolarSWIndex)"
+    name: "Solarregelung Software-Index (Adresse 0x656A)"
     id: SolarSWIndex
     address: 0x656A
     length: 1
@@ -3514,7 +3513,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_Brenner)"
+    name: "nicht belegt (LON, Brenner)"
     id: nvoRelayState_Brenner
     address: 0xA152
     length: 2
@@ -3548,7 +3547,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_Abgas_WTPumpeGWG)"
+    name: "nicht belegt (LON, Abgas-Wärmetauscherpumpe)"
     id: nvoRelayState_Abgas_WTPumpeGWG
     address: 0xA152
     length: 2
@@ -3570,7 +3569,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_HKP3_GWG)"
+    name: "nicht belegt (LON, Heizkreispumpe 3)"
     id: nvoRelayState_HKP3_GWG
     address: 0xA152
     length: 2
@@ -3582,7 +3581,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_HKP3_Nachtkontakt_GWG)"
+    name: "nicht belegt (LON, Heizkreispumpe 3 Nachtkontakt)"
     id: nvoRelayState_HKP3_Nachtkontakt_GWG
     address: 0xA152
     length: 2
@@ -5718,7 +5717,6 @@ select:
       0x0E: "Default (0x0E)"
       0x0F: "Default (0x0F)"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M2"

@@ -47,10 +47,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 2 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 2 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 4 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -85,7 +84,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "Number of blank spaces before emergency fax (Notfax_Leerzeichen)"
+    name: "Number of blank spaces before emergency fax (characters)"
     id: Notfax_Leerzeichen
     address: 0xAC05
     length: 1
@@ -100,7 +99,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "Number of blank spaces before emergency fax (Notfax_Leerzeilen)"
+    name: "Number of blank spaces before emergency fax (lines)"
     id: Notfax_Leerzeilen
     address: 0xAC06
     length: 1

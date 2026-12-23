@@ -36,7 +36,14 @@ import units  # noqa: E402
 from vitocatalog.constants import CULTURES, FIRMWARE_NAMES, PROTO_P300  # noqa: E402
 from vitocatalog.emitter import emit_entity  # noqa: E402
 from vitocatalog.exporter import count_entities  # noqa: E402
-from vitocatalog.loader import Catalog, _load_text_layers, _lookup_label, _resolve_unit, _without_csv_quotes  # noqa: E402
+from vitocatalog.loader import (  # noqa: E402
+    Catalog,
+    _load_text_layers,
+    _lookup_label,
+    _resolve_unit,
+    _without_csv_quotes,
+    _without_shouting,
+)
 from vitocatalog.models import Event, EventValue  # noqa: E402
 from vitocatalog.renderer import _clean_name, _make_names_unique, _share_codes_blocks  # noqa: E402
 from vitocatalog.special import _error_history_entries, _error_history_lines, _resolve_fault_codes, _resolve_gfa_codes  # noqa: E402
@@ -215,32 +222,68 @@ def test_clean_name_trims_and_replaces_the_url_separator():
     assert _clean_name("  Aktiver Anlagen- / Solltemperaturwert  ") == "Aktiver Anlagen- ⁄ Solltemperaturwert"
 
 
-def test_duplicate_names_get_their_ids_case_insensitively():
-    def chunk(name, oid):
-        return ((0,), "", ["  - platform: vitohome", f'    name: "{name}"', f"    id: {oid}"])
+def _entity(name, oid, *more):
+    return ((0,), "", ["  - platform: vitohome", f'    name: "{name}"', f"    id: {oid}", *(f"    {line}" for line in more)])
 
+
+def _names(buckets, platform):
+    return [chunk[2][1].strip().removeprefix("name: ").strip('"') for chunk in buckets[platform]]
+
+
+def test_repeated_names_say_what_sets_them_apart():
     buckets = {
-        "sensor": [chunk("Pegel", "RF_0_Pegel"), chunk("pegel", "RF_1_Pegel"), chunk("Einzeln", "Solo")],
-        "text_sensor": [chunk("Pegel", "Other")],
+        "sensor": [
+            _entity("Pegel", "RF_TeilnehmerInfo_0_Pegel"),
+            _entity("pegel", "RF_TeilnehmerInfo_1_Pegel"),
+            _entity("Einzeln", "Solo"),
+        ],
+        "text_sensor": [_entity("Pegel", "Other")],
     }
-    assert _make_names_unique(buckets) == 2
-    names = [c[2][1].strip() for c in buckets["sensor"]]
-    assert names == ['name: "Pegel (RF_0_Pegel)"', 'name: "pegel (RF_1_Pegel)"', 'name: "Einzeln"']
+    assert _make_names_unique(buckets, "de") == 2
+    assert _names(buckets, "sensor") == ["Pegel (RF-Teilnehmer 0)", "pegel (RF-Teilnehmer 1)", "Einzeln"]
     # Uniqueness is per platform: the text_sensor of the same name is untouched.
-    assert buckets["text_sensor"][0][2][1].strip() == 'name: "Pegel"'
+    assert _names(buckets, "text_sensor") == ["Pegel"]
 
 
-def test_a_name_of_the_firmware_gets_its_id():
-    def chunk(name, oid):
-        return ((0,), "", ["  - platform: vitohome", f'    name: "{name}"', f"    id: {oid}"])
+def test_names_without_words_take_the_address():
+    """One keeps the plain name; more take the address, the byte, the id."""
+    at = "address: 0x2500"
+    for members, names in (
+        ([("A",), ("nvoB",)], ["X", "X (LON)"]),
+        ([("A", at), ("B", "address: 0x2501"), ("nvoC",)], ["X (address 0x2500)", "X (address 0x2501)", "X (LON)"]),
+        ([("A", at, "byte_offset: 7"), ("B", at)], ["X (address 0x2500, byte 7)", "X (address 0x2500, byte 0)"]),
+        ([("nvoA", at), ("nvoB", "address: 0x2501")], ["X (LON, address 0x2500)", "X (LON, address 0x2501)"]),
+        ([("A",), ("B",)], ["X (A)", "X (B)"]),
+    ):
+        buckets = {"sensor": [_entity("X", *member) for member in members]}
+        _make_names_unique(buckets, "en")
+        assert _names(buckets, "sensor") == names
 
+
+def test_an_added_entity_leaves_the_name_to_the_one_there():
+    buckets = {"sensor": [_entity("X", "Old", "address: 0x0001"), _entity("X", "New", "address: 0x0002")]}
+    assert _make_names_unique(buckets, "en", {"New"}) == 1
+    assert _names(buckets, "sensor") == ["X", "X (address 0x0002)"]
+
+
+def test_a_name_of_the_firmware_is_taken():
     buckets = {
-        "text_sensor": [chunk("Device identification", "K92_Reglerkennung")],
-        "sensor": [chunk("Device identification", "Other")],
+        "text_sensor": [_entity("Device identification", "K92_Reglerkennung_Klartext")],
+        "sensor": [_entity("Device identification", "Other")],
     }
-    assert _make_names_unique(buckets) == 1
-    assert buckets["text_sensor"][0][2][1].strip() == 'name: "Device identification (K92_Reglerkennung)"'
-    assert buckets["sensor"][0][2][1].strip() == 'name: "Device identification"'
+    assert _make_names_unique(buckets, "en") == 1
+    assert _names(buckets, "text_sensor") == ["Device identification (control unit)"]
+    assert _names(buckets, "sensor") == ["Device identification"]
+
+
+def test_no_shipped_name_holds_a_technical_id():
+    for path in sorted(glob.glob(os.path.join(_REPO_ROOT, "example", "catalogs", "*", "*.yaml"))):
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        found = [
+            name for name, oid in re.findall(r'(?m)^    name: "(.*)"\n    id: (\S+)$', text) if name.endswith(f"({oid})")
+        ]
+        assert found == [], path
 
 
 def test_the_firmware_names_are_the_firmwares():
@@ -370,6 +413,41 @@ def test_no_catalog_shows_a_text_key(lang):
     for path in glob.glob(os.path.join(_REPO_ROOT, "example", "catalogs", lang, "**", "*.yaml"), recursive=True):
         with open(path, encoding="utf-8") as fh:
             assert not pattern.search(fh.read()), path
+
+
+@pytest.mark.parametrize("lang", ("de", "en"))
+def test_a_name_is_of_the_datapoints_own_circuit(lang):
+    """Vitosoft's English texts call settings of M2 and M3 "A1M1"."""
+    wrong = set()
+    for path in glob.glob(os.path.join(_REPO_ROOT, "example", "catalogs", lang, "*.yaml")):
+        with open(path, encoding="utf-8") as fh:
+            named = re.findall(r'^    name: "(.*)"\n    id: (\w+)$', fh.read(), re.MULTILINE)
+        for name, ident in named:
+            own = re.search(r"M([234])(?:_|$)", ident)
+            if own and re.search(r"\bA1M1\b", name.removesuffix(f" ({ident})")):
+                wrong.add((ident, name))
+    assert not wrong
+
+
+@pytest.mark.parametrize("lang", ("de", "en"))
+def test_every_setting_can_be_set_back(lang):
+    """A select with one option could be left and never entered again."""
+    for path in glob.glob(os.path.join(_REPO_ROOT, "example", "catalogs", lang, "*.yaml")):
+        with open(path, encoding="utf-8") as fh:
+            selects = re.search(r"(?ms)^select:\n(.*?)(?=^\w|\Z)", fh.read())
+        for block in re.split(r"(?m)^  - platform: ", selects.group(1) if selects else "")[1:]:
+            assert len(re.findall(r"(?m)^      0x[0-9A-F]+: ", block)) != 1, (path, block)
+
+
+def test_a_name_in_capitals_is_written_like_the_others():
+    for text, plain in (
+        ("HEATING CIRCUIT PUMP M2", "Heating circuit pump M2"),
+        ("BURNER", "Burner"),
+        ("OUTPUT 52 CLOSED", "Output 52 closed"),
+        ("DHW", "DHW"),
+        ("Relay M2 mixer CLOSED", "Relay M2 mixer CLOSED"),
+    ):
+        assert _without_shouting(text) == plain
 
 
 def test_option_label_resolves_without_the_name_segment():

@@ -52,10 +52,9 @@
 # Vitosoft data was corrected or completed there from what a real unit
 # showed; the line names it (scripts/vitocatalog/confirmed.toml).
 #
-# 4 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 2 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # Built from the codings (49) and (50): a burner hours sensor that reads
 # both cells together, first in its section. Disabled by default, like
@@ -89,7 +88,7 @@ sensor:
   # --- Bedienung / Nur am Gerät ---
     # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
-    name: "Kesselsolltemperatur (GWG_BedienKesselsolltemperatur)"
+    name: "Kesselsolltemperatur (nur am Gerät)"
     id: GWG_BedienKesselsolltemperatur
     address: 0x00DC
     access: physical  # Vitosoft Physical_READ
@@ -107,7 +106,7 @@ sensor:
 
     # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
-    name: "Trinkwasser-Solltemperatur (GWG_Bedien_Trinkwasser_Solltemp)"
+    name: "Trinkwasser-Solltemperatur (nur am Gerät)"
     id: GWG_Bedien_Trinkwasser_Solltemp
     address: 0x00DD
     access: physical  # Vitosoft Physical_READ
@@ -232,7 +231,7 @@ sensor:
   # --- Diagnose Anlage / Allgemein ---
     # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
-    name: "Kesselsolltemperatur (GWG_Kesselsolltemperatur)"
+    name: "Kesselsolltemperatur"
     id: GWG_Kesselsolltemperatur
     address: 0x0071
     access: physical  # Vitosoft Physical_READ
@@ -266,7 +265,7 @@ sensor:
   # vito: circuit=dhw
     # NOTE: 0xFF (127.5 °C) is a sensor that is not fitted -> unknown
   - platform: vitohome
-    name: "Trinkwasser-Solltemperatur (GWG_Trinkwasser_Solltemperatur)"
+    name: "Trinkwasser-Solltemperatur"
     id: GWG_Trinkwasser_Solltemperatur
     address: 0x005C
     access: physical  # Vitosoft Physical_READ

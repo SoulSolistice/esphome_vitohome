@@ -46,10 +46,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 16 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 10 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 9 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -170,9 +169,10 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: translated: Vitosoft's English text is the German one
   # vito: overview
   - platform: vitohome
-    name: "Drehzahl Solarpumpe"
+    name: "Speed of solar circuit pump"
     id: SM1_Solarpumpe_Drehzahl
     address: 0x0F10
     length: 1
@@ -183,9 +183,10 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: translated: Vitosoft's English text is the German one
   # vito: overview
   - platform: vitohome
-    name: "Laufzeit Ausgang 22"
+    name: "Solar module output 22 runtime"
     id: SM1_DigitalAusgang_22_Laufzeit
     address: 0x0F12
     length: 4
@@ -197,9 +198,10 @@ sensor:
     disabled_by_default: true
     update_interval: 600s
 
+  # texts: the solar module's, by Vitosoft's token
   # vito: overview trend
   - platform: vitohome
-    name: "Sensor 7"
+    name: "Solar module sensor 7"
     id: SM1_Sensor_7
     address: 0x0F17
     length: 2
@@ -211,9 +213,10 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: the solar module's, by Vitosoft's token
   # vito: overview trend
   - platform: vitohome
-    name: "Sensor 10"
+    name: "Solar module sensor 10"
     id: SM1_Sensor_10
     address: 0x0F1A
     length: 2
@@ -257,7 +260,7 @@ sensor:
 
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Boiler water temperature (NRx_Kesseltemperatur)"
+    name: "Boiler water temperature"
     id: NRx_Kesseltemperatur
     address: 0x5640
     length: 2
@@ -287,7 +290,7 @@ sensor:
 
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Flue gas temperature (NRx_Abgastemperatur)"
+    name: "Flue gas temperature"
     id: NRx_Abgastemperatur
     address: 0x5642
     length: 2
@@ -353,7 +356,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Buffer cylinder temperature (NRx_IstTemperaturwert_PTS)"
+    name: "Buffer cylinder temperature"
     id: NRx_IstTemperaturwert_PTS
     address: 0x0958
     length: 2
@@ -367,7 +370,7 @@ sensor:
 
   # vito: circuit=boiler
   - platform: vitohome
-    name: "Buffer cylinder temperature (NRx_TiefpassTemperaturwert_PTS)"
+    name: "Buffer cylinder temperature (filtered)"
     id: NRx_TiefpassTemperaturwert_PTS
     address: 0x095A
     length: 2
@@ -452,7 +455,7 @@ sensor:
 
   # vito: circuit=boiler overview
   - platform: vitohome
-    name: "Flue gas temperature (TiefpassTemperaturwert_AGTS)"
+    name: "Flue gas temperature (filtered)"
     id: TiefpassTemperaturwert_AGTS
     address: 0x0816
     length: 2
@@ -1254,7 +1257,7 @@ sensor:
   # --- LON objects / BoC object ---
   # vito: level=td
   - platform: vitohome
-    name: "Boiler water temperature (nvoSupplyTemp_BLR)"
+    name: "Boiler water temperature (LON)"
     id: nvoSupplyTemp_BLR
     address: 0xA309
     length: 2
@@ -1329,7 +1332,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Hours run burner stage 1 (nvoBoCState_OperatTime_BLR)"
+    name: "Hours run burner stage 1 (LON)"
     id: nvoBoCState_OperatTime_BLR
     address: 0xA30B
     length: 10
@@ -1978,7 +1981,7 @@ sensor:
 
   # --- InvisibleDataPoints ---
   - platform: vitohome
-    name: "Hours run burner stage 1 (BetriebsstundenBrenner1)"
+    name: "Hours run burner stage 1"
     id: BetriebsstundenBrenner1
     address: 0x0886
     length: 4
@@ -1992,7 +1995,7 @@ sensor:
 
   # --- (in no menu) ---
   - platform: vitohome
-    name: "Boiler water temperature (TiefpassTemperaturwert_KTS)"
+    name: "Boiler water temperature (filtered)"
     id: TiefpassTemperaturwert_KTS
     address: 0x0810
     length: 2
@@ -2087,7 +2090,7 @@ binary_sensor:
 
   # vito: circuit=dhw,boiler overview trend
   - platform: vitohome
-    name: "OUTPUT 52 CLOSED"
+    name: "Output 52 closed"
     id: DigitalAusgang_52Zu
     address: 0x084C
     length: 1
@@ -2116,9 +2119,10 @@ binary_sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: translated: Vitosoft's English text is the German one
   # vito: overview trend
   - platform: vitohome
-    name: "Ausgang 22"
+    name: "Solar module output 22"
     id: SM1_DigitalAusgang_22
     address: 0x0F11
     length: 1
@@ -2138,7 +2142,7 @@ binary_sensor:
 
   # vito: circuit=boiler overview
   - platform: vitohome
-    name: "Burner stage 1 (NRx_Brennerstufe1)"
+    name: "Burner stage 1"
     id: NRx_Brennerstufe1
     address: 0x0980
     length: 1
@@ -2148,7 +2152,7 @@ binary_sensor:
 
   # vito: circuit=boiler overview
   - platform: vitohome
-    name: "Burner stage 2 (NRx_Brennerstufe2)"
+    name: "Burner stage 2"
     id: NRx_Brennerstufe2
     address: 0x0981
     length: 1
@@ -2168,7 +2172,7 @@ binary_sensor:
 
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "BURNER STAGE 1 (DigitalAusgang_Brenner)"
+    name: "Burner stage 1 (digital output)"
     id: DigitalAusgang_Brenner
     address: 0x0842
     length: 1
@@ -2178,7 +2182,7 @@ binary_sensor:
 
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Burner stage 2 (DigitalAusgang_ModAuf_Benner2)"
+    name: "Burner stage 2 (digital output)"
     id: DigitalAusgang_ModAuf_Benner2
     address: 0x0849
     length: 1
@@ -4215,7 +4219,6 @@ select:
       0x00: "0: Without fault message module 1"
       0x01: "1: With fault message module 1"
 
-  # texts: Vitosoft's UI texts; 1 is described as nothing else
   # vito: quickcheck
   - platform: vitohome
     name: "(31) ID fault message module 2"
@@ -4483,7 +4486,7 @@ select:
   # --- Codes / Boiler ---
   # vito: circuit=boiler quickcheck
   - platform: vitohome
-    name: "(02) Burner type (SR13_K02_KonfiBrennertyp)"
+    name: "(02) Burner type (address 0x5802)"
     id: SR13_K02_KonfiBrennertyp
     address: 0x5802
     length: 1
@@ -4781,7 +4784,7 @@ select:
   # --- Code 2 / All codes ---
   # vito: quickcheck
   - platform: vitohome
-    name: "(02) Burner type (K02_KonfiBrennertyp_G)"
+    name: "(02) Burner type (address 0x5702)"
     id: K02_KonfiBrennertyp_G
     address: 0x5702
     length: 1
@@ -4883,9 +4886,10 @@ select:
       0x01: "1: With Vitotrol 200"
       0x02: "2: With Vitotrol 300"
 
+  # texts: the circuit from Vitosoft's token; its text leaves it out
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Operating mode changeover via digital input"
+    name: "(D8) Operating mode changeover via digital input A1M1"
     id: KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang
     address: 0x27D8
     length: 1
@@ -4899,9 +4903,10 @@ select:
       0x02: "Operating mode changeover via EA1 / ext CE input 2"
       0x03: "Operating mode changeover via EA1 input 3"
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: quickcheck
   - platform: vitohome
-    name: "(F1) Screed function"
+    name: "(F1) Screed function A1M1"
     id: KF1_KonfiTemperaturprogrammM1
     address: 0x27F1
     length: 1
@@ -5343,7 +5348,7 @@ text_sensor:
   # --- Diagnosis 2 / Control unit ---
   - platform: vitohome
     type: enum
-    name: "Device identification (K92_Reglerkennung_Klartext)"
+    name: "Device identification (control unit)"
     id: K92_Reglerkennung_Klartext
     address: 0x7792
     length: 1

@@ -151,6 +151,6 @@ packages:
   # gfa: !include catalogs/de/gfa/chip_24.yaml   # GFA texts for chip 0x24 (needs gfa_fehler_01..20)
 ```
 
-Every generated entity is `disabled_by_default: true`, so you opt in to each one
-from Home Assistant. Always run `esphome config`, then `esphome compile` / `run`,
+Every generated entity but the unit's type and numbers and the last fault is
+`disabled_by_default: true`, so you opt in to each one from Home Assistant. Always run `esphome config`, then `esphome compile` / `run`,
 before relying on a value — not every address answers on every firmware.

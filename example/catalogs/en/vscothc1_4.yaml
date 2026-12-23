@@ -44,10 +44,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 14 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 10 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 1 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -69,7 +68,7 @@ sensor:
   # --- Information / Boiler ---
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Boiler water temperature (TiefpassTemperaturwert_KTS)"
+    name: "Boiler water temperature (filtered)"
     id: TiefpassTemperaturwert_KTS
     address: 0x0810
     length: 2
@@ -1759,7 +1758,7 @@ sensor:
   # vito: gfa=20,22,23
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 0.3922)
   - platform: vitohome
-    name: "(P05) Gas actuator control signal (VSKO_Scot_CES_P5)"
+    name: "(P05) Gas actuator control signal (Scot CES)"
     id: VSKO_Scot_CES_P5
     address: 0x4005
     access: gfa  # Vitosoft GFA_READ
@@ -1829,9 +1828,10 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: Vitosoft's text in every other language; the set value is P15
   # vito: gfa=21,23
   - platform: vitohome
-    name: "(P13) Io - set value"
+    name: "(P13) Io - actual value"
     id: VSKO_Scot_CES_P13
     address: 0x400D
     access: gfa  # Vitosoft GFA_READ
@@ -1874,7 +1874,7 @@ sensor:
 
   # vito: gfa=23
   - platform: vitohome
-    name: "(P26) Counter for ignition until the next calibration (VSKO_Scot_CES_P26)"
+    name: "(P26) Counter for ignition until the next calibration (Scot CES)"
     id: VSKO_Scot_CES_P26
     address: 0x401A
     access: gfa  # Vitosoft GFA_READ
@@ -2374,9 +2374,10 @@ sensor:
     update_interval: 60s
 
   # --- Extended diagnosis / Process values BCU GBCU ---
+  # texts: Vitosoft's token and address 0x4059; its text in every other language, the English one has P69
   # vito: gfa=20,21,22,23
   - platform: vitohome
-    name: "(P69) 60 Hz"
+    name: "(P89) 60 Hz"
     id: VSKO_GFA_P89
     address: 0x4059
     access: gfa  # Vitosoft GFA_READ
@@ -2439,7 +2440,7 @@ sensor:
 
   # vito: gfa=21
   - platform: vitohome
-    name: "(P05) Gas actuator control signal (VSKO_Scot_P5)"
+    name: "(P05) Gas actuator control signal"
     id: VSKO_Scot_P5
     address: 0x4005
     access: gfa  # Vitosoft GFA_READ
@@ -2535,7 +2536,7 @@ sensor:
   # vito: gfa=21
     # NOTE: conversion 'MultOffset' -> noconv + filter (value = raw * 2 + -11)
   - platform: vitohome
-    name: "(P26) Counter for ignition until the next calibration (id_0x401A)"
+    name: "(P26) Counter for ignition until the next calibration"
     id: id_0x401A
     address: 0x401A
     access: gfa  # Vitosoft GFA_READ
@@ -2603,7 +2604,7 @@ sensor:
   # --- LON objects / BoC object ---
   # vito: level=td
   - platform: vitohome
-    name: "Boiler water temperature (nvoSupplyTemp_BLR)"
+    name: "Boiler water temperature (LON)"
     id: nvoSupplyTemp_BLR
     address: 0xA309
     length: 2
@@ -2678,7 +2679,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Hours run burner stage 1 (nvoBoCState_OperatTime_BLR)"
+    name: "Hours run burner stage 1 (LON)"
     id: nvoBoCState_OperatTime_BLR
     address: 0xA30B
     length: 10
@@ -3046,7 +3047,7 @@ sensor:
 
   # --- InvisibleDataPoints ---
   - platform: vitohome
-    name: "Hours run burner stage 1 (BetriebsstundenBrenner1)"
+    name: "Hours run burner stage 1"
     id: BetriebsstundenBrenner1
     address: 0x0886
     length: 4
@@ -3078,7 +3079,7 @@ binary_sensor:
   # --- Information / Boiler ---
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "BURNER"
+    name: "Burner"
     id: GWG_Flamme
     address: 0x55D3
     length: 9
@@ -3151,7 +3152,7 @@ binary_sensor:
 
   # vito: circuit=boiler trend
   - platform: vitohome
-    name: "CENTRAL FAULT"
+    name: "Central fault"
     id: ExtAE_Sammel
     entity_category: diagnostic
     address: 0x0A82
@@ -3287,7 +3288,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Not allocated (nvoRelayState_Brenner)"
+    name: "Not allocated (LON, burner)"
     id: nvoRelayState_Brenner
     address: 0xA152
     length: 2
@@ -3321,7 +3322,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Not allocated (nvoRelayState_Abgas_WTPumpeGWG)"
+    name: "Not allocated (LON, flue gas heat exchanger pump)"
     id: nvoRelayState_Abgas_WTPumpeGWG
     address: 0xA152
     length: 2
@@ -3343,7 +3344,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Not allocated (nvoRelayState_HKP3_GWG)"
+    name: "Not allocated (LON, heating circuit pump 3)"
     id: nvoRelayState_HKP3_GWG
     address: 0xA152
     length: 2
@@ -3355,7 +3356,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Not allocated (nvoRelayState_HKP3_Nachtkontakt_GWG)"
+    name: "Not allocated (LON, heating circuit pump 3 night contact)"
     id: nvoRelayState_HKP3_Nachtkontakt_GWG
     address: 0xA152
     length: 2
@@ -4094,10 +4095,11 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x27FB; its German text is right, the English one repeats the code before it, FA
   # vito: quickcheck
     # NOTE: step 1 is below the raw step 2 -> step 2
   - platform: vitohome
-    name: "(FA) Duration excess set flow temperature HC1"
+    name: "(FB) Duration excess set flow temperature HC1"
     id: KFB_KonfiDauerUeberhoehungVTSollA1
     address: 0x27FB
     length: 1
@@ -4822,9 +4824,10 @@ select:
       0x00: "0: Multi stage"
       0x01: "1: Variable speed"
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: quickcheck
   - platform: vitohome
-    name: "(F1) Screed function"
+    name: "(F1) Screed function A1M1"
     id: KF1_KonfiTemperaturprogrammM1
     address: 0x27F1
     length: 1
@@ -5035,7 +5038,7 @@ text_sensor:
   # vito: circuit=boiler overview trend
   - platform: vitohome
     type: enum
-    name: "INTERNAL PUMP"
+    name: "Internal pump"
     id: DigitalAusgang_InternePumpe
     address: 0x7660
     length: 2
@@ -5120,7 +5123,7 @@ text_sensor:
   # vito: circuit=boiler
   - platform: vitohome
     type: enum
-    name: "Burner type (GWG_8853_Brennertyp)"
+    name: "Burner type"
     id: GWG_8853_Brennertyp
     address: 0x8853
     length: 1
@@ -5599,7 +5602,7 @@ text_sensor:
   # vito: level=td
   - platform: vitohome
     type: enum
-    name: "Burner type (nvoBoCState_BurnerState_BLR)"
+    name: "Burner type (LON)"
     id: nvoBoCState_BurnerState_BLR
     address: 0xA30B
     length: 10

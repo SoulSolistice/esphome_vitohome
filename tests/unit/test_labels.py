@@ -7,6 +7,7 @@ shared export row stays untouched.
     python -m pytest tests/unit/test_labels.py -q
 """
 
+from dataclasses import replace
 import os
 import sys
 
@@ -67,6 +68,15 @@ def test_name_and_option_texts_follow_the_catalog_language(culture):
     assert ev.labelled == "manual"
     assert shared.name == "Fehlermeldung Regelgerät"
     assert shared.values[1].description == "Brennerstörung 0A"
+
+
+def test_the_source_stands_where_the_label_changes_a_text():
+    lab = labels.parse(
+        {"label": [{"tech": "GWG_Fehlermeldung", "devices": ["*"], "source": "s", "name": {"de": "Fehler", "en": "Fault"}}]}
+    )
+    ev = replace(_ev(), name="Fehler")  # the German text, in Vitosoft's English file too
+    assert labels.apply([ev], "X", lab, "de")[0].labelled == ""
+    assert labels.apply([ev], "X", lab, "en")[0].labelled == "s"
 
 
 def test_a_value_the_export_lacks_is_added_in_order():

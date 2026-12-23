@@ -49,10 +49,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 265 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 252 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 19 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -311,8 +310,9 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: translated: Vitosoft's English text is the German one
   - platform: vitohome
-    name: "KK Kennung"
+    name: "KK identifier"
     id: WPR3_KK_Kennung
     address: 0x507C
     length: 2
@@ -358,7 +358,7 @@ sensor:
 
   # vito: overview trend
   - platform: vitohome
-    name: "System flow temperature (WPR3_Anlagenvorlauf)"
+    name: "System flow temperature (address 0x01CA)"
     id: WPR3_Anlagenvorlauf
     address: 0x01CA
     length: 3
@@ -388,7 +388,7 @@ sensor:
 
   # vito: overview trend
   - platform: vitohome
-    name: "Buffer cylinder temperature (WPR3_Pufferspeichertemperatur_1)"
+    name: "Buffer cylinder temperature (address 0x01CB)"
     id: WPR3_Pufferspeichertemperatur_1
     address: 0x01CB
     length: 3
@@ -482,7 +482,7 @@ sensor:
   # --- Plant diagnosis / System overview ---
   # vito: trend
   - platform: vitohome
-    name: "Hot gas temperature 1 (WPR3_Heissgastemperatur_1)"
+    name: "Hot gas temperature 1 (address 0x01C8)"
     id: WPR3_Heissgastemperatur_1
     address: 0x01C8
     length: 3
@@ -529,7 +529,7 @@ sensor:
 
   # vito: trend
   - platform: vitohome
-    name: "Hot gas temperature 2 (WPR3_Heissgastemperatur_2)"
+    name: "Hot gas temperature 2 (address 0x01C9)"
     id: WPR3_Heissgastemperatur_2
     address: 0x01C9
     length: 3
@@ -546,7 +546,7 @@ sensor:
 
   # vito: circuit=solar overview trend
   - platform: vitohome
-    name: "Collector temperature solar (WPR3_Kollektortemperatur_Solar)"
+    name: "Collector temperature solar (address 0x01D1)"
     id: WPR3_Kollektortemperatur_Solar
     address: 0x01D1
     length: 3
@@ -563,7 +563,7 @@ sensor:
 
   # vito: overview trend
   - platform: vitohome
-    name: "Return temperature solar (WPR3_Ruecklauftemp_Solar)"
+    name: "Return temperature solar (address 0x01D2)"
     id: WPR3_Ruecklauftemp_Solar
     address: 0x01D2
     length: 3
@@ -614,7 +614,7 @@ sensor:
 
   # vito: circuit=dhw overview trend
   - platform: vitohome
-    name: "DHW temperature bottom (WPR3_WW_Temperatur_Unten)"
+    name: "DHW temperature bottom (address 0x01CE)"
     id: WPR3_WW_Temperatur_Unten
     address: 0x01CE
     length: 3
@@ -678,9 +678,10 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Flow temp Set (WPR3_Vorlaufsolltemperatur_HK1)"
+    name: "Flow temp Set HC1"
     id: WPR3_Vorlaufsolltemperatur_HK1
     address: 0x1800
     length: 2
@@ -725,9 +726,10 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Flow temp Set (WPR3_Vorlaufsolltemperatur_HK2)"
+    name: "Flow temp Set HC2"
     id: WPR3_Vorlaufsolltemperatur_HK2
     address: 0x1801
     length: 2
@@ -772,9 +774,10 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Flow temp Set (WPR3_Vorlaufsolltemperatur_HK3)"
+    name: "Flow temp Set HC3"
     id: WPR3_Vorlaufsolltemperatur_HK3
     address: 0x1802
     length: 2
@@ -1314,7 +1317,7 @@ sensor:
 
   # vito: circuit=dhw overview trend
   - platform: vitohome
-    name: "DHW temperature centre (WPR3_WW_Temperatur_Mitte)"
+    name: "DHW temperature centre (address 0x01CF)"
     id: WPR3_WW_Temperatur_Mitte
     address: 0x01CF
     length: 3
@@ -1331,7 +1334,7 @@ sensor:
 
   # vito: circuit=dhw overview trend
   - platform: vitohome
-    name: "DHW temperature output (WPR3_WW_Temperatur_Ausgang)"
+    name: "DHW temperature output (address 0x01D0)"
     id: WPR3_WW_Temperatur_Ausgang
     address: 0x01D0
     length: 3
@@ -1377,7 +1380,7 @@ sensor:
 
   # vito: overview
   - platform: vitohome
-    name: "Compressor 2 (WPR_RelaisLaufzeiten_Verdichter2)"
+    name: "Compressor 2 (hours run)"
     id: WPR_RelaisLaufzeiten_Verdichter2
     address: 0x0581
     length: 4
@@ -1391,7 +1394,7 @@ sensor:
 
   # vito: overview
   - platform: vitohome
-    name: "Compressor 2 (WPR_RelaisZyklen_Verdichter2)"
+    name: "Compressor 2 (switching cycles)"
     id: WPR_RelaisZyklen_Verdichter2
     address: 0x0501
     length: 4
@@ -1427,7 +1430,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Set value overheating temperature (WPR3_Sollwert_Ueberhitzungstemperatur_EEV1)"
+    name: "Set value overheating temperature (EEV1)"
     id: WPR3_Sollwert_Ueberhitzungstemperatur_EEV1
     address: 0x1805
     length: 2
@@ -1538,7 +1541,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Valve position (WPR3_Ventilstellung_EEV1)"
+    name: "Valve position (EEV1)"
     id: WPR3_Ventilstellung_EEV1
     address: 0x0671
     length: 2
@@ -1563,7 +1566,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Set value overheating temperature (WPR3_Sollwert_Ueberhitzungstemperatur_EEV2)"
+    name: "Set value overheating temperature (EEV2)"
     id: WPR3_Sollwert_Ueberhitzungstemperatur_EEV2
     address: 0x1806
     length: 2
@@ -1674,7 +1677,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Valve position (WPR3_Ventilstellung_EEV2)"
+    name: "Valve position (EEV2)"
     id: WPR3_Ventilstellung_EEV2
     address: 0x0672
     length: 2
@@ -1875,7 +1878,7 @@ sensor:
   # --- System diagnosis / Average pressures ---
   # vito: level=td
   - platform: vitohome
-    name: "Average condensation pressure compressor 1 (WPR_gemitteltDruck_Kondensationsdruck_Verdichter1_2)"
+    name: "Average condensation pressure compressor 1 (address 0x161A)"
     id: WPR_gemitteltDruck_Kondensationsdruck_Verdichter1_2
     address: 0x161A
     length: 3
@@ -1891,7 +1894,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Average evaporation pressure compressor 1 (WPR_WO1H_gemitteltDruck_Verdampfungsdruck_Verdichter1)"
+    name: "Average evaporation pressure compressor 1 (address 0x1618)"
     id: WPR_WO1H_gemitteltDruck_Verdampfungsdruck_Verdichter1
     address: 0x1618
     length: 3
@@ -1907,7 +1910,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Average condensation pressure compressor 2 (WPR_gemitteltDruck_Kondensationsdruck_Verdichter1_3)"
+    name: "Average condensation pressure compressor 2 (address 0x161B)"
     id: WPR_gemitteltDruck_Kondensationsdruck_Verdichter1_3
     address: 0x161B
     length: 3
@@ -1923,7 +1926,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Average evaporation pressure compressor 2 (WPR_WO1H_gemitteltDruck_Verdampfungsdruck_Verdichter2)"
+    name: "Average evaporation pressure compressor 2 (address 0x1619)"
     id: WPR_WO1H_gemitteltDruck_Verdampfungsdruck_Verdichter2
     address: 0x1619
     length: 3
@@ -1940,7 +1943,7 @@ sensor:
   # --- System diagnosis / Average temperatures ---
   # vito: level=td
   - platform: vitohome
-    name: "Average sec. flow temperature (WPR_WO1H_gemitteltTemp_Sek_VLTemp)"
+    name: "Average sec. flow temperature (address 0x160A)"
     id: WPR_WO1H_gemitteltTemp_Sek_VLTemp
     address: 0x160A
     length: 3
@@ -1956,7 +1959,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Average primary input temperature (WPR_WO1H_Prim_rEingangstemp)"
+    name: "Average primary input temperature (address 0x1608)"
     id: WPR_WO1H_Prim_rEingangstemp
     address: 0x1608
     length: 3
@@ -1972,7 +1975,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Average primary output temperature (WPR_WO1H_Prim_rAusgangtemp)"
+    name: "Average primary output temperature (address 0x1609)"
     id: WPR_WO1H_Prim_rAusgangtemp
     address: 0x1609
     length: 3
@@ -3241,7 +3244,7 @@ sensor:
   # --- Overview / Solar ---
   # vito: circuit=solar overview
   - platform: vitohome
-    name: "Solar circuit pump (WPR_RelaisLaufzeiten_Solarpumpe)"
+    name: "Solar circuit pump (hours run)"
     id: WPR_RelaisLaufzeiten_Solarpumpe
     address: 0x0593
     length: 4
@@ -3255,7 +3258,7 @@ sensor:
 
   # vito: circuit=solar overview
   - platform: vitohome
-    name: "Solar circuit pump Vitosolic (WPR_RelaisLaufzeiten_SolarpumpeVitosolic)"
+    name: "Solar circuit pump Vitosolic (hours run)"
     id: WPR_RelaisLaufzeiten_SolarpumpeVitosolic
     address: 0x05A0
     length: 4
@@ -3300,7 +3303,7 @@ sensor:
 
   # --- Statistics / Hours run, system ---
   - platform: vitohome
-    name: "Heating circuit pump A1 (WPR_RelaisLaufzeiten_Heizkreispumpe_A1)"
+    name: "Heating circuit pump A1 (hours run)"
     id: WPR_RelaisLaufzeiten_Heizkreispumpe_A1
     address: 0x058D
     length: 4
@@ -3313,7 +3316,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "HEATING CIRCUIT PUMP M2 (WPR_RelaisLaufzeiten_Heizkreispumpe_M2)"
+    name: "Heating circuit pump M2 (hours run)"
     id: WPR_RelaisLaufzeiten_Heizkreispumpe_M2
     address: 0x058E
     length: 4
@@ -3326,7 +3329,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Heating circuit pump M3 (WPR_RelaisLaufzeiten_Heizkreispumpe_M3)"
+    name: "Heating circuit pump M3 (hours run)"
     id: WPR_RelaisLaufzeiten_Heizkreispumpe_M3
     address: 0x058F
     length: 4
@@ -3339,7 +3342,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Cylinder primary pump (WPR_RelaisLaufzeiten_Speicherladepumpe)"
+    name: "Cylinder primary pump (hours run)"
     id: WPR_RelaisLaufzeiten_Speicherladepumpe
     address: 0x0596
     length: 4
@@ -3352,7 +3355,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Active cooling (WPR_RelaisLaufzeiten_ActiveCooling)"
+    name: "Active cooling (hours run)"
     id: WPR_RelaisLaufzeiten_ActiveCooling
     address: 0x058C
     length: 4
@@ -3365,7 +3368,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Natural cooling control (WPR_RelaisLaufzeiten_NatCooling_Ansteuerung)"
+    name: "Natural cooling control (hours run)"
     id: WPR_RelaisLaufzeiten_NatCooling_Ansteuerung
     address: 0x0592
     length: 4
@@ -3378,7 +3381,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Swimming pool_valve (WPR_RelaisLaufzeiten_Schwimmbad_Ventil)"
+    name: "Swimming pool_valve (hours run)"
     id: WPR_RelaisLaufzeiten_Schwimmbad_Ventil
     address: 0x0597
     length: 4
@@ -3391,7 +3394,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Cylinder reheating (WPR_RelaisLaufzeiten_Speichernachheizung)"
+    name: "Cylinder reheating (hours run)"
     id: WPR_RelaisLaufzeiten_Speichernachheizung
     address: 0x058A
     length: 4
@@ -3404,7 +3407,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "DHW heating set value 2 (pasteurisation) (WPR_RelaisLaufzeiten_WW_Ladung_2terSollwert)"
+    name: "DHW heating set value 2 (pasteurisation) (hours run)"
     id: WPR_RelaisLaufzeiten_WW_Ladung_2terSollwert
     address: 0x05A1
     length: 4
@@ -3457,7 +3460,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV2 compressor (WPR_RelaisLaufzeiten_EEV2_Verdichter)"
+    name: "EEV2 compressor (hours run)"
     id: WPR_RelaisLaufzeiten_EEV2_Verdichter
     address: 0x05A9
     length: 4
@@ -3470,7 +3473,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Refrigerant circuit reversal (WPR_RelaisLaufzeiten_Kaeltekreis_Umkehr)"
+    name: "Refrigerant circuit reversal (hours run)"
     id: WPR_RelaisLaufzeiten_Kaeltekreis_Umkehr
     address: 0x059C
     length: 4
@@ -3483,7 +3486,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Primary source 1 (fan or primary pump) (WPR_RelaisLaufzeiten_Primaerquelle1)"
+    name: "Primary source 1 (fan or primary pump) (hours run)"
     id: WPR_RelaisLaufzeiten_Primaerquelle1
     address: 0x0582
     length: 4
@@ -3496,7 +3499,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Primary source 2 (primary pump) (WPR_RelaisLaufzeiten_Primaerquelle2)"
+    name: "Primary source 2 (primary pump) (hours run)"
     id: WPR_RelaisLaufzeiten_Primaerquelle2
     address: 0x0583
     length: 4
@@ -3509,7 +3512,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "CENTRAL FAULT (WPR_RelaisLaufzeiten_Sammelstoerung)"
+    name: "Central fault (hours run)"
     id: WPR_RelaisLaufzeiten_Sammelstoerung
     entity_category: diagnostic
     address: 0x0591
@@ -3523,7 +3526,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Switching output 7-day timer DHWCP (WPR_RelaisLaufzeiten_Schaltausgang_Wtimer_ZP)"
+    name: "Switching output 7-day timer DHWCP (hours run)"
     id: WPR_RelaisLaufzeiten_Schaltausgang_Wtimer_ZP
     address: 0x0590
     length: 4
@@ -3536,7 +3539,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Secondary pump 1 (WPR_RelaisLaufzeiten_SekPumpe1)"
+    name: "Secondary pump 1 (hours run)"
     id: WPR_RelaisLaufzeiten_SekPumpe1
     address: 0x0584
     length: 4
@@ -3549,7 +3552,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Secondary pump 2 (WPR_RelaisLaufzeiten_SekPumpe2)"
+    name: "Secondary pump 2 (hours run)"
     id: WPR_RelaisLaufzeiten_SekPumpe2
     address: 0x0585
     length: 4
@@ -3563,7 +3566,7 @@ sensor:
 
   # --- Statistics / Energy statement ---
   - platform: vitohome
-    name: "Average primary input temperature (WPR_WO1H_mittlerePrim_rEingangstemp)"
+    name: "Average primary input temperature (address 0x16B0)"
     id: WPR_WO1H_mittlerePrim_rEingangstemp
     address: 0x16B0
     length: 2
@@ -3576,7 +3579,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Average primary output temperature (WPR_WO1H_mittlerePrim_rAusgangstemp)"
+    name: "Average primary output temperature (address 0x16B1)"
     id: WPR_WO1H_mittlerePrim_rAusgangstemp
     address: 0x16B1
     length: 2
@@ -3589,7 +3592,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Average sec. flow temperature (WPR_WO1H_mittlereSekund_rvorlauftemp)"
+    name: "Average sec. flow temperature (address 0x16B2)"
     id: WPR_WO1H_mittlereSekund_rvorlauftemp
     address: 0x16B2
     length: 2
@@ -3798,7 +3801,7 @@ sensor:
 
   # --- Statistics / Switching cycles system ---
   - platform: vitohome
-    name: "Natural cooling control (WPR_RelaisZyklen_NatCooling_Ansteuerung)"
+    name: "Natural cooling control (switching cycles)"
     id: WPR_RelaisZyklen_NatCooling_Ansteuerung
     address: 0x0512
     length: 4
@@ -3809,7 +3812,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Active cooling (WPR_RelaisZyklen_ActiveCooling)"
+    name: "Active cooling (switching cycles)"
     id: WPR_RelaisZyklen_ActiveCooling
     address: 0x050C
     length: 4
@@ -3831,7 +3834,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Swimming pool valve (WPR_RelaisZyklen_Schwimmbad_Ventil)"
+    name: "Swimming pool valve (switching cycles)"
     id: WPR_RelaisZyklen_Schwimmbad_Ventil
     address: 0x0517
     length: 4
@@ -3842,7 +3845,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Cylinder primary pump (WPR_RelaisZyklen_Speicherladepumpe)"
+    name: "Cylinder primary pump (switching cycles)"
     id: WPR_RelaisZyklen_Speicherladepumpe
     address: 0x0516
     length: 4
@@ -3853,7 +3856,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Cylinder reheating (WPR_RelaisZyklen_Speichernachheizung)"
+    name: "Cylinder reheating (switching cycles)"
     id: WPR_RelaisZyklen_Speichernachheizung
     address: 0x050A
     length: 4
@@ -3864,7 +3867,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "DHW heating set value 2 (pasteurisation) (WPR_RelaisZyklen_WW_Ladung_2terSollwert)"
+    name: "DHW heating set value 2 (pasteurisation) (switching cycles)"
     id: WPR_RelaisZyklen_WW_Ladung_2terSollwert
     address: 0x0521
     length: 4
@@ -3875,7 +3878,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Solar circuit pump (WPR_RelaisZyklen_Solarpumpe)"
+    name: "Solar circuit pump (switching cycles)"
     id: WPR_RelaisZyklen_Solarpumpe
     address: 0x0513
     length: 4
@@ -3886,7 +3889,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Solar circuit pump Vitosolic (WPR_RelaisZyklen_SolarpumpeVitosolic)"
+    name: "Solar circuit pump Vitosolic (switching cycles)"
     id: WPR_RelaisZyklen_SolarpumpeVitosolic
     address: 0x0520
     length: 4
@@ -3897,7 +3900,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Lag heat pump 1 cascade (WPR_RelaisZyklen_FolgeWP1_Kaskade)"
+    name: "Lag heat pump 1 cascade (switching cycles)"
     id: WPR_RelaisZyklen_FolgeWP1_Kaskade
     address: 0x0518
     length: 4
@@ -3908,7 +3911,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Lag heat pump 2 cascade (WPR_RelaisZyklen_FolgeWP2_Kaskade)"
+    name: "Lag heat pump 2 cascade (switching cycles)"
     id: WPR_RelaisZyklen_FolgeWP2_Kaskade
     address: 0x0519
     length: 4
@@ -3919,7 +3922,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Lag heat pump 3 cascade (WPR_RelaisZyklen_FolgeWP3_Kaskade)"
+    name: "Lag heat pump 3 cascade (switching cycles)"
     id: WPR_RelaisZyklen_FolgeWP3_Kaskade
     address: 0x051A
     length: 4
@@ -3930,7 +3933,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Lag heat pump 4 cascade (WPR_RelaisZyklen_FolgeWP4_Kaskade)"
+    name: "Lag heat pump 4 cascade (switching cycles)"
     id: WPR_RelaisZyklen_FolgeWP4_Kaskade
     address: 0x051B
     length: 4
@@ -3942,7 +3945,7 @@ sensor:
 
   # --- Statistics / Switching cycles HP ---
   - platform: vitohome
-    name: "Primary source 1 (fan or primary pump) (WPR_RelaisZyklen_Primaerquelle1)"
+    name: "Primary source 1 (fan or primary pump) (switching cycles)"
     id: WPR_RelaisZyklen_Primaerquelle1
     address: 0x0502
     length: 4
@@ -3953,7 +3956,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Secondary pump 1 (WPR_RelaisZyklen_SekPumpe1)"
+    name: "Secondary pump 1 (switching cycles)"
     id: WPR_RelaisZyklen_SekPumpe1
     address: 0x0504
     length: 4
@@ -3975,7 +3978,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV1 heating⁄cooling (WPR_RelaisZyklen_EEV1_HeizenKuehlen)"
+    name: "EEV1 heating⁄cooling (switching cycles)"
     id: WPR_RelaisZyklen_EEV1_HeizenKuehlen
     address: 0x0526
     length: 4
@@ -3986,7 +3989,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Primary source 2 (primary pump) (WPR_RelaisZyklen_Primaerquelle2)"
+    name: "Primary source 2 (primary pump) (switching cycles)"
     id: WPR_RelaisZyklen_Primaerquelle2
     address: 0x0503
     length: 4
@@ -3997,7 +4000,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Secondary pump 2 (WPR_RelaisZyklen_SekPumpe2)"
+    name: "Secondary pump 2 (switching cycles)"
     id: WPR_RelaisZyklen_SekPumpe2
     address: 0x0505
     length: 4
@@ -4008,7 +4011,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV2 compressor (WPR_RelaisZyklen_EEV2_Verdichter)"
+    name: "EEV2 compressor (switching cycles)"
     id: WPR_RelaisZyklen_EEV2_Verdichter
     address: 0x0529
     length: 4
@@ -4030,7 +4033,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV2 heating⁄cooling (WPR_RelaisZyklen_EEV2_HeizenKuehlen)"
+    name: "EEV2 heating⁄cooling (switching cycles)"
     id: WPR_RelaisZyklen_EEV2_HeizenKuehlen
     address: 0x0527
     length: 4
@@ -4063,7 +4066,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "CENTRAL FAULT (WPR_RelaisZyklen_Sammelstoerung)"
+    name: "Central fault (switching cycles)"
     id: WPR_RelaisZyklen_Sammelstoerung
     entity_category: diagnostic
     address: 0x0511
@@ -4076,7 +4079,7 @@ sensor:
 
   # --- (in no menu) ---
   - platform: vitohome
-    name: "Hot gas temperature 1 (WPR_Heissgastemperatur1)"
+    name: "Hot gas temperature 1 (address 0x0108)"
     id: WPR_Heissgastemperatur1
     address: 0x0108
     length: 2
@@ -4089,7 +4092,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Hot gas temperature 2 (WPR_Heissgastemperatur2)"
+    name: "Hot gas temperature 2 (address 0x0109)"
     id: WPR_Heissgastemperatur2
     address: 0x0109
     length: 2
@@ -4102,7 +4105,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "System flow temperature (WPR_Anlagenvorlauftemperatur)"
+    name: "System flow temperature (address 0x010A)"
     id: WPR_Anlagenvorlauftemperatur
     address: 0x010A
     length: 2
@@ -4115,7 +4118,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Buffer cylinder temperature (WPR_HeizwasserPufferspeicher_Temperatur)"
+    name: "Buffer cylinder temperature (address 0x010B)"
     id: WPR_HeizwasserPufferspeicher_Temperatur
     address: 0x010B
     length: 2
@@ -4141,7 +4144,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "DHW temperature bottom (WPR_Warmwasser_TemperaturUnten)"
+    name: "DHW temperature bottom (address 0x010E)"
     id: WPR_Warmwasser_TemperaturUnten
     address: 0x010E
     length: 2
@@ -4154,7 +4157,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "DHW temperature centre (WPR_Warmwasser_TemperaturMitte)"
+    name: "DHW temperature centre (address 0x010F)"
     id: WPR_Warmwasser_TemperaturMitte
     address: 0x010F
     length: 2
@@ -4167,7 +4170,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "DHW temperature output (WPR_Warmwasser_TemperaturAusgang)"
+    name: "DHW temperature output (address 0x0110)"
     id: WPR_Warmwasser_TemperaturAusgang
     address: 0x0110
     length: 2
@@ -4180,7 +4183,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Collector temperature solar (WPR_Kollektortemperatur_Solar)"
+    name: "Collector temperature solar (address 0x0111)"
     id: WPR_Kollektortemperatur_Solar
     address: 0x0111
     length: 2
@@ -4193,7 +4196,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Return temperature solar (WPR_Ruecklauftemperatur_Solar)"
+    name: "Return temperature solar (address 0x0112)"
     id: WPR_Ruecklauftemperatur_Solar
     address: 0x0112
     length: 2
@@ -4784,7 +4787,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "LPG solenoid valve V1 (WPR_RelaisZyklen_FLGasMagnetventil_V1)"
+    name: "LPG solenoid valve V1 (switching cycles)"
     id: WPR_RelaisZyklen_FLGasMagnetventil_V1
     address: 0x0506
     length: 4
@@ -4795,7 +4798,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "LPG solenoid valve V2 (WPR_RelaisZyklen_FLGasMagnetventil_V2)"
+    name: "LPG solenoid valve V2 (switching cycles)"
     id: WPR_RelaisZyklen_FLGasMagnetventil_V2
     address: 0x0507
     length: 4
@@ -4806,7 +4809,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Heating circuit pump A1 (WPR_RelaisZyklen_Heizkreispumpe_A1)"
+    name: "Heating circuit pump A1 (switching cycles)"
     id: WPR_RelaisZyklen_Heizkreispumpe_A1
     address: 0x050D
     length: 4
@@ -4817,7 +4820,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "HEATING CIRCUIT PUMP M2 (WPR_RelaisZyklen_Heizkreispumpe_M2)"
+    name: "Heating circuit pump M2 (switching cycles)"
     id: WPR_RelaisZyklen_Heizkreispumpe_M2
     address: 0x050E
     length: 4
@@ -4828,7 +4831,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Heating circuit pump M3 (WPR_RelaisZyklen_Heizkreispumpe_M3)"
+    name: "Heating circuit pump M3 (switching cycles)"
     id: WPR_RelaisZyklen_Heizkreispumpe_M3
     address: 0x050F
     length: 4
@@ -4839,7 +4842,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Switching output 7-day timer DHWCP (WPR_RelaisZyklen_Schaltausgang_Wtimer_ZP)"
+    name: "Switching output 7-day timer DHWCP (switching cycles)"
     id: WPR_RelaisZyklen_Schaltausgang_Wtimer_ZP
     address: 0x0510
     length: 4
@@ -4850,7 +4853,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Refrigerant circuit reversal (WPR_RelaisZyklen_Kaeltekreis_Umkehr)"
+    name: "Refrigerant circuit reversal (switching cycles)"
     id: WPR_RelaisZyklen_Kaeltekreis_Umkehr
     address: 0x051C
     length: 4
@@ -4861,7 +4864,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Remote control 1 fault LED (WPR_RelaisZyklen_Fernbed1_StoerLED)"
+    name: "Remote control 1 fault LED (switching cycles)"
     id: WPR_RelaisZyklen_Fernbed1_StoerLED
     entity_category: diagnostic
     address: 0x051D
@@ -4873,7 +4876,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Remote control 2 fault LED (WPR_RelaisZyklen_Fernbed2_StoerLED)"
+    name: "Remote control 2 fault LED (switching cycles)"
     id: WPR_RelaisZyklen_Fernbed2_StoerLED
     entity_category: diagnostic
     address: 0x051E
@@ -4885,7 +4888,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Remote control 3 fault LED (WPR_RelaisZyklen_Fernbed3_StoerLED)"
+    name: "Remote control 3 fault LED (switching cycles)"
     id: WPR_RelaisZyklen_Fernbed3_StoerLED
     entity_category: diagnostic
     address: 0x051F
@@ -4897,7 +4900,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV1 enable EEV control (WPR_RelaisZyklen_EEV1_FreigabeEEVRegelung)"
+    name: "EEV1 enable EEV control (switching cycles)"
     id: WPR_RelaisZyklen_EEV1_FreigabeEEVRegelung
     address: 0x0522
     length: 4
@@ -4908,7 +4911,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV2 enable EEV control (WPR_RelaisZyklen_EEV2_FreigabeEEVRegelung)"
+    name: "EEV2 enable EEV control (switching cycles)"
     id: WPR_RelaisZyklen_EEV2_FreigabeEEVRegelung
     address: 0x0523
     length: 4
@@ -4919,7 +4922,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV1 enable EVI control (WPR_RelaisZyklen_EEV1_FreigabeEVIRegelung)"
+    name: "EEV1 enable EVI control (switching cycles)"
     id: WPR_RelaisZyklen_EEV1_FreigabeEVIRegelung
     address: 0x0524
     length: 4
@@ -4930,7 +4933,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV2 enable EVI control (WPR_RelaisZyklen_EEV2_FreigabeEVIRegelung)"
+    name: "EEV2 enable EVI control (switching cycles)"
     id: WPR_RelaisZyklen_EEV2_FreigabeEVIRegelung
     address: 0x0525
     length: 4
@@ -4941,7 +4944,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV1 digital scroll (WPR_RelaisZyklen_EEV1_DigitalScroll)"
+    name: "EEV1 digital scroll (switching cycles)"
     id: WPR_RelaisZyklen_EEV1_DigitalScroll
     address: 0x052A
     length: 4
@@ -4952,7 +4955,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV2 digital scroll (WPR_RelaisZyklen_EEV2_DigitalScroll)"
+    name: "EEV2 digital scroll (switching cycles)"
     id: WPR_RelaisZyklen_EEV2_DigitalScroll
     address: 0x052B
     length: 4
@@ -4963,7 +4966,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV1 EVI valve (WPR_RelaisZyklen_EEV1_EVIVentil)"
+    name: "EEV1 EVI valve (switching cycles)"
     id: WPR_RelaisZyklen_EEV1_EVIVentil
     address: 0x052C
     length: 4
@@ -4974,7 +4977,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV2 EVI valve (WPR_RelaisZyklen_EEV2_EVIVentil)"
+    name: "EEV2 EVI valve (switching cycles)"
     id: WPR_RelaisZyklen_EEV2_EVIVentil
     address: 0x052D
     length: 4
@@ -4985,7 +4988,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV1 ECV position (WPR_RelaisZyklen_EEV1_ECVPosition)"
+    name: "EEV1 ECV position (switching cycles)"
     id: WPR_RelaisZyklen_EEV1_ECVPosition
     address: 0x052E
     length: 4
@@ -4996,7 +4999,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV2 ECV position (WPR_RelaisZyklen_EEV2_ECVPosition)"
+    name: "EEV2 ECV position (switching cycles)"
     id: WPR_RelaisZyklen_EEV2_ECVPosition
     address: 0x052F
     length: 4
@@ -5007,7 +5010,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV1 EVI position (WPR_RelaisZyklen_EEV1_EVIPosition)"
+    name: "EEV1 EVI position (switching cycles)"
     id: WPR_RelaisZyklen_EEV1_EVIPosition
     address: 0x0530
     length: 4
@@ -5018,7 +5021,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "EEV2 EVI position (WPR_RelaisZyklen_EEV2_EVIPosition)"
+    name: "EEV2 EVI position (switching cycles)"
     id: WPR_RelaisZyklen_EEV2_EVIPosition
     address: 0x0531
     length: 4
@@ -5040,7 +5043,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "M2 mixer CLOSED (WPR_RelaisZyklen_M2_MischerZU)"
+    name: "M2 mixer CLOSED (switching cycles)"
     id: WPR_RelaisZyklen_M2_MischerZU
     address: 0x0533
     length: 4
@@ -5051,7 +5054,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "M3 mixer OPEN (WPR_RelaisZyklen_M3_MischerAUF)"
+    name: "M3 mixer OPEN (switching cycles)"
     id: WPR_RelaisZyklen_M3_MischerAUF
     address: 0x0534
     length: 4
@@ -5062,7 +5065,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "M3 mixer CLOSED (WPR_RelaisZyklen_M3_MischerZU)"
+    name: "M3 mixer CLOSED (switching cycles)"
     id: WPR_RelaisZyklen_M3_MischerZU
     address: 0x0535
     length: 4
@@ -5073,7 +5076,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Natural cooling via HC mixer OPEN (WPR_RelaisZyklen_NCueberHK_MischerAUF)"
+    name: "Natural cooling via HC mixer OPEN (switching cycles)"
     id: WPR_RelaisZyklen_NCueberHK_MischerAUF
     address: 0x0536
     length: 4
@@ -5095,7 +5098,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Mixer CLOSED for relay test (WPR_RelaisZyklen_MischerZU_Relaistest)"
+    name: "Mixer CLOSED for relay test (switching cycles)"
     id: WPR_RelaisZyklen_MischerZU_Relaistest
     address: 0x053B
     length: 4
@@ -5106,7 +5109,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "LPG solenoid valve V1 (WPR_RelaisLaufzeiten_FLGasMagnetventil_V1)"
+    name: "LPG solenoid valve V1 (hours run)"
     id: WPR_RelaisLaufzeiten_FLGasMagnetventil_V1
     address: 0x0586
     length: 4
@@ -5119,7 +5122,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "LPG solenoid valve V2 (WPR_RelaisLaufzeiten_FLGasMagnetventil_V2)"
+    name: "LPG solenoid valve V2 (hours run)"
     id: WPR_RelaisLaufzeiten_FLGasMagnetventil_V2
     address: 0x0587
     length: 4
@@ -5132,7 +5135,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Lag heat pump 1 cascade (WPR_RelaisLaufzeiten_FolgeWP1_Kaskade)"
+    name: "Lag heat pump 1 cascade (hours run)"
     id: WPR_RelaisLaufzeiten_FolgeWP1_Kaskade
     address: 0x0598
     length: 4
@@ -5145,7 +5148,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Lag heat pump 2 cascade (WPR_RelaisLaufzeiten_FolgeWP2_Kaskade)"
+    name: "Lag heat pump 2 cascade (hours run)"
     id: WPR_RelaisLaufzeiten_FolgeWP2_Kaskade
     address: 0x0599
     length: 4
@@ -5158,7 +5161,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Lag heat pump 3 cascade (WPR_RelaisLaufzeiten_FolgeWP3_Kaskade)"
+    name: "Lag heat pump 3 cascade (hours run)"
     id: WPR_RelaisLaufzeiten_FolgeWP3_Kaskade
     address: 0x059A
     length: 4
@@ -5171,7 +5174,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Lag heat pump 4 cascade (WPR_RelaisLaufzeiten_FolgeWP4_Kaskade)"
+    name: "Lag heat pump 4 cascade (hours run)"
     id: WPR_RelaisLaufzeiten_FolgeWP4_Kaskade
     address: 0x059B
     length: 4
@@ -5184,7 +5187,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Remote control 1 fault LED (WPR_RelaisLaufzeiten_Fernbed1_StoerLED)"
+    name: "Remote control 1 fault LED (hours run)"
     id: WPR_RelaisLaufzeiten_Fernbed1_StoerLED
     entity_category: diagnostic
     address: 0x059D
@@ -5198,7 +5201,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Remote control 2 fault LED (WPR_RelaisLaufzeiten_Fernbed2_StoerLED)"
+    name: "Remote control 2 fault LED (hours run)"
     id: WPR_RelaisLaufzeiten_Fernbed2_StoerLED
     entity_category: diagnostic
     address: 0x059E
@@ -5212,7 +5215,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Remote control 3 fault LED (WPR_RelaisLaufzeiten_Fernbed3_StoerLED)"
+    name: "Remote control 3 fault LED (hours run)"
     id: WPR_RelaisLaufzeiten_Fernbed3_StoerLED
     entity_category: diagnostic
     address: 0x059F
@@ -5226,7 +5229,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV1 enable EEV control (WPR_RelaisLaufzeiten_EEV1_FreigabeEEVRegelung)"
+    name: "EEV1 enable EEV control (hours run)"
     id: WPR_RelaisLaufzeiten_EEV1_FreigabeEEVRegelung
     address: 0x05A2
     length: 4
@@ -5239,7 +5242,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV2 enable EEV control (WPR_RelaisLaufzeiten_EEV2_FreigabeEEVRegelung)"
+    name: "EEV2 enable EEV control (hours run)"
     id: WPR_RelaisLaufzeiten_EEV2_FreigabeEEVRegelung
     address: 0x05A3
     length: 4
@@ -5252,7 +5255,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV1 enable EVI control (WPR_RelaisLaufzeiten_EEV1_FreigabeEVIRegelung)"
+    name: "EEV1 enable EVI control (hours run)"
     id: WPR_RelaisLaufzeiten_EEV1_FreigabeEVIRegelung
     address: 0x05A4
     length: 4
@@ -5265,7 +5268,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV2 enable EVI control (WPR_RelaisLaufzeiten_EEV2_FreigabeEVIRegelung)"
+    name: "EEV2 enable EVI control (hours run)"
     id: WPR_RelaisLaufzeiten_EEV2_FreigabeEVIRegelung
     address: 0x05A5
     length: 4
@@ -5278,7 +5281,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV1 heating⁄cooling (WPR_RelaisLaufzeiten_EEV1_HeizenKuehlen)"
+    name: "EEV1 heating⁄cooling (hours run)"
     id: WPR_RelaisLaufzeiten_EEV1_HeizenKuehlen
     address: 0x05A6
     length: 4
@@ -5291,7 +5294,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV2 heating⁄cooling (WPR_RelaisLaufzeiten_EEV2_HeizenKuehlen)"
+    name: "EEV2 heating⁄cooling (hours run)"
     id: WPR_RelaisLaufzeiten_EEV2_HeizenKuehlen
     address: 0x05A7
     length: 4
@@ -5304,7 +5307,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV1 digital scroll (WPR_RelaisLaufzeiten_EEV1_DigitalScroll)"
+    name: "EEV1 digital scroll (hours run)"
     id: WPR_RelaisLaufzeiten_EEV1_DigitalScroll
     address: 0x05AA
     length: 4
@@ -5317,7 +5320,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV2 digital scroll (WPR_RelaisLaufzeiten_EEV2_DigitalScroll)"
+    name: "EEV2 digital scroll (hours run)"
     id: WPR_RelaisLaufzeiten_EEV2_DigitalScroll
     address: 0x05AB
     length: 4
@@ -5330,7 +5333,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV1 EVI valve (WPR_RelaisLaufzeiten_EEV1_EVIVentil)"
+    name: "EEV1 EVI valve (hours run)"
     id: WPR_RelaisLaufzeiten_EEV1_EVIVentil
     address: 0x05AC
     length: 4
@@ -5343,7 +5346,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV2 EVI valve (WPR_RelaisLaufzeiten_EEV2_EVIVentil)"
+    name: "EEV2 EVI valve (hours run)"
     id: WPR_RelaisLaufzeiten_EEV2_EVIVentil
     address: 0x05AD
     length: 4
@@ -5356,7 +5359,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV1 ECV position (WPR_RelaisLaufzeiten_EEV1_ECVPosition)"
+    name: "EEV1 ECV position (hours run)"
     id: WPR_RelaisLaufzeiten_EEV1_ECVPosition
     address: 0x05AE
     length: 4
@@ -5369,7 +5372,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV2 ECV position (WPR_RelaisLaufzeiten_EEV2_ECVPosition)"
+    name: "EEV2 ECV position (hours run)"
     id: WPR_RelaisLaufzeiten_EEV2_ECVPosition
     address: 0x05AF
     length: 4
@@ -5382,7 +5385,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV1 EVI position (WPR_RelaisLaufzeiten_EEV1_EVIPosition)"
+    name: "EEV1 EVI position (hours run)"
     id: WPR_RelaisLaufzeiten_EEV1_EVIPosition
     address: 0x05B0
     length: 4
@@ -5395,7 +5398,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "EEV2 EVI position (WPR_RelaisLaufzeiten_EEV2_EVIPosition)"
+    name: "EEV2 EVI position (hours run)"
     id: WPR_RelaisLaufzeiten_EEV2_EVIPosition
     address: 0x05B1
     length: 4
@@ -5408,7 +5411,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "M2 mixer CLOSED (WPR_RelaisLaufzeiten_M2_MischerZU)"
+    name: "M2 mixer CLOSED (hours run)"
     id: WPR_RelaisLaufzeiten_M2_MischerZU
     address: 0x05B3
     length: 4
@@ -5421,7 +5424,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "M3 mixer OPEN (WPR_RelaisLaufzeiten_M3_MischerAUF)"
+    name: "M3 mixer OPEN (hours run)"
     id: WPR_RelaisLaufzeiten_M3_MischerAUF
     address: 0x05B4
     length: 4
@@ -5434,7 +5437,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "M3 mixer CLOSED (WPR_RelaisLaufzeiten_M3_MischerZU)"
+    name: "M3 mixer CLOSED (hours run)"
     id: WPR_RelaisLaufzeiten_M3_MischerZU
     address: 0x05B5
     length: 4
@@ -5447,7 +5450,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Natural cooling via HC mixer OPEN (WPR_RelaisLaufzeiten_NCueberHK_MischerAUF)"
+    name: "Natural cooling via HC mixer OPEN (hours run)"
     id: WPR_RelaisLaufzeiten_NCueberHK_MischerAUF
     address: 0x05B6
     length: 4
@@ -5512,7 +5515,7 @@ sensor:
     update_interval: 600s
 
   - platform: vitohome
-    name: "Mixer CLOSED for relay test (WPR_RelaisLaufzeiten_MischerZU_Relaistest)"
+    name: "Mixer CLOSED for relay test (hours run)"
     id: WPR_RelaisLaufzeiten_MischerZU_Relaistest
     address: 0x05BB
     length: 4
@@ -5895,7 +5898,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Cylinder primary pump (WPR_WO1H_Speicherladepumpe)"
+    name: "Cylinder primary pump"
     id: WPR_WO1H_Speicherladepumpe
     address: 0x0622
     length: 2
@@ -6650,7 +6653,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Average evaporation pressure compressor 1 (WPR_gemitteltDruck_Verdampfungsdruck_Verdichter1)"
+    name: "Average evaporation pressure compressor 1 (address 0x1610)"
     id: WPR_gemitteltDruck_Verdampfungsdruck_Verdichter1
     address: 0x1610
     length: 2
@@ -6663,7 +6666,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Average evaporation pressure compressor 2 (WPR_gemitteltDruck_Verdampfungsdruck_Verdichter2)"
+    name: "Average evaporation pressure compressor 2 (address 0x1611)"
     id: WPR_gemitteltDruck_Verdampfungsdruck_Verdichter2
     address: 0x1611
     length: 2
@@ -6676,7 +6679,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Average condensation pressure compressor 1 (WPR_gemitteltDruck_Kondensationsdruck_Verdichter1)"
+    name: "Average condensation pressure compressor 1 (address 0x1612)"
     id: WPR_gemitteltDruck_Kondensationsdruck_Verdichter1
     address: 0x1612
     length: 2
@@ -6689,7 +6692,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Average condensation pressure compressor 2 (WPR_gemitteltDruck_Kondensationsdruck_Verdichter2)"
+    name: "Average condensation pressure compressor 2 (address 0x1613)"
     id: WPR_gemitteltDruck_Kondensationsdruck_Verdichter2
     address: 0x1613
     length: 2
@@ -7178,7 +7181,7 @@ binary_sensor:
 
   # vito: overview
   - platform: vitohome
-    name: "CENTRAL FAULT"
+    name: "Central fault"
     id: WPR_RelaisZustand_Sammelstoerung
     entity_category: diagnostic
     address: 0x0411
@@ -7277,9 +7280,10 @@ binary_sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: Vitosoft's token and address 0x0400; its German text is right, the others repeat compressor 2's at 0x0401
   # vito: level=td overview
   - platform: vitohome
-    name: "Relay compressor 2 (contactor) (WPR_RelaisZustand_Verdichter1)"
+    name: "Relay compressor 1 (contactor)"
     id: WPR_RelaisZustand_Verdichter1
     address: 0x0400
     length: 1
@@ -7318,7 +7322,7 @@ binary_sensor:
 
   # vito: level=td overview
   - platform: vitohome
-    name: "Secondary pump 2 (WPR_RelaisZustand_SekPumpe2)"
+    name: "Secondary pump 2 (state)"
     id: WPR_RelaisZustand_SekPumpe2
     address: 0x0405
     length: 1
@@ -7328,7 +7332,7 @@ binary_sensor:
 
   # vito: level=td overview
   - platform: vitohome
-    name: "Relay compressor 2 (contactor) (WPR_RelaisZustand_Verdichter2)"
+    name: "Relay compressor 2 (contactor)"
     id: WPR_RelaisZustand_Verdichter2
     address: 0x0401
     length: 1
@@ -7338,7 +7342,7 @@ binary_sensor:
 
   # vito: level=td overview
   - platform: vitohome
-    name: "Primary source 2 (primary pump) (WPR_RelaisZustand_Primaerquelle2)"
+    name: "Primary source 2 (primary pump) (state)"
     id: WPR_RelaisZustand_Primaerquelle2
     address: 0x0403
     length: 1
@@ -7407,7 +7411,7 @@ binary_sensor:
 
   # vito: circuit=hk2 overview trend
   - platform: vitohome
-    name: "HEATING CIRCUIT PUMP M2"
+    name: "Heating circuit pump M2"
     id: WPR_RelaisZustand_Heizkreispumpe_M2
     address: 0x040E
     length: 1
@@ -7805,7 +7809,7 @@ binary_sensor:
   # --- Plant diagnosis / DHW ---
   # vito: circuit=dhw trend
   - platform: vitohome
-    name: "Cylinder reheating (WPR_RelaisZustand_Speichernachheizung)"
+    name: "Cylinder reheating (state)"
     id: WPR_RelaisZustand_Speichernachheizung
     address: 0x040A
     length: 1
@@ -8306,7 +8310,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Primary source 2 (primary pump) (WPR_RelaisStatus_Primaerquelle2)"
+    name: "Primary source 2 (primary pump) (relay status)"
     id: WPR_RelaisStatus_Primaerquelle2
     entity_category: diagnostic
     address: 0x0483
@@ -8328,7 +8332,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Secondary pump 2 (WPR_RelaisStatus_SekPumpe2)"
+    name: "Secondary pump 2 (relay status)"
     id: WPR_RelaisStatus_SekPumpe2
     entity_category: diagnostic
     address: 0x0485
@@ -8363,7 +8367,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Cylinder reheating (WPR_RelaisStatus_Speichernachheizung)"
+    name: "Cylinder reheating (relay status)"
     id: WPR_RelaisStatus_Speichernachheizung
     entity_category: diagnostic
     address: 0x048A
@@ -9321,9 +9325,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: circuit=hk1 overview trend
   - platform: vitohome
-    name: "(2022) Room temperature in party mode"
+    name: "(2022) Room temperature in party mode HC1"
     id: WPR3_HK1_PartySolltemperatur
     address: 0x2022
     length: 2
@@ -9441,9 +9446,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: circuit=hk2 overview trend
   - platform: vitohome
-    name: "(3022) Room temperature in party mode"
+    name: "(3022) Room temperature in party mode HC2"
     id: WPR3_HK2_PartySolltemperatur
     address: 0x3022
     length: 2
@@ -9561,9 +9567,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: circuit=hk3 overview trend
   - platform: vitohome
-    name: "(4022) Room temperature in party mode"
+    name: "(4022) Room temperature in party mode HC3"
     id: WPR3_HK3_PartySolltemperatur
     address: 0x4022
     length: 2
@@ -10502,9 +10509,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x3019; its German text is right, the others repeat the code of the active zone, 3018
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
-    name: "(3018) HC2 dead zone heating circuit mixer"
+    name: "(3019) HC2 dead zone heating circuit mixer"
     id: WPR_HK2_Totband_HKMischer
     address: 0x3019
     length: 2
@@ -10656,10 +10664,11 @@ number:
     update_interval: 3600s
 
   # --- Code 2 / Hydraulics ---
+  # texts: Vitosoft's German text, which Spanish, Swedish and Turkish follow
   # vito: quickcheck
     # NOTE: Vitosoft gives the step in raw units (1)
   - platform: vitohome
-    name: "(7304) Flow hysteresis"
+    name: "(7304) Hysteresis return temperature secondary circuit"
     id: WPR_Hydraulik_hysterese_vorlauf
     address: 0x7304
     length: 2
@@ -11183,7 +11192,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Delay time fan stage (WPR_S_Verzoegerung_Luefter)"
+    name: "Delay time fan stage (compressor 1)"
     id: WPR_S_Verzoegerung_Luefter
     address: 0x502A
     length: 2
@@ -11200,7 +11209,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Minimum evaporation temperature (WPR_S_Mindestverdampfungstemperatur)"
+    name: "Minimum evaporation temperature (compressor 1)"
     id: WPR_S_Mindestverdampfungstemperatur
     address: 0x502B
     length: 2
@@ -11250,7 +11259,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Delay minimum evaporation temperature (WPR_S_Luefterlaufzeit_bei_Abtauende)"
+    name: "Delay minimum evaporation temperature (compressor 1)"
     id: WPR_S_Luefterlaufzeit_bei_Abtauende
     address: 0x502E
     length: 2
@@ -11267,7 +11276,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Minimum suction pressure (WPR_S_Mindestsaugdruck)"
+    name: "Minimum suction pressure (compressor 1)"
     id: WPR_S_Mindestsaugdruck
     address: 0x5048
     length: 2
@@ -11284,7 +11293,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Evaporation temperature limit (WPR_S_Verdampfungstemperaturgrenze)"
+    name: "Evaporation temperature limit (compressor 1)"
     id: WPR_S_Verdampfungstemperaturgrenze
     address: 0x5049
     length: 2
@@ -11301,7 +11310,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Condensation temperature limit (WPR_S_Kondensationstemperaturgrenze)"
+    name: "Condensation temperature limit (compressor 1)"
     id: WPR_S_Kondensationstemperaturgrenze
     address: 0x504A
     length: 2
@@ -11610,8 +11619,9 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: translated: Vitosoft's English text is the German one
   - platform: vitohome
-    name: "WPR Verdichter2 optimaleLaufzeit WPR S"
+    name: "Compressor2 optimum runtime heat pump"
     id: WPR_Verdichter2_optimaleLaufzeit_WPR_S
     address: 0x510A
     length: 2
@@ -11785,7 +11795,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Delay time fan stage (WPR_S_Verzoegerung_Luefter_2)"
+    name: "Delay time fan stage (compressor 2)"
     id: WPR_S_Verzoegerung_Luefter_2
     address: 0x512A
     length: 2
@@ -11802,7 +11812,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Minimum evaporation temperature (WPR_S_Mindestverdampfungstemperatur_2)"
+    name: "Minimum evaporation temperature (compressor 2)"
     id: WPR_S_Mindestverdampfungstemperatur_2
     address: 0x512B
     length: 2
@@ -11852,7 +11862,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Delay minimum evaporation temperature (WPR_S_Luefterlaufzeit_bei_Abtauende_2)"
+    name: "Delay minimum evaporation temperature (compressor 2)"
     id: WPR_S_Luefterlaufzeit_bei_Abtauende_2
     address: 0x512E
     length: 2
@@ -11869,7 +11879,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Minimum suction pressure (WPR_S_Mindestsaugdruck_2)"
+    name: "Minimum suction pressure (compressor 2)"
     id: WPR_S_Mindestsaugdruck_2
     address: 0x5148
     length: 2
@@ -11886,7 +11896,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Evaporation temperature limit (WPR_S_Verdampfungstemperaturgrenze_2)"
+    name: "Evaporation temperature limit (compressor 2)"
     id: WPR_S_Verdampfungstemperaturgrenze_2
     address: 0x5149
     length: 2
@@ -11903,7 +11913,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "Condensation temperature limit (WPR_S_Kondensationstemperaturgrenze_2)"
+    name: "Condensation temperature limit (compressor 2)"
     id: WPR_S_Kondensationstemperaturgrenze_2
     address: 0x514A
     length: 2
@@ -13462,9 +13472,10 @@ select:
       0x02: "NC with mixer"
       0x03: "Active cooling"
 
+  # texts: Vitosoft's token and address 0x7101; its German text is right, the others repeat the code before it, 7100
   # vito: quickcheck
   - platform: vitohome
-    name: "(7100) Cooling"
+    name: "(7101) Cooling"
     id: WPR_SepNCKreis_NatCooling_Kuehlkreis
     address: 0x7101
     length: 1
@@ -13935,7 +13946,6 @@ switch:
     update_interval: 3600s
 
   # --- Codierung 1 / System def. ---
-  # texts: Vitosoft's UI texts, its default 0 and the heat pumps' other yes/no pairs
   # vito: quickcheck
   - platform: vitohome
     name: "(7008) Swimming pool"
@@ -13948,7 +13958,6 @@ switch:
     disabled_by_default: true
     update_interval: 3600s
 
-  # texts: Vitosoft's display rules hide the extension's codings at 0
   # vito: quickcheck
   - platform: vitohome
     name: "(7010) Ext. connection extension found"
@@ -14177,8 +14186,9 @@ switch:
     update_interval: 3600s
 
   # --- Solar ---
+  # texts: Vitosoft's token and address 0x7A09; its German text is right, the others repeat the code before it, 7A08
   - platform: vitohome
-    name: "(7A08) Solar thermal system check valve fault"
+    name: "(7A09) Solar thermal system check valve fault"
     id: WPR_Solaranlage_Rueckschlagklappenfehler
     address: 0x7A09
     length: 1
@@ -14201,7 +14211,6 @@ switch:
     update_interval: 3600s
 
   # --- Code 2 / System def. ---
-  # texts: Vitosoft's UI texts, its default 0 and the heat pumps' other yes/no pairs
   # vito: quickcheck
   - platform: vitohome
     name: "(7007) Primary pump natural cooling"
@@ -14525,9 +14534,10 @@ text_sensor:
     icon: "mdi:identifier"
     entity_category: diagnostic
 
+  # texts: translated: Vitosoft's English text is the German one
   - platform: vitohome
     type: ascii
-    name: "Gerätename"
+    name: "Name of the unit"
     id: WPR3_Geraetename
     address: 0x0074
     length: 16
@@ -14544,7 +14554,7 @@ text_sensor:
   # --- Plant diagnosis / System ---
   - platform: vitohome
     type: enum
-    name: "Operating status (WPR3_Systemstatus)"
+    name: "Operating status"
     id: WPR3_Systemstatus
     entity_category: diagnostic
     address: 0x0080
@@ -14841,10 +14851,11 @@ text_sensor:
       0x04: "High demand"
       0x05: "Maximum demand"
 
+  # texts: the circuit from Vitosoft's token; its text leaves it out
   # vito: circuit=hk1
   - platform: vitohome
     type: utf16
-    name: "Heating circuit name (WPR3_Beschriftung_HK1)"
+    name: "Heating circuit name HC1"
     id: WPR3_Beschriftung_HK1
     address: 0xB280
     length: 42
@@ -15196,10 +15207,11 @@ text_sensor:
       0x04: "High demand"
       0x05: "Maximum demand"
 
+  # texts: the circuit from Vitosoft's token; its text leaves it out
   # vito: circuit=hk2
   - platform: vitohome
     type: utf16
-    name: "Heating circuit name (WPR3_Beschriftung_HK2)"
+    name: "Heating circuit name HC2"
     id: WPR3_Beschriftung_HK2
     address: 0xB281
     length: 42
@@ -15244,10 +15256,11 @@ text_sensor:
       0x04: "High demand"
       0x05: "Maximum demand"
 
+  # texts: the circuit from Vitosoft's token; its text leaves it out
   # vito: circuit=hk3
   - platform: vitohome
     type: utf16
-    name: "Heating circuit name (WPR3_Beschriftung_HK3)"
+    name: "Heating circuit name HC3"
     id: WPR3_Beschriftung_HK3
     address: 0xB282
     length: 42
@@ -15325,7 +15338,7 @@ text_sensor:
   # --- Plant diagnosis / Heat pump EEV1 ---
   - platform: vitohome
     type: enum
-    name: "Status sensor valve position (WPR3_Ventilstellung_EEV1_Sensorstatus)"
+    name: "Status sensor valve position (EEV1)"
     id: WPR3_Ventilstellung_EEV1_Sensorstatus
     entity_category: diagnostic
     address: 0x0671
@@ -15349,7 +15362,7 @@ text_sensor:
   # --- Plant diagnosis / Heat pump EEV2 ---
   - platform: vitohome
     type: enum
-    name: "Status sensor valve position (WPR3_Ventilstellung_EEV2_Sensorstatus)"
+    name: "Status sensor valve position (EEV2)"
     id: WPR3_Ventilstellung_EEV2_Sensorstatus
     entity_category: diagnostic
     address: 0x0672
@@ -16478,7 +16491,7 @@ text_sensor:
   # vito: level=td
   - platform: vitohome
     type: enum
-    name: "Hot gas temperature 1 (WPR3_SensorStatus_Heissgastemperatur_1)"
+    name: "Hot gas temperature 1 (address 0x01C8)"
     id: WPR3_SensorStatus_Heissgastemperatur_1
     entity_category: diagnostic
     address: 0x01C8
@@ -16502,7 +16515,7 @@ text_sensor:
   # vito: level=td
   - platform: vitohome
     type: enum
-    name: "Hot gas temperature 2 (WPR3_SensorStatus_Heissgastemperatur_2)"
+    name: "Hot gas temperature 2 (address 0x01C9)"
     id: WPR3_SensorStatus_Heissgastemperatur_2
     entity_category: diagnostic
     address: 0x01C9
@@ -16526,7 +16539,7 @@ text_sensor:
   # vito: level=td
   - platform: vitohome
     type: enum
-    name: "Collector temperature solar (WPR3_SensorStatus_Kollektortemperatur_Solar)"
+    name: "Collector temperature solar (address 0x01D1)"
     id: WPR3_SensorStatus_Kollektortemperatur_Solar
     entity_category: diagnostic
     address: 0x01D1
@@ -16671,7 +16684,7 @@ text_sensor:
   # vito: level=td
   - platform: vitohome
     type: enum
-    name: "Return temperature solar (WPR3_SensorStatus_Ruecklauftemp_Solar)"
+    name: "Return temperature solar (address 0x01D2)"
     id: WPR3_SensorStatus_Ruecklauftemp_Solar
     entity_category: diagnostic
     address: 0x01D2
@@ -16816,7 +16829,7 @@ text_sensor:
   # vito: level=td
   - platform: vitohome
     type: enum
-    name: "Evaporator temperature (WPR3_SensorStatus_Verdampfertemperatur)"
+    name: "Evaporator temperature (address 0x01C2)"
     id: WPR3_SensorStatus_Verdampfertemperatur
     entity_category: diagnostic
     address: 0x01C2
@@ -16912,7 +16925,7 @@ text_sensor:
   # vito: level=td
   - platform: vitohome
     type: enum
-    name: "DHW temperature output (WPR3_SensorStatus_WW_Temperatur_Ausgang)"
+    name: "DHW temperature output (address 0x01D0)"
     id: WPR3_SensorStatus_WW_Temperatur_Ausgang
     entity_category: diagnostic
     address: 0x01D0
@@ -16937,7 +16950,7 @@ text_sensor:
   # vito: level=td
   - platform: vitohome
     type: enum
-    name: "DHW temperature centre (WPR3_SensorStatus_WW_Temperatur_Mitte)"
+    name: "DHW temperature centre (address 0x01CF)"
     id: WPR3_SensorStatus_WW_Temperatur_Mitte
     entity_category: diagnostic
     address: 0x01CF
@@ -16961,7 +16974,7 @@ text_sensor:
   # vito: level=td
   - platform: vitohome
     type: enum
-    name: "DHW temperature top (WPR3_SensorStatus_WW_Temperatur_Oben)"
+    name: "DHW temperature top (address 0x01CD)"
     id: WPR3_SensorStatus_WW_Temperatur_Oben
     entity_category: diagnostic
     address: 0x01CD
@@ -16985,7 +16998,7 @@ text_sensor:
   # vito: level=td
   - platform: vitohome
     type: enum
-    name: "DHW temperature bottom (WPR3_SensorStatus_WW_Temperatur_Unten)"
+    name: "DHW temperature bottom (address 0x01CE)"
     id: WPR3_SensorStatus_WW_Temperatur_Unten
     entity_category: diagnostic
     address: 0x01CE
@@ -18007,7 +18020,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Monday (nku_tagesprogramm_hk1_mo)"
+    name: "Switching times HC1 Monday (address 0x9200)"
     id: nku_tagesprogramm_hk1_mo
     address: 0x9200
     length: 24
@@ -18021,7 +18034,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Tuesday (nku_tagesprogramm_hk1_di)"
+    name: "Switching times HC1 Tuesday (address 0x9208)"
     id: nku_tagesprogramm_hk1_di
     address: 0x9208
     length: 24
@@ -18035,7 +18048,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Wednesday (nku_tagesprogramm_hk1_mi)"
+    name: "Switching times HC1 Wednesday (address 0x9210)"
     id: nku_tagesprogramm_hk1_mi
     address: 0x9210
     length: 24
@@ -18049,7 +18062,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Thursday (nku_tagesprogramm_hk1_do)"
+    name: "Switching times HC1 Thursday (address 0x9218)"
     id: nku_tagesprogramm_hk1_do
     address: 0x9218
     length: 24
@@ -18063,7 +18076,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Friday (nku_tagesprogramm_hk1_fr)"
+    name: "Switching times HC1 Friday (address 0x9220)"
     id: nku_tagesprogramm_hk1_fr
     address: 0x9220
     length: 24
@@ -18077,7 +18090,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Saturday (nku_tagesprogramm_hk1_sa)"
+    name: "Switching times HC1 Saturday (address 0x9228)"
     id: nku_tagesprogramm_hk1_sa
     address: 0x9228
     length: 24
@@ -18091,7 +18104,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Sunday (nku_tagesprogramm_hk1_so)"
+    name: "Switching times HC1 Sunday (address 0x9230)"
     id: nku_tagesprogramm_hk1_so
     address: 0x9230
     length: 24
@@ -18099,10 +18112,11 @@ text_sensor:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: circuit=hk1 overview
   - platform: vitohome
     type: enum
-    name: "Operating status (WPR3_Betriebsart_HK1)"
+    name: "Operating status HC1"
     id: WPR3_Betriebsart_HK1
     address: 0x1180
     length: 10
@@ -18135,7 +18149,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Monday (nku_tagesprogramm_hk2_mo)"
+    name: "Switching times HC2 Monday (address 0x9238)"
     id: nku_tagesprogramm_hk2_mo
     address: 0x9238
     length: 24
@@ -18149,7 +18163,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Tuesday (nku_tagesprogramm_hk2_di)"
+    name: "Switching times HC2 Tuesday (address 0x9240)"
     id: nku_tagesprogramm_hk2_di
     address: 0x9240
     length: 24
@@ -18163,7 +18177,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Wednesday (nku_tagesprogramm_hk2_mi)"
+    name: "Switching times HC2 Wednesday (address 0x9248)"
     id: nku_tagesprogramm_hk2_mi
     address: 0x9248
     length: 24
@@ -18177,7 +18191,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Thursday (nku_tagesprogramm_hk2_do)"
+    name: "Switching times HC2 Thursday (address 0x9250)"
     id: nku_tagesprogramm_hk2_do
     address: 0x9250
     length: 24
@@ -18191,7 +18205,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Friday (nku_tagesprogramm_hk2_fr)"
+    name: "Switching times HC2 Friday (address 0x9258)"
     id: nku_tagesprogramm_hk2_fr
     address: 0x9258
     length: 24
@@ -18205,7 +18219,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Saturday (nku_tagesprogramm_hk2_sa)"
+    name: "Switching times HC2 Saturday (address 0x9260)"
     id: nku_tagesprogramm_hk2_sa
     address: 0x9260
     length: 24
@@ -18219,7 +18233,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Sunday (nku_tagesprogramm_hk2_so)"
+    name: "Switching times HC2 Sunday (address 0x9268)"
     id: nku_tagesprogramm_hk2_so
     address: 0x9268
     length: 24
@@ -18227,10 +18241,11 @@ text_sensor:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: circuit=hk2 overview
   - platform: vitohome
     type: enum
-    name: "Operating status (WPR3_Betriebsart_HK2)"
+    name: "Operating status HC2"
     id: WPR3_Betriebsart_HK2
     address: 0x1181
     length: 10
@@ -18263,7 +18278,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Monday (nku_tagesprogramm_hk3_mo)"
+    name: "Switching times HC3 Monday (address 0x9270)"
     id: nku_tagesprogramm_hk3_mo
     address: 0x9270
     length: 24
@@ -18277,7 +18292,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Tuesday (nku_tagesprogramm_hk3_di)"
+    name: "Switching times HC3 Tuesday (address 0x9278)"
     id: nku_tagesprogramm_hk3_di
     address: 0x9278
     length: 24
@@ -18291,7 +18306,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Wednesday (nku_tagesprogramm_hk3_mi)"
+    name: "Switching times HC3 Wednesday (address 0x9280)"
     id: nku_tagesprogramm_hk3_mi
     address: 0x9280
     length: 24
@@ -18305,7 +18320,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Thursday (nku_tagesprogramm_hk3_do)"
+    name: "Switching times HC3 Thursday (address 0x9288)"
     id: nku_tagesprogramm_hk3_do
     address: 0x9288
     length: 24
@@ -18319,7 +18334,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Friday (nku_tagesprogramm_hk3_fr)"
+    name: "Switching times HC3 Friday (address 0x9290)"
     id: nku_tagesprogramm_hk3_fr
     address: 0x9290
     length: 24
@@ -18333,7 +18348,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Saturday (nku_tagesprogramm_hk3_sa)"
+    name: "Switching times HC3 Saturday (address 0x9298)"
     id: nku_tagesprogramm_hk3_sa
     address: 0x9298
     length: 24
@@ -18347,7 +18362,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Sunday (nku_tagesprogramm_hk3_so)"
+    name: "Switching times HC3 Sunday (address 0x92A0)"
     id: nku_tagesprogramm_hk3_so
     address: 0x92A0
     length: 24
@@ -18355,10 +18370,11 @@ text_sensor:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: circuit=hk3 overview
   - platform: vitohome
     type: enum
-    name: "Operating status (WPR3_Betriebsart_HK3)"
+    name: "Operating status HC3"
     id: WPR3_Betriebsart_HK3
     address: 0x1182
     length: 10
@@ -18378,7 +18394,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Monday (nku_tagesprogramm_psp_mo)"
+    name: "Buffer cylinder switching times Monday (address 0x92A8)"
     id: nku_tagesprogramm_psp_mo
     address: 0x92A8
     length: 24
@@ -18391,7 +18407,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Tuesday (nku_tagesprogramm_psp_di)"
+    name: "Buffer cylinder switching times Tuesday (address 0x92B0)"
     id: nku_tagesprogramm_psp_di
     address: 0x92B0
     length: 24
@@ -18404,7 +18420,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Wednesday (nku_tagesprogramm_psp_mi)"
+    name: "Buffer cylinder switching times Wednesday (address 0x92B8)"
     id: nku_tagesprogramm_psp_mi
     address: 0x92B8
     length: 24
@@ -18417,7 +18433,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Thursday (nku_tagesprogramm_psp_do)"
+    name: "Buffer cylinder switching times Thursday (address 0x92C0)"
     id: nku_tagesprogramm_psp_do
     address: 0x92C0
     length: 24
@@ -18430,7 +18446,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Friday (nku_tagesprogramm_psp_fr)"
+    name: "Buffer cylinder switching times Friday (address 0x92C8)"
     id: nku_tagesprogramm_psp_fr
     address: 0x92C8
     length: 24
@@ -18443,7 +18459,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Saturday (nku_tagesprogramm_psp_sa)"
+    name: "Buffer cylinder switching times Saturday (address 0x92D0)"
     id: nku_tagesprogramm_psp_sa
     address: 0x92D0
     length: 24
@@ -18456,7 +18472,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Sunday (nku_tagesprogramm_psp_so)"
+    name: "Buffer cylinder switching times Sunday (address 0x92D8)"
     id: nku_tagesprogramm_psp_so
     address: 0x92D8
     length: 24
@@ -18471,7 +18487,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Monday (nku_tagesprogramm_ww_mo)"
+    name: "DHW switching times Monday (address 0x92E0)"
     id: nku_tagesprogramm_ww_mo
     address: 0x92E0
     length: 24
@@ -18485,7 +18501,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Tuesday (nku_tagesprogramm_ww_di)"
+    name: "DHW switching times Tuesday (address 0x92E8)"
     id: nku_tagesprogramm_ww_di
     address: 0x92E8
     length: 24
@@ -18499,7 +18515,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Wednesday (nku_tagesprogramm_ww_mi)"
+    name: "DHW switching times Wednesday (address 0x92F0)"
     id: nku_tagesprogramm_ww_mi
     address: 0x92F0
     length: 24
@@ -18513,7 +18529,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Thursday (nku_tagesprogramm_ww_do)"
+    name: "DHW switching times Thursday (address 0x92F8)"
     id: nku_tagesprogramm_ww_do
     address: 0x92F8
     length: 24
@@ -18527,7 +18543,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Friday (nku_tagesprogramm_ww_fr)"
+    name: "DHW switching times Friday (address 0x9300)"
     id: nku_tagesprogramm_ww_fr
     address: 0x9300
     length: 24
@@ -18541,7 +18557,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Saturday (nku_tagesprogramm_ww_sa)"
+    name: "DHW switching times Saturday (address 0x9308)"
     id: nku_tagesprogramm_ww_sa
     address: 0x9308
     length: 24
@@ -18555,7 +18571,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Sunday (nku_tagesprogramm_ww_so)"
+    name: "DHW switching times Sunday (address 0x9310)"
     id: nku_tagesprogramm_ww_so
     address: 0x9310
     length: 24
@@ -19229,7 +19245,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Evaporator temperature (WPR_SensorStatus_Verdampfer)"
+    name: "Evaporator temperature (address 0x0182)"
     id: WPR_SensorStatus_Verdampfer
     entity_category: diagnostic
     address: 0x0182
@@ -19355,7 +19371,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Hot gas temperature 1 (WPR_SensorStatus_Heissgastemperatur1)"
+    name: "Hot gas temperature 1 (address 0x0188)"
     id: WPR_SensorStatus_Heissgastemperatur1
     entity_category: diagnostic
     address: 0x0188
@@ -19376,7 +19392,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Hot gas temperature 2 (WPR_SensorStatus_Heissgastemperatur2)"
+    name: "Hot gas temperature 2 (address 0x0189)"
     id: WPR_SensorStatus_Heissgastemperatur2
     entity_category: diagnostic
     address: 0x0189
@@ -19460,7 +19476,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "DHW temperature top (WPR_SensorStatus_WW_TemperaturOben)"
+    name: "DHW temperature top (address 0x018D)"
     id: WPR_SensorStatus_WW_TemperaturOben
     entity_category: diagnostic
     address: 0x018D
@@ -19481,7 +19497,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "DHW temperature bottom (WPR_SensorStatus_WW_TemperaturUnten)"
+    name: "DHW temperature bottom (address 0x018E)"
     id: WPR_SensorStatus_WW_TemperaturUnten
     entity_category: diagnostic
     address: 0x018E
@@ -19502,7 +19518,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "DHW temperature centre (WPR_SensorStatus_WW_TemperaturMitte)"
+    name: "DHW temperature centre (address 0x018F)"
     id: WPR_SensorStatus_WW_TemperaturMitte
     entity_category: diagnostic
     address: 0x018F
@@ -19523,7 +19539,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "DHW temperature output (WPR_SensorStatus_WW_TemperaturAusgang)"
+    name: "DHW temperature output (address 0x0190)"
     id: WPR_SensorStatus_WW_TemperaturAusgang
     entity_category: diagnostic
     address: 0x0190
@@ -19545,7 +19561,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Collector temperature solar (WPR_SensorStatus_Kollektortemperatur_Solar)"
+    name: "Collector temperature solar (address 0x0191)"
     id: WPR_SensorStatus_Kollektortemperatur_Solar
     entity_category: diagnostic
     address: 0x0191
@@ -19567,7 +19583,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Return temperature solar (WPR_SensorStatus_Ruecklauftemperatur_Solar)"
+    name: "Return temperature solar (address 0x0192)"
     id: WPR_SensorStatus_Ruecklauftemperatur_Solar
     entity_category: diagnostic
     address: 0x0192
@@ -20757,7 +20773,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Valid operating mode cooling circuit (WPR_GueltBetriebsart_Kuehlkreis)"
+    name: "Valid operating mode cooling circuit (programme)"
     id: WPR_GueltBetriebsart_Kuehlkreis
     address: 0x1253
     length: 1
@@ -20773,7 +20789,7 @@ text_sensor:
   # texts: Vitosoft's description BA_Reduziert and its UI text for it on WPR3_Betriebsstatus_Anlage
   - platform: vitohome
     type: enum
-    name: "Valid operating mode HW buffer cylinder (WPR_GueltBetriebsart_HW_Pufferspeicher)"
+    name: "Valid operating mode HW buffer cylinder (programme)"
     id: WPR_GueltBetriebsart_HW_Pufferspeicher
     address: 0x1254
     length: 1
@@ -20788,7 +20804,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Valid operating mode DHW (WPR_GueltBetriebsart_Warmwasser)"
+    name: "Valid operating mode DHW (programme)"
     id: WPR_GueltBetriebsart_Warmwasser
     address: 0x1255
     length: 1
@@ -20803,7 +20819,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Valid operating mode swimming pool (WPR_GueltBetriebsart_Schwimmbad)"
+    name: "Valid operating mode swimming pool (programme)"
     id: WPR_GueltBetriebsart_Schwimmbad
     address: 0x1256
     length: 1
@@ -20818,7 +20834,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Valid operating mode resulting heating circuit demand (WPR_GueltBetriebsart_resultHeizKreisanforderung)"
+    name: "Valid operating mode resulting heating circuit demand (programme)"
     id: WPR_GueltBetriebsart_resultHeizKreisanforderung
     address: 0x1257
     length: 1
@@ -20833,7 +20849,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Valid operating mode central demand (WPR_GueltBetriebsart_ZentrAnforderung)"
+    name: "Valid operating mode central demand (programme)"
     id: WPR_GueltBetriebsart_ZentrAnforderung
     address: 0x1258
     length: 1
@@ -20890,7 +20906,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Valid operating mode cooling circuit (WPR_GueltBetriebsmodus_Kuehlkreis)"
+    name: "Valid operating mode cooling circuit (heating or cooling)"
     id: WPR_GueltBetriebsmodus_Kuehlkreis
     address: 0x12A3
     length: 1
@@ -20904,7 +20920,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Valid operating mode HW buffer cylinder (WPR_GueltBetriebsmodus_HW_Pufferspeicher)"
+    name: "Valid operating mode HW buffer cylinder (heating or cooling)"
     id: WPR_GueltBetriebsmodus_HW_Pufferspeicher
     address: 0x12A4
     length: 1
@@ -20918,7 +20934,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Valid operating mode DHW (WPR_GueltBetriebsmodus_Warmwasser)"
+    name: "Valid operating mode DHW (heating or cooling)"
     id: WPR_GueltBetriebsmodus_Warmwasser
     address: 0x12A5
     length: 1
@@ -20933,7 +20949,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Valid operating mode swimming pool (WPR_GueltBetriebsmodus_Schwimmbad)"
+    name: "Valid operating mode swimming pool (heating or cooling)"
     id: WPR_GueltBetriebsmodus_Schwimmbad
     address: 0x12A6
     length: 1
@@ -20947,7 +20963,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Valid operating mode resulting heating circuit demand (WPR_GueltBetriebsmodus_resultHeizKreisanforderung)"
+    name: "Valid operating mode resulting heating circuit demand (heating or cooling)"
     id: WPR_GueltBetriebsmodus_resultHeizKreisanforderung
     address: 0x12A7
     length: 1
@@ -20961,7 +20977,7 @@ text_sensor:
 
   - platform: vitohome
     type: enum
-    name: "Valid operating mode central demand (WPR_GueltBetriebsmodus_ZentrAnforderung)"
+    name: "Valid operating mode central demand (heating or cooling)"
     id: WPR_GueltBetriebsmodus_ZentrAnforderung
     address: 0x12A8
     length: 1
@@ -20992,7 +21008,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Monday (wpr_tagesprogramm_hk1_mo)"
+    name: "Switching times HC1 Monday (address 0x9000)"
     id: wpr_tagesprogramm_hk1_mo
     address: 0x9000
     length: 24
@@ -21005,7 +21021,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Tuesday (wpr_tagesprogramm_hk1_di)"
+    name: "Switching times HC1 Tuesday (address 0x9001)"
     id: wpr_tagesprogramm_hk1_di
     address: 0x9001
     length: 24
@@ -21018,7 +21034,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Wednesday (wpr_tagesprogramm_hk1_mi)"
+    name: "Switching times HC1 Wednesday (address 0x9002)"
     id: wpr_tagesprogramm_hk1_mi
     address: 0x9002
     length: 24
@@ -21031,7 +21047,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Thursday (wpr_tagesprogramm_hk1_do)"
+    name: "Switching times HC1 Thursday (address 0x9003)"
     id: wpr_tagesprogramm_hk1_do
     address: 0x9003
     length: 24
@@ -21044,7 +21060,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Friday (wpr_tagesprogramm_hk1_fr)"
+    name: "Switching times HC1 Friday (address 0x9004)"
     id: wpr_tagesprogramm_hk1_fr
     address: 0x9004
     length: 24
@@ -21057,7 +21073,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Saturday (wpr_tagesprogramm_hk1_sa)"
+    name: "Switching times HC1 Saturday (address 0x9005)"
     id: wpr_tagesprogramm_hk1_sa
     address: 0x9005
     length: 24
@@ -21070,7 +21086,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC1 Sunday (wpr_tagesprogramm_hk1_so)"
+    name: "Switching times HC1 Sunday (address 0x9006)"
     id: wpr_tagesprogramm_hk1_so
     address: 0x9006
     length: 24
@@ -21083,7 +21099,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Monday (wpr_tagesprogramm_hk2_mo)"
+    name: "Switching times HC2 Monday (address 0x9007)"
     id: wpr_tagesprogramm_hk2_mo
     address: 0x9007
     length: 24
@@ -21096,7 +21112,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Tuesday (wpr_tagesprogramm_hk2_di)"
+    name: "Switching times HC2 Tuesday (address 0x9008)"
     id: wpr_tagesprogramm_hk2_di
     address: 0x9008
     length: 24
@@ -21109,7 +21125,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Wednesday (wpr_tagesprogramm_hk2_mi)"
+    name: "Switching times HC2 Wednesday (address 0x9009)"
     id: wpr_tagesprogramm_hk2_mi
     address: 0x9009
     length: 24
@@ -21122,7 +21138,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Thursday (wpr_tagesprogramm_hk2_do)"
+    name: "Switching times HC2 Thursday (address 0x900A)"
     id: wpr_tagesprogramm_hk2_do
     address: 0x900A
     length: 24
@@ -21135,7 +21151,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Friday (wpr_tagesprogramm_hk2_fr)"
+    name: "Switching times HC2 Friday (address 0x900B)"
     id: wpr_tagesprogramm_hk2_fr
     address: 0x900B
     length: 24
@@ -21148,7 +21164,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Saturday (wpr_tagesprogramm_hk2_sa)"
+    name: "Switching times HC2 Saturday (address 0x900C)"
     id: wpr_tagesprogramm_hk2_sa
     address: 0x900C
     length: 24
@@ -21161,7 +21177,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC2 Sunday (wpr_tagesprogramm_hk2_so)"
+    name: "Switching times HC2 Sunday (address 0x900D)"
     id: wpr_tagesprogramm_hk2_so
     address: 0x900D
     length: 24
@@ -21174,7 +21190,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Monday (wpr_tagesprogramm_hk3_mo)"
+    name: "Switching times HC3 Monday (address 0x900E)"
     id: wpr_tagesprogramm_hk3_mo
     address: 0x900E
     length: 24
@@ -21187,7 +21203,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Tuesday (wpr_tagesprogramm_hk3_di)"
+    name: "Switching times HC3 Tuesday (address 0x900F)"
     id: wpr_tagesprogramm_hk3_di
     address: 0x900F
     length: 24
@@ -21200,7 +21216,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Wednesday (wpr_tagesprogramm_hk3_mi)"
+    name: "Switching times HC3 Wednesday (address 0x9010)"
     id: wpr_tagesprogramm_hk3_mi
     address: 0x9010
     length: 24
@@ -21213,7 +21229,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Thursday (wpr_tagesprogramm_hk3_do)"
+    name: "Switching times HC3 Thursday (address 0x9011)"
     id: wpr_tagesprogramm_hk3_do
     address: 0x9011
     length: 24
@@ -21226,7 +21242,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Friday (wpr_tagesprogramm_hk3_fr)"
+    name: "Switching times HC3 Friday (address 0x9012)"
     id: wpr_tagesprogramm_hk3_fr
     address: 0x9012
     length: 24
@@ -21239,7 +21255,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Saturday (wpr_tagesprogramm_hk3_sa)"
+    name: "Switching times HC3 Saturday (address 0x9013)"
     id: wpr_tagesprogramm_hk3_sa
     address: 0x9013
     length: 24
@@ -21252,7 +21268,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Switching times HC3 Sunday (wpr_tagesprogramm_hk3_so)"
+    name: "Switching times HC3 Sunday (address 0x9014)"
     id: wpr_tagesprogramm_hk3_so
     address: 0x9014
     length: 24
@@ -21265,7 +21281,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Monday (wpr_tagesprogramm_psp_mo)"
+    name: "Buffer cylinder switching times Monday (address 0x9015)"
     id: wpr_tagesprogramm_psp_mo
     address: 0x9015
     length: 24
@@ -21278,7 +21294,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Tuesday (wpr_tagesprogramm_psp_di)"
+    name: "Buffer cylinder switching times Tuesday (address 0x9016)"
     id: wpr_tagesprogramm_psp_di
     address: 0x9016
     length: 24
@@ -21291,7 +21307,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Wednesday (wpr_tagesprogramm_psp_mi)"
+    name: "Buffer cylinder switching times Wednesday (address 0x9017)"
     id: wpr_tagesprogramm_psp_mi
     address: 0x9017
     length: 24
@@ -21304,7 +21320,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Thursday (wpr_tagesprogramm_psp_do)"
+    name: "Buffer cylinder switching times Thursday (address 0x9018)"
     id: wpr_tagesprogramm_psp_do
     address: 0x9018
     length: 24
@@ -21317,7 +21333,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Friday (wpr_tagesprogramm_psp_fr)"
+    name: "Buffer cylinder switching times Friday (address 0x9019)"
     id: wpr_tagesprogramm_psp_fr
     address: 0x9019
     length: 24
@@ -21330,7 +21346,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Saturday (wpr_tagesprogramm_psp_sa)"
+    name: "Buffer cylinder switching times Saturday (address 0x901A)"
     id: wpr_tagesprogramm_psp_sa
     address: 0x901A
     length: 24
@@ -21343,7 +21359,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "Buffer cylinder switching times Sunday (wpr_tagesprogramm_psp_so)"
+    name: "Buffer cylinder switching times Sunday (address 0x901B)"
     id: wpr_tagesprogramm_psp_so
     address: 0x901B
     length: 24
@@ -21356,7 +21372,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Monday (wpr_tagesprogramm_ww_mo)"
+    name: "DHW switching times Monday (address 0x901C)"
     id: wpr_tagesprogramm_ww_mo
     address: 0x901C
     length: 24
@@ -21369,7 +21385,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Tuesday (wpr_tagesprogramm_ww_di)"
+    name: "DHW switching times Tuesday (address 0x901D)"
     id: wpr_tagesprogramm_ww_di
     address: 0x901D
     length: 24
@@ -21382,7 +21398,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Wednesday (wpr_tagesprogramm_ww_mi)"
+    name: "DHW switching times Wednesday (address 0x901E)"
     id: wpr_tagesprogramm_ww_mi
     address: 0x901E
     length: 24
@@ -21395,7 +21411,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Thursday (wpr_tagesprogramm_ww_do)"
+    name: "DHW switching times Thursday (address 0x901F)"
     id: wpr_tagesprogramm_ww_do
     address: 0x901F
     length: 24
@@ -21408,7 +21424,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Friday (wpr_tagesprogramm_ww_fr)"
+    name: "DHW switching times Friday (address 0x9020)"
     id: wpr_tagesprogramm_ww_fr
     address: 0x9020
     length: 24
@@ -21421,7 +21437,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Saturday (wpr_tagesprogramm_ww_sa)"
+    name: "DHW switching times Saturday (address 0x9021)"
     id: wpr_tagesprogramm_ww_sa
     address: 0x9021
     length: 24
@@ -21434,7 +21450,7 @@ text_sensor:
   # does not describe the record layout.
   - platform: vitohome
     type: raw
-    name: "DHW switching times Sunday (wpr_tagesprogramm_ww_so)"
+    name: "DHW switching times Sunday (address 0x9022)"
     id: wpr_tagesprogramm_ww_so
     address: 0x9022
     length: 24

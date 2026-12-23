@@ -27,10 +27,9 @@
 # and what in the export tells them apart. Which one applies shows on the
 # unit.
 #
-# 106 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 98 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 1 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -223,9 +222,10 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: the circuit from Vitosoft's token; its text leaves it out
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Return temperature (RuecklauftemperaturM1)"
+    name: "Return temperature A1M1"
     id: RuecklauftemperaturM1
     address: 0x2902
     length: 2
@@ -269,9 +269,10 @@ sensor:
     disabled_by_default: true
     update_interval: 60s
 
+  # texts: the circuit from Vitosoft's token; its text leaves it out
   # vito: circuit=hk2 overview trend
   - platform: vitohome
-    name: "Return temperature (RuecklauftemperaturM2)"
+    name: "Return temperature M2"
     id: RuecklauftemperaturM2
     address: 0x3902
     length: 2
@@ -361,7 +362,7 @@ sensor:
 
   # vito: circuit=boiler trend
   - platform: vitohome
-    name: "Boiler water temperature (Kesselisttemperatur_NR1)"
+    name: "Boiler water temperature"
     id: Kesselisttemperatur_NR1
     address: 0x5500
     length: 2
@@ -603,7 +604,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with stage1 ON (KS_Karte_GasMinTempSt1Ein)"
+    name: "Minimum temperature with stage1 ON (coding card gas)"
     id: KS_Karte_GasMinTempSt1Ein
     address: 0x1060
     length: 16
@@ -617,7 +618,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with stage1 OFF (KS_Karte_GasMinTempSt1Aus)"
+    name: "Minimum temperature with stage1 OFF (coding card gas)"
     id: KS_Karte_GasMinTempSt1Aus
     address: 0x1060
     length: 16
@@ -631,7 +632,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with stage2 ON (KS_Karte_GasMinTempSt2Ein)"
+    name: "Minimum temperature with stage2 ON (coding card gas)"
     id: KS_Karte_GasMinTempSt2Ein
     address: 0x1060
     length: 16
@@ -645,7 +646,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with stage2 OFF (KS_Karte_GasMinTempSt2Aus)"
+    name: "Minimum temperature with stage2 OFF (coding card gas)"
     id: KS_Karte_GasMinTempSt2Aus
     address: 0x1060
     length: 16
@@ -659,7 +660,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with mod. burner ON (KS_Karte_GasMinTempModBrennerEin)"
+    name: "Minimum temperature with mod. burner ON (coding card gas)"
     id: KS_Karte_GasMinTempModBrennerEin
     address: 0x1060
     length: 16
@@ -673,7 +674,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with mod. burner OFF (KS_Karte_GasMinTempModBrennerAus)"
+    name: "Minimum temperature with mod. burner OFF (coding card gas)"
     id: KS_Karte_GasMinTempModBrennerAus
     address: 0x1060
     length: 16
@@ -687,7 +688,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature stop time 2 (KS_Karte_GasMinTempAusschaltPkt_2)"
+    name: "Minimum temperature stop time 2 (coding card gas)"
     id: KS_Karte_GasMinTempAusschaltPkt_2
     address: 0x1060
     length: 16
@@ -713,7 +714,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with stage1 ON (KS_Karte_OelMinTempSt1Ein)"
+    name: "Minimum temperature with stage1 ON (coding card oil)"
     id: KS_Karte_OelMinTempSt1Ein
     address: 0x1030
     length: 16
@@ -727,7 +728,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with stage1 OFF (KS_Karte_OelMinTempSt1Aus)"
+    name: "Minimum temperature with stage1 OFF (coding card oil)"
     id: KS_Karte_OelMinTempSt1Aus
     address: 0x1030
     length: 16
@@ -741,7 +742,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with stage2 ON (KS_Karte_OelMinTempSt2Ein)"
+    name: "Minimum temperature with stage2 ON (coding card oil)"
     id: KS_Karte_OelMinTempSt2Ein
     address: 0x1030
     length: 16
@@ -755,7 +756,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with stage2 OFF (KS_Karte_OelMinTempSt2Aus)"
+    name: "Minimum temperature with stage2 OFF (coding card oil)"
     id: KS_Karte_OelMinTempSt2Aus
     address: 0x1030
     length: 16
@@ -769,7 +770,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with mod. burner ON (KS_Karte_OelMinTempModBrennerEin)"
+    name: "Minimum temperature with mod. burner ON (coding card oil)"
     id: KS_Karte_OelMinTempModBrennerEin
     address: 0x1030
     length: 16
@@ -783,7 +784,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature with mod. burner OFF (KS_Karte_OelMinTempModBrennerAus)"
+    name: "Minimum temperature with mod. burner OFF (coding card oil)"
     id: KS_Karte_OelMinTempModBrennerAus
     address: 0x1030
     length: 16
@@ -797,7 +798,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum temperature stop time 2 (KS_Karte_OelMinTempAusschaltPkt_2)"
+    name: "Minimum temperature stop time 2 (coding card oil)"
     id: KS_Karte_OelMinTempAusschaltPkt_2
     address: 0x1030
     length: 16
@@ -856,7 +857,7 @@ sensor:
   # --- Overview / Boiler ---
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Boiler water temperature (TiefpassTemperaturwert_KTS)"
+    name: "Boiler water temperature (filtered)"
     id: TiefpassTemperaturwert_KTS
     address: 0x0810
     length: 2
@@ -1022,7 +1023,7 @@ binary_sensor:
   # --- Plant diagnosis / Boiler ---
   # vito: circuit=boiler overview
   - platform: vitohome
-    name: "BURNER STAGE 1"
+    name: "Burner stage 1"
     id: DigitalAusgang_Brenner
     address: 0x0842
     length: 1
@@ -1089,7 +1090,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "OUTPUT 52 CLOSED"
+    name: "Output 52 closed"
     id: DigitalAusgang_52Zu
     address: 0x084C
     length: 1
@@ -1108,7 +1109,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "External operating mode changeover M2 (D2_Ex_BA_M2)"
+    name: "External operating mode changeover M2 (switching module V)"
     id: D2_Ex_BA_M2
     address: 0x757A
     length: 1
@@ -1158,7 +1159,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "CENTRAL FAULT"
+    name: "Central fault"
     id: D2_Ex_SammelStoerung
     entity_category: diagnostic
     address: 0x7579
@@ -1200,7 +1201,7 @@ binary_sensor:
   # --- Extended diagnosis / Coding card gas ---
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk constant standby (KS_Karte_GasMinStBeifFrostgefahrDAbschalt)"
+    name: "Minimum stage in case of frost risk constant standby (coding card gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrDAbschalt
     address: 0x1070
     length: 16
@@ -1212,7 +1213,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk constant standby (KS_Karte_GasMinStfMitOhneFrostgefahrDAbschalt)"
+    name: "Minimum stage with⁄without frost risk constant standby (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrDAbschalt
     address: 0x1070
     length: 16
@@ -1224,7 +1225,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve constant standby (KS_Karte_GasEinNachHeizkurveDAbschalt)"
+    name: "ON according to heating curve constant standby (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurveDAbschalt
     address: 0x1070
     length: 16
@@ -1236,7 +1237,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 constant standby (KS_Karte_GasMinStfBrenner2DAbschalt)"
+    name: "Minimum stage for burner stage2 constant standby (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2DAbschalt
     address: 0x1070
     length: 16
@@ -1248,7 +1249,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value constant standby (KS_Karte_GasMinStfTrotzSollwertDAbschalt)"
+    name: "Minimum stage despite missing set value constant standby (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertDAbschalt
     address: 0x1070
     length: 16
@@ -1259,7 +1260,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage constant standby (KS_Karte_Gas2terAusschPktMinStfDAbschalt)"
+    name: "Second stop time minimum stage constant standby (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfDAbschalt
     address: 0x1070
     length: 16
@@ -1270,7 +1271,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk summer mode (KS_Karte_GasMinStBeifFrostgefahrSomerBtr)"
+    name: "Minimum stage in case of frost risk summer mode (coding card gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrSomerBtr
     address: 0x1070
     length: 16
@@ -1282,7 +1283,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk summer mode (KS_Karte_GasMinStfMitOhneFrostgefahrSommerBtr)"
+    name: "Minimum stage with⁄without frost risk summer mode (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrSommerBtr
     address: 0x1070
     length: 16
@@ -1294,7 +1295,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve summer mode (KS_Karte_GasEinNachHeizkurveSommerBtr)"
+    name: "ON according to heating curve summer mode (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurveSommerBtr
     address: 0x1070
     length: 16
@@ -1306,7 +1307,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 summer mode (KS_Karte_GasMinStfBrenner2SommerBtr)"
+    name: "Minimum stage for burner stage2 summer mode (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2SommerBtr
     address: 0x1070
     length: 16
@@ -1318,7 +1319,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value summer mode (KS_Karte_GasMinStfTrotzSollwertSommerBtr)"
+    name: "Minimum stage despite missing set value summer mode (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertSommerBtr
     address: 0x1070
     length: 16
@@ -1329,7 +1330,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage summer mode (KS_Karte_Gas2terAusschPktMinStfSommerBtr)"
+    name: "Second stop time minimum stage summer mode (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfSommerBtr
     address: 0x1070
     length: 16
@@ -1340,7 +1341,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk heating mode (KS_Karte_GasMinStBeifFrostgefahrHeizbetrieb)"
+    name: "Minimum stage in case of frost risk heating mode (coding card gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrHeizbetrieb
     address: 0x1070
     length: 16
@@ -1352,7 +1353,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk heating mode (KS_Karte_GasMinStfMitOhneFrostgefahrHeizBtr)"
+    name: "Minimum stage with⁄without frost risk heating mode (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrHeizBtr
     address: 0x1070
     length: 16
@@ -1364,7 +1365,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve heating mode (KS_Karte_GasEinNachHeizkurveHeizBtr)"
+    name: "ON according to heating curve heating mode (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurveHeizBtr
     address: 0x1070
     length: 16
@@ -1376,7 +1377,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 heating mode (KS_Karte_GasMinStfBrenner2HeizBtr)"
+    name: "Minimum stage for burner stage2 heating mode (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2HeizBtr
     address: 0x1070
     length: 16
@@ -1388,7 +1389,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value heating mode (KS_Karte_GasMinStfTrotzSollwertHeizBtr)"
+    name: "Minimum stage despite missing set value heating mode (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertHeizBtr
     address: 0x1070
     length: 16
@@ -1399,7 +1400,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage heating mode (KS_Karte_Gas2terAusschPktMinStfHeizbetrieb)"
+    name: "Second stop time minimum stage heating mode (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfHeizbetrieb
     address: 0x1070
     length: 16
@@ -1410,7 +1411,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk standby mode (KS_Karte_GasMinStBeifFrostgefahrAbschaltBtr)"
+    name: "Minimum stage in case of frost risk standby mode (coding card gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrAbschaltBtr
     address: 0x1070
     length: 16
@@ -1422,7 +1423,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk standby mode (KS_Karte_GasMinStfMitOhneFrostgefahrAbschaltBtr)"
+    name: "Minimum stage with⁄without frost risk standby mode (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrAbschaltBtr
     address: 0x1070
     length: 16
@@ -1434,7 +1435,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve standby mode (KS_Karte_GasEinNachHeizkurveAbschaltBtr)"
+    name: "ON according to heating curve standby mode (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurveAbschaltBtr
     address: 0x1070
     length: 16
@@ -1446,7 +1447,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 standby mode (KS_Karte_GasMinStfBrenner2AbschaltBtr)"
+    name: "Minimum stage for burner stage2 standby mode (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2AbschaltBtr
     address: 0x1070
     length: 16
@@ -1458,7 +1459,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value standby mode (KS_Karte_GasMinStfTrotzSollwertAbschaltBtr)"
+    name: "Minimum stage despite missing set value standby mode (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertAbschaltBtr
     address: 0x1070
     length: 16
@@ -1469,7 +1470,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage standby mode (KS_Karte_Gas2terAusschPktMinStfAbschaltBtr)"
+    name: "Second stop time minimum stage standby mode (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfAbschaltBtr
     address: 0x1070
     length: 16
@@ -1492,7 +1493,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk reduced mode (KS_Karte_GasMinStfMitOhneFrostgefahrReduzBtr)"
+    name: "Minimum stage with⁄without frost risk reduced mode (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrReduzBtr
     address: 0x1070
     length: 16
@@ -1504,7 +1505,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve reduced mode (KS_Karte_GasEinNachHeizkurveReduzBtr)"
+    name: "ON according to heating curve reduced mode (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurveReduzBtr
     address: 0x1070
     length: 16
@@ -1516,7 +1517,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 reduced mode (KS_Karte_GasMinStfBrenner2ReduzBtr)"
+    name: "Minimum stage for burner stage2 reduced mode (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2ReduzBtr
     address: 0x1070
     length: 16
@@ -1528,7 +1529,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value const. reduc. mode (KS_Karte_GasMinStfTrotzSollwertDReduzBtr)"
+    name: "Minimum stage despite missing set value const. reduc. mode (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertDReduzBtr
     address: 0x1070
     length: 16
@@ -1539,7 +1540,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage reduced mode (KS_Karte_Gas2terAusschPktMinStfReduzBtr)"
+    name: "Second stop time minimum stage reduced mode (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfReduzBtr
     address: 0x1070
     length: 16
@@ -1550,7 +1551,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk const. reduced mode (KS_Karte_GasMinStBeifFrostgefahrDReduzBtr)"
+    name: "Minimum stage in case of frost risk const. reduced mode (coding card gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrDReduzBtr
     address: 0x1070
     length: 16
@@ -1562,7 +1563,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk const. reduc. mode (KS_Karte_GasMinStfMitOhneFrostgefahrDReduzBtr)"
+    name: "Minimum stage with⁄without frost risk const. reduc. mode (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrDReduzBtr
     address: 0x1070
     length: 16
@@ -1574,7 +1575,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve const. reduc. mode (KS_Karte_GasEinNachHeizkurveDReduzrBtr)"
+    name: "ON according to heating curve const. reduc. mode (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurveDReduzrBtr
     address: 0x1070
     length: 16
@@ -1586,7 +1587,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 const. reduc. mode (KS_Karte_GasMinStfBrenner2DReduzBtr)"
+    name: "Minimum stage for burner stage2 const. reduc. mode (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2DReduzBtr
     address: 0x1070
     length: 16
@@ -1598,7 +1599,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value reduced mode (KS_Karte_GasMinStfTrotzSollwertReduzBtr)"
+    name: "Minimum stage despite missing set value reduced mode (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertReduzBtr
     address: 0x1070
     length: 16
@@ -1609,7 +1610,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage const. reduc. mode (KS_Karte_Gas2terAusschPktMinStfDReduzBtr)"
+    name: "Second stop time minimum stage const. reduc. mode (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfDReduzBtr
     address: 0x1070
     length: 16
@@ -1620,7 +1621,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk constant heating mode (KS_Karte_GasMinStBeifFrostgefahrDHeizBtr)"
+    name: "Minimum stage in case of frost risk constant heating mode (coding card gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrDHeizBtr
     address: 0x1070
     length: 16
@@ -1632,7 +1633,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk const. heating mode (KS_Karte_GasMinStfMitOhneFrostgefahrDHeizBtr)"
+    name: "Minimum stage with⁄without frost risk const. heating mode (coding card gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrDHeizBtr
     address: 0x1070
     length: 16
@@ -1644,7 +1645,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve const. heating mode (KS_Karte_GasEinNachHeizkurverDHeizBtr)"
+    name: "ON according to heating curve const. heating mode (coding card gas)"
     id: KS_Karte_GasEinNachHeizkurverDHeizBtr
     address: 0x1070
     length: 16
@@ -1656,7 +1657,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 const. heating mode (KS_Karte_GasMinStfBrenner2DHeizBtr)"
+    name: "Minimum stage for burner stage2 const. heating mode (coding card gas)"
     id: KS_Karte_GasMinStfBrenner2DHeizBtr
     address: 0x1070
     length: 16
@@ -1668,7 +1669,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value const. heating mode (KS_Karte_GasMinStfTrotzSollwertDHeizrBtr)"
+    name: "Minimum stage despite missing set value const. heating mode (coding card gas)"
     id: KS_Karte_GasMinStfTrotzSollwertDHeizrBtr
     address: 0x1070
     length: 16
@@ -1679,7 +1680,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage constant heating mode (KS_Karte_Gas2terAusschPktMinStfDHeizbetrieb)"
+    name: "Second stop time minimum stage constant heating mode (coding card gas)"
     id: KS_Karte_Gas2terAusschPktMinStfDHeizbetrieb
     address: 0x1070
     length: 16
@@ -1691,7 +1692,7 @@ binary_sensor:
   # --- Extended diagnosis / Coding card oil ---
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk constant standby (KS_Karte_OelMinStBeifFrostgefahrDAbschalt)"
+    name: "Minimum stage in case of frost risk constant standby (coding card oil)"
     id: KS_Karte_OelMinStBeifFrostgefahrDAbschalt
     address: 0x1040
     length: 16
@@ -1703,7 +1704,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk constant standby (KS_Karte_OelMinStfMitOhneFrostgefahrDAbschalt)"
+    name: "Minimum stage with⁄without frost risk constant standby (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrDAbschalt
     address: 0x1040
     length: 16
@@ -1715,7 +1716,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve constant standby (KS_Karte_OelEinNachHeizkurveDAbschalt)"
+    name: "ON according to heating curve constant standby (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurveDAbschalt
     address: 0x1040
     length: 16
@@ -1727,7 +1728,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 constant standby (KS_Karte_OelMinStfBrenner2DAbschalt)"
+    name: "Minimum stage for burner stage2 constant standby (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2DAbschalt
     address: 0x1040
     length: 16
@@ -1739,7 +1740,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value constant standby (KS_Karte_OelMinStfTrotzSollwertDAbschalt)"
+    name: "Minimum stage despite missing set value constant standby (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertDAbschalt
     address: 0x1040
     length: 16
@@ -1750,7 +1751,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage constant standby (KS_Karte_Oel2terAusschPktMinStfDAbschalt)"
+    name: "Second stop time minimum stage constant standby (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfDAbschalt
     address: 0x1040
     length: 16
@@ -1761,7 +1762,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk summer mode (KS_Karte_OelMinStBeifFrostgefahrSomerBtr)"
+    name: "Minimum stage in case of frost risk summer mode (coding card oil)"
     id: KS_Karte_OelMinStBeifFrostgefahrSomerBtr
     address: 0x1040
     length: 16
@@ -1773,7 +1774,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk summer mode (KS_Karte_OelMinStfMitOhneFrostgefahrSommerBtr)"
+    name: "Minimum stage with⁄without frost risk summer mode (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrSommerBtr
     address: 0x1040
     length: 16
@@ -1785,7 +1786,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve summer mode (KS_Karte_OelEinNachHeizkurveSommerBtr)"
+    name: "ON according to heating curve summer mode (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurveSommerBtr
     address: 0x1040
     length: 16
@@ -1797,7 +1798,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 summer mode (KS_Karte_OelMinStfBrenner2SommerBtr)"
+    name: "Minimum stage for burner stage2 summer mode (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2SommerBtr
     address: 0x1040
     length: 16
@@ -1809,7 +1810,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value summer mode (KS_Karte_OelMinStfTrotzSollwertSommerBtr)"
+    name: "Minimum stage despite missing set value summer mode (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertSommerBtr
     address: 0x1040
     length: 16
@@ -1820,7 +1821,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage summer mode (KS_Karte_Oel2terAusschPktMinStfSommerBtr)"
+    name: "Second stop time minimum stage summer mode (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfSommerBtr
     address: 0x1040
     length: 16
@@ -1831,7 +1832,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk heating mode (KS_Karte_OelMinStBeifFrostgefahrHeizbetrieb)"
+    name: "Minimum stage in case of frost risk heating mode (coding card oil)"
     id: KS_Karte_OelMinStBeifFrostgefahrHeizbetrieb
     address: 0x1040
     length: 16
@@ -1843,7 +1844,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk heating mode (KS_Karte_OelMinStfMitOhneFrostgefahrHeizBtr)"
+    name: "Minimum stage with⁄without frost risk heating mode (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrHeizBtr
     address: 0x1040
     length: 16
@@ -1855,7 +1856,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve heating mode (KS_Karte_OelEinNachHeizkurveHeizBtr)"
+    name: "ON according to heating curve heating mode (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurveHeizBtr
     address: 0x1040
     length: 16
@@ -1867,7 +1868,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 heating mode (KS_Karte_OelMinStfBrenner2HeizBtr)"
+    name: "Minimum stage for burner stage2 heating mode (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2HeizBtr
     address: 0x1040
     length: 16
@@ -1879,7 +1880,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value heating mode (KS_Karte_OelMinStfTrotzSollwertHeizBtr)"
+    name: "Minimum stage despite missing set value heating mode (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertHeizBtr
     address: 0x1040
     length: 16
@@ -1890,7 +1891,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage heating mode (KS_Karte_Oel2terAusschPktMinStfHeizbetrieb)"
+    name: "Second stop time minimum stage heating mode (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfHeizbetrieb
     address: 0x1040
     length: 16
@@ -1901,7 +1902,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk standby mode (KS_Karte_OelMinStBeifFrostgefahrAbschaltBtr)"
+    name: "Minimum stage in case of frost risk standby mode (coding card oil)"
     id: KS_Karte_OelMinStBeifFrostgefahrAbschaltBtr
     address: 0x1040
     length: 16
@@ -1913,7 +1914,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk standby mode (KS_Karte_OelMinStfMitOhneFrostgefahrAbschaltBtr)"
+    name: "Minimum stage with⁄without frost risk standby mode (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrAbschaltBtr
     address: 0x1040
     length: 16
@@ -1925,7 +1926,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve standby mode (KS_Karte_OelEinNachHeizkurveAbschaltBtr)"
+    name: "ON according to heating curve standby mode (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurveAbschaltBtr
     address: 0x1040
     length: 16
@@ -1937,7 +1938,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 standby mode (KS_Karte_OelMinStfBrenner2AbschaltBtr)"
+    name: "Minimum stage for burner stage2 standby mode (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2AbschaltBtr
     address: 0x1040
     length: 16
@@ -1949,7 +1950,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value standby mode (KS_Karte_OelMinStfTrotzSollwertAbschaltBtr)"
+    name: "Minimum stage despite missing set value standby mode (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertAbschaltBtr
     address: 0x1040
     length: 16
@@ -1960,7 +1961,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage standby mode (KS_Karte_Oel2terAusschPktMinStfAbschaltBtr)"
+    name: "Second stop time minimum stage standby mode (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfAbschaltBtr
     address: 0x1040
     length: 16
@@ -1971,7 +1972,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk reduced mode (KS_Karte_OelMinStfMitOhneFrostgefahrReduzBtr)"
+    name: "Minimum stage with⁄without frost risk reduced mode (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrReduzBtr
     address: 0x1040
     length: 16
@@ -1983,7 +1984,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve reduced mode (KS_Karte_OelEinNachHeizkurveReduzBtr)"
+    name: "ON according to heating curve reduced mode (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurveReduzBtr
     address: 0x1040
     length: 16
@@ -1995,7 +1996,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 reduced mode (KS_Karte_OelMinStfBrenner2ReduzBtr)"
+    name: "Minimum stage for burner stage2 reduced mode (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2ReduzBtr
     address: 0x1040
     length: 16
@@ -2007,7 +2008,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value reduced mode (KS_Karte_OelMinStfTrotzSollwertReduzBtr)"
+    name: "Minimum stage despite missing set value reduced mode (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertReduzBtr
     address: 0x1040
     length: 16
@@ -2018,7 +2019,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage reduced mode (KS_Karte_Oel2terAusschPktMinStfReduzBtr)"
+    name: "Second stop time minimum stage reduced mode (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfReduzBtr
     address: 0x1040
     length: 16
@@ -2029,7 +2030,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk const. reduced mode (KS_Karte_OelMinStBeifFrostgefahrDReduzBtr)"
+    name: "Minimum stage in case of frost risk const. reduced mode (coding card oil)"
     id: KS_Karte_OelMinStBeifFrostgefahrDReduzBtr
     address: 0x1040
     length: 16
@@ -2041,7 +2042,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk const. reduc. mode (KS_Karte_OelMinStfMitOhneFrostgefahrDReduzBtr)"
+    name: "Minimum stage with⁄without frost risk const. reduc. mode (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrDReduzBtr
     address: 0x1040
     length: 16
@@ -2053,7 +2054,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve const. reduc. mode (KS_Karte_OelEinNachHeizkurveDReduzrBtr)"
+    name: "ON according to heating curve const. reduc. mode (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurveDReduzrBtr
     address: 0x1040
     length: 16
@@ -2065,7 +2066,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 const. reduc. mode (KS_Karte_OelMinStfBrenner2DReduzBtr)"
+    name: "Minimum stage for burner stage2 const. reduc. mode (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2DReduzBtr
     address: 0x1040
     length: 16
@@ -2077,7 +2078,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value const. reduc. mode (KS_Karte_OelMinStfTrotzSollwertDReduzBtr)"
+    name: "Minimum stage despite missing set value const. reduc. mode (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertDReduzBtr
     address: 0x1040
     length: 16
@@ -2088,7 +2089,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage const. reduc. mode (KS_Karte_Oel2terAusschPktMinStfDReduzBtr)"
+    name: "Second stop time minimum stage const. reduc. mode (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfDReduzBtr
     address: 0x1040
     length: 16
@@ -2099,7 +2100,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage in case of frost risk constant heating mode (KS_Karte_OelMinStBeifFrostgefahrDHeizBtr)"
+    name: "Minimum stage in case of frost risk constant heating mode (coding card oil)"
     id: KS_Karte_OelMinStBeifFrostgefahrDHeizBtr
     address: 0x1040
     length: 16
@@ -2111,7 +2112,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage with⁄without frost risk const. heating mode (KS_Karte_OelMinStfMitOhneFrostgefahrDHeizBtr)"
+    name: "Minimum stage with⁄without frost risk const. heating mode (coding card oil)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrDHeizBtr
     address: 0x1040
     length: 16
@@ -2123,7 +2124,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "ON according to heating curve const. heating mode (KS_Karte_OelEinNachHeizkurverDHeizBtr)"
+    name: "ON according to heating curve const. heating mode (coding card oil)"
     id: KS_Karte_OelEinNachHeizkurverDHeizBtr
     address: 0x1040
     length: 16
@@ -2135,7 +2136,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage for burner stage2 const. heating mode (KS_Karte_OelMinStfBrenner2DHeizBtr)"
+    name: "Minimum stage for burner stage2 const. heating mode (coding card oil)"
     id: KS_Karte_OelMinStfBrenner2DHeizBtr
     address: 0x1040
     length: 16
@@ -2147,7 +2148,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimum stage despite missing set value const. heating mode (KS_Karte_OelMinStfTrotzSollwertDHeizrBtr)"
+    name: "Minimum stage despite missing set value const. heating mode (coding card oil)"
     id: KS_Karte_OelMinStfTrotzSollwertDHeizrBtr
     address: 0x1040
     length: 16
@@ -2158,7 +2159,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Second stop time minimum stage constant heating mode (KS_Karte_Oel2terAusschPktMinStfDHeizbetrieb)"
+    name: "Second stop time minimum stage constant heating mode (coding card oil)"
     id: KS_Karte_Oel2terAusschPktMinStfDHeizbetrieb
     address: 0x1040
     length: 16
@@ -2181,7 +2182,7 @@ binary_sensor:
   # --- HC2 ---
   # vito: circuit=hk2
   - platform: vitohome
-    name: "External operating mode changeover M2 (ExtBetriebsartenumschaltung_M2)"
+    name: "External operating mode changeover M2"
     id: ExtBetriebsartenumschaltung_M2
     address: 0x3549
     length: 1
@@ -2737,7 +2738,7 @@ number:
 
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
-    name: "(A6) Absolute summer economy control A1M1 (KA6_KonfiAbsolutSommersparA1M1)"
+    name: "(A6) Absolute summer economy control A1M1"
     id: KA6_KonfiAbsolutSommersparA1M1
     address: 0x27A6
     length: 1
@@ -2752,9 +2753,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x37A6; its German text is right, the others repeat A1M1's
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
-    name: "(A6) Absolute summer economy control A1M1 (KA6_KonfiAbsolutSommersparM2)"
+    name: "(A6) Absolute summer economy control M2"
     id: KA6_KonfiAbsolutSommersparM2
     address: 0x37A6
     length: 1
@@ -2835,7 +2837,7 @@ number:
 
   # vito: circuit=hk1 quickcheck
   - platform: vitohome
-    name: "(C5) Flow - minimum limit A1M1 (KC5_KonfiMinimalbegrenzungA1M1)"
+    name: "(C5) Flow - minimum limit A1M1"
     id: KC5_KonfiMinimalbegrenzungA1M1
     address: 0x27C5
     length: 1
@@ -2850,9 +2852,10 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x37C5; its German text is right, the others repeat A1M1's
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
-    name: "(C5) Flow - minimum limit A1M1 (KC5_KonfiMinimalbegrenzungM2)"
+    name: "(C5) Flow - minimum limit M2"
     id: KC5_KonfiMinimalbegrenzungM2
     address: 0x37C5
     length: 1
@@ -3173,10 +3176,11 @@ number:
     disabled_by_default: true
     update_interval: 3600s
 
+  # texts: Vitosoft's token and address 0x27FB; its German text is right, the English one repeats the code before it, FA
   # vito: quickcheck
     # NOTE: step 1 is below the raw step 2 -> step 2
   - platform: vitohome
-    name: "(FA) Duration excess set flow temperature HC1"
+    name: "(FB) Duration excess set flow temperature HC1"
     id: KFB_KonfiDauerUeberhoehungVTSollA1
     address: 0x27FB
     length: 1
@@ -4324,10 +4328,10 @@ select:
       0x00: "Minimum"
       0x01: "Reduced"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
-    name: "(F1) Screed function"
+    name: "(F1) Screed function M2"
     id: KF1_KonfiTemperaturprogrammM2
     address: 0x37F1
     length: 1
@@ -4655,7 +4659,7 @@ text:
   # --- HC1 ---
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Monday"
+    name: "Switching times A1M1 Monday"
     id: schaltzeit_a1m1_hk_mo
     address: 0x2000
     entity_category: config
@@ -4664,7 +4668,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Tuesday"
+    name: "Switching times A1M1 Tuesday"
     id: schaltzeit_a1m1_hk_di
     address: 0x2008
     entity_category: config
@@ -4673,7 +4677,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Wednesday"
+    name: "Switching times A1M1 Wednesday"
     id: schaltzeit_a1m1_hk_mi
     address: 0x2010
     entity_category: config
@@ -4682,7 +4686,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Thursday"
+    name: "Switching times A1M1 Thursday"
     id: schaltzeit_a1m1_hk_do
     address: 0x2018
     entity_category: config
@@ -4691,7 +4695,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Friday"
+    name: "Switching times A1M1 Friday"
     id: schaltzeit_a1m1_hk_fr
     address: 0x2020
     entity_category: config
@@ -4700,7 +4704,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Saturday"
+    name: "Switching times A1M1 Saturday"
     id: schaltzeit_a1m1_hk_sa
     address: 0x2028
     entity_category: config
@@ -4709,7 +4713,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times A1M1 HK Sunday"
+    name: "Switching times A1M1 Sunday"
     id: schaltzeit_a1m1_hk_so
     address: 0x2030
     entity_category: config
@@ -4718,7 +4722,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Monday"
+    name: "Switching times DHW A1M1 Monday"
     id: schaltzeit_a1m1_ww_mo
     address: 0x2100
     entity_category: config
@@ -4727,7 +4731,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Tuesday"
+    name: "Switching times DHW A1M1 Tuesday"
     id: schaltzeit_a1m1_ww_di
     address: 0x2108
     entity_category: config
@@ -4736,7 +4740,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Wednesday"
+    name: "Switching times DHW A1M1 Wednesday"
     id: schaltzeit_a1m1_ww_mi
     address: 0x2110
     entity_category: config
@@ -4745,7 +4749,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Thursday"
+    name: "Switching times DHW A1M1 Thursday"
     id: schaltzeit_a1m1_ww_do
     address: 0x2118
     entity_category: config
@@ -4754,7 +4758,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Friday"
+    name: "Switching times DHW A1M1 Friday"
     id: schaltzeit_a1m1_ww_fr
     address: 0x2120
     entity_category: config
@@ -4763,7 +4767,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Saturday"
+    name: "Switching times DHW A1M1 Saturday"
     id: schaltzeit_a1m1_ww_sa
     address: 0x2128
     entity_category: config
@@ -4772,7 +4776,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 WW Sunday"
+    name: "Switching times DHW A1M1 Sunday"
     id: schaltzeit_a1m1_ww_so
     address: 0x2130
     entity_category: config
@@ -4781,7 +4785,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Monday"
+    name: "Switching times DHWCP A1M1 Monday"
     id: schaltzeit_a1m1_zp_mo
     address: 0x2200
     entity_category: config
@@ -4790,7 +4794,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Tuesday"
+    name: "Switching times DHWCP A1M1 Tuesday"
     id: schaltzeit_a1m1_zp_di
     address: 0x2208
     entity_category: config
@@ -4799,7 +4803,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Wednesday"
+    name: "Switching times DHWCP A1M1 Wednesday"
     id: schaltzeit_a1m1_zp_mi
     address: 0x2210
     entity_category: config
@@ -4808,7 +4812,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Thursday"
+    name: "Switching times DHWCP A1M1 Thursday"
     id: schaltzeit_a1m1_zp_do
     address: 0x2218
     entity_category: config
@@ -4817,7 +4821,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Friday"
+    name: "Switching times DHWCP A1M1 Friday"
     id: schaltzeit_a1m1_zp_fr
     address: 0x2220
     entity_category: config
@@ -4826,7 +4830,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Saturday"
+    name: "Switching times DHWCP A1M1 Saturday"
     id: schaltzeit_a1m1_zp_sa
     address: 0x2228
     entity_category: config
@@ -4835,7 +4839,7 @@ text:
 
   # vito: circuit=hk1,dhw
   - platform: vitohome
-    name: "Switching times A1M1 ZP Sunday"
+    name: "Switching times DHWCP A1M1 Sunday"
     id: schaltzeit_a1m1_zp_so
     address: 0x2230
     entity_category: config
@@ -4845,7 +4849,7 @@ text:
   # --- HC2 ---
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Monday"
+    name: "Switching times M2 Monday"
     id: schaltzeit_m2_hk_mo
     address: 0x3000
     entity_category: config
@@ -4854,7 +4858,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Tuesday"
+    name: "Switching times M2 Tuesday"
     id: schaltzeit_m2_hk_di
     address: 0x3008
     entity_category: config
@@ -4863,7 +4867,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Wednesday"
+    name: "Switching times M2 Wednesday"
     id: schaltzeit_m2_hk_mi
     address: 0x3010
     entity_category: config
@@ -4872,7 +4876,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Thursday"
+    name: "Switching times M2 Thursday"
     id: schaltzeit_m2_hk_do
     address: 0x3018
     entity_category: config
@@ -4881,7 +4885,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Friday"
+    name: "Switching times M2 Friday"
     id: schaltzeit_m2_hk_fr
     address: 0x3020
     entity_category: config
@@ -4890,7 +4894,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Saturday"
+    name: "Switching times M2 Saturday"
     id: schaltzeit_m2_hk_sa
     address: 0x3028
     entity_category: config
@@ -4899,7 +4903,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 HK Sunday"
+    name: "Switching times M2 Sunday"
     id: schaltzeit_m2_hk_so
     address: 0x3030
     entity_category: config
@@ -4908,7 +4912,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 WW Monday"
+    name: "Switching times DHW M2 Monday"
     id: schaltzeit_m2_ww_mo
     address: 0x3100
     entity_category: config
@@ -4917,7 +4921,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 WW Tuesday"
+    name: "Switching times DHW M2 Tuesday"
     id: schaltzeit_m2_ww_di
     address: 0x3108
     entity_category: config
@@ -4926,7 +4930,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 WW Wednesday"
+    name: "Switching times DHW M2 Wednesday"
     id: schaltzeit_m2_ww_mi
     address: 0x3110
     entity_category: config
@@ -4935,7 +4939,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 WW Thursday"
+    name: "Switching times DHW M2 Thursday"
     id: schaltzeit_m2_ww_do
     address: 0x3118
     entity_category: config
@@ -4944,7 +4948,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 WW Friday"
+    name: "Switching times DHW M2 Friday"
     id: schaltzeit_m2_ww_fr
     address: 0x3120
     entity_category: config
@@ -4953,7 +4957,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 WW Saturday"
+    name: "Switching times DHW M2 Saturday"
     id: schaltzeit_m2_ww_sa
     address: 0x3128
     entity_category: config
@@ -4962,7 +4966,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 WW Sunday"
+    name: "Switching times DHW M2 Sunday"
     id: schaltzeit_m2_ww_so
     address: 0x3130
     entity_category: config
@@ -4971,7 +4975,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 ZP Monday"
+    name: "Switching times DHWCP M2 Monday"
     id: schaltzeit_m2_zp_mo
     address: 0x3200
     entity_category: config
@@ -4980,7 +4984,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 ZP Tuesday"
+    name: "Switching times DHWCP M2 Tuesday"
     id: schaltzeit_m2_zp_di
     address: 0x3208
     entity_category: config
@@ -4989,7 +4993,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 ZP Wednesday"
+    name: "Switching times DHWCP M2 Wednesday"
     id: schaltzeit_m2_zp_mi
     address: 0x3210
     entity_category: config
@@ -4998,7 +5002,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 ZP Thursday"
+    name: "Switching times DHWCP M2 Thursday"
     id: schaltzeit_m2_zp_do
     address: 0x3218
     entity_category: config
@@ -5007,7 +5011,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 ZP Friday"
+    name: "Switching times DHWCP M2 Friday"
     id: schaltzeit_m2_zp_fr
     address: 0x3220
     entity_category: config
@@ -5016,7 +5020,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 ZP Saturday"
+    name: "Switching times DHWCP M2 Saturday"
     id: schaltzeit_m2_zp_sa
     address: 0x3228
     entity_category: config
@@ -5025,7 +5029,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times M2 ZP Sunday"
+    name: "Switching times DHWCP M2 Sunday"
     id: schaltzeit_m2_zp_so
     address: 0x3230
     entity_category: config
@@ -5286,9 +5290,10 @@ text_sensor:
       0x05: "Unknown (0x05)"
       0x06: "NOT AVAILABLE"
 
+  # texts: Vitosoft's token and German text name the circuit; the English one leaves it out
   - platform: vitohome
     type: enum
-    name: "Status of measured flow temperature"
+    name: "Status of measured flow temperature A1M1"
     id: VorlauftemperaturstatusA1M1
     entity_category: diagnostic
     address: 0x2904

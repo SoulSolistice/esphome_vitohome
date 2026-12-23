@@ -154,17 +154,23 @@ def _schaltzeiten_program_label(ev: Event) -> str:
 def _schaltzeiten_entries(ev: Event, lang: str = "de") -> list[dict]:
     """Expand one 56-byte Schaltzeiten block into 7 per-day `text` specs at
     base + day*8 (Monday first), matching the component's decode. Returns dicts
-    with: address, name, seed, program (the shared program label)."""
+    with: address, name, seed (from the token, for the id), program (the token's
+    label).
+
+    The name is Vitosoft's for the program and the day. German catalogs keep
+    "Schaltzeit A1M1 WW Montag" for the programs of the Vitotronic, which say
+    the same as Vitosoft's "Schaltzeiten WW A1M1"."""
     prog = _schaltzeiten_program_label(ev)
     seed_prog = re.sub(r"[^a-z0-9]+", "_", prog.lower()).strip("_")
     base = ev.address or 0
+    established = lang == "de" and (ev.tech or "").startswith("Schaltzeiten_")
     entries: list[dict] = []
     for day, (_label, sfx) in enumerate(_WEEKDAYS):
         label = _ui(lang, "weekdays")[day]
         entries.append(
             {
                 "address": base + day * _SCHALTZEITEN_RECORD_LEN,
-                "name": f"{_ui(lang, 'switching_time')} {prog} {label}",
+                "name": f"{'Schaltzeit ' + prog if established else ev.name or prog} {label}",
                 "seed": f"schaltzeit_{seed_prog}_{sfx}",
                 "program": prog,
             }
@@ -334,6 +340,8 @@ def _error_history_entries(ev: Event, lang: str = "de", rpc_records: tuple[int, 
             fam_seed = "gfa"
         else:
             fam_name = stem.replace("_", " ").strip() or stem
+            if lang != "de":
+                fam_name = fam_name.replace("Fehlerhistorie", "Fault history").replace("Fehlerhist", "Fault log")
             fam_seed = re.sub(r"[^a-z0-9]+", "_", stem.lower()).strip("_")
         return [
             {

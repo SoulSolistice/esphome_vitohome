@@ -45,10 +45,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 33 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 33 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 2 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -229,7 +228,7 @@ sensor:
 
   # vito: circuit=hk2 overview trend
   - platform: vitohome
-    name: "Heizkreispumpe Drehzahl (HKP_M2Drehzahl)"
+    name: "Heizkreispumpe Drehzahl (HK2)"
     id: HKP_M2Drehzahl
     address: 0x7665
     length: 2
@@ -274,7 +273,7 @@ sensor:
 
   # vito: circuit=hk3 overview trend
   - platform: vitohome
-    name: "Heizkreispumpe Drehzahl (HKP_M3Drehzahl)"
+    name: "Heizkreispumpe Drehzahl (HK3)"
     id: HKP_M3Drehzahl
     address: 0x7667
     length: 2
@@ -3989,7 +3988,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_Brenner)"
+    name: "nicht belegt (LON, Brenner)"
     id: nvoRelayState_Brenner
     address: 0xA152
     length: 2
@@ -4023,7 +4022,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_Abgas_WTPumpeGWG)"
+    name: "nicht belegt (LON, Abgas-Wärmetauscherpumpe)"
     id: nvoRelayState_Abgas_WTPumpeGWG
     address: 0xA152
     length: 2
@@ -4045,7 +4044,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_HKP3_GWG)"
+    name: "nicht belegt (LON, Heizkreispumpe 3)"
     id: nvoRelayState_HKP3_GWG
     address: 0xA152
     length: 2
@@ -4057,7 +4056,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "nicht belegt (nvoRelayState_HKP3_Nachtkontakt_GWG)"
+    name: "nicht belegt (LON, Heizkreispumpe 3 Nachtkontakt)"
     id: nvoRelayState_HKP3_Nachtkontakt_GWG
     address: 0xA152
     length: 2
@@ -5798,7 +5797,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(22) Einschaltpunkt dT2-Regler (SM1_K22_Einschaltpunkt_dT2_Regler)"
+    name: "(22) Einschaltpunkt dT2-Regler (Adresse 0xCF15)"
     id: SM1_K22_Einschaltpunkt_dT2_Regler
     address: 0xCF15
     length: 1
@@ -5814,7 +5813,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(23) Ausschaltpunkt dT2-Regler (SM1_K23_Ausschaltpunkt_dT2_Regler)"
+    name: "(23) Ausschaltpunkt dT2-Regler (Adresse 0xCF16)"
     id: SM1_K23_Ausschaltpunkt_dT2_Regler
     address: 0xCF16
     length: 1
@@ -5830,7 +5829,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(24) Einschalttemperatur Thermostat (SM1_K24_Einschalttemp_Thermostat)"
+    name: "(24) Einschalttemperatur Thermostat (Adresse 0xCF17)"
     id: SM1_K24_Einschalttemp_Thermostat
     address: 0xCF17
     length: 1
@@ -5847,7 +5846,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(25) Ausschalttemperatur Thermostat (SM1_K25_Ausschalttemp_Thermostat)"
+    name: "(25) Ausschalttemperatur Thermostat (Adresse 0xCF18)"
     id: SM1_K25_Ausschalttemp_Thermostat
     address: 0xCF18
     length: 1
@@ -5864,7 +5863,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(27) Pendelladezeit (SM1_K27_Pendelladezeit)"
+    name: "(27) Pendelladezeit (Adresse 0xCF1A)"
     id: SM1_K27_Pendelladezeit
     address: 0xCF1A
     length: 1
@@ -5881,7 +5880,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(28) Pendelpausenzeit (SM1_K28_Pendelpausenzeit)"
+    name: "(28) Pendelpausenzeit (Adresse 0xCF1B)"
     id: SM1_K28_Pendelpausenzeit
     address: 0xCF1B
     length: 1
@@ -5898,7 +5897,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(22) Einschaltpunkt dT2-Regler (SM1_K22_NRx_Einschaltpunkt_dT2_Regler)"
+    name: "(22) Einschaltpunkt dT2-Regler (Adresse 0xCF22)"
     id: SM1_K22_NRx_Einschaltpunkt_dT2_Regler
     address: 0xCF22
     length: 1
@@ -5914,7 +5913,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(23) Ausschaltpunkt dT2-Regler (SM1_K23_NRx_Ausschaltpunkt_dT2_Regler)"
+    name: "(23) Ausschaltpunkt dT2-Regler (Adresse 0xCF23)"
     id: SM1_K23_NRx_Ausschaltpunkt_dT2_Regler
     address: 0xCF23
     length: 1
@@ -5930,7 +5929,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(24) Einschalttemperatur Thermostat (SM1_K24_NRx_Einschalttemp_Thermostat)"
+    name: "(24) Einschalttemperatur Thermostat (Adresse 0xCF24)"
     id: SM1_K24_NRx_Einschalttemp_Thermostat
     address: 0xCF24
     length: 1
@@ -5947,7 +5946,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(25) Ausschalttemperatur Thermostat (SM1_K25_NRx_Ausschalttemp_Thermostat)"
+    name: "(25) Ausschalttemperatur Thermostat (Adresse 0xCF25)"
     id: SM1_K25_NRx_Ausschalttemp_Thermostat
     address: 0xCF25
     length: 1
@@ -5964,7 +5963,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(27) Pendelladezeit (SM1_K27_NRx_Pendelladezeit)"
+    name: "(27) Pendelladezeit (Adresse 0xCF27)"
     id: SM1_K27_NRx_Pendelladezeit
     address: 0xCF27
     length: 1
@@ -5981,7 +5980,7 @@ number:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(28) Pendelpausenzeit (SM1_K28_NRx_Pendelpausenzeit)"
+    name: "(28) Pendelpausenzeit (Adresse 0xCF28)"
     id: SM1_K28_NRx_Pendelpausenzeit
     address: 0xCF28
     length: 1
@@ -7323,7 +7322,6 @@ select:
       0x0E: "Default (0x0E)"
       0x0F: "Default (0x0F)"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M2"
@@ -7352,7 +7350,6 @@ select:
       0x0E: "Default (0x0E)"
       0x0F: "Default (0x0F)"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M3"
@@ -7400,7 +7397,7 @@ select:
   # --- Codierungen / Heizkreis M2 ---
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
-    name: "(A8) Einfluss auf Interne Pumpe (KA8_KonfiWirkung_aufPumpe)"
+    name: "(A8) Einfluss auf Interne Pumpe (HK2)"
     id: KA8_KonfiWirkung_aufPumpe
     address: 0x37A8
     length: 1
@@ -7415,7 +7412,7 @@ select:
   # --- Codierungen / Heizkreis M3 ---
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
-    name: "(A8) Einfluss auf Interne Pumpe (KA8_KonfiWirkung_aufPumpe_2)"
+    name: "(A8) Einfluss auf Interne Pumpe (HK3)"
     id: KA8_KonfiWirkung_aufPumpe_2
     address: 0x47A8
     length: 1
@@ -7460,7 +7457,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(20) Erweiterte Regelungsfunktion (SM1_K20_Erweiterte_Regelungsfunktion)"
+    name: "(20) Erweiterte Regelungsfunktion (Adresse 0xCF13)"
     id: SM1_K20_Erweiterte_Regelungsfunktion
     address: 0xCF13
     length: 1
@@ -7481,7 +7478,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(26) Pendelladung (SM1_K26_Pendelladung)"
+    name: "(26) Pendelladung (Adresse 0xCF19)"
     id: SM1_K26_Pendelladung
     address: 0xCF19
     length: 1
@@ -7496,7 +7493,7 @@ select:
       0x04: "4: Pendelladung ohne Vorrang"
 
   - platform: vitohome
-    name: "(20) Erweiterte Regelungsfunktion (SM1_K20_NRx_Erweiterte_Regelungsfunktion)"
+    name: "(20) Erweiterte Regelungsfunktion (Adresse 0xCF20)"
     id: SM1_K20_NRx_Erweiterte_Regelungsfunktion
     address: 0xCF20
     length: 1
@@ -7517,7 +7514,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(26) Pendelladung (SM1_K26_NRx_Pendelladung)"
+    name: "(26) Pendelladung (Adresse 0xCF26)"
     id: SM1_K26_NRx_Pendelladung
     address: 0xCF26
     length: 1
@@ -7547,7 +7544,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D6) Heizkreispumpe bei Extern Sperren (KD6_GWG_HKP1_Funktion_ExtSperren)"
+    name: "(D6) Heizkreispumpe bei Extern Sperren (HK1)"
     id: KD6_GWG_HKP1_Funktion_ExtSperren
     address: 0x27D6
     length: 1
@@ -7562,7 +7559,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D7) Heizkreispumpe bei Extern Anfordern (KD7_GWG_HKP1_Funktion_ExtAnforderung)"
+    name: "(D7) Heizkreispumpe bei Extern Anfordern (HK1)"
     id: KD7_GWG_HKP1_Funktion_ExtAnforderung
     address: 0x27D7
     length: 1
@@ -7577,7 +7574,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (HK1)"
     id: KD8_GWG_HK1_Zuordnung_BA_auf_DigEingang
     address: 0x27D8
     length: 1
@@ -7606,7 +7603,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D6) Heizkreispumpe bei Extern Sperren (KD6_GWG_HKP2_Funktion_ExtSperren)"
+    name: "(D6) Heizkreispumpe bei Extern Sperren (HK2)"
     id: KD6_GWG_HKP2_Funktion_ExtSperren
     address: 0x37D6
     length: 1
@@ -7621,7 +7618,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D7) Heizkreispumpe bei Extern Anfordern (KD7_GWG_HKP2_Funktion_ExtAnforderung)"
+    name: "(D7) Heizkreispumpe bei Extern Anfordern (HK2)"
     id: KD7_GWG_HKP2_Funktion_ExtAnforderung
     address: 0x37D7
     length: 1
@@ -7636,7 +7633,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (KD8_GWG_HK2_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (HK2)"
     id: KD8_GWG_HK2_Zuordnung_BA_auf_DigEingang
     address: 0x37D8
     length: 1
@@ -7665,7 +7662,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D6) Heizkreispumpe bei Extern Sperren (KD6_GWG_HKP3_Funktion_ExtSperren)"
+    name: "(D6) Heizkreispumpe bei Extern Sperren (HK3)"
     id: KD6_GWG_HKP3_Funktion_ExtSperren
     address: 0x47D6
     length: 1
@@ -7680,7 +7677,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D7) Heizkreispumpe bei Extern Anfordern (KD7_GWG_HKP3_Funktion_ExtAnforderung)"
+    name: "(D7) Heizkreispumpe bei Extern Anfordern (HK3)"
     id: KD7_GWG_HKP3_Funktion_ExtAnforderung
     address: 0x47D7
     length: 1
@@ -7695,7 +7692,7 @@ select:
 
   # vito: quickcheck
   - platform: vitohome
-    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (KD8_GWG_HK3_Zuordnung_BA_auf_DigEingang)"
+    name: "(D8) Betriebsarten-umschaltung über Digitaleingang (HK3)"
     id: KD8_GWG_HK3_Zuordnung_BA_auf_DigEingang
     address: 0x47D8
     length: 1

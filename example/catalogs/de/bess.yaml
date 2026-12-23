@@ -41,7 +41,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.VoltageOfBattery"
+    name: "Battery voltage of battery"
     id: BatteryEnergyStorageSystem_Battery_VoltageOfBattery
     entity_category: diagnostic
     address: 0x7883
@@ -61,7 +61,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Grid.VoltagePhase1"
+    name: "Grid voltage phase1"
     id: BatteryEnergyStorageSystem_Grid_VoltagePhase1
     entity_category: diagnostic
     address: 0x783F
@@ -81,7 +81,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Grid.VoltagePhase2"
+    name: "Grid voltage phase2"
     id: BatteryEnergyStorageSystem_Grid_VoltagePhase2
     entity_category: diagnostic
     address: 0x7841
@@ -101,7 +101,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Grid.VoltagePhase3"
+    name: "Grid voltage phase3"
     id: BatteryEnergyStorageSystem_Grid_VoltagePhase3
     entity_category: diagnostic
     address: 0x7843
@@ -121,7 +121,7 @@ sensor:
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Notification.ErrorCode"
+    name: "Notification error code"
     id: BatteryEnergyStorageSystem_Notification_ErrorCode
     entity_category: diagnostic
     address: 0x7605
@@ -136,7 +136,7 @@ number:
   # --- Diagnostic ---
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.StateOfHealth"
+    name: "Battery state of health"
     id: BatteryEnergyStorageSystem_Battery_StateOfHealth
     address: 0x787F
     length: 4
@@ -152,7 +152,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.ChargeAmpHourCounter"
+    name: "Battery charge amp hour counter"
     id: BatteryEnergyStorageSystem_Battery_ChargeAmpHourCounter
     address: 0x7767
     length: 4
@@ -168,7 +168,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.DischargeAmpHourCounter"
+    name: "Battery discharge amp hour counter"
     id: BatteryEnergyStorageSystem_Battery_DischargeAmpHourCounter
     address: 0x7769
     length: 4
@@ -184,7 +184,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.CurrentChargeDirectionMax"
+    name: "Battery current charge direction max"
     id: BatteryEnergyStorageSystem_Battery_CurrentChargeDirectionMax
     address: 0x790D
     length: 4
@@ -201,7 +201,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.CurrentDischargeDirectionMax"
+    name: "Battery current discharge direction max"
     id: BatteryEnergyStorageSystem_Battery_CurrentDischargeDirectionMax
     address: 0x790F
     length: 4
@@ -218,7 +218,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.CapacityRated"
+    name: "Battery capacity rated"
     id: BatteryEnergyStorageSystem_Battery_CapacityRated
     address: 0x9C5F
     length: 4
@@ -234,7 +234,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.CurrentChargingMax"
+    name: "Battery current charging max"
     id: BatteryEnergyStorageSystem_Battery_CurrentChargingMax
     address: 0x9C6D
     length: 4
@@ -251,7 +251,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.CapacityNominal"
+    name: "Battery capacity nominal"
     id: BatteryEnergyStorageSystem_Battery_CapacityNominal
     address: 0x9CFB
     length: 4
@@ -268,7 +268,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.CapacityChargeManufactureMax"
+    name: "Battery capacity charge manufacture max"
     id: BatteryEnergyStorageSystem_Battery_CapacityChargeManufactureMax
     address: 0x9CFD
     length: 4
@@ -285,7 +285,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.CapacityDischargeManufactureMax"
+    name: "Battery capacity discharge manufacture max"
     id: BatteryEnergyStorageSystem_Battery_CapacityDischargeManufactureMax
     address: 0x9CFF
     length: 4
@@ -303,7 +303,7 @@ number:
   # --- Parameter ---
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.StateOfChargeCurrentDemandStart"
+    name: "Battery state of charge current demand start"
     id: BatteryEnergyStorageSystem_Battery_StateOfChargeCurrentDemandStart
     address: 0x9E59
     length: 4
@@ -319,7 +319,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.StateOfChargeCurrentDemandStop"
+    name: "Battery state of charge current demand stop"
     id: BatteryEnergyStorageSystem_Battery_StateOfChargeCurrentDemandStop
     address: 0x9E5B
     length: 4
@@ -335,7 +335,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.StateOfChargeLoadSheddingStart1"
+    name: "Battery state of charge load shedding start1"
     id: BatteryEnergyStorageSystem_Battery_StateOfChargeLoadSheddingStart1
     address: 0x9F35
     length: 4
@@ -351,7 +351,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.StateOfChargeLoadSheddingStop1"
+    name: "Battery state of charge load shedding stop1"
     id: BatteryEnergyStorageSystem_Battery_StateOfChargeLoadSheddingStop1
     address: 0x9F37
     length: 4
@@ -367,7 +367,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.StateOfChargeLoadSheddingStart2"
+    name: "Battery state of charge load shedding start2"
     id: BatteryEnergyStorageSystem_Battery_StateOfChargeLoadSheddingStart2
     address: 0x9F41
     length: 4
@@ -383,7 +383,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.StateOfChargeLoadSheddingStop2"
+    name: "Battery state of charge load shedding stop2"
     id: BatteryEnergyStorageSystem_Battery_StateOfChargeLoadSheddingStop2
     address: 0x9F43
     length: 4
@@ -399,7 +399,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.StateOfChargeDisconnectionGrid"
+    name: "Battery state of charge disconnection grid"
     id: BatteryEnergyStorageSystem_Battery_StateOfChargeDisconnectionGrid
     address: 0x9EED
     length: 4
@@ -415,7 +415,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.StateOfChargeConnectionGrid"
+    name: "Battery state of charge connection grid"
     id: BatteryEnergyStorageSystem_Battery_StateOfChargeConnectionGrid
     address: 0x9EEB
     length: 4
@@ -432,7 +432,7 @@ number:
   # --- Process ---
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.ActivePower"
+    name: "Active power"
     id: BatteryEnergyStorageSystem_ActivePower
     address: 0x7837
     length: 4
@@ -450,7 +450,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.FrequencyNominal"
+    name: "Frequency nominal"
     id: BatteryEnergyStorageSystem_FrequencyNominal
     address: 0x9CC7
     length: 4
@@ -467,7 +467,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.PowerSetpointActive"
+    name: "Power setpoint active"
     id: BatteryEnergyStorageSystem_PowerSetpointActive
     address: 0x9CD5
     length: 4
@@ -483,7 +483,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.PowerSetpointReactive"
+    name: "Power setpoint reactive"
     id: BatteryEnergyStorageSystem_PowerSetpointReactive
     address: 0x9CD9
     length: 4
@@ -501,7 +501,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.CurrentOfBattery"
+    name: "Battery current of battery"
     id: BatteryEnergyStorageSystem_Battery_CurrentOfBattery
     address: 0x787B
     length: 4
@@ -519,7 +519,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.StateOfCharge"
+    name: "Battery state of charge"
     id: BatteryEnergyStorageSystem_Battery_StateOfCharge
     address: 0x787D
     length: 4
@@ -535,7 +535,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.ChargePowerOfStorageMax"
+    name: "Battery charge power of storage max"
     id: BatteryEnergyStorageSystem_Battery_ChargePowerOfStorageMax
     address: 0x9F5B
     length: 4
@@ -552,7 +552,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Battery.DischargePowerOfStorageMax"
+    name: "Battery discharge power of storage max"
     id: BatteryEnergyStorageSystem_Battery_DischargePowerOfStorageMax
     address: 0x9F5F
     length: 4
@@ -569,7 +569,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Grid.Frequency"
+    name: "Grid frequency"
     id: BatteryEnergyStorageSystem_Grid_Frequency
     address: 0x7853
     length: 4
@@ -586,7 +586,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Grid.PowerGridReference"
+    name: "Grid power grid reference"
     id: BatteryEnergyStorageSystem_Grid_PowerGridReference
     address: 0x7891
     length: 4
@@ -604,7 +604,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.Grid.PowerGridConnectionPoint"
+    name: "Grid power grid connection point"
     id: BatteryEnergyStorageSystem_Grid_PowerGridConnectionPoint
     address: 0x7893
     length: 4
@@ -622,7 +622,7 @@ number:
 
   # vito: overview
   - platform: vitohome
-    name: "BatteryEnergyStorageSystem.ReactivePower"
+    name: "Reactive power"
     id: BatteryEnergyStorageSystem_ReactivePower
     address: 0x7855
     length: 4
@@ -653,10 +653,10 @@ text_sensor:
   # the byte width). It is emitted READ-ONLY. To write it, declare it as a
   # `number` with a min_value / max_value / step you have confirmed on the
   # unit: nothing in this catalog bounds what you would send.
-    # NOTE: Vitosoft also defines this field as 'BatteryEnergyStorageSystem.Battery.StateOfChargePowerNominal' (BatteryEnergyStorageSystem.Battery.StateOfChargePowerNominal), 'BatteryEnergyStorageSystem.Master.Battery.StateOfHealth3' (BatteryEnergyStorageSystem.Master.Battery.StateOfHealth3), 'BatteryEnergyStorageSystem.Slave1.Battery.StateOfHealth3' (BatteryEnergyStorageSystem.Slave1.Battery.StateOfHealth3), 'BatteryEnergyStorageSystem.LANInterface' (BatteryEnergyStorageSystem.LANInterface), 'BatteryEnergyStorageSystem.Notification.AlarmMessage3' (BatteryEnergyStorageSystem.Notification.AlarmMessage3), 'BatteryEnergyStorageSystem.Notification.WarningMessage2' (BatteryEnergyStorageSystem.Notification.WarningMessage2), 'BatteryEnergyStorageSystem.Battery.StateOfChargeStandby' (BatteryEnergyStorageSystem.Battery.StateOfChargeStandby), 'BatteryEnergyStorageSystem.Master.Battery.StateOfHealth4' (BatteryEnergyStorageSystem.Master.Battery.StateOfHealth4), 'BatteryEnergyStorageSystem.Slave2.Battery.StateOfHealth3' (BatteryEnergyStorageSystem.Slave2.Battery.StateOfHealth3), 'BatteryEnergyStorageSystem.Notification.AlarmMessage4' (BatteryEnergyStorageSystem.Notification.AlarmMessage4), 'BatteryEnergyStorageSystem.Notification.WarningMessage3' (BatteryEnergyStorageSystem.Notification.WarningMessage3), 'BatteryEnergyStorageSystem.Notification.Overload' (BatteryEnergyStorageSystem.Notification.Overload), 'BatteryEnergyStorageSystem.Slave2.Battery.StateOfHealth2' (BatteryEnergyStorageSystem.Slave2.Battery.StateOfHealth2), 'BatteryEnergyStorageSystem.Master.Battery.StateOfHealth1' (BatteryEnergyStorageSystem.Master.Battery.StateOfHealth1), 'BatteryEnergyStorageSystem.Battery.StateOfChargeRetention' (BatteryEnergyStorageSystem.Battery.StateOfChargeRetention), 'BatteryEnergyStorageSystem.Battery.StateOfChargeOff' (BatteryEnergyStorageSystem.Battery.StateOfChargeOff), 'BatteryEnergyStorageSystem.Master.Battery.StateOfHealth2' (BatteryEnergyStorageSystem.Master.Battery.StateOfHealth2), 'BatteryEnergyStorageSystem.Slave1.Battery.StateOfHealth2' (BatteryEnergyStorageSystem.Slave1.Battery.StateOfHealth2), 'BatteryEnergyStorageSystem.Slave2.Battery.StateOfHealth1' (BatteryEnergyStorageSystem.Slave2.Battery.StateOfHealth1), 'BatteryEnergyStorageSystem.Slave2.Battery.StateOfHealth4' (BatteryEnergyStorageSystem.Slave2.Battery.StateOfHealth4), 'BatteryEnergyStorageSystem.Notification.AlarmMessage1' (BatteryEnergyStorageSystem.Notification.AlarmMessage1), 'BatteryEnergyStorageSystem.Notification.WarningMessage4' (BatteryEnergyStorageSystem.Notification.WarningMessage4), 'BatteryEnergyStorageSystem.Slave1.Battery.StateOfHealth1' (BatteryEnergyStorageSystem.Slave1.Battery.StateOfHealth1), 'BatteryEnergyStorageSystem.Slave1.Battery.StateOfHealth4' (BatteryEnergyStorageSystem.Slave1.Battery.StateOfHealth4), 'BatteryEnergyStorageSystem.StartStop' (BatteryEnergyStorageSystem.StartStop), 'BatteryEnergyStorageSystem.Notification.AlarmMessage2' (BatteryEnergyStorageSystem.Notification.AlarmMessage2), 'BatteryEnergyStorageSystem.Notification.WarningMessage1' (BatteryEnergyStorageSystem.Notification.WarningMessage1)
+    # NOTE: Vitosoft also defines this field as 'Battery state of charge power nominal' (BatteryEnergyStorageSystem.Battery.StateOfChargePowerNominal), 'Energy system power PV' (BatteryEnergyStorageSystem.EnergySystem.PowerPV), 'Master battery state of health3' (BatteryEnergyStorageSystem.Master.Battery.StateOfHealth3), 'Slave1 battery state of health3' (BatteryEnergyStorageSystem.Slave1.Battery.StateOfHealth3), 'LAN interface' (BatteryEnergyStorageSystem.LANInterface), 'Notification alarm message3' (BatteryEnergyStorageSystem.Notification.AlarmMessage3), 'Notification warning message2' (BatteryEnergyStorageSystem.Notification.WarningMessage2), 'Battery state of charge standby' (BatteryEnergyStorageSystem.Battery.StateOfChargeStandby), 'Grid power setpoint grid' (BatteryEnergyStorageSystem.Grid.PowerSetpointGrid), 'Master battery state of health4' (BatteryEnergyStorageSystem.Master.Battery.StateOfHealth4), 'Slave2 battery state of health3' (BatteryEnergyStorageSystem.Slave2.Battery.StateOfHealth3), 'Energy system power HP' (BatteryEnergyStorageSystem.EnergySystem.PowerHP), 'Notification alarm message4' (BatteryEnergyStorageSystem.Notification.AlarmMessage4), 'Notification warning message3' (BatteryEnergyStorageSystem.Notification.WarningMessage3), 'Notification overload' (BatteryEnergyStorageSystem.Notification.Overload), 'Slave2 battery state of health2' (BatteryEnergyStorageSystem.Slave2.Battery.StateOfHealth2), 'Master battery state of health1' (BatteryEnergyStorageSystem.Master.Battery.StateOfHealth1), 'Battery state of charge retention' (BatteryEnergyStorageSystem.Battery.StateOfChargeRetention), 'Battery state of charge off' (BatteryEnergyStorageSystem.Battery.StateOfChargeOff), 'Master battery state of health2' (BatteryEnergyStorageSystem.Master.Battery.StateOfHealth2), 'Slave1 battery state of health2' (BatteryEnergyStorageSystem.Slave1.Battery.StateOfHealth2), 'Slave2 battery state of health1' (BatteryEnergyStorageSystem.Slave2.Battery.StateOfHealth1), 'Slave2 battery state of health4' (BatteryEnergyStorageSystem.Slave2.Battery.StateOfHealth4), 'Notification alarm message1' (BatteryEnergyStorageSystem.Notification.AlarmMessage1), 'Notification warning message4' (BatteryEnergyStorageSystem.Notification.WarningMessage4), 'Energy system power CHP' (BatteryEnergyStorageSystem.EnergySystem.PowerCHP), 'Slave1 battery state of health1' (BatteryEnergyStorageSystem.Slave1.Battery.StateOfHealth1), 'Slave1 battery state of health4' (BatteryEnergyStorageSystem.Slave1.Battery.StateOfHealth4), 'Start stop' (BatteryEnergyStorageSystem.StartStop), 'Notification alarm message2' (BatteryEnergyStorageSystem.Notification.AlarmMessage2), 'Notification warning message1' (BatteryEnergyStorageSystem.Notification.WarningMessage1)
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.StorageMode"
+    name: "Storage mode"
     id: BatteryEnergyStorageSystem_StorageMode
     entity_category: diagnostic
     address: 0x0000
@@ -677,7 +677,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.SelfConsumptionMode"
+    name: "Self consumption mode"
     id: BatteryEnergyStorageSystem_SelfConsumptionMode
     entity_category: diagnostic
     address: 0x9C8B
@@ -699,7 +699,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.RemoteControl"
+    name: "Remote control"
     id: BatteryEnergyStorageSystem_RemoteControl
     entity_category: diagnostic
     address: 0x9CD7
@@ -720,7 +720,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.EnergySavingMode"
+    name: "Energy saving mode"
     id: BatteryEnergyStorageSystem_EnergySavingMode
     entity_category: diagnostic
     address: 0x9F65
@@ -765,7 +765,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Battery.OperationStatusBattery"
+    name: "Battery operation status battery"
     id: BatteryEnergyStorageSystem_Battery_OperationStatusBattery
     entity_category: diagnostic
     address: 0x9D2C
@@ -789,7 +789,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Grid.OperationStatusGrid"
+    name: "Grid operation status grid"
     id: BatteryEnergyStorageSystem_Grid_OperationStatusGrid
     entity_category: diagnostic
     address: 0x78A3
@@ -819,7 +819,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Master.OperationModeRelay1"
+    name: "Master operation mode relay1"
     id: BatteryEnergyStorageSystem_Master_OperationModeRelay1
     entity_category: diagnostic
     address: 0x9E7F
@@ -868,7 +868,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Master.OperationModeRelay2"
+    name: "Master operation mode relay2"
     id: BatteryEnergyStorageSystem_Master_OperationModeRelay2
     entity_category: diagnostic
     address: 0x9E81
@@ -917,7 +917,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Master.OperationModeRelay3"
+    name: "Master operation mode relay3"
     id: BatteryEnergyStorageSystem_Master_OperationModeRelay3
     entity_category: diagnostic
     address: 0x9E83
@@ -966,7 +966,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Master.OperationModeRelay4"
+    name: "Master operation mode relay4"
     id: BatteryEnergyStorageSystem_Master_OperationModeRelay4
     entity_category: diagnostic
     address: 0x9E85
@@ -1015,7 +1015,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Master.OperationModeRelay5"
+    name: "Master operation mode relay5"
     id: BatteryEnergyStorageSystem_Master_OperationModeRelay5
     entity_category: diagnostic
     address: 0x9E87
@@ -1064,7 +1064,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Master.OperationModeRelay6"
+    name: "Master operation mode relay6"
     id: BatteryEnergyStorageSystem_Master_OperationModeRelay6
     entity_category: diagnostic
     address: 0x9E89
@@ -1113,7 +1113,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Master.OperationStatus"
+    name: "Master operation status"
     id: BatteryEnergyStorageSystem_Master_OperationStatus
     entity_category: diagnostic
     address: 0x7927
@@ -1137,7 +1137,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave1.OperationModeRelay1"
+    name: "Slave1 operation mode relay1"
     id: BatteryEnergyStorageSystem_Slave1_OperationModeRelay1
     entity_category: diagnostic
     address: 0x9E8B
@@ -1186,7 +1186,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave1.OperationModeRelay2"
+    name: "Slave1 operation mode relay2"
     id: BatteryEnergyStorageSystem_Slave1_OperationModeRelay2
     entity_category: diagnostic
     address: 0x9E8D
@@ -1235,7 +1235,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave1.OperationModeRelay3"
+    name: "Slave1 operation mode relay3"
     id: BatteryEnergyStorageSystem_Slave1_OperationModeRelay3
     entity_category: diagnostic
     address: 0x9E8F
@@ -1284,7 +1284,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave1.OperationModeRelay4"
+    name: "Slave1 operation mode relay4"
     id: BatteryEnergyStorageSystem_Slave1_OperationModeRelay4
     entity_category: diagnostic
     address: 0x9E91
@@ -1333,7 +1333,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave1.OperationModeRelay5"
+    name: "Slave1 operation mode relay5"
     id: BatteryEnergyStorageSystem_Slave1_OperationModeRelay5
     entity_category: diagnostic
     address: 0x9E93
@@ -1382,7 +1382,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave1.OperationModeRelay6"
+    name: "Slave1 operation mode relay6"
     id: BatteryEnergyStorageSystem_Slave1_OperationModeRelay6
     entity_category: diagnostic
     address: 0x9E95
@@ -1431,7 +1431,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave2.OperationStatus"
+    name: "Slave2 operation status"
     id: BatteryEnergyStorageSystem_Slave2_OperationStatus
     entity_category: diagnostic
     address: 0x794F
@@ -1455,7 +1455,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave2.OperationModeRelay1"
+    name: "Slave2 operation mode relay1"
     id: BatteryEnergyStorageSystem_Slave2_OperationModeRelay1
     entity_category: diagnostic
     address: 0x9E97
@@ -1504,7 +1504,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave2.OperationModeRelay2"
+    name: "Slave2 operation mode relay2"
     id: BatteryEnergyStorageSystem_Slave2_OperationModeRelay2
     entity_category: diagnostic
     address: 0x9E99
@@ -1553,7 +1553,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave2.OperationModeRelay3"
+    name: "Slave2 operation mode relay3"
     id: BatteryEnergyStorageSystem_Slave2_OperationModeRelay3
     entity_category: diagnostic
     address: 0x9E9B
@@ -1602,7 +1602,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave2.OperationModeRelay4"
+    name: "Slave2 operation mode relay4"
     id: BatteryEnergyStorageSystem_Slave2_OperationModeRelay4
     entity_category: diagnostic
     address: 0x9E9D
@@ -1651,7 +1651,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave2.OperationModeRelay5"
+    name: "Slave2 operation mode relay5"
     id: BatteryEnergyStorageSystem_Slave2_OperationModeRelay5
     entity_category: diagnostic
     address: 0x9E9F
@@ -1700,7 +1700,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave2.OperationModeRelay6"
+    name: "Slave2 operation mode relay6"
     id: BatteryEnergyStorageSystem_Slave2_OperationModeRelay6
     entity_category: diagnostic
     address: 0x9EA1
@@ -1749,7 +1749,7 @@ text_sensor:
   # unit: nothing in this catalog bounds what you would send.
   - platform: vitohome
     type: enum
-    name: "BatteryEnergyStorageSystem.Slave1.OperationStatus"
+    name: "Slave1 operation status"
     id: BatteryEnergyStorageSystem_Slave1_OperationStatus
     entity_category: diagnostic
     address: 0x794D
@@ -1766,6 +1766,6 @@ text_sensor:
       0x0133: "307: Ok"
 
 # --- datapoints needing custom decode (not auto-emitted) ---
-# BatteryEnergyStorageSystem.IPAddress @ 0x9CDF: NoConversion length 32 > 4 bytes -> custom decode
-# BatteryEnergyStorageSystem.SubnetMask @ 0x9CE7: NoConversion length 32 > 4 bytes -> custom decode
-# BatteryEnergyStorageSystem.AddressGateway @ 0x9CEF: NoConversion length 32 > 4 bytes -> custom decode
+# IP address @ 0x9CDF: NoConversion length 32 > 4 bytes -> custom decode
+# Subnet mask @ 0x9CE7: NoConversion length 32 > 4 bytes -> custom decode
+# Address gateway @ 0x9CEF: NoConversion length 32 > 4 bytes -> custom decode

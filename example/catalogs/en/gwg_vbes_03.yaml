@@ -961,7 +961,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "CENTRAL FAULT"
+    name: "Central fault"
     id: GWG_AusgangSammelstoerung
     entity_category: diagnostic
     address: 0x0001

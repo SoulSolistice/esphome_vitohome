@@ -40,10 +40,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 4 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 2 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 1 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -728,7 +727,7 @@ binary_sensor:
   # --- Information / Heizkreis A1 ---
   # vito: circuit=hk1 overview
   - platform: vitohome
-    name: "Heizkreispumpe A1M1 (HK_PumpenzustandA1M1)"
+    name: "Heizkreispumpe A1M1"
     id: HK_PumpenzustandA1M1
     address: 0x2906
     length: 1
@@ -1096,7 +1095,7 @@ binary_sensor:
   # --- HC1 ---
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Heizkreispumpe A1M1 (nvoRelayState_Heizkreispumpe)"
+    name: "Heizkreispumpe A1M1 (LON)"
     id: nvoRelayState_Heizkreispumpe
     address: 0xA152
     length: 2
@@ -1804,7 +1803,7 @@ select:
   #  * The 'aktuelle Betriebsart' READ (a bit-field in the 0x2500 block)
   #    does NOT decode correctly and is intentionally not emitted.
   - platform: vitohome
-    name: "Betriebsart A1M1 (BedienteilBetriebsartA1M1)"
+    name: "Betriebsart A1M1 (Bedienteil)"
     id: BedienteilBetriebsartA1M1
     address: 0x2320
     length: 1
@@ -2615,7 +2614,7 @@ select:
   #  * The 'aktuelle Betriebsart' READ (a bit-field in the 0x2500 block)
   #    does NOT decode correctly and is intentionally not emitted.
   - platform: vitohome
-    name: "Betriebsart A1M1 (BedienBetriebsartA1M1)"
+    name: "Betriebsart A1M1"
     id: BedienBetriebsartA1M1
     address: 0x2301
     length: 1

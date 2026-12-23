@@ -35,10 +35,9 @@
 # factory state or delete stored data (lists, error history, trend
 # channels). Nothing undoes them. Uncomment one only to run it on purpose.
 #
-# 104 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 102 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 3 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -247,7 +246,7 @@ sensor:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Rücklauftemperatur (RuecklauftemperaturM1)"
+    name: "Rücklauftemperatur (HK1)"
     id: RuecklauftemperaturM1
     address: 0x2902
     length: 2
@@ -293,7 +292,7 @@ sensor:
 
   # vito: circuit=hk2 overview trend
   - platform: vitohome
-    name: "Rücklauftemperatur (RuecklauftemperaturM2)"
+    name: "Rücklauftemperatur (HK2)"
     id: RuecklauftemperaturM2
     address: 0x3902
     length: 2
@@ -432,7 +431,7 @@ sensor:
 
   # vito: circuit=boiler trend
   - platform: vitohome
-    name: "Kesseltemperatur (Kesselisttemperatur_NR1)"
+    name: "Kesseltemperatur"
     id: Kesselisttemperatur_NR1
     address: 0x5500
     length: 2
@@ -734,7 +733,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur bei Stufe1 Ein (KS_Karte_GasMinTempSt1Ein)"
+    name: "Minimaltemperatur bei Stufe1 Ein (Codierkarte Gas)"
     id: KS_Karte_GasMinTempSt1Ein
     address: 0x1060
     length: 16
@@ -748,7 +747,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur bei Stufe1 Aus (KS_Karte_GasMinTempSt1Aus)"
+    name: "Minimaltemperatur bei Stufe1 Aus (Codierkarte Gas)"
     id: KS_Karte_GasMinTempSt1Aus
     address: 0x1060
     length: 16
@@ -762,7 +761,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur bei Stufe2 Ein (KS_Karte_GasMinTempSt2Ein)"
+    name: "Minimaltemperatur bei Stufe2 Ein (Codierkarte Gas)"
     id: KS_Karte_GasMinTempSt2Ein
     address: 0x1060
     length: 16
@@ -776,7 +775,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur bei Stufe2 Aus (KS_Karte_GasMinTempSt2Aus)"
+    name: "Minimaltemperatur bei Stufe2 Aus (Codierkarte Gas)"
     id: KS_Karte_GasMinTempSt2Aus
     address: 0x1060
     length: 16
@@ -790,7 +789,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur bei ModBrenner Ein (KS_Karte_GasMinTempModBrennerEin)"
+    name: "Minimaltemperatur bei ModBrenner Ein (Codierkarte Gas)"
     id: KS_Karte_GasMinTempModBrennerEin
     address: 0x1060
     length: 16
@@ -804,7 +803,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur bei ModBrenner Aus (KS_Karte_GasMinTempModBrennerAus)"
+    name: "Minimaltemperatur bei ModBrenner Aus (Codierkarte Gas)"
     id: KS_Karte_GasMinTempModBrennerAus
     address: 0x1060
     length: 16
@@ -818,7 +817,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur Ausschaltpunkt 2 (KS_Karte_GasMinTempAusschaltPkt_2)"
+    name: "Minimaltemperatur Ausschaltpunkt 2 (Codierkarte Gas)"
     id: KS_Karte_GasMinTempAusschaltPkt_2
     address: 0x1060
     length: 16
@@ -844,7 +843,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur bei Stufe1 Ein (KS_Karte_OelMinTempSt1Ein)"
+    name: "Minimaltemperatur bei Stufe1 Ein (Codierkarte Öl)"
     id: KS_Karte_OelMinTempSt1Ein
     address: 0x1030
     length: 16
@@ -858,7 +857,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur bei Stufe1 Aus (KS_Karte_OelMinTempSt1Aus)"
+    name: "Minimaltemperatur bei Stufe1 Aus (Codierkarte Öl)"
     id: KS_Karte_OelMinTempSt1Aus
     address: 0x1030
     length: 16
@@ -872,7 +871,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur bei Stufe2 Ein (KS_Karte_OelMinTempSt2Ein)"
+    name: "Minimaltemperatur bei Stufe2 Ein (Codierkarte Öl)"
     id: KS_Karte_OelMinTempSt2Ein
     address: 0x1030
     length: 16
@@ -886,7 +885,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur bei Stufe2 Aus (KS_Karte_OelMinTempSt2Aus)"
+    name: "Minimaltemperatur bei Stufe2 Aus (Codierkarte Öl)"
     id: KS_Karte_OelMinTempSt2Aus
     address: 0x1030
     length: 16
@@ -900,7 +899,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur bei ModBrenner Ein (KS_Karte_OelMinTempModBrennerEin)"
+    name: "Minimaltemperatur bei ModBrenner Ein (Codierkarte Öl)"
     id: KS_Karte_OelMinTempModBrennerEin
     address: 0x1030
     length: 16
@@ -914,7 +913,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur bei ModBrenner Aus (KS_Karte_OelMinTempModBrennerAus)"
+    name: "Minimaltemperatur bei ModBrenner Aus (Codierkarte Öl)"
     id: KS_Karte_OelMinTempModBrennerAus
     address: 0x1030
     length: 16
@@ -928,7 +927,7 @@ sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Minimaltemperatur Ausschaltpunkt 2 (KS_Karte_OelMinTempAusschaltPkt_2)"
+    name: "Minimaltemperatur Ausschaltpunkt 2 (Codierkarte Öl)"
     id: KS_Karte_OelMinTempAusschaltPkt_2
     address: 0x1030
     length: 16
@@ -970,7 +969,7 @@ sensor:
   # --- Überblick / Kessel ---
   # vito: circuit=boiler overview trend
   - platform: vitohome
-    name: "Kesseltemperatur (TiefpassTemperaturwert_KTS)"
+    name: "Kesseltemperatur (gefiltert)"
     id: TiefpassTemperaturwert_KTS
     address: 0x0810
     length: 2
@@ -1075,7 +1074,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Vorlaufsolltemperatur Kessel (VT_SollKesselA1M1_NR1)"
+    name: "Vorlaufsolltemperatur Kessel (HK1)"
     id: VT_SollKesselA1M1_NR1
     address: 0x2546
     length: 2
@@ -1193,7 +1192,7 @@ sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Vorlaufsolltemperatur Kessel (VT_SollKesselM3_NR1)"
+    name: "Vorlaufsolltemperatur Kessel (HK3)"
     id: VT_SollKesselM3_NR1
     address: 0x4546
     length: 2
@@ -1569,7 +1568,7 @@ binary_sensor:
     update_interval: 60s
 
   - platform: vitohome
-    name: "Externe Betriebsarten-umschaltung M2 (D2_Ex_BA_M2)"
+    name: "Externe Betriebsarten-umschaltung M2 (Schaltmodul V)"
     id: D2_Ex_BA_M2
     address: 0x757A
     length: 1
@@ -1661,7 +1660,7 @@ binary_sensor:
   # --- Erweiterte Diagnose / Codierkarte Gas ---
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe bei Frostgefahr Dauernd Abschalt (KS_Karte_GasMinStBeifFrostgefahrDAbschalt)"
+    name: "MindestStufe bei Frostgefahr Dauernd Abschalt (Codierkarte Gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrDAbschalt
     address: 0x1070
     length: 16
@@ -1673,7 +1672,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr DauerndAbschalt (KS_Karte_GasMinStfMitOhneFrostgefahrDAbschalt)"
+    name: "MindestStufe mit⁄ohne Frostgefahr DauerndAbschalt (Codierkarte Gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrDAbschalt
     address: 0x1070
     length: 16
@@ -1685,7 +1684,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Dauernd Abschalt (KS_Karte_GasEinNachHeizkurveDAbschalt)"
+    name: "Ein nach Heizkurve Dauernd Abschalt (Codierkarte Gas)"
     id: KS_Karte_GasEinNachHeizkurveDAbschalt
     address: 0x1070
     length: 16
@@ -1697,7 +1696,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Dauernd Abschalt (KS_Karte_GasMinStfBrenner2DAbschalt)"
+    name: "Mindeststufe für Brennerstufe2 Dauernd Abschalt (Codierkarte Gas)"
     id: KS_Karte_GasMinStfBrenner2DAbschalt
     address: 0x1070
     length: 16
@@ -1709,7 +1708,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Dauernd Abschalt (KS_Karte_GasMinStfTrotzSollwertDAbschalt)"
+    name: "Mindeststufe trotz fehlendem Sollwert Dauernd Abschalt (Codierkarte Gas)"
     id: KS_Karte_GasMinStfTrotzSollwertDAbschalt
     address: 0x1070
     length: 16
@@ -1720,7 +1719,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Dauernd Abschalt (KS_Karte_Gas2terAusschPktMinStfDAbschalt)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Dauernd Abschalt (Codierkarte Gas)"
     id: KS_Karte_Gas2terAusschPktMinStfDAbschalt
     address: 0x1070
     length: 16
@@ -1731,7 +1730,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe bei Frostgefahr Sommerbetrieb (KS_Karte_GasMinStBeifFrostgefahrSomerBtr)"
+    name: "MindestStufe bei Frostgefahr Sommerbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrSomerBtr
     address: 0x1070
     length: 16
@@ -1743,7 +1742,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr Sommerbetrieb (KS_Karte_GasMinStfMitOhneFrostgefahrSommerBtr)"
+    name: "MindestStufe mit⁄ohne Frostgefahr Sommerbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrSommerBtr
     address: 0x1070
     length: 16
@@ -1755,7 +1754,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Sommerbetrieb (KS_Karte_GasEinNachHeizkurveSommerBtr)"
+    name: "Ein nach Heizkurve Sommerbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasEinNachHeizkurveSommerBtr
     address: 0x1070
     length: 16
@@ -1767,7 +1766,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Sommerbetrieb (KS_Karte_GasMinStfBrenner2SommerBtr)"
+    name: "Mindeststufe für Brennerstufe2 Sommerbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfBrenner2SommerBtr
     address: 0x1070
     length: 16
@@ -1779,7 +1778,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Sommerbetrieb (KS_Karte_GasMinStfTrotzSollwertSommerBtr)"
+    name: "Mindeststufe trotz fehlendem Sollwert Sommerbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfTrotzSollwertSommerBtr
     address: 0x1070
     length: 16
@@ -1790,7 +1789,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Sommerbetrieb (KS_Karte_Gas2terAusschPktMinStfSommerBtr)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Sommerbetrieb (Codierkarte Gas)"
     id: KS_Karte_Gas2terAusschPktMinStfSommerBtr
     address: 0x1070
     length: 16
@@ -1801,7 +1800,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe bei Frostgefahr Heizbetrieb (KS_Karte_GasMinStBeifFrostgefahrHeizbetrieb)"
+    name: "MindestStufe bei Frostgefahr Heizbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrHeizbetrieb
     address: 0x1070
     length: 16
@@ -1813,7 +1812,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr Heizbetrieb (KS_Karte_GasMinStfMitOhneFrostgefahrHeizBtr)"
+    name: "MindestStufe mit⁄ohne Frostgefahr Heizbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrHeizBtr
     address: 0x1070
     length: 16
@@ -1825,7 +1824,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Heizbetrieb (KS_Karte_GasEinNachHeizkurveHeizBtr)"
+    name: "Ein nach Heizkurve Heizbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasEinNachHeizkurveHeizBtr
     address: 0x1070
     length: 16
@@ -1837,7 +1836,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Heizbetrieb (KS_Karte_GasMinStfBrenner2HeizBtr)"
+    name: "Mindeststufe für Brennerstufe2 Heizbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfBrenner2HeizBtr
     address: 0x1070
     length: 16
@@ -1849,7 +1848,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Heizbetrieb (KS_Karte_GasMinStfTrotzSollwertHeizBtr)"
+    name: "Mindeststufe trotz fehlendem Sollwert Heizbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfTrotzSollwertHeizBtr
     address: 0x1070
     length: 16
@@ -1860,7 +1859,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Heizbetrieb (KS_Karte_Gas2terAusschPktMinStfHeizbetrieb)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Heizbetrieb (Codierkarte Gas)"
     id: KS_Karte_Gas2terAusschPktMinStfHeizbetrieb
     address: 0x1070
     length: 16
@@ -1871,7 +1870,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe bei Frostgefahr Abschaltbetrieb (KS_Karte_GasMinStBeifFrostgefahrAbschaltBtr)"
+    name: "MindestStufe bei Frostgefahr Abschaltbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrAbschaltBtr
     address: 0x1070
     length: 16
@@ -1883,7 +1882,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr Abschaltbetrieb (KS_Karte_GasMinStfMitOhneFrostgefahrAbschaltBtr)"
+    name: "MindestStufe mit⁄ohne Frostgefahr Abschaltbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrAbschaltBtr
     address: 0x1070
     length: 16
@@ -1895,7 +1894,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Abschaltbetrieb (KS_Karte_GasEinNachHeizkurveAbschaltBtr)"
+    name: "Ein nach Heizkurve Abschaltbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasEinNachHeizkurveAbschaltBtr
     address: 0x1070
     length: 16
@@ -1907,7 +1906,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Abschaltbetrieb (KS_Karte_GasMinStfBrenner2AbschaltBtr)"
+    name: "Mindeststufe für Brennerstufe2 Abschaltbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfBrenner2AbschaltBtr
     address: 0x1070
     length: 16
@@ -1919,7 +1918,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Abschaltbetrieb (KS_Karte_GasMinStfTrotzSollwertAbschaltBtr)"
+    name: "Mindeststufe trotz fehlendem Sollwert Abschaltbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfTrotzSollwertAbschaltBtr
     address: 0x1070
     length: 16
@@ -1930,7 +1929,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Abschaltbetrieb (KS_Karte_Gas2terAusschPktMinStfAbschaltBtr)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Abschaltbetrieb (Codierkarte Gas)"
     id: KS_Karte_Gas2terAusschPktMinStfAbschaltBtr
     address: 0x1070
     length: 16
@@ -1953,7 +1952,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr Reduzierter Betrieb (KS_Karte_GasMinStfMitOhneFrostgefahrReduzBtr)"
+    name: "MindestStufe mit⁄ohne Frostgefahr Reduzierter Betrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrReduzBtr
     address: 0x1070
     length: 16
@@ -1965,7 +1964,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Reduzierter Betrieb (KS_Karte_GasEinNachHeizkurveReduzBtr)"
+    name: "Ein nach Heizkurve Reduzierter Betrieb (Codierkarte Gas)"
     id: KS_Karte_GasEinNachHeizkurveReduzBtr
     address: 0x1070
     length: 16
@@ -1977,7 +1976,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Reduzierter Betrieb (KS_Karte_GasMinStfBrenner2ReduzBtr)"
+    name: "Mindeststufe für Brennerstufe2 Reduzierter Betrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfBrenner2ReduzBtr
     address: 0x1070
     length: 16
@@ -1989,7 +1988,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Dau. Reduz. Betr. (KS_Karte_GasMinStfTrotzSollwertDReduzBtr)"
+    name: "Mindeststufe trotz fehlendem Sollwert Dau. Reduz. Betr. (Codierkarte Gas)"
     id: KS_Karte_GasMinStfTrotzSollwertDReduzBtr
     address: 0x1070
     length: 16
@@ -2000,7 +1999,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Reduzierter Betrieb (KS_Karte_Gas2terAusschPktMinStfReduzBtr)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Reduzierter Betrieb (Codierkarte Gas)"
     id: KS_Karte_Gas2terAusschPktMinStfReduzBtr
     address: 0x1070
     length: 16
@@ -2011,7 +2010,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe bei Frostgefahr Dau. Reduzierter Betrieb (KS_Karte_GasMinStBeifFrostgefahrDReduzBtr)"
+    name: "MindestStufe bei Frostgefahr Dau. Reduzierter Betrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrDReduzBtr
     address: 0x1070
     length: 16
@@ -2023,7 +2022,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr Dau. Reduz. Betrieb (KS_Karte_GasMinStfMitOhneFrostgefahrDReduzBtr)"
+    name: "MindestStufe mit⁄ohne Frostgefahr Dau. Reduz. Betrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrDReduzBtr
     address: 0x1070
     length: 16
@@ -2035,7 +2034,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Dau. Reduz. Betrieb (KS_Karte_GasEinNachHeizkurveDReduzrBtr)"
+    name: "Ein nach Heizkurve Dau. Reduz. Betrieb (Codierkarte Gas)"
     id: KS_Karte_GasEinNachHeizkurveDReduzrBtr
     address: 0x1070
     length: 16
@@ -2047,7 +2046,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Dau. Reduz. Betrieb (KS_Karte_GasMinStfBrenner2DReduzBtr)"
+    name: "Mindeststufe für Brennerstufe2 Dau. Reduz. Betrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfBrenner2DReduzBtr
     address: 0x1070
     length: 16
@@ -2059,7 +2058,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Reduzierter Betrieb (KS_Karte_GasMinStfTrotzSollwertReduzBtr)"
+    name: "Mindeststufe trotz fehlendem Sollwert Reduzierter Betrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfTrotzSollwertReduzBtr
     address: 0x1070
     length: 16
@@ -2070,7 +2069,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Dau. Reduz. Btr. (KS_Karte_Gas2terAusschPktMinStfDReduzBtr)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Dau. Reduz. Btr. (Codierkarte Gas)"
     id: KS_Karte_Gas2terAusschPktMinStfDReduzBtr
     address: 0x1070
     length: 16
@@ -2081,7 +2080,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe bei Frostgefahr Dauernd Heizbetrieb (KS_Karte_GasMinStBeifFrostgefahrDHeizBtr)"
+    name: "MindestStufe bei Frostgefahr Dauernd Heizbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStBeifFrostgefahrDHeizBtr
     address: 0x1070
     length: 16
@@ -2093,7 +2092,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr Dau. Heizbetrieb (KS_Karte_GasMinStfMitOhneFrostgefahrDHeizBtr)"
+    name: "MindestStufe mit⁄ohne Frostgefahr Dau. Heizbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfMitOhneFrostgefahrDHeizBtr
     address: 0x1070
     length: 16
@@ -2105,7 +2104,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Dau. Heizbetrieb (KS_Karte_GasEinNachHeizkurverDHeizBtr)"
+    name: "Ein nach Heizkurve Dau. Heizbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasEinNachHeizkurverDHeizBtr
     address: 0x1070
     length: 16
@@ -2117,7 +2116,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Dau. Heizbetrieb (KS_Karte_GasMinStfBrenner2DHeizBtr)"
+    name: "Mindeststufe für Brennerstufe2 Dau. Heizbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfBrenner2DHeizBtr
     address: 0x1070
     length: 16
@@ -2129,7 +2128,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Dau. Heizbetrieb (KS_Karte_GasMinStfTrotzSollwertDHeizrBtr)"
+    name: "Mindeststufe trotz fehlendem Sollwert Dau. Heizbetrieb (Codierkarte Gas)"
     id: KS_Karte_GasMinStfTrotzSollwertDHeizrBtr
     address: 0x1070
     length: 16
@@ -2140,7 +2139,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Dauernd Heizbtrieb (KS_Karte_Gas2terAusschPktMinStfDHeizbetrieb)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Dauernd Heizbtrieb (Codierkarte Gas)"
     id: KS_Karte_Gas2terAusschPktMinStfDHeizbetrieb
     address: 0x1070
     length: 16
@@ -2152,7 +2151,7 @@ binary_sensor:
   # --- Erweiterte Diagnose / Codierkarte Oel ---
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe bei Frostgefahr Dauernd Abschalt (KS_Karte_OelMinStBeifFrostgefahrDAbschalt)"
+    name: "MindestStufe bei Frostgefahr Dauernd Abschalt (Codierkarte Öl)"
     id: KS_Karte_OelMinStBeifFrostgefahrDAbschalt
     address: 0x1040
     length: 16
@@ -2164,7 +2163,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr DauerndAbschalt (KS_Karte_OelMinStfMitOhneFrostgefahrDAbschalt)"
+    name: "MindestStufe mit⁄ohne Frostgefahr DauerndAbschalt (Codierkarte Öl)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrDAbschalt
     address: 0x1040
     length: 16
@@ -2176,7 +2175,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Dauernd Abschalt (KS_Karte_OelEinNachHeizkurveDAbschalt)"
+    name: "Ein nach Heizkurve Dauernd Abschalt (Codierkarte Öl)"
     id: KS_Karte_OelEinNachHeizkurveDAbschalt
     address: 0x1040
     length: 16
@@ -2188,7 +2187,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Dauernd Abschalt (KS_Karte_OelMinStfBrenner2DAbschalt)"
+    name: "Mindeststufe für Brennerstufe2 Dauernd Abschalt (Codierkarte Öl)"
     id: KS_Karte_OelMinStfBrenner2DAbschalt
     address: 0x1040
     length: 16
@@ -2200,7 +2199,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Dauernd Abschalt (KS_Karte_OelMinStfTrotzSollwertDAbschalt)"
+    name: "Mindeststufe trotz fehlendem Sollwert Dauernd Abschalt (Codierkarte Öl)"
     id: KS_Karte_OelMinStfTrotzSollwertDAbschalt
     address: 0x1040
     length: 16
@@ -2211,7 +2210,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Dauernd Abschalt (KS_Karte_Oel2terAusschPktMinStfDAbschalt)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Dauernd Abschalt (Codierkarte Öl)"
     id: KS_Karte_Oel2terAusschPktMinStfDAbschalt
     address: 0x1040
     length: 16
@@ -2222,7 +2221,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe bei Frostgefahr Sommerbetrieb (KS_Karte_OelMinStBeifFrostgefahrSomerBtr)"
+    name: "MindestStufe bei Frostgefahr Sommerbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStBeifFrostgefahrSomerBtr
     address: 0x1040
     length: 16
@@ -2234,7 +2233,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr Sommerbetrieb (KS_Karte_OelMinStfMitOhneFrostgefahrSommerBtr)"
+    name: "MindestStufe mit⁄ohne Frostgefahr Sommerbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrSommerBtr
     address: 0x1040
     length: 16
@@ -2246,7 +2245,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Sommerbetrieb (KS_Karte_OelEinNachHeizkurveSommerBtr)"
+    name: "Ein nach Heizkurve Sommerbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelEinNachHeizkurveSommerBtr
     address: 0x1040
     length: 16
@@ -2258,7 +2257,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Sommerbetrieb (KS_Karte_OelMinStfBrenner2SommerBtr)"
+    name: "Mindeststufe für Brennerstufe2 Sommerbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfBrenner2SommerBtr
     address: 0x1040
     length: 16
@@ -2270,7 +2269,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Sommerbetrieb (KS_Karte_OelMinStfTrotzSollwertSommerBtr)"
+    name: "Mindeststufe trotz fehlendem Sollwert Sommerbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfTrotzSollwertSommerBtr
     address: 0x1040
     length: 16
@@ -2281,7 +2280,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Sommerbetrieb (KS_Karte_Oel2terAusschPktMinStfSommerBtr)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Sommerbetrieb (Codierkarte Öl)"
     id: KS_Karte_Oel2terAusschPktMinStfSommerBtr
     address: 0x1040
     length: 16
@@ -2292,7 +2291,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe bei Frostgefahr Heizbetrieb (KS_Karte_OelMinStBeifFrostgefahrHeizbetrieb)"
+    name: "MindestStufe bei Frostgefahr Heizbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStBeifFrostgefahrHeizbetrieb
     address: 0x1040
     length: 16
@@ -2304,7 +2303,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr Heizbetrieb (KS_Karte_OelMinStfMitOhneFrostgefahrHeizBtr)"
+    name: "MindestStufe mit⁄ohne Frostgefahr Heizbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrHeizBtr
     address: 0x1040
     length: 16
@@ -2316,7 +2315,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Heizbetrieb (KS_Karte_OelEinNachHeizkurveHeizBtr)"
+    name: "Ein nach Heizkurve Heizbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelEinNachHeizkurveHeizBtr
     address: 0x1040
     length: 16
@@ -2328,7 +2327,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Heizbetrieb (KS_Karte_OelMinStfBrenner2HeizBtr)"
+    name: "Mindeststufe für Brennerstufe2 Heizbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfBrenner2HeizBtr
     address: 0x1040
     length: 16
@@ -2340,7 +2339,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Heizbetrieb (KS_Karte_OelMinStfTrotzSollwertHeizBtr)"
+    name: "Mindeststufe trotz fehlendem Sollwert Heizbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfTrotzSollwertHeizBtr
     address: 0x1040
     length: 16
@@ -2351,7 +2350,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Heizbetrieb (KS_Karte_Oel2terAusschPktMinStfHeizbetrieb)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Heizbetrieb (Codierkarte Öl)"
     id: KS_Karte_Oel2terAusschPktMinStfHeizbetrieb
     address: 0x1040
     length: 16
@@ -2362,7 +2361,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe bei Frostgefahr Abschaltbetrieb (KS_Karte_OelMinStBeifFrostgefahrAbschaltBtr)"
+    name: "MindestStufe bei Frostgefahr Abschaltbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStBeifFrostgefahrAbschaltBtr
     address: 0x1040
     length: 16
@@ -2374,7 +2373,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr Abschaltbetrieb (KS_Karte_OelMinStfMitOhneFrostgefahrAbschaltBtr)"
+    name: "MindestStufe mit⁄ohne Frostgefahr Abschaltbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrAbschaltBtr
     address: 0x1040
     length: 16
@@ -2386,7 +2385,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Abschaltbetrieb (KS_Karte_OelEinNachHeizkurveAbschaltBtr)"
+    name: "Ein nach Heizkurve Abschaltbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelEinNachHeizkurveAbschaltBtr
     address: 0x1040
     length: 16
@@ -2398,7 +2397,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Abschaltbetrieb (KS_Karte_OelMinStfBrenner2AbschaltBtr)"
+    name: "Mindeststufe für Brennerstufe2 Abschaltbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfBrenner2AbschaltBtr
     address: 0x1040
     length: 16
@@ -2410,7 +2409,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Abschaltbetrieb (KS_Karte_OelMinStfTrotzSollwertAbschaltBtr)"
+    name: "Mindeststufe trotz fehlendem Sollwert Abschaltbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfTrotzSollwertAbschaltBtr
     address: 0x1040
     length: 16
@@ -2421,7 +2420,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Abschaltbetrieb (KS_Karte_Oel2terAusschPktMinStfAbschaltBtr)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Abschaltbetrieb (Codierkarte Öl)"
     id: KS_Karte_Oel2terAusschPktMinStfAbschaltBtr
     address: 0x1040
     length: 16
@@ -2432,7 +2431,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr Reduzierter Betrieb (KS_Karte_OelMinStfMitOhneFrostgefahrReduzBtr)"
+    name: "MindestStufe mit⁄ohne Frostgefahr Reduzierter Betrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrReduzBtr
     address: 0x1040
     length: 16
@@ -2444,7 +2443,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Reduzierter Betrieb (KS_Karte_OelEinNachHeizkurveReduzBtr)"
+    name: "Ein nach Heizkurve Reduzierter Betrieb (Codierkarte Öl)"
     id: KS_Karte_OelEinNachHeizkurveReduzBtr
     address: 0x1040
     length: 16
@@ -2456,7 +2455,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Reduzierter Betrieb (KS_Karte_OelMinStfBrenner2ReduzBtr)"
+    name: "Mindeststufe für Brennerstufe2 Reduzierter Betrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfBrenner2ReduzBtr
     address: 0x1040
     length: 16
@@ -2468,7 +2467,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Reduzierter Betrieb (KS_Karte_OelMinStfTrotzSollwertReduzBtr)"
+    name: "Mindeststufe trotz fehlendem Sollwert Reduzierter Betrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfTrotzSollwertReduzBtr
     address: 0x1040
     length: 16
@@ -2479,7 +2478,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Reduzierter Betrieb (KS_Karte_Oel2terAusschPktMinStfReduzBtr)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Reduzierter Betrieb (Codierkarte Öl)"
     id: KS_Karte_Oel2terAusschPktMinStfReduzBtr
     address: 0x1040
     length: 16
@@ -2490,7 +2489,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe bei Frostgefahr Dau. Reduzierter Betrieb (KS_Karte_OelMinStBeifFrostgefahrDReduzBtr)"
+    name: "MindestStufe bei Frostgefahr Dau. Reduzierter Betrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStBeifFrostgefahrDReduzBtr
     address: 0x1040
     length: 16
@@ -2502,7 +2501,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr Dau. Reduz. Betrieb (KS_Karte_OelMinStfMitOhneFrostgefahrDReduzBtr)"
+    name: "MindestStufe mit⁄ohne Frostgefahr Dau. Reduz. Betrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrDReduzBtr
     address: 0x1040
     length: 16
@@ -2514,7 +2513,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Dau. Reduz. Betrieb (KS_Karte_OelEinNachHeizkurveDReduzrBtr)"
+    name: "Ein nach Heizkurve Dau. Reduz. Betrieb (Codierkarte Öl)"
     id: KS_Karte_OelEinNachHeizkurveDReduzrBtr
     address: 0x1040
     length: 16
@@ -2526,7 +2525,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Dau. Reduz. Betrieb (KS_Karte_OelMinStfBrenner2DReduzBtr)"
+    name: "Mindeststufe für Brennerstufe2 Dau. Reduz. Betrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfBrenner2DReduzBtr
     address: 0x1040
     length: 16
@@ -2538,7 +2537,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Dau. Reduz. Betr. (KS_Karte_OelMinStfTrotzSollwertDReduzBtr)"
+    name: "Mindeststufe trotz fehlendem Sollwert Dau. Reduz. Betr. (Codierkarte Öl)"
     id: KS_Karte_OelMinStfTrotzSollwertDReduzBtr
     address: 0x1040
     length: 16
@@ -2549,7 +2548,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Dau. Reduz. Btr. (KS_Karte_Oel2terAusschPktMinStfDReduzBtr)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Dau. Reduz. Btr. (Codierkarte Öl)"
     id: KS_Karte_Oel2terAusschPktMinStfDReduzBtr
     address: 0x1040
     length: 16
@@ -2560,7 +2559,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe bei Frostgefahr Dauernd Heizbetrieb (KS_Karte_OelMinStBeifFrostgefahrDHeizBtr)"
+    name: "MindestStufe bei Frostgefahr Dauernd Heizbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStBeifFrostgefahrDHeizBtr
     address: 0x1040
     length: 16
@@ -2572,7 +2571,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "MindestStufe mit⁄ohne Frostgefahr Dau. Heizbetrieb (KS_Karte_OelMinStfMitOhneFrostgefahrDHeizBtr)"
+    name: "MindestStufe mit⁄ohne Frostgefahr Dau. Heizbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfMitOhneFrostgefahrDHeizBtr
     address: 0x1040
     length: 16
@@ -2584,7 +2583,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Ein nach Heizkurve Dau. Heizbetrieb (KS_Karte_OelEinNachHeizkurverDHeizBtr)"
+    name: "Ein nach Heizkurve Dau. Heizbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelEinNachHeizkurverDHeizBtr
     address: 0x1040
     length: 16
@@ -2596,7 +2595,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe für Brennerstufe2 Dau. Heizbetrieb (KS_Karte_OelMinStfBrenner2DHeizBtr)"
+    name: "Mindeststufe für Brennerstufe2 Dau. Heizbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfBrenner2DHeizBtr
     address: 0x1040
     length: 16
@@ -2608,7 +2607,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Mindeststufe trotz fehlendem Sollwert Dau. Heizbetrieb (KS_Karte_OelMinStfTrotzSollwertDHeizrBtr)"
+    name: "Mindeststufe trotz fehlendem Sollwert Dau. Heizbetrieb (Codierkarte Öl)"
     id: KS_Karte_OelMinStfTrotzSollwertDHeizrBtr
     address: 0x1040
     length: 16
@@ -2619,7 +2618,7 @@ binary_sensor:
 
   # vito: level=td
   - platform: vitohome
-    name: "Zweiter Ausschaltpunkt Mindeststufe Dauernd Heizbtrieb (KS_Karte_Oel2terAusschPktMinStfDHeizbetrieb)"
+    name: "Zweiter Ausschaltpunkt Mindeststufe Dauernd Heizbtrieb (Codierkarte Öl)"
     id: KS_Karte_Oel2terAusschPktMinStfDHeizbetrieb
     address: 0x1040
     length: 16
@@ -2642,7 +2641,7 @@ binary_sensor:
   # --- HC2 ---
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Externe Betriebsarten-umschaltung M2 (ExtBetriebsartenumschaltung_M2)"
+    name: "Externe Betriebsarten-umschaltung M2"
     id: ExtBetriebsartenumschaltung_M2
     address: 0x3549
     length: 1
@@ -5665,7 +5664,6 @@ select:
       0x00: "Minimal"
       0x01: "Reduziert"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk2 quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M2"
@@ -5694,7 +5692,6 @@ select:
       0x0E: "Default (0x0E)"
       0x0F: "Default (0x0F)"
 
-  # texts: Vitosoft's description Default, as for 7 to 15
   # vito: circuit=hk3 quickcheck
   - platform: vitohome
     name: "(F1) Estrichfunktion M3"

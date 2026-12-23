@@ -31,10 +31,9 @@
 # master writes them; without a LON module they hold no data (0xFF
 # 'invalid'). --profile full includes them.
 #
-# 2 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 1 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 16 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -634,7 +633,7 @@ sensor:
   # vito: overview trend
     # NOTE: Vitosoft also defines this field as 'Generator current L2' (generatorstrom-l2); nothing in the export says which applies. Read-only
   - platform: vitohome
-    name: "Generator current L2 (generatorstrom_l2_em5)"
+    name: "Generator current L2 (EM5)"
     id: generatorstrom_l2_em5
     address: 0x1038
     length: 2
@@ -806,7 +805,7 @@ sensor:
   # vito: trend
     # NOTE: Vitosoft also defines this field as 'Generator current L2' (generatorstrom-l2-em5)
   - platform: vitohome
-    name: "Generator current L2 (generatorstrom_l2)"
+    name: "Generator current L2"
     id: generatorstrom_l2
     address: 0x1038
     length: 2

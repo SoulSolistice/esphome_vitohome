@@ -21,10 +21,9 @@
 # screen, quick check and trend recorder), and gfa=<chips> (the burner-
 # control chips a GFA datapoint is listed for). ESPHome ignores them.
 #
-# 21 entity name(s) repeat within their platform in Vitosoft (e.g. one
-# 'Pegel' per RF participant), or are one of the base firmware's; each such
-# name carries its id in parentheses, since ESPHome requires a unique name
-# per platform.
+# 21 entity name(s) say in parentheses what sets the entity apart, such as
+# its heating circuit or its address: Vitosoft has the name more than once, and
+# ESPHome requires a unique one per platform.
 #
 # WRITABLE WITHOUT A RANGE: 9 datapoint(s) are writable in Vitosoft, but
 # the export gives no usable borders for them. Each is emitted READ-ONLY
@@ -47,7 +46,7 @@ sensor:
   # unit: nothing in this catalog bounds what you would send.
     # NOTE: writes are a read-modify-write of the whole 5-byte block
   - platform: vitohome
-    name: "Start optimisation Max opt energy (Vitotwin_200C_Optimierung)"
+    name: "Start optimisation Max opt energy (HC1)"
     id: Vitotwin_200C_Optimierung
     address: 0x200C
     length: 5
@@ -68,7 +67,7 @@ sensor:
   # unit: nothing in this catalog bounds what you would send.
     # NOTE: writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Mixer increase (Vitotwin_02_2011_Mischererhoehung)"
+    name: "Mixer increase (HC1)"
     id: Vitotwin_02_2011_Mischererhoehung
     address: 0x2011
     length: 3
@@ -91,7 +90,7 @@ sensor:
   # unit: nothing in this catalog bounds what you would send.
     # NOTE: writes are a read-modify-write of the whole 5-byte block
   - platform: vitohome
-    name: "Start optimisation Max opt energy (Vitotwin_300C_Optimierung)"
+    name: "Start optimisation Max opt energy (HC2)"
     id: Vitotwin_300C_Optimierung
     address: 0x300C
     length: 5
@@ -112,7 +111,7 @@ sensor:
   # unit: nothing in this catalog bounds what you would send.
     # NOTE: writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Mixer increase (Vitotwin_02_3011_Mischererhoehung)"
+    name: "Mixer increase (HC2)"
     id: Vitotwin_02_3011_Mischererhoehung
     address: 0x3011
     length: 3
@@ -135,7 +134,7 @@ sensor:
   # unit: nothing in this catalog bounds what you would send.
     # NOTE: writes are a read-modify-write of the whole 5-byte block
   - platform: vitohome
-    name: "Start optimisation Max opt energy (Vitotwin_400C_Optimierung)"
+    name: "Start optimisation Max opt energy (HC3)"
     id: Vitotwin_400C_Optimierung
     address: 0x400C
     length: 5
@@ -156,7 +155,7 @@ sensor:
   # unit: nothing in this catalog bounds what you would send.
     # NOTE: writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Mixer increase (Vitotwin_02_4011_Mischererhoehung)"
+    name: "Mixer increase (HC3)"
     id: Vitotwin_02_4011_Mischererhoehung
     address: 0x4011
     length: 3
@@ -1349,7 +1348,7 @@ number:
   # vito: overview
     # NOTE: conversion 'MultOffset': value = raw * 0.02 -> scale; writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Slope (Vitotwin_2006_Neigung)"
+    name: "Slope (HC1)"
     id: Vitotwin_2006_Neigung
     address: 0x2006
     length: 3
@@ -1368,7 +1367,7 @@ number:
   # vito: circuit=hk1 overview trend
     # NOTE: writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Set comfort temperature (Vitotwin_02_2000_Komfortsollwert)"
+    name: "Set comfort temperature (HC1)"
     id: Vitotwin_02_2000_Komfortsollwert
     address: 0x2000
     length: 3
@@ -1388,7 +1387,7 @@ number:
   # vito: overview
     # NOTE: writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Level (Vitotwin_02_2009_Niveau)"
+    name: "Level (HC1)"
     id: Vitotwin_02_2009_Niveau
     address: 0x2009
     length: 3
@@ -1408,7 +1407,7 @@ number:
   # vito: circuit=hk1,hk2 overview trend
     # NOTE: writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Set reduced temperature (Vitotwin_02_2003_Reduziertsollwert)"
+    name: "Set reduced temperature (HC1)"
     id: Vitotwin_02_2003_Reduziertsollwert
     address: 0x2003
     length: 3
@@ -1429,7 +1428,7 @@ number:
   # vito: overview
     # NOTE: conversion 'MultOffset': value = raw * 0.02 -> scale; writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Slope (Vitotwin_3006_Neigung)"
+    name: "Slope (HC2)"
     id: Vitotwin_3006_Neigung
     address: 0x3006
     length: 3
@@ -1448,7 +1447,7 @@ number:
   # vito: circuit=hk2 overview trend
     # NOTE: writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Set comfort temperature (Vitotwin_02_3000_Komfortsollwert)"
+    name: "Set comfort temperature (HC2)"
     id: Vitotwin_02_3000_Komfortsollwert
     address: 0x3000
     length: 3
@@ -1468,7 +1467,7 @@ number:
   # vito: circuit=hk2 overview trend
     # NOTE: writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Set reduced temperature (Vitotwin_02_3003_Reduziertsollwert)"
+    name: "Set reduced temperature (HC2)"
     id: Vitotwin_02_3003_Reduziertsollwert
     address: 0x3003
     length: 3
@@ -1488,7 +1487,7 @@ number:
   # vito: overview
     # NOTE: writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Level (Vitotwin_02_3009_Niveau)"
+    name: "Level (HC2)"
     id: Vitotwin_02_3009_Niveau
     address: 0x3009
     length: 3
@@ -1509,7 +1508,7 @@ number:
   # vito: overview
     # NOTE: conversion 'MultOffset': value = raw * 0.02 -> scale; writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Slope (Vitotwin_4006_Neigung)"
+    name: "Slope (HC3)"
     id: Vitotwin_4006_Neigung
     address: 0x4006
     length: 3
@@ -1528,7 +1527,7 @@ number:
   # vito: circuit=hk3 overview trend
     # NOTE: writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Set comfort temperature (Vitotwin_02_4000_Komfortsollwert)"
+    name: "Set comfort temperature (HC3)"
     id: Vitotwin_02_4000_Komfortsollwert
     address: 0x4000
     length: 3
@@ -1548,7 +1547,7 @@ number:
   # vito: circuit=hk3 overview trend
     # NOTE: writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Set reduced temperature (Vitotwin_02_4003_Reduziertsollwert)"
+    name: "Set reduced temperature (HC3)"
     id: Vitotwin_02_4003_Reduziertsollwert
     address: 0x4003
     length: 3
@@ -1568,7 +1567,7 @@ number:
   # vito: overview
     # NOTE: writes are a read-modify-write of the whole 3-byte block
   - platform: vitohome
-    name: "Level (Vitotwin_02_4009_Niveau)"
+    name: "Level (HC3)"
     id: Vitotwin_02_4009_Niveau
     address: 0x4009
     length: 3
@@ -1712,7 +1711,7 @@ select:
   # vito: circuit=hk1 overview
     # NOTE: writes are a read-modify-write of the whole 2-byte block
   - platform: vitohome
-    name: "Operating level holidays (Vitotwin_2032_Niveau_Ferien)"
+    name: "Operating level holidays (HC1)"
     id: Vitotwin_2032_Niveau_Ferien
     address: 0x2032
     length: 2
@@ -1757,7 +1756,7 @@ select:
   # vito: circuit=hk2 overview
     # NOTE: writes are a read-modify-write of the whole 2-byte block
   - platform: vitohome
-    name: "Operating level holidays (Vitotwin_3032_Niveau_Ferien)"
+    name: "Operating level holidays (HC2)"
     id: Vitotwin_3032_Niveau_Ferien
     address: 0x3032
     length: 2
@@ -1802,7 +1801,7 @@ select:
   # vito: circuit=hk3 overview
     # NOTE: writes are a read-modify-write of the whole 2-byte block
   - platform: vitohome
-    name: "Operating level holidays (Vitotwin_4032_Niveau_Ferien)"
+    name: "Operating level holidays (HC3)"
     id: Vitotwin_4032_Niveau_Ferien
     address: 0x4032
     length: 2
@@ -1882,7 +1881,7 @@ text:
   # --- Operation / Heating times HC1 ---
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times Vitotwin 2100 Zeitprogramm HK1 Monday"
+    name: "Time program heating circuit 1 Monday"
     id: schaltzeit_vitotwin_2100_zeitprogramm_hk1_mo
     address: 0x2100
     entity_category: config
@@ -1891,7 +1890,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times Vitotwin 2100 Zeitprogramm HK1 Tuesday"
+    name: "Time program heating circuit 1 Tuesday"
     id: schaltzeit_vitotwin_2100_zeitprogramm_hk1_di
     address: 0x2108
     entity_category: config
@@ -1900,7 +1899,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times Vitotwin 2100 Zeitprogramm HK1 Wednesday"
+    name: "Time program heating circuit 1 Wednesday"
     id: schaltzeit_vitotwin_2100_zeitprogramm_hk1_mi
     address: 0x2110
     entity_category: config
@@ -1909,7 +1908,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times Vitotwin 2100 Zeitprogramm HK1 Thursday"
+    name: "Time program heating circuit 1 Thursday"
     id: schaltzeit_vitotwin_2100_zeitprogramm_hk1_do
     address: 0x2118
     entity_category: config
@@ -1918,7 +1917,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times Vitotwin 2100 Zeitprogramm HK1 Friday"
+    name: "Time program heating circuit 1 Friday"
     id: schaltzeit_vitotwin_2100_zeitprogramm_hk1_fr
     address: 0x2120
     entity_category: config
@@ -1927,7 +1926,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times Vitotwin 2100 Zeitprogramm HK1 Saturday"
+    name: "Time program heating circuit 1 Saturday"
     id: schaltzeit_vitotwin_2100_zeitprogramm_hk1_sa
     address: 0x2128
     entity_category: config
@@ -1936,7 +1935,7 @@ text:
 
   # vito: circuit=hk1
   - platform: vitohome
-    name: "Switching times Vitotwin 2100 Zeitprogramm HK1 Sunday"
+    name: "Time program heating circuit 1 Sunday"
     id: schaltzeit_vitotwin_2100_zeitprogramm_hk1_so
     address: 0x2130
     entity_category: config
@@ -1946,7 +1945,7 @@ text:
   # --- Operation / Heating times HC2 ---
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times Vitotwin 3100 Zeitprogramm HK2 Monday"
+    name: "Time program heating circuit 2 Monday"
     id: schaltzeit_vitotwin_3100_zeitprogramm_hk2_mo
     address: 0x3100
     entity_category: config
@@ -1955,7 +1954,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times Vitotwin 3100 Zeitprogramm HK2 Tuesday"
+    name: "Time program heating circuit 2 Tuesday"
     id: schaltzeit_vitotwin_3100_zeitprogramm_hk2_di
     address: 0x3108
     entity_category: config
@@ -1964,7 +1963,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times Vitotwin 3100 Zeitprogramm HK2 Wednesday"
+    name: "Time program heating circuit 2 Wednesday"
     id: schaltzeit_vitotwin_3100_zeitprogramm_hk2_mi
     address: 0x3110
     entity_category: config
@@ -1973,7 +1972,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times Vitotwin 3100 Zeitprogramm HK2 Thursday"
+    name: "Time program heating circuit 2 Thursday"
     id: schaltzeit_vitotwin_3100_zeitprogramm_hk2_do
     address: 0x3118
     entity_category: config
@@ -1982,7 +1981,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times Vitotwin 3100 Zeitprogramm HK2 Friday"
+    name: "Time program heating circuit 2 Friday"
     id: schaltzeit_vitotwin_3100_zeitprogramm_hk2_fr
     address: 0x3120
     entity_category: config
@@ -1991,7 +1990,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times Vitotwin 3100 Zeitprogramm HK2 Saturday"
+    name: "Time program heating circuit 2 Saturday"
     id: schaltzeit_vitotwin_3100_zeitprogramm_hk2_sa
     address: 0x3128
     entity_category: config
@@ -2000,7 +1999,7 @@ text:
 
   # vito: circuit=hk2
   - platform: vitohome
-    name: "Switching times Vitotwin 3100 Zeitprogramm HK2 Sunday"
+    name: "Time program heating circuit 2 Sunday"
     id: schaltzeit_vitotwin_3100_zeitprogramm_hk2_so
     address: 0x3130
     entity_category: config
@@ -2010,7 +2009,7 @@ text:
   # --- Operation / Heating times HC3 ---
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times Vitotwin 4100 Zeitprogramm HK3 Monday"
+    name: "Time program heating circuit 3 Monday"
     id: schaltzeit_vitotwin_4100_zeitprogramm_hk3_mo
     address: 0x4100
     entity_category: config
@@ -2019,7 +2018,7 @@ text:
 
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times Vitotwin 4100 Zeitprogramm HK3 Tuesday"
+    name: "Time program heating circuit 3 Tuesday"
     id: schaltzeit_vitotwin_4100_zeitprogramm_hk3_di
     address: 0x4108
     entity_category: config
@@ -2028,7 +2027,7 @@ text:
 
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times Vitotwin 4100 Zeitprogramm HK3 Wednesday"
+    name: "Time program heating circuit 3 Wednesday"
     id: schaltzeit_vitotwin_4100_zeitprogramm_hk3_mi
     address: 0x4110
     entity_category: config
@@ -2037,7 +2036,7 @@ text:
 
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times Vitotwin 4100 Zeitprogramm HK3 Thursday"
+    name: "Time program heating circuit 3 Thursday"
     id: schaltzeit_vitotwin_4100_zeitprogramm_hk3_do
     address: 0x4118
     entity_category: config
@@ -2046,7 +2045,7 @@ text:
 
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times Vitotwin 4100 Zeitprogramm HK3 Friday"
+    name: "Time program heating circuit 3 Friday"
     id: schaltzeit_vitotwin_4100_zeitprogramm_hk3_fr
     address: 0x4120
     entity_category: config
@@ -2055,7 +2054,7 @@ text:
 
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times Vitotwin 4100 Zeitprogramm HK3 Saturday"
+    name: "Time program heating circuit 3 Saturday"
     id: schaltzeit_vitotwin_4100_zeitprogramm_hk3_sa
     address: 0x4128
     entity_category: config
@@ -2064,7 +2063,7 @@ text:
 
   # vito: circuit=hk3
   - platform: vitohome
-    name: "Switching times Vitotwin 4100 Zeitprogramm HK3 Sunday"
+    name: "Time program heating circuit 3 Sunday"
     id: schaltzeit_vitotwin_4100_zeitprogramm_hk3_so
     address: 0x4130
     entity_category: config
@@ -2073,7 +2072,7 @@ text:
 
   # --- Operation / Power demand ---
   - platform: vitohome
-    name: "Switching times Vitotwin 6100 Zeitprogramm 5 Stromanforderung Monday"
+    name: "Time program 5 (power demand) Monday"
     id: schaltzeit_vitotwin_6100_zeitprogramm_5_stromanforderung_mo
     address: 0x6100
     entity_category: config
@@ -2081,7 +2080,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Vitotwin 6100 Zeitprogramm 5 Stromanforderung Tuesday"
+    name: "Time program 5 (power demand) Tuesday"
     id: schaltzeit_vitotwin_6100_zeitprogramm_5_stromanforderung_di
     address: 0x6108
     entity_category: config
@@ -2089,7 +2088,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Vitotwin 6100 Zeitprogramm 5 Stromanforderung Wednesday"
+    name: "Time program 5 (power demand) Wednesday"
     id: schaltzeit_vitotwin_6100_zeitprogramm_5_stromanforderung_mi
     address: 0x6110
     entity_category: config
@@ -2097,7 +2096,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Vitotwin 6100 Zeitprogramm 5 Stromanforderung Thursday"
+    name: "Time program 5 (power demand) Thursday"
     id: schaltzeit_vitotwin_6100_zeitprogramm_5_stromanforderung_do
     address: 0x6118
     entity_category: config
@@ -2105,7 +2104,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Vitotwin 6100 Zeitprogramm 5 Stromanforderung Friday"
+    name: "Time program 5 (power demand) Friday"
     id: schaltzeit_vitotwin_6100_zeitprogramm_5_stromanforderung_fr
     address: 0x6120
     entity_category: config
@@ -2113,7 +2112,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Vitotwin 6100 Zeitprogramm 5 Stromanforderung Saturday"
+    name: "Time program 5 (power demand) Saturday"
     id: schaltzeit_vitotwin_6100_zeitprogramm_5_stromanforderung_sa
     address: 0x6128
     entity_category: config
@@ -2121,7 +2120,7 @@ text:
     update_interval: 3600s
 
   - platform: vitohome
-    name: "Switching times Vitotwin 6100 Zeitprogramm 5 Stromanforderung Sunday"
+    name: "Time program 5 (power demand) Sunday"
     id: schaltzeit_vitotwin_6100_zeitprogramm_5_stromanforderung_so
     address: 0x6130
     entity_category: config
@@ -2131,7 +2130,7 @@ text:
   # --- Operation / DHW ---
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times Vitotwin 5100 Zeitprogramm 4 TWW Monday"
+    name: "Time program 4 DHW Monday"
     id: schaltzeit_vitotwin_5100_zeitprogramm_4_tww_mo
     address: 0x5100
     entity_category: config
@@ -2140,7 +2139,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times Vitotwin 5100 Zeitprogramm 4 TWW Tuesday"
+    name: "Time program 4 DHW Tuesday"
     id: schaltzeit_vitotwin_5100_zeitprogramm_4_tww_di
     address: 0x5108
     entity_category: config
@@ -2149,7 +2148,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times Vitotwin 5100 Zeitprogramm 4 TWW Wednesday"
+    name: "Time program 4 DHW Wednesday"
     id: schaltzeit_vitotwin_5100_zeitprogramm_4_tww_mi
     address: 0x5110
     entity_category: config
@@ -2158,7 +2157,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times Vitotwin 5100 Zeitprogramm 4 TWW Thursday"
+    name: "Time program 4 DHW Thursday"
     id: schaltzeit_vitotwin_5100_zeitprogramm_4_tww_do
     address: 0x5118
     entity_category: config
@@ -2167,7 +2166,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times Vitotwin 5100 Zeitprogramm 4 TWW Friday"
+    name: "Time program 4 DHW Friday"
     id: schaltzeit_vitotwin_5100_zeitprogramm_4_tww_fr
     address: 0x5120
     entity_category: config
@@ -2176,7 +2175,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times Vitotwin 5100 Zeitprogramm 4 TWW Saturday"
+    name: "Time program 4 DHW Saturday"
     id: schaltzeit_vitotwin_5100_zeitprogramm_4_tww_sa
     address: 0x5128
     entity_category: config
@@ -2185,7 +2184,7 @@ text:
 
   # vito: circuit=dhw
   - platform: vitohome
-    name: "Switching times Vitotwin 5100 Zeitprogramm 4 TWW Sunday"
+    name: "Time program 4 DHW Sunday"
     id: schaltzeit_vitotwin_5100_zeitprogramm_4_tww_so
     address: 0x5130
     entity_category: config

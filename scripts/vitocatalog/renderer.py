@@ -28,6 +28,7 @@ from .constants import (
 from .emitter import _mode_select_caveat, build_entity_spec, render_entity_lines
 from .loader import Catalog
 from .models import CommentSpec, EntitySpec, Event
+from .qualifiers import tell_apart
 from .special import (
     _device_id_lines,
     _error_history_entries,
@@ -225,6 +226,8 @@ def _esphome_object_id(name: str) -> str:
 
 _NAME_LINE = re.compile(r'^(\s*name: )"(.*)"$')
 _ID_LINE = re.compile(r"^\s*id: (\S+)$")
+_ADDRESS_LINE = re.compile(r"^\s*address: (\S+)")
+_BYTE_LINE = re.compile(r"^\s*byte_offset: (\d+)")
 
 
 def _clean_name(name: str) -> str:
@@ -235,25 +238,28 @@ def _clean_name(name: str) -> str:
     return re.sub(r"\s+", " ", (name or "").strip()).replace("/", "⁄")
 
 
-def _make_names_unique(buckets: dict, added_ids: frozenset | set = frozenset()) -> int:
-    """Clean every name (_clean_name), then give every entity whose name collides
-    within its platform a qualifier.
+def _name_slug(name: str) -> str:
+    """The name as ESPHome compares it, with the YAML escapes undone."""
+    return _esphome_object_id(name.replace('\\"', '"').replace("\\\\", "\\"))
+
+
+def _make_names_unique(buckets: dict, lang: str, added_ids: frozenset | set = frozenset()) -> int:
+    """Clean every name (_clean_name), then give the entities whose name repeats
+    within their platform a qualifier, "Level (RF subscriber 1)".
 
     Vitosoft UI names are not unique (one "Pegel" per RF participant, "nicht
     belegt" for every unused slot), and ESPHome refuses a duplicate name per
-    platform. ALL members of a colliding group get " (<id>)" appended -- the
-    first one too, so none of them reads as the canonical one -- where <id> is
-    the entity's own, already unique ``id:`` (the Viessmann technical name).
-    A name the firmware around the catalog has on that platform
-    (FIRMWARE_NAMES) collides as well.
-    An entity in *added_ids* (a hardware finding gave it to the device) is
-    the exception: it takes the qualifier alone, so adding it does not
-    rename the one the device already has.
+    platform. qualifiers.py has the words. A name the firmware around the
+    catalog has on that platform (FIRMWARE_NAMES) is taken as well.
+    An entity in *added_ids* (a hardware finding gave it to the device) takes
+    the qualifier alone, so adding it does not rename the one the device
+    already has.
     Returns the number of renamed entities. Mutates the bucket chunks."""
     renamed = 0
     for platform, chunks in buckets.items():
-        seen: dict[str, int] = {_esphome_object_id(name): 1 for name in FIRMWARE_NAMES.get(platform, ())}
-        found = []
+        firmware = {_esphome_object_id(name) for name in FIRMWARE_NAMES.get(platform, ())}
+        groups: dict[str, tuple[list, list]] = {}
+        taken = set(firmware)
         for _key, _label, lines in chunks:
             name_idx = next((i for i, ln in enumerate(lines) if _NAME_LINE.match(ln)), None)
             if name_idx is None:
@@ -261,25 +267,28 @@ def _make_names_unique(buckets: dict, added_ids: frozenset | set = frozenset()) 
             m = _NAME_LINE.match(lines[name_idx])
             name = _clean_name(m.group(2))
             lines[name_idx] = f'{m.group(1)}"{name}"'
-            oid = next((m.group(1) for ln in lines if (m := _ID_LINE.match(ln))), None)
-            # Compare the name as ESPHome sees it, i.e. with the YAML escapes undone.
-            unescaped = name.replace('\\"', '"').replace("\\\\", "\\")
-            slug = _esphome_object_id(unescaped)
-            if oid not in added_ids:
-                seen[slug] = seen.get(slug, 0) + 1
-            else:
-                seen.setdefault(slug, 0)
-            found.append((lines, name_idx, slug, oid))
-        added_seen: dict[str, int] = {}
-        for _lines, _idx, slug, oid in found:
-            if oid in added_ids:
-                added_seen[slug] = added_seen.get(slug, 0) + 1
-        for lines, name_idx, slug, oid in found:
-            clash = seen[slug] > 1 if oid not in added_ids else seen[slug] + added_seen[slug] > 1
-            if clash and oid:
-                m = _NAME_LINE.match(lines[name_idx])
-                lines[name_idx] = f'{m.group(1)}"{m.group(2)} ({oid})"'
-                renamed += 1
+            oid, address, byte = (
+                next((m.group(1) for ln in lines if (m := pattern.match(ln))), "")
+                for pattern in (_ID_LINE, _ADDRESS_LINE, _BYTE_LINE)
+            )
+            slug = _name_slug(name)
+            taken.add(slug)
+            groups.setdefault(slug, ([], []))[oid in added_ids].append((lines, name_idx, (oid, address, int(byte or 0))))
+        for slug, (own, added) in groups.items():
+            for members, others in ((own, slug in firmware), (added, slug in firmware or bool(own))):
+                if len(members) < 2 and not others:
+                    continue
+                said = tell_apart([member for _lines, _idx, member in members], lang, plain=not others)
+                for (lines, name_idx, (oid, _address, _byte)), text in zip(members, said, strict=True):
+                    if not text:
+                        continue
+                    m = _NAME_LINE.match(lines[name_idx])
+                    name = f"{m.group(2)} ({text})"
+                    if _name_slug(name) in taken:
+                        name = f"{m.group(2)} ({oid})"
+                    taken.add(_name_slug(name))
+                    lines[name_idx] = f'{m.group(1)}"{name}"'
+                    renamed += 1
     return renamed
 
 
@@ -895,7 +904,7 @@ def generate(
     for platform, chunks in gwg_built.items():
         for chunk in chunks:
             buckets[platform].append((((), 0), "", ["  " + ln if ln else "" for ln in chunk]))
-    renamed = _make_names_unique(buckets, added_ids)
+    renamed = _make_names_unique(buckets, lang, added_ids)
     built = composites(buckets, entity_events, lang) if protocol != PROTO_GWG else {}
     kept += sum(len(chunks) for made in (gwg_built, built) for chunks in made.values())
 
@@ -1041,10 +1050,9 @@ def generate(
         out.append("# archive can never answer. Re-run with --no-reachable-only to force it.")
         out.append("#")
     if renamed:
-        out.append(f"# {renamed} entity name(s) repeat within their platform in Vitosoft (e.g. one")
-        out.append("# 'Pegel' per RF participant), or are one of the base firmware's; each such")
-        out.append("# name carries its id in parentheses, since ESPHome requires a unique name")
-        out.append("# per platform.")
+        out.append(f"# {renamed} entity name(s) say in parentheses what sets the entity apart, such as")
+        out.append("# its heating circuit or its address: Vitosoft has the name more than once, and")
+        out.append("# ESPHome requires a unique one per platform.")
         out.append("#")
     no_borders = sum(
         1
