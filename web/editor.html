@@ -6,6 +6,7 @@
 <title>vitohome catalog editor</title>
 <style>
   :root {
+    color-scheme: light dark; accent-color: var(--accent);
     --bg: #f6f5f1; --panel: #ffffff; --ink: #1c1f23; --muted: #5d6670; --line: #d9d6cd;
     --accent: #b4441b; --ok: #1f6f43; --warn: #8a5a00; --stop: #a3261f;
     --ok-bg: #e6f2ea; --warn-bg: #fbf1d9; --stop-bg: #f9e4e2; --code: #f0eee8;
@@ -21,6 +22,9 @@
     }
   }
   * { box-sizing: border-box; }
+  /* "F61⁄62" in a name is no fraction. */
+  * { font-feature-settings: 'frac' 0, 'numr' 0, 'dnom' 0; }
+  html { overflow-anchor: none; } /* ticksChanged() keeps the rows in place */
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -45,8 +49,10 @@
   #show-empty-cols-label { cursor: pointer; }
   #catalog-select { max-width: 14rem; }
   #global-search { min-width: 16rem; }
-  .modal-actions { display: flex; gap: 0.5rem; }
-  .tag-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.5rem; }
+  .modal-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; margin-top: 0.5rem; }
+  .tag-row:not(:has(> :not(.hidden))) { display: none; }
+  .tag-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
   .tag-caption { font-size: 0.8rem; color: var(--muted); margin-right: 0.2rem; }
   .tag-chip { font-size: 0.78rem; padding: 0.15rem 0.6rem; border-radius: 999px; }
   .tag-chip.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
@@ -84,7 +90,7 @@
   .stop { color: var(--stop); background: var(--stop-bg); }
   .muted-badge { color: var(--muted); background: var(--code); }
 
-  main { padding: 0.75rem 1.25rem 3rem; }
+  main { padding: 0.75rem 1.25rem 0; }
   .status-banner {
     background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
     padding: 1rem 1.2rem; margin-bottom: 1rem;
@@ -110,26 +116,40 @@
   thead tr.filter-row th {
     top: 2.05rem; z-index: 9; padding: 0.25rem 0.35rem; background: var(--th-bg);
   }
-  thead th.sticky-col, tbody td.sticky-col {
-    position: sticky; left: 0; z-index: 11; background: var(--panel);
-  }
-  thead th.sticky-col { z-index: 15; background: var(--th-bg); }
+  /* The checkbox and the name stay in view: what a cell further right is of. */
+  .sticky-col { width: 4.6rem; min-width: 4.6rem; max-width: 4.6rem; }
+  :is(th, td).sticky-col, :is(th, td)[data-key="name"] { position: sticky; left: 0; z-index: 8; background: var(--panel); }
+  :is(th, td)[data-key="name"] { left: 4.6rem; max-width: 19rem; }
+  thead th:is(.sticky-col, [data-key="name"]) { z-index: 15; background: var(--th-bg); }
+  thead tr.filter-row th:is(.sticky-col, [data-key="name"]) { z-index: 14; }
   .sort-btn {
     all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem;
     width: 100%; font-weight: 600; color: var(--ink);
   }
   .sort-ind { color: var(--accent); font-size: 0.7rem; }
-  .col-filter { width: 100%; min-width: 4.2rem; box-sizing: border-box; font-size: 0.76rem; padding: 0.2rem 0.35rem; }
+  .col-filter { width: 100%; min-width: 5.5rem; box-sizing: border-box; font-size: 0.76rem; padding: 0.2rem 0.35rem; }
   tbody tr:hover td { background: var(--row-hover); }
   tbody tr.selected td { background: var(--row-sel); }
   td.mono { font-family: var(--mono); white-space: nowrap; }
-  .cell-edit {
-    width: 100%; min-width: 5rem; box-sizing: border-box; field-sizing: content; font: inherit; color: inherit; background: transparent;
-    border: 1px solid transparent; border-radius: 4px; padding: 0.1rem 0.25rem;
+  :is(input, textarea).cell-edit {
+    width: 100%; min-width: 5rem; box-sizing: border-box; field-sizing: content; font: inherit; color: inherit; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 4px; padding: 0.15rem 0.4rem;
   }
-  .cell-edit:hover { border-color: var(--line); background: var(--bg); }
-  .cell-edit:focus { border-color: var(--accent); background: var(--bg); outline: none; }
-  .cell-edit.modified { border-color: var(--warn); background: var(--warn-bg); }
+  .cell-edit:hover { border-color: var(--muted); }
+  .cell-edit:focus { border-color: var(--accent); outline: none; }
+  :is(input, textarea).cell-edit.modified { border-color: var(--warn); background: var(--warn-bg); }
+  :is(input, textarea).cell-edit[aria-invalid="true"] { border-color: var(--stop); background: var(--stop-bg); }
+  textarea.cell-edit { display: block; max-width: 18rem; resize: none; overflow: hidden; white-space: pre-wrap; }
+  .name-text:not(.entity-id), .rename, #change-btn, #to-search-btn { display: none; }
+  .entity-id { font-family: var(--mono); }
+  .cell-error { max-width: 16rem; color: var(--stop); font-family: system-ui, sans-serif; font-size: 0.75rem; white-space: normal; }
+  .row-tick { display: block; cursor: pointer; }
+  .message-row td, .more-row td { color: var(--muted); padding: 0.9rem 0.6rem; }
+  .guide select { max-width: 12rem; }
+  .guide { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; margin: 0 0 0.6rem; font-size: 0.86rem; }
+  .status-banner p { margin: 0; }
+  .status-banner button { margin: 0.7rem 0.5rem 0 0; }
+  .no-rows :is(.toolbar, .tag-row, .setup-panel) { display: none !important; }
   details.map-details summary {
     cursor: pointer; color: var(--accent); font-family: var(--mono); font-size: 0.78rem;
     white-space: nowrap;
@@ -151,7 +171,7 @@
   }
   dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
   .modal-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem;
     margin-bottom: 0.75rem;
   }
   .modal-head h2 { margin: 0; font-size: 1.05rem; }
@@ -161,16 +181,19 @@
     border-radius: 6px; padding: 0.75rem; resize: vertical; white-space: pre; overflow: auto;
   }
   .setup-panel {
-    margin-top: 0.6rem; padding: 0.6rem 0.75rem; border: 1px solid var(--line); border-radius: 8px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem;
+    margin-top: 0.5rem; padding: 0.4rem 0.75rem; border: 1px solid var(--line); border-radius: 8px;
     background: var(--panel); font-size: 0.82rem;
   }
+  .setup-panel summary { cursor: pointer; color: var(--accent); }
+  .setup-panel details[open] { flex-basis: 100%; }
   .setup-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
   .setup-head h2 { margin: 0; font-size: 0.95rem; }
   .setup-device { color: var(--muted); margin: 0.35rem 0; }
   .setup-panel table { border-collapse: collapse; margin-top: 0.35rem; font-size: 0.8rem; }
   .setup-panel th, .setup-panel td { text-align: left; padding: 0.15rem 0.6rem 0.15rem 0; border-bottom: 1px solid var(--line); }
   .setup-panel th { color: var(--muted); font-weight: 600; }
-  .setup-panel select { font-size: 0.8rem; }
+  .setup-panel select { font-size: 0.8rem; width: 14rem; max-width: 100%; }
   /* The rules list scrolls on its own: in the sticky header it would
      otherwise push the table, and its scrollbar, out of the window. */
   .setup-panel details[open] { max-height: 30vh; overflow: auto; }
@@ -178,21 +201,131 @@
   .active-filters .caption { color: var(--muted); }
   .filter-chip { font-size: 0.78rem; padding: 0.1rem 0.5rem; border-radius: 999px; }
   .filter-chip::after { content: " ×"; color: var(--muted); }
+  .tools, .export-bar { display: contents; }
+  #tools-btn, #table-view-btn { display: none; }
+
+  /* A low or narrow window: what is not needed for picking datapoints folds
+     behind one button, so the table gets the window. */
+  @media (max-width: 48rem), (max-height: 50rem) {
+    header { padding: 0.55rem 1.25rem; }
+    #tools-btn { display: inline-flex; }
+    header:not(.tools-open) .extra { display: none !important; }
+    .tools-open .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; flex-basis: 100%; order: 1; }
+  }
+  /* Too little room for a header that stays: it scrolls away, the export
+     buttons stay at the bottom. The catalog and the setup fold as well. */
+  @media (max-width: 48rem), (max-height: 34rem) {
+    header:not(.tools-open, .no-rows) .fold { display: none !important; }
+    header:not(.tools-open, .no-rows) #change-btn {
+      display: inline; padding: 0; min-height: 0; border: 0; background: none; color: var(--accent); text-decoration: underline;
+    }
+    .no-rows .controls { display: flex; }
+    h1 { font-size: 1.05rem; }
+    #to-search-btn { display: inline-flex; flex: 0 0 auto !important; }
+    .export-bar .long { display: none; }
+    .active-filters { flex-wrap: nowrap; overflow-x: auto; }
+    .active-filters .caption { display: none; }
+    .filter-chip { flex: 0 0 auto; }
+    #catalog-title { font-family: inherit; color: var(--ink); }
+    header { position: static; padding: 0.75rem 0.9rem; }
+    main { padding: 0.6rem 0.6rem 4.5rem; }
+    .export-bar {
+      display: flex; gap: 0.5rem; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      padding: 0.5rem 0.9rem; background: var(--panel); border-top: 1px solid var(--line);
+    }
+    .export-bar button { flex: 1; justify-content: center; }
+    #global-search { flex: 1 1 100%; min-width: 0; }
+    .control-label { display: flex; align-items: center; gap: 0.4rem; }
+    #catalog-select { max-width: min(18rem, 60vw); }
+    .setup-panel details[open] { max-height: 60vh; }
+  }
+  @media (max-width: 48rem), (max-height: 34rem) {
+    /* A setting, its value and the choice, one under the other. */
+    .setup-panel thead, .setup-panel td:is(:nth-child(2), :nth-child(3)) { display: none; }
+    .setup-panel :is(table, tbody, td) { display: block; }
+    .setup-panel tr { display: block; padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
+    .setup-panel td { border: 0; }
+  }
+  /* One entry per datapoint instead of a table 30 columns wide; a tap ticks
+     it. isList() in editor.js asks the same. */
+  @media (max-width: 48rem), (max-height: 34rem) {
+    #table-container:has(#catalog-table:not(.as-table)) { overflow: visible; }
+    #table-view-btn { display: inline-flex; }
+    #catalog-table:not(.as-table) { width: 100%; }
+    #catalog-table:not(.as-table) thead { display: none; }
+    #catalog-table:not(.as-table) :is(tbody, tr) { display: block; }
+    #catalog-table:not(.as-table) tbody tr {
+      display: grid; grid-template-columns: 2.75rem 1fr auto; align-items: center; border-bottom: 1px solid var(--line);
+      min-height: 3.4rem; cursor: pointer;
+    }
+    #catalog-table:not(.as-table) tr.selected { background: var(--row-sel); }
+    #catalog-table:not(.as-table) td { background: none !important; }
+    #catalog-table:not(.as-table) td { display: none; border: 0; padding: 0.3rem 0.4rem; }
+    #catalog-table:not(.as-table) td.sticky-col {
+      display: block; position: static; width: auto; min-width: 0; padding: 0; grid-row: 1 / span 2;
+    }
+    #catalog-table:not(.as-table) td:is([data-key="name"], [data-key="unit_of_measurement"], [data-key="component"], [colspan]) { display: block; }
+    #catalog-table:not(.as-table) td[data-key="name"] {
+      display: flex; align-items: center; gap: 0.4rem; position: static; max-width: none; grid-column: 2 / 4; padding: 0 0 0 0.4rem;
+    }
+    #catalog-table:not(.as-table) .name-text { display: block; flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.95rem; }
+    #catalog-table:not(.as-table) .rename {
+      display: block; min-height: 2.5rem; min-width: 2.75rem; border: 0; background: none; color: var(--muted); font-size: 1rem;
+    }
+    #catalog-table:not(.as-table) td:not(.renaming) > textarea, .renaming > :is(.name-text, .rename) { display: none !important; }
+    #catalog-table:not(.as-table) td[data-key="component"] { grid-column: 2; grid-row: 2; }
+    #catalog-table:not(.as-table) td[data-key="unit_of_measurement"] { grid-column: 3; grid-row: 2; color: var(--muted); }
+    #catalog-table:not(.as-table) td[colspan] { grid-column: 1 / 4; }
+    #catalog-table:not(.as-table) :is(.writes, .undecoded) td[data-key="_notes"]:not(:empty) { display: block; grid-column: 2 / 4; padding-top: 0; }
+    #catalog-table:not(.as-table) textarea.cell-edit { width: 100%; max-width: none; padding: 0.6rem; }
+    #catalog-table:not(.as-table) .row-tick { padding: 0.9rem 0.8rem; }
+  }
+  /* Low and wide: one line per datapoint, and the search next to its buttons. */
+  @media (max-height: 34rem) and (min-width: 40rem) {
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.7rem; padding: 0.35rem 0.9rem; }
+    header > * { flex: 1 1 100%; }
+    header > .toolbar { flex: 1 1 20rem; }
+    header > .active-filters { flex: 0 1 auto; margin-top: 0.35rem; }
+    h1 { display: none; }
+    #guide { flex-wrap: nowrap; }
+    .toolbar { margin-top: 0.35rem; }
+    #global-search { flex: 1 1 12rem; }
+    main { padding-top: 0.35rem; }
+    .export-bar { padding: 0.25rem 0.9rem; }
+    #catalog-table:not(.as-table) tbody tr { grid-template-columns: 2.75rem 1fr auto 4.5rem; min-height: 0; }
+    #catalog-table:not(.as-table) td.sticky-col { grid-row: 1; }
+    #catalog-table:not(.as-table) td[data-key="name"] { grid-column: 2; }
+    #catalog-table:not(.as-table) td[data-key="component"] { grid-column: 3; grid-row: 1; }
+    #catalog-table:not(.as-table) td[data-key="unit_of_measurement"] { grid-column: 4; grid-row: 1; }
+    #catalog-table:not(.as-table) .row-tick { padding: 0.7rem 0.8rem; }
+  }
+  @media (pointer: coarse) {
+    input, select, textarea, .col-filter, .setup-panel select { font-size: 1rem; }
+    button, .btn, select, input[type="search"] { min-height: 2.75rem; }
+    .sort-btn { min-height: 0; }
+    header #change-btn { min-height: 2.75rem !important; padding: 0 0.6rem !important; }
+    input[type="checkbox"] { width: 1.3rem; height: 1.3rem; }
+    summary { padding: 0.75rem 0; }
+    .toggle-label, .setup-head label { min-height: 2.75rem; display: inline-flex; align-items: center; gap: 0.4rem; }
+    .row-tick { padding: 0.35rem 0; }
+    .col-filter { min-width: 6.6rem; }
+    .tag-chip, .filter-chip { padding: 0.4rem 0.9rem; }
+  }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
-<header>
+<header class="no-rows">
   <div class="top-row">
     <div class="title-group">
       <h1>vitohome catalog editor</h1>
       <span id="catalog-title" class="subtitle">Loading…</span>
+      <button id="change-btn" type="button" aria-label="Change the catalog">change</button>
       <span id="stats-badge" class="badge muted-badge">0 entries</span>
       <span id="selected-badge" class="badge ok">0 selected</span>
-      <a id="gfa-companion-link" class="badge warn hidden" href="#" target="_blank" rel="noopener">GFA companion</a>
     </div>
-    <div class="controls">
+    <div class="controls fold">
       <label class="control-label">
         Catalog:
         <select id="catalog-select">
@@ -206,37 +339,48 @@
           <option value="en">en (English)</option>
         </select>
       </label>
-      <label class="btn" title="Open a local catalog YAML file from disk">
-        Load local YAML
-        <input id="file-input" type="file" accept=".yaml,.yml" class="hidden">
+      <label id="gfa-companion-ask" class="control-label hidden"
+             title="The byte the hub logs at boot as GFA=0x... It names the unit's fault texts and burner-control datapoints.">
+        Burner-control chip:
+        <select id="gfa-companion-pick"></select>
       </label>
-      <a id="raw-link" class="btn" href="#" target="_blank" rel="noopener">Raw YAML</a>
+      <a id="gfa-companion-link" class="btn hidden" href="#" target="_blank" rel="noopener">Fault texts</a>
+      <button id="file-btn" type="button" class="extra" title="Open a local catalog YAML file from disk">Load local YAML</button>
+      <input id="file-input" type="file" accept=".yaml,.yml" class="hidden" aria-label="Local catalog file">
+      <a id="raw-link" class="btn extra" href="#" target="_blank" rel="noopener">Raw YAML</a>
       <a id="finder-link" class="btn" href="index.html" title="The catalog finder, with this unit's identification">Catalog finder</a>
     </div>
   </div>
 
   <div class="toolbar">
-    <input id="global-search" type="search" placeholder="Global search across all columns…">
-    <button id="clear-filters-btn" type="button" title="Reset global search, all column filters and tag chips">Clear Filters</button>
-    <label id="show-empty-cols-label" class="toggle-label">
-      <input id="show-empty-cols" type="checkbox"> Show empty columns
-    </label>
+    <input id="global-search" type="search" spellcheck="false" placeholder="Search all columns…" aria-label="Search all columns">
+    <button id="select-filtered-btn" type="button" class="hidden" title="Tick every datapoint the search and the filters show">Tick these</button>
+    <button id="tools-btn" type="button" aria-expanded="false" aria-controls="tools">Filters and tools</button>
+    <div id="tools" class="tools extra">
+      <button id="deselect-filtered-btn" type="button" class="hidden">Untick these</button>
+      <button id="invert-filtered-btn" type="button" class="hidden" title="Tick what is not ticked and untick the rest, of what is shown">Invert these</button>
+      <button id="clear-filters-btn" type="button" title="Reset the search, all column filters and tag chips">Clear Filters</button>
+      <button id="table-view-btn" type="button">Show all columns</button>
+      <label id="show-empty-cols-label" class="toggle-label">
+        <input id="show-empty-cols" type="checkbox"> Show empty columns
+      </label>
+    </div>
+    <div class="toolbar-spacer"></div>
+    <div class="export-bar">
+      <button id="to-search-btn" type="button" aria-label="Back up to the search">↑</button>
+      <button id="preview-export-btn" type="button" disabled>Preview<span class="long"> / Copy YAML</span></button>
+      <button id="download-export-btn" type="button" class="btn-accent" disabled>Export<span class="long"> Selected YAML</span></button>
+    </div>
+  </div>
+  <div class="tag-row extra">
+    <div id="tag-chips" class="tag-chips hidden" role="group" aria-label="Filter by Vitosoft tag"></div>
     <label id="gfa-chip-label" class="toggle-label hidden"
            title="The burner-control chip of your unit: the byte the hub logs at boot as GFA=0x... Hides the burner-control datapoints (access: gfa) that Vitosoft lists for other chips only; everything else stays.">
       Burner-control chip:
       <select id="gfa-chip-select"></select>
     </label>
-
-    <div class="toolbar-spacer"></div>
-
-    <button id="select-filtered-btn" type="button">Select Filtered</button>
-    <button id="deselect-filtered-btn" type="button">Deselect Filtered</button>
-    <button id="invert-filtered-btn" type="button">Invert Filtered</button>
-    <button id="preview-export-btn" type="button" disabled>Preview / Copy YAML</button>
-    <button id="download-export-btn" type="button" class="btn-accent" disabled>Export Selected YAML</button>
   </div>
-  <div id="tag-chips" class="tag-chips hidden" role="group" aria-label="Filter by Vitosoft tag"></div>
-  <section id="setup-panel" class="setup-panel hidden" aria-labelledby="setup-title">
+  <section id="setup-panel" class="setup-panel fold hidden" aria-labelledby="setup-title">
     <div class="setup-head">
       <h2 id="setup-title">Setup</h2>
       <span id="setup-summary"></span>
@@ -244,11 +388,11 @@
         <input id="setup-apply" type="checkbox" checked> Hide what this setup excludes
       </label>
     </div>
-    <div id="setup-device" class="setup-device"></div>
     <details id="setup-details">
-      <summary>What the rules test (<span id="setup-fact-count">0</span>), as read and as set</summary>
+      <summary>Settings of your heating (<span id="setup-fact-count">0</span>)</summary>
+      <div id="setup-device" class="setup-device"></div>
       <table>
-        <thead><tr><th>Datapoint</th><th>Read</th><th>Outcome</th><th>Value used</th><th>Set by hand</th></tr></thead>
+        <thead><tr><th>Setting</th><th>Read</th><th>Outcome</th><th>Value used</th><th>Set by hand</th></tr></thead>
         <tbody id="setup-table"></tbody>
       </table>
     </details>
@@ -257,7 +401,8 @@
 </header>
 
 <main>
-  <div id="status-box" class="status-banner hidden"></div>
+  <div id="status-box" class="status-banner hidden" role="status"></div>
+  <div id="guide" class="guide hidden" aria-live="polite"></div>
   <div id="table-container" class="table-wrap hidden">
     <table id="catalog-table">
       <thead>
@@ -271,14 +416,15 @@
 
 <dialog id="export-dialog">
   <div class="modal-head">
-    <h2 id="modal-title">Exported YAML (disabled_by_default omitted, kept on action buttons)</h2>
+    <h2 id="modal-title">Your selection</h2>
     <div class="modal-actions">
       <button id="copy-yaml-btn" type="button">Copy to Clipboard</button>
       <button id="modal-download-btn" type="button" class="btn-accent">Download .yaml</button>
       <button id="close-modal-btn" type="button">Close</button>
     </div>
   </div>
-  <textarea id="yaml-preview" readonly spellcheck="false"></textarea>
+  <p id="modal-next" class="guide"></p>
+  <textarea id="yaml-preview" readonly spellcheck="false" aria-label="Exported YAML"></textarea>
 </dialog>
 
 <script src="setup.js"></script>

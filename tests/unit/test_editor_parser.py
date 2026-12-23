@@ -79,6 +79,25 @@ def test_a_comment_after_a_blank_line_belongs_to_the_next_entity():
     assert entities[0]["tags"] == []
 
 
+def test_a_commented_out_entity_leaves_the_next_one_alone():
+    text = """button:
+  # vito: circuit=hk1
+  # DESTRUCTIVE: this procedure resets settings or codings to their factory
+  # - platform: vitohome
+  #   type: action
+  #   id: Reset
+
+  # WARNING: pressing this RUNS a procedure on the controller
+  - platform: vitohome
+    type: action
+    id: Restart
+"""
+    (entities,) = _parse(text)
+    assert [e["props"]["id"] for e in entities] == ["Restart"]
+    assert entities[0]["notes"] == ["WARNING: pressing this RUNS a procedure on the controller"]
+    assert entities[0]["tags"] == []
+
+
 def test_a_section_still_ends_an_entity():
     text = """sensor:
   - platform: vitohome
