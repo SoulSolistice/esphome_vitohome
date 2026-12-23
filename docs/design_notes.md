@@ -1150,7 +1150,8 @@ section 5) -- and is ignored on decode.
 `0xFF`-filled empty slots fail cleanly), range-checks the fields, and rejects
 implausible years (`< 1990`) so an all-zero slot doesn't decode as year 0. The
 `error_history` text sensor emits `"<label> (0x<code>) @ YYYY-MM-DD HH:MM:SS"`,
-falling back to code-only when the timestamp is empty/invalid.
+falling back to code-only when the timestamp is empty/invalid. On a device that
+NAKs the 9-byte read, `length: 1` reads the code alone.
 
 **Error history is catalog-driven, and a unit can carry TWO DIFFERENT
 archives, not two addresses for one** (`_is_error_history` in
@@ -1265,6 +1266,11 @@ units and borders.
   so a real localization source (the openv wiki, or a recovered cloud one) is
   still preferable where clean labels matter. The catalog generator always prints
   the technical id alongside the friendly name, so the id is never lost.
+- **A name that repeats on its platform says what sets the entity apart:** `Level
+  (RF subscriber 1)`, `Compressor 1 (hours run)`. The words come from the technical
+  id (`scripts/vitocatalog/qualifiers.toml`). Where the export states no
+  difference the name gives the address, `Start temperature thermostat (address
+  0xCF24)`; a single one without words keeps the plain name.
 
 **Enum *option* labels are a separate, mostly-present source.** The above is about
 entity *names*. The readable text for individual enum **values** lives in
@@ -1488,9 +1494,11 @@ A read of a non-existent address is a NAK. A **write** to a wrong-but-existing
 address changes something. So those entities are now **demoted to read-only**:
 the block-base read survives (it was always correct), the invented write target
 is gone, and each carries `# NOTE: field at BytePosition N has no declared write
-address -> demoted to read-only`. `COMMAND_STATE_ADDR`, which supplies real
-declared state addresses, is unaffected — and no datapoint in the export combines
-it with a non-zero `BytePosition`.
+address -> demoted to read-only`. `COMMAND_STATE_ADDR` is unaffected: it applies
+only where the unit declares the state address itself (15 of the 23 or 24 types
+per command register), and no datapoint in the export combines it with a
+non-zero `BytePosition`. On the other types the command register is the only
+one, readable and writable, and is read back.
 
 #### Narrow writes at the block base
 
@@ -1549,33 +1557,46 @@ disagree. The generator trusts `Address`, and that datapoint (1 byte,
 
 ---
 
-### 8h. ParameterType is a second signal for signedness, never the only one
+### 8h. Signedness: the borders, the declared type, the width
 
 Every row of the export declares a value type in `Parameter`: `Byte`, `SByte`,
 `Int`, `SInt`, `Int4`, `SInt4`, the `*HighByteFirst` variants, `Array`,
-`String`... The generator ignored it, and decided signedness from the converter's
-default (`div2`/`div10` signed) and a negative lower border.
+`String`... The component's defaults (`div2`/`div10` signed, the rest unsigned)
+hold where nothing below says otherwise.
 
-That is wrong for **400 reachable entities across 162 catalogs**: declared
-unsigned, decoded signed. It bites above half the range, which for a 1-byte
-`Div2` temperature is 63.5 degC -- `GWG_Kesseltemperatur` (0x0070, `Int`,
-0..127.5) at 70 degC is raw `0x8C`, published as -58 degC. A writable sibling
-fared worse: `GWG_Trinkwasser_SolltemperaturBEM` (`Byte`, `Div2`, 10..90) has an
-upper border of raw 180, which does not fit a SIGNED byte, so the number fell
-back to the 0/0/1 placeholders.
+**A negative lower border is signed**, whatever the type says. The unsigned
+types contradict such a border on 27 rows, among them the classic outdoor sensor
+`ADC_IstTemperaturwert_ATSV333MW1~0x0800`: declared `Int`, bordered -60..60. A
+type-only rule publishes 6553.5 degC there at -0.1 degC.
 
-`ParameterType` alone is not the answer either. It contradicts the borders on 27
-rows, among them the classic outdoor sensor `ADC_IstTemperaturwert_ATSV333MW1
-~0x0800` -- declared `Int`, bordered -60..60. A type-only rule publishes 6553.5 degC there at -0.1 degC.
+**A signed type is signed** (`_declared_signed()`). `SByte`, `SInt` and `SInt4`
+contradict no border: 203 rows have a negative one, 283 start at 0 or above,
+where signed and unsigned read alike, and 864 have none. Those last ones are where the type
+is the only evidence: `Vitotwin_1300_Aussentemperatur~0x1300` (`SInt`, raw / 64)
+reads 1023 degC at -1 degC when decoded unsigned, and a falling `WPR_Gradient_*`
+65,000-odd. Two exceptions: a duration or an energy only counts up, and its
+2-byte counter is right up to 65535 unsigned; and an upper border past the signed
+range (`VSorp_Prozess_K02_Brenner_Abschalt_dt`, 0..250 in one byte) contradicts
+the type.
 
-So the rule needs both signals to agree: `signed: false` is emitted on a
-`div2`/`div10` datapoint only when the type is `Byte`/`Int`/`Int4` **and** the
-lower border is present and >= 0 (`_declared_unsigned()`). That fixes 188
-distinct datapoints. The remaining 212 keep the signed default deliberately:
-210 have no borders at all (mostly raw ADC temperature channels, which can go
-negative) and 2 have a negative border. The `*HighByteFirst` types are left
-alone: they also reverse the byte order, which no reachable `div2`/`div10`
-datapoint needs.
+**An unsigned type needs a second signal** to override the signed default of
+`div2`/`div10` (`_declared_unsigned()`): a lower border of 0 or above, or a
+single byte without a border. It bites above half the range, which for a 1-byte
+`Div2` temperature is 63.5 degC: `GWG_Kesseltemperatur` (0x0070, `Int`,
+0..127.5) at 70 degC is raw `0x8C`, -58 degC when signed. A writable value needs
+it for its range too: `GWG_Trinkwasser_SolltemperaturBEM` (`Byte`, `Div2`,
+10..90) ends at raw 180, which no signed byte holds. Of the 1-byte rows declared
+unsigned 159 start at 0 or above and 2 below, so without a border the type
+decides (`RKR_12PSolleff_Kessel~0x555C`, a percentage).
+
+**A temperature of two bytes without a border is signed**, whatever its type:
+two bytes hold every real one that way, and an outdoor or collector sensor goes
+below zero. `div2` and `div10` do so by default (most of these rows are raw ADC
+channels); on the others the generator says it (`Neptun_Temperatur_STRS1~0x0C20`,
+`Div100`, `Int`).
+
+The `*HighByteFirst` types are left alone: they also reverse the byte order,
+which no reachable `div2`/`div10` datapoint needs.
 
 ### 8i. Vitosoft texts: languages, units, fault texts
 
@@ -1618,8 +1639,8 @@ Event names carry `.name.` in both places.
 
 **Names must be unique per platform** in ESPHome, and Vitosoft UI names are not
 (45 repeats on VScotHO1_72: one "Pegel" per RF participant, the "(23)..(28)"
-coding names per circuit). `_make_names_unique` qualifies every member of a
-colliding group with its `id:`, comparing names the way ESPHome does
+coding names per circuit). `_make_names_unique` qualifies the members of a
+colliding group in words (`qualifiers.toml`), comparing names the way ESPHome does
 (lower-case, non-`[a-z0-9_-]` to `_`). `/` in a name becomes U+2044, as
 ESPHome itself substitutes (an error from ESPHome 2027.7.0).
 
@@ -1815,17 +1836,15 @@ leaves their sub-menus unset, so a menu inherits its nearest parent's; an
 explicit 0 means none), and a flag for each of the device's own system menus
 (`ecnsysEventTypeGroup~<token>~<kind>`) that carries one: `Overview` (Vitosoft's
 overview screen), `Trending` (its trend recorder) and `CodeAccessLevelTD`
-(shown at the service access level only, readings and writables alike: 174 + 49
-on VScotHO1_72). On VScotHO1_72, 514 of the 699 `standard` entities get a tag.
-Not used yet: `CodeLevelArea` on menus (TD on 1,492 of them; the device's own
-TD list is taken instead),
+(shown at the service access level only, readings and writables alike). On
+VScotHO1_72, 667 of the 783 `standard` entities get a tag. The display
+conditions (`ecnDisplayCondition*`, 5,737 rules that show or hide menus by
+coding values such as `K00` Anlagenschema) become the setup data next to each
+catalog ([setup_identification.md](setup_identification.md), section 5). Not
+used: `CodeLevelArea` on menus (TD on 1,492 of them; the device's own TD list
+is taken instead) and
 `VIAAddress` (one name per meaning across all devices, e.g.
-`konf_raumsolltemp_rw`, which could wire climate entities per circuit), and the
-display conditions (`ecnDisplayCondition*`, 5,737 rules that show or hide menus
-by coding values such as `K00` Anlagenschema). Which way a condition type and
-operator act is not settled, and the rules are partly shared across device
-families -- on VScotHO1_72 they reference an Ecotronic solar address -- so they
-would be hints at best.
+`konf_raumsolltemp_rw`, which could wire climate entities per circuit).
 
 ### 8m. Weekly programs by MappingType
 
@@ -2047,7 +2066,7 @@ host C++ : recorder, link trace          tests/native/proof_recorder.cpp, proof_
 host C++ : fuzz corpora (replay)         tests/native/fuzz_*.cpp  (libFuzzer via fuzz.sh)
 python   : validators + catalog generator tests/unit/  (pytest)
 lint     : ruff check / ruff format, clang-tidy, eslint and html-validate (web/)
-format   : clang-format  (pinned v22.1.8)
+format   : clang-format  (version pinned in .pre-commit-config.yaml)
 config   : esphome config   (every tests/test.*.yaml)
 compile  : esphome compile  (ESP32 on esp-idf AND arduino, ESP8266)
 run      : esphome run       (real heater — the definitive gate)

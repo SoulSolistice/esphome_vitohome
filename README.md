@@ -202,8 +202,9 @@ the catalog editor right away, where you trim the catalog to what you use;
 its *Catalog finder* button leads back. The device id alone is not enough: most ids cover
 several catalogs that differ by software index. The finder runs in the browser
 from a generated table; the ESP does not need internet access. Opening the link
-sends the identification bytes in the URL to GitHub Pages, like any page
-request; they are not stored by the finder itself.
+sends the identification, and with the setup firmware the setup values, in the
+URL to GitHub Pages, like any page request; the finder itself does not store
+them.
 
 **No identification yet, or a new unit.** The finder's start page writes a
 setup firmware: the [base firmware](example/vitohome-base.yaml) for your ESP
@@ -228,12 +229,65 @@ device log only.
 **Trim the catalog before you flash it.** The hub polls every entity in the
 YAML. `disabled_by_default: true` only hides an entity in Home Assistant; the
 ESP still reads it every cycle and holds it in RAM. A full catalog is hundreds
-of entities (`vscotho1_72.yaml`: 776, 762 of them hidden; the largest: 2,324),
+of entities (`vscotho1_72.yaml`: 784, 770 of them hidden; the largest: 2,348),
 which at 4800 baud stretches a poll cycle to minutes and can exhaust an
 ESP8266's heap. Keep only the entities you use: the
 [catalog editor](https://soulsolistice.github.io/esphome_vitohome/editor.html),
-which the finder links to, filters by tag and burner-control chip and exports
-the selected entities as YAML.
+which the finder links to, offers a starter set from Vitosoft's own overview of
+the unit, or the measured temperatures where it has none (reads only), filters
+by tag and burner-control chip and exports the selected entities as YAML. To
+change a selection later, open its file there with **Load local YAML**: the
+editor ticks it in its catalog. A file you changed by hand, or one from an older
+catalog, opens as it is, and a button ticks its datapoints in today's catalog.
+
+**Update a catalog you copied.** A catalog or selection next to your device's
+YAML is a copy and keeps its old values. Open it in the editor with **Load local
+YAML**, press **Tick them in today's catalog**, export and replace the file; what
+you added to it by hand has to go in again. An entity whose name or platform
+changed appears as a new one in Home Assistant. Do it for a copy from before
+2026-12-23, when all catalogs were compared with Vitosoft's raw data. What it
+corrected, among others:
+
+- Heat pumps: limits and values ten times too high, such as the second
+  compressor's hot gas and high pressure limits (a number offered 1000 to
+  1400 °C instead of 100 to 140 °C) and the heating curve slope.
+- English catalogs: procedures that delete stored data were live buttons. They
+  are commented out in every language.
+- Three heat-pump switches meant the opposite in German and in English, and
+  some selects named another option for the same value.
+- Values below zero that read as large positive ones, such as a CHP unit's
+  outdoor temperature.
+- German catalogs: some states were code words (`TEMP_OKAY`) where Vitosoft has
+  a text (`Sensor ok`). An automation that compares such a state needs the new
+  text.
+- Solar yields and other sums per day or year: the running one is
+  `total_increasing`, past ones have no state class. As `total`, Home Assistant
+  counted each fall at midnight as a negative yield.
+- Ecotronic and Vitotronic FO1: twelve durations in seconds were divided by 3600.
+- Burner hours and time since the last maintenance (`LetzteBrennerWartung`,
+  `LetzteIntervallWartung`) have no unit any more: Vitosoft converts these values
+  in a way the export does not describe, so they are raw numbers, not hours or
+  months.
+- The catalog editor hid some burner-control datapoints, the fault code
+  `(P01)` among them, although Vitosoft shows them for your chip. Look again for
+  what you missed there.
+- Vitotronic CC1x, CO1x and CM1x: `Sensor 7` is a temperature, not a text.
+- The same three, the Vitotwin and some heat-pump values (valve and mixer
+  positions, pump speeds): a sensor the unit reports as missing or broken is
+  unknown, where it was a plausible number.
+- English catalogs: settings of the second and third heating circuit were named
+  like the first one's (`(C5) Flow - minimum limit A1M1` for `M2`) or without a
+  circuit (`Flow temperature` for `M3`, `(F1) Screed function` for each), and some
+  names had another coding's number. A few heat-pump settings now say what the
+  German text says, such as `(7304)`, the hysteresis of the return temperature.
+- English catalogs: the weekly programs have English names
+  (`Switching times DHW A1M1 Monday`, before `Switching times A1M1 WW Monday`).
+  On a few unit types the German names of programs changed as well.
+- Names that repeat within a catalog say in words what sets them apart:
+  `Level (RF subscriber 1)`, before `Level (RF_TeilnehmerInfo_1_Pegel)`. Where
+  Vitosoft states no difference they give the address.
+- Party and economy mode on ten Vitotronic types (such as KO2B and GW6B): the
+  switches read their state from a register those units do not have.
 
 ## What you need
 
@@ -245,7 +299,7 @@ the selected entities as YAML.
 - Home Assistant 2026.9.0 or newer, updated before an existing device gets
   ESPHome 2026.12. An older one removes and recreates all entities of the
   device, and helpers built on them delete themselves.
-- An ESP32-class board.
+- An ESP32-class board. An ESP8266 works with a short selection.
 - An Optolink read/write head, placed over the optical interface on the
   Viessmann unit and wired to the board's UART. See
   [JuergenLeber/home-assistant-optolink](https://github.com/JuergenLeber/home-assistant-optolink)

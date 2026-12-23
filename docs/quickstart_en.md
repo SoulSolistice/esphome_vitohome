@@ -30,13 +30,14 @@ setup firmware**.
 - **Your unit**: pick it from the list, or search for the product name from
   the boiler ("Vitodens 300") or the controller type from its type plate
   (HO1, KW2, ...). Several matches are fine: the firmware carries the setup
-  reads of each and picks its own after the identification. **I don't know**
-  works too.
+  reads of each and picks its own after the identification. Only an older gas
+  wall unit with a BEM, BES or BT2 operating panel needs a click on **Mine is
+  one of these**: it talks a protocol of its own. **I don't know** works too.
 - **Protocol** comes from the unit. Most Vitotronic units from the
   HC1/HC2/HO1 generation on talk P300, older ones KW, the gas wall units with
   a VR20 control GWG.
-- **ESP board** and the two **Optolink pins** the head is wired to. The finder
-  flags strapping pins.
+- **ESP board** and the two **Optolink pins** the head is wired to. The
+  Builder warns about strapping pins when it validates the file.
 
 **Write the setup firmware**, then download the file and read the checklist
 under it:
@@ -82,7 +83,7 @@ Vitosoft does not list:
 
 ![The finder with the link of a unit](img/quickstart/finder-match-en.png)
 
-**Open in Editor** goes on to step 3.
+**Pick datapoints** goes on to step 3.
 
 ## 3. Select the datapoints
 
@@ -93,25 +94,40 @@ hundreds of them.
 
 - **Setup** shows what the firmware read. With **Hide what this setup
   excludes** the editor hides what your unit doesn't have, such as a second
-  heating circuit. **What the rules test** lets you check and correct the
+  heating circuit. **Settings of your heating** lets you check and correct the
   values.
 - **Lang** picks German or English names. Home Assistant derives the entity
-  IDs from them: switching later creates new entities.
-- The tags are Vitosoft's own groups. **Overview** is a good start: click it,
-  then **Select Filtered**, and tick or untick rows. Catalogs without it, such
-  as the GWG ones, start as well from **Quick check**.
+  IDs from them: switching later creates new entities. Ticks and edits stay
+  when you switch in the editor.
+- **Tick a starter set** ticks what Vitosoft reads for its own overview of the
+  unit, or the measured temperatures where it has none, and nothing that writes. Go on from there: search, tick and untick
+  rows. The tags are Vitosoft's own groups; click one, then **Tick these**, to
+  take a whole group. **Undo** takes back the last change of many. On a small
+  screen the tags, the setup and the language are behind **Filters and tools**.
+- **Burner-control chip** is set when you come from the link. It names the
+  companion with your unit's fault texts, see step 4.
+- Names, limits and intervals can be edited in the table. A limit can only be
+  narrowed.
 
-![Rows selected with the Overview tag](img/quickstart/editor-select-en.png)
+![The starter set, ticked](img/quickstart/editor-select-en.png)
 
 Keep the selection short. The firmware polls every entity in it, enabled in
 Home Assistant or not, over a 4800-baud link; a full catalog stretches a poll
 cycle to minutes and can run a small ESP out of memory.
 
-`number`, `select` and `switch` entities write to the controller. Read the
-warning at the top of the [README](../README.md) first.
+Rows marked **writes** (`number`, `select`, `switch`, `text`, `climate`,
+`water_heater`, `button`) change settings in the controller. Read the warning
+at the top of the [README](../README.md) first.
+
+With a `climate` in the selection, ESPHome warns that several presets map to
+one mode, such as `heat`. That is expected: the warning names the preset a plain
+"heat" from Home Assistant sets.
 
 **Export Selected YAML** saves the selection as `vscotho1_72_selected.yaml`
-(named after your catalog); **Preview / Copy YAML** shows the same text.
+(named after your catalog); **Preview / Copy YAML** shows the same text. To
+change it later, open the file with **Load local YAML** (behind **Filters and
+tools** on a small screen): the editor ticks it in its catalog. A file you
+changed by hand opens as it is, with all you added.
 
 ![The exported selection](img/quickstart/editor-export-en.png)
 
@@ -147,11 +163,11 @@ packages:
         ...
 ```
 
-**Burner-control fault texts.** If the selection holds the whole fault
-history of the burner control (**GFA Fault 01** to **20**), the finder also
-names a companion file for your chip, such as `gfa/chip_24.yaml`. Save it as
-`catalogs/gfa/chip_24.yaml`. It extends those twenty entities, so leave it
-out without them.
+**Burner-control fault texts.** If the selection holds faults of the burner
+control (**GFA Fault 01** to **20**), the editor's **Fault texts for chip ...**
+opens a companion with the texts of your chip, the same faults ticked. Export
+it too and save it as `catalogs/gfa/chip_24.yaml`. It extends those entities:
+leave it out without them, and export it again when you tick others.
 
 ## 5. Build the final firmware
 
@@ -177,5 +193,5 @@ notification then comes back after every restart. To stop that, delete the
 | No notification | **Allow the device to perform Home Assistant actions** is off: step 1, then **Send finder link** |
 | *Finder link* shows "Too long for this field" | A heat-pump link: copy it from the log, step 2 |
 | `Error including file ... No such file or directory` | The folder or file name differs from the `!include` line |
-| `Source for extension of ID 'gfa_fehler_01' was not found` | The GFA companion without the fault history |
+| `Source for extension of ID 'gfa_fehler_01' was not found` | The GFA companion extends a fault the selection does not hold: export both again, step 4 |
 | A value reads wrong or not at all | Not every datapoint answers on every firmware: remove it, or [report it](https://github.com/SoulSolistice/esphome_vitohome/issues) |

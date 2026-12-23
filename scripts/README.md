@@ -74,8 +74,8 @@ reads up to four files from it:
 | `--device <token>` | Generate for a named datapoint-type token, e.g. `VScotHO1_72` |
 | `--profile {minimal,standard,full}` | How many datapoints to emit (default: `standard`). `full`: everything Vitosoft lists for the device. `standard`: the same without LON network-variable inputs (`nvi*`), which only a LON master fills -- without a LON module they read as `0xFF` "invalid" -- and without the LON-bound remote procedure readings (`access: rpc`: the LON participant list, a Vitocom's LON identity). `minimal`: writable values and scaled measurements only |
 | `--include <regex>` / `--exclude <regex>` | Keep / drop events whose name matches |
-| `--[no-]reachable-only` | Emit only datapoints VitoWiFi can read over Optolink; drop `RPC`/`PROZESS`/`KBUS`/`OT` (default: on). `GFA_READ` (the burner control) is kept under KW and P300 and emitted with `access: gfa` and a `gfa=<chips>` tag (see Metadata tags). Under P300 a `Remote_Procedure_Call` that is a reading -- read-only, one record, an answer of known size -- is kept and emitted with `access: rpc` (and `prefix:` where it has a `PrefixRead`); a procedure that takes no value becomes a `button` of `type: action` (called with its `PrefixWrite`, else its `FunctionValue`), disabled by default under a warning, in every profile but `minimal`, and commented out when it resets settings or deletes stored data; and a heat pump's RPC fault buffer is fanned out into one raw slot per record (the record index as `prefix:`). `--no-reachable-only` adds them back — they need custom decode |
-| `--order {address,group}` | Entity order: `address` (sorted by Optolink address) or `group` (by the Vitosoft navigation tree, with a section comment per group). Default: `group` with `--export-all`, `address` otherwise |
+| `--[no-]reachable-only` | Emit only datapoints the component can read over Optolink; drop `RPC`/`PROZESS`/`KBUS`/`OT` (default: on). `GFA_READ` (the burner control) is kept under KW and P300 and emitted with `access: gfa` and a `gfa=<chips>` tag (see Metadata tags). Under P300 a `Remote_Procedure_Call` that is a reading -- read-only, one record, an answer of known size -- is kept and emitted with `access: rpc` (and `prefix:` where it has a `PrefixRead`); a procedure that takes no value becomes a `button` of `type: action` (called with its `PrefixWrite`, else its `FunctionValue`), disabled by default under a warning, in every profile but `minimal`, and commented out when it resets settings or deletes stored data; and a heat pump's RPC fault buffer is fanned out into one raw slot per record (the record index as `prefix:`). `--no-reachable-only` adds them back — they need custom decode |
+| `--order {address,group}` | Entity order: `address` (sorted by Optolink address) or `group` (by the Vitosoft navigation tree, with a section comment per group, titled as Vitosoft titles the menu in that language). Default: `group` with `--export-all`, `address` otherwise |
 | `--culture {cs,da,de,en,es,fr,hr,hu,it,lt,nl,no,pl,ro,ru,sk,sv,tr}` | Language for entity names, option labels and fault texts (default: `de`); see the label-source note above. Units do not change. Home Assistant derives entity IDs from names, so changing the language of an installed catalog creates new entities |
 | `--[no-]menu-datapoints` | Also take the datapoints a device carries only in its own Vitosoft menu tree, not in its direct datapoint list (default: on); see *Where a device's datapoints come from* below |
 | `--[no-]device-id` | Emit a `device_id` diagnostic `text_sensor` and suppress the raw `0xF8`–`0xFB` reads (default: on) |
@@ -121,7 +121,7 @@ Two ways to attach them:
 
   ```yaml
   packages:
-    heater: !include catalogs/vscotho1_72.yaml
+    catalog: !include catalogs/vscotho1_72.yaml
     gfa: !include catalogs/gfa/chip_24.yaml
   ```
 
@@ -144,12 +144,17 @@ them differently, several with a different meaning (`0x49`, `0x4D`, `0x93`,
 
 Vitosoft UI names are not unique (one "Pegel" per RF participant, "nicht
 belegt" for every unused slot), and ESPHome refuses two entities of one platform
-with the same name. Every member of such a group gets its `id:` in parentheses,
-`Pegel (RF_TeilnehmerInfo_0_Pegel)`, and the catalog header says how many. A
-`/` in a name becomes U+2044 FRACTION SLASH, the look-alike ESPHome substitutes
+with the same name. The members of such a group say in parentheses what sets them
+apart, `Pegel (RF-Teilnehmer 0)`, and the catalog header says how many do. So
+does a name of the base firmware (`Device identification`), which the catalog is
+included into. `vitocatalog/qualifiers.toml` has the words, by pattern of the
+technical id. One member without words keeps the plain name; several give their
+address, `(Adresse 0xCF24)`.
+
+A `/` in a name becomes U+2044 FRACTION SLASH, the look-alike ESPHome substitutes
 itself (`/` is reserved as a URL separator: a warning now, an error from ESPHome
 2027.7.0). The few names the generator makes up itself (`Letzter Fehler`,
-`Geraete-Typ`, the weekday `Schaltzeit` entities) are German in a German
+`Geraete-Typ`, the weekdays of a switching program) are German in a German
 catalog and English in every other.
 
 ### Where a device's datapoints come from
@@ -167,10 +172,16 @@ limits it to the direct table. Details: design_notes §8j.
 Several rows can describe one field (address, byte, bit and width; under GWG
 also the access mode). Mostly they are variants of one datapoint: another
 name, other borders, the same coding under two numberings ("(00) Anzahl
-Kessel" and "(35) Anzahl Kessel"). Those fold into one entity, the first row.
+Kessel" and "(35) Anzahl Kessel"). Those fold into one entity, the first row. A
+`number` then takes the range every one of them allows, with a NOTE: the maximum
+system flow temperature at `0x5737` is 0..127 in one row and 20..127 in another.
 
-Some carry another meaning: another coding address with another text,
-another unit or another width. Vitosoft links two definition families to some
+Some carry another meaning: another coding address with another text, a list
+of states against a quantity with a unit (`0x7740` is the presence of the EA1
+extension or a servomotor's runtime in seconds), one coding number with another
+text and range (`0x5705`: a temperature difference or a burner curve), another
+unit, another scale (degrees and tens of degrees at `0x571F`) or another width. Which ones do is decided on the German names, so a unit has the
+same entities in every language. Vitosoft links two definition families to some
 devices (`NRF_*` and `Ecotronic_*` on the Ecotronic, `WPR3_*` and `WPR_*` on
 the heat pumps), and gives two codings to one bit on the GWG BEM (0x05 bit 7:
 (10) and (13)). Then the definition in the device's menus leads and keeps its
@@ -211,7 +222,7 @@ the export knows is refused, so a row Vitosoft has is always taken from there,
 and so is one on bytes the device already reads. `change` overrides fields of
 one it has (a changed `unit` also replaces the one on its value rows), `drop` removes it. A `drop` or `confirm` may name a list of
 tech ids, `tech = ["..", ".."]`, one finding each. An added or defined entity whose name the
-device already uses takes the `(id)` qualifier; the existing one keeps its
+device already uses takes a qualifier (below); the existing one keeps its
 name. The generator applies each finding only to the device tokens it
 names. Add a token after a unit of that type confirmed the finding too, or
 say in a comment above the entry why it holds there without one (a row every
@@ -241,9 +252,23 @@ name = { de = "Störungsmeldung", en = "Fault message" }
 "0A" = { de = "Brennerstörung 0A: ...", en = "Burner fault 0A: ..." }
 ```
 
+The same file settles options Vitosoft has two texts for that say different
+things: the export describes 0 of the Vitocal's pool setting as "JA", the UI
+texts call it "Nein". German catalogs show the one text, the others the other,
+so without a label one unit would have two meanings. `tech` can be a list and
+`devices` `["*"]`, every device that has the datapoint; `source` then says what in
+the export settles it. A yes/no pair whose two texts contradict each other and
+that has no label is not written.
+
+It also translates names that are German in Vitosoft's English text, and
+corrects names Vitosoft copied from another datapoint: "(C5) Flow - minimum limit
+A1M1" is the English name of circuit 2's setting as well. The raw check
+(`verify/`) compares the circuit, the compressor and the coding in every name
+with the datapoint.
+
 A label changes what an entity and its options are called, never what it
 reads, and applies after the findings. An option value the export lacks is
-added. Each relabelled entity gets a `# texts:` line naming the manual.
+added. Each relabelled entity gets a `# texts:` line with the source.
 `--labels PATH` reads another file, `--no-labels` keeps Vitosoft's texts.
 The checks are in `vitocatalog/labels.py`.
 
@@ -258,8 +283,10 @@ whether solar is fitted. `vitocatalog/setup.py` turns the rules
   (`probes`), the datapoints the rules test with their field, name, options
   and borders in the catalog's language (`facts`), the rules (`rules`: AND or
   OR over `==`/`!=` tests, raw values) and which entities a holding rule
-  hides (`hides`: by the entity's own rules, or when every menu it sits in is
-  hidden by a rule of that menu or one above it). Rules with `>`/`<` (live
+  hides (`hides`). Vitosoft can list one field in several rows, such as one per
+  burner-control chip: an entity is hidden when each of its `rows` is, by the
+  row's own rules or because every menu the row sits in is hidden by a rule of
+  that menu or one above it. Rules with `>`/`<` (live
   plausibility checks), nested rule groups and tests on a datapoint no probe
   can read are left out; a fact nobody knows hides nothing.
 - `example/catalogs/probes.json`: per device id the union of its catalogs'
@@ -331,12 +358,49 @@ editor.
 
 ### Signedness
 
-`div2` and `div10` decode signed in the component. Where Vitosoft declares the
-value unsigned (`Parameter` `Byte`/`Int`/`Int4`) **and** its lower border is 0 or
-above, the generator emits `signed: false` with the reason as a comment, so a
-1-byte 0..127.5 degC temperature does not turn negative above 63.5 degC. The
-declared type alone is not trusted: it contradicts the borders on 27 rows,
-including the outdoor sensor at `0x0800` (design_notes §8h).
+The component decodes `div2` and `div10` signed and everything else unsigned.
+The generator overrides that, with the reason as a comment:
+
+- `signed: false` on a `div2`/`div10` datapoint Vitosoft declares unsigned
+  (`Parameter` `Byte`/`Int`/`Int4`) **and** whose lower border is 0 or above, or
+  which is one byte without a border: a 1-byte 0..127.5 degC temperature would
+  turn negative above 63.5 degC. The unsigned types alone are not trusted: they
+  contradict the borders on 27 rows, including the outdoor sensor at `0x0800`.
+- `signed: true` on any other converter where the lower border is negative, or
+  where Vitosoft declares the value signed (`SByte`/`SInt`/`SInt4`): the
+  Vitotwin's outside temperature (`0x1300`, raw / 64) has no borders and would
+  read 1023 degC at -1 degC. Not on a duration or an energy, which only count
+  up, nor where the upper border is past the signed range. A temperature of two
+  bytes or more without a border is signed whatever its type.
+
+Details: design_notes §8h.
+
+### Limits
+
+A `number` takes its limits and step from the row, in the converted unit. Some
+heat-pump rows give them in raw units although the row scales the value:
+
+- the step, where the limits are no whole number of steps apart (a cooling curve
+  of 0..3.5 step 1, or -15..40 step 10): it is multiplied by the scale;
+- the limits too, which only the row beside it shows: the second compressor's
+  hot gas limit is `Div10` with 1000..1400, the first one's `Div10` with
+  100..140.
+
+Others have no conversion although the same quantity has one on the next
+circuit: a mixer's active zone of 20..400 at `0x201F`, of 2..40 K at `0x2018`.
+`vitocatalog/row_fixes.py` lists the rows of both kinds, each with what shows
+it: the datapoint it agrees with, a Vitosoft text, or a default value. For four
+(`WPR_extWE_Niveau_extWEMischer`, the solar pump's kick and the two EVI dead
+bands) it is only that the whole number cannot be meant; what they write stays
+inside the row's raw limits.
+
+The scale of ten more heat-pump rows is open: compressor speeds of up to 600 Hz
+at `0x54C0`..`0x54C6`, fan voltages of 100 V at `0x7D27` and three beside it.
+They may be tenths, but nothing in the export settles it. They keep the raw
+row's scale and limits.
+
+Each carries a NOTE. A step below one raw step is raised to it, and limits
+between two raw steps make the entity read-only.
 
 ### Bit fields
 
@@ -354,8 +418,8 @@ a read-modify-write of that byte. One in a wider block (the `Neptun_*` outputs
 of VScotHO1_72) is written in block mode, see below. Read-only, with a `NOTE`
 saying why:
 
-- an inferred scale (fractional stepping on `NoConversion`, e.g. SPR30) or a
-  `MultOffset` with an offset -- there is no encode path for either;
+- an inferred scale (fractional stepping on `NoConversion`, e.g. SPR30), which
+  no write has confirmed;
 - a block that block mode refuses (below);
 - everything, with `--no-partial-writes`.
 
@@ -515,7 +579,8 @@ product name where it has them.
 
 `resolve.json` is written alongside. It holds the answer of the `--identify`
 matching rules for every device id, hardware index and software index, plus
-each token's file and status. The [catalog finder](https://soulsolistice.github.io/esphome_vitohome/)
+each token's file, status and number of entities (`entities`, and `writes` for
+those that change something in the controller). The [catalog finder](https://soulsolistice.github.io/esphome_vitohome/)
 (`web/` in this repository, published by `.github/workflows/pages.yml`) reads
 it, so the page carries no copy of the rules. `tests/unit/test_resolve_index.py`
 runs `web/lookup.js` under Node against `Catalog.resolve()`. It does not depend
@@ -563,13 +628,46 @@ packages:
   heater: !include my-heater.vitohome.yaml
 ```
 
-Every emitted entity is `disabled_by_default: true`, so you opt in to each one
-from Home Assistant. Always run `esphome config`, then `esphome compile` /
+Every emitted entity but the unit's type and numbers and the last fault is
+`disabled_by_default: true`, so you opt in to each one from Home Assistant. Always run `esphome config`, then `esphome compile` /
 `run`, before relying on a value — not every address answers on every firmware.
 
 To facilitate the interpretation of the datapoints' naming, an overview of the
 Viessmann nomenclature has been established in
 [`docs/datapoint_acronyms.md`](../docs/datapoint_acronyms.md)
+
+## Checking the catalogs against the raw export
+
+`verify/` reads the Vitosoft XML a second time, without the generator's code,
+and compares every entity of both languages with its raw row. Run it after a
+change to the generator or a new export (about 90 seconds, on Windows inside
+WSL):
+
+```bash
+VITOSOFT_DATA=<export> bash verify/run.sh all       # the four checks below
+VITOSOFT_DATA=<export> bash verify/run.sh control   # planted errors: can it fail?
+bash verify/run.sh write                            # needs no export; CI runs it
+```
+
+| Check | Holds when |
+|---|---|
+| `fresh` | the committed catalogs are what the generator writes from the export |
+| `fields` | every entity reads its row's bytes as the value, and has the name, unit, option and fault texts Vitosoft gives it; days, fault slots, climates and other names of the generator are the right ones; the setup file hides an entity when Vitosoft's display rules do, tried for each setting alone and for 60 random setups per catalog |
+| `writes` | every writable entity writes only what its row allows, in its own heating circuit, and its states, presets and procedures do what they are called |
+| `complete` | every row is an entity, or left out for a stated reason |
+| `write` | every value a catalog offers survives encoding, the merge into its block and decoding |
+
+Not compared: device and state classes, icons, categories, poll intervals,
+decimals, and the comments apart from the ones that say what a state means. Any
+other key of an entity is compared; one the check does not know fails it. Of the
+`# vito:` tags only the burner-control chips (`gfa=`) are compared; the others and
+the menu headings group datapoints in the editor.
+
+A catalog differs from its row on purpose in about 800 places: hardware
+findings, labels, rows that contradict each other. `verify/expected.tsv` lists
+each with both values, and the check fails on any other set. After a wanted
+change, `--accept` behind `fields` or `writes` takes over that check's differences
+and prints each new one; read them like code.
 
 ## `migrate_ecnViessmann.cmd` — Vitosoft database to SQLite (development tool)
 

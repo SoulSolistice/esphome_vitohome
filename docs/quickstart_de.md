@@ -32,12 +32,14 @@ identification yet? Write the setup firmware**.
   Produktnamen vom Kessel („Vitodens 300“) oder dem Regelungstyp vom
   Typenschild (HO1, KW2, ...) suchen. Mehrere Treffer sind kein Problem: Die
   Firmware bringt die Setup-Abfragen für jeden mit und nimmt nach der
-  Identifikation die passende. **I don't know** geht auch.
+  Identifikation die passende. Nur ein älteres Gas-Wandgerät mit Bedienteil
+  BEM, BES oder BT2 braucht einen Klick auf **Mine is one of these**: Es
+  spricht ein eigenes Protokoll. **I don't know** geht auch.
 - **Protocol** ergibt sich aus der Anlage. Die meisten Vitotronic-Regelungen
   ab der Generation HC1/HC2/HO1 sprechen P300, ältere KW, die Gas-Wandgeräte
   mit VR20-Regelung GWG.
 - **ESP board** und die beiden **Optolink-Pins**, an denen der Kopf hängt. Der
-  Finder markiert Strapping-Pins.
+  Builder warnt beim Prüfen der Datei vor Strapping-Pins.
 
 **Write the setup firmware**, dann die Datei herunterladen und die Checkliste
 darunter lesen:
@@ -85,7 +87,7 @@ Software-Index, den Vitosoft nicht kennt:
 
 ![Der Finder mit dem Link einer Anlage](img/quickstart/finder-match-de.png)
 
-**Open in Editor** führt zu Schritt 3.
+**Pick datapoints** führt zu Schritt 3.
 
 ## 3. Die Datenpunkte auswählen
 
@@ -97,27 +99,44 @@ Sprache des Katalogs.
 
 - **Setup** zeigt, was die Firmware gelesen hat. Mit **Hide what this setup
   excludes** blendet der Editor aus, was deine Anlage nicht hat, etwa einen
-  zweiten Heizkreis. **What the rules test** zeigt die Werte und lässt sie
-  korrigieren.
+  zweiten Heizkreis. **Settings of your heating** zeigt die Werte und lässt
+  sie korrigieren.
 - **Lang** wählt deutsche oder englische Namen. Home Assistant leitet die
-  Entitäts-IDs daraus ab: Ein späterer Wechsel erzeugt neue Entitäten.
-- Die Tags sind Vitosofts eigene Gruppen. **Overview** ist ein guter Anfang:
-  anklicken, dann **Select Filtered**, und einzelne Haken setzen oder
-  entfernen. Kataloge ohne diesen Tag, etwa die GWG-Kataloge, fangen genauso
-  gut mit **Quick check** an.
+  Entitäts-IDs daraus ab: Ein späterer Wechsel erzeugt neue Entitäten. Beim
+  Umschalten im Editor bleiben Haken und Änderungen erhalten.
+- **Tick a starter set** hakt an, was Vitosoft für die eigene Übersicht der
+  Anlage liest, oder die gemessenen Temperaturen, wo es keine hat, und nichts,
+  was schreibt. Von da aus weiter: suchen, Haken
+  setzen und entfernen. Die Tags sind Vitosofts eigene Gruppen; anklicken, dann
+  **Tick these**, nimmt eine ganze Gruppe. **Undo** nimmt die letzte Änderung
+  an vielen Haken zurück. Auf einem kleinen Bildschirm stehen Tags, Setup und
+  Sprache hinter **Filters and tools**.
+- **Burner-control chip** ist gesetzt, wenn du über den Link kommst. Er
+  bestimmt die Begleitdatei mit den Störungstexten deiner Anlage, siehe
+  Schritt 4.
+- Namen, Grenzen und Intervalle lassen sich in der Tabelle ändern, Grenzen nur
+  enger stellen.
 
-![Ausgewählte Zeilen mit dem Tag Overview](img/quickstart/editor-select-de.png)
+![Der Anfangssatz, angehakt](img/quickstart/editor-select-de.png)
 
 Halte die Auswahl klein. Die Firmware fragt jede Entität darin ab, ob in Home
 Assistant aktiviert oder nicht, über eine Verbindung mit 4800 Baud; ein
 ganzer Katalog dehnt einen Abfragezyklus auf Minuten und kann einem kleinen
 ESP den Speicher nehmen.
 
-Entitäten der Typen `number`, `select` und `switch` schreiben in die Regelung.
-Lies zuerst die Warnung oben in der [README](../README.md).
+Zeilen mit **writes** (`number`, `select`, `switch`, `text`, `climate`,
+`water_heater`, `button`) ändern Einstellungen in der Regelung. Lies zuerst
+die Warnung oben in der [README](../README.md).
+
+Mit einer `climate` in der Auswahl warnt ESPHome, dass mehrere Presets auf einem
+Modus liegen, etwa `heat`. Das ist normal: die Warnung nennt das Preset, das ein
+einfaches „Heizen“ aus Home Assistant setzt.
 
 **Export Selected YAML** speichert die Auswahl als `vscotho1_72_selected.yaml`
-(benannt nach deinem Katalog); **Preview / Copy YAML** zeigt denselben Text.
+(benannt nach deinem Katalog); **Preview / Copy YAML** zeigt denselben Text. Um
+sie später zu ändern, öffne die Datei mit **Load local YAML** (auf einem kleinen
+Bildschirm hinter **Filters and tools**): Der Editor hakt sie in ihrem Katalog an.
+Eine von Hand geänderte Datei öffnet er so, wie sie ist, mit allem Ergänzten.
 
 ![Die exportierte Auswahl](img/quickstart/editor-export-de.png)
 
@@ -153,11 +172,12 @@ packages:
         ...
 ```
 
-**Fehlertexte des Feuerungsautomaten.** Enthält die Auswahl die ganze
-Fehlerhistorie des Feuerungsautomaten (**GFA Fehler 01** bis **20**), nennt
-der Finder auch eine Begleitdatei für deinen Chip, etwa `gfa/chip_24.yaml`.
-Speichere sie als `catalogs/gfa/chip_24.yaml`. Sie erweitert diese zwanzig
-Entitäten; ohne sie lass sie weg.
+**Störungstexte des Feuerungsautomaten.** Enthält die Auswahl Störungen des
+Feuerungsautomaten (**GFA Fehler 01** bis **20**), öffnet **Fault texts for
+chip ...** im Editor eine Begleitdatei mit den Texten deines Chips, dieselben
+Störungen angehakt. Exportiere sie auch und speichere sie als
+`catalogs/gfa/chip_24.yaml`. Sie erweitert diese Entitäten: Ohne sie lass sie
+weg, und exportiere sie neu, wenn du andere anhakst.
 
 ## 5. Die endgültige Firmware bauen
 
@@ -183,5 +203,5 @@ abzustellen, lösch den Block `on_finder_link:` unter `vitohome:`; der Sensor
 | Keine Benachrichtigung | **Dem Gerät erlauben, Home-Assistant-Aktionen auszuführen** ist aus: Schritt 1, dann **Send finder link** |
 | *Finder link* zeigt „Too long for this field“ | Der Link einer Wärmepumpe: aus dem Log kopieren, Schritt 2 |
 | `Error including file ... No such file or directory` | Ordner- oder Dateiname weicht von der `!include`-Zeile ab |
-| `Source for extension of ID 'gfa_fehler_01' was not found` | Die GFA-Begleitdatei ohne die Fehlerhistorie |
+| `Source for extension of ID 'gfa_fehler_01' was not found` | Die GFA-Begleitdatei erweitert eine Störung, die in der Auswahl fehlt: beide neu exportieren, Schritt 4 |
 | Ein Wert ist falsch oder kommt nicht | Nicht jeder Datenpunkt antwortet auf jeder Firmware: entfernen, oder [melden](https://github.com/SoulSolistice/esphome_vitohome/issues) |

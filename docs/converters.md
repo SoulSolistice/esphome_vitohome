@@ -49,7 +49,8 @@ is unsigned by default. An explicit `signed:` on the entity overrides the
 default for that datapoint. `scripts/gen_catalog.py` emits `signed: false` on a
 `div2`/`div10` datapoint that Vitosoft declares unsigned *and* borders at 0 or
 above -- a 1-byte boiler temperature of 0..127.5 degC would otherwise read
--58 degC at 70 degC (design notes §8h).
+-58 degC at 70 degC -- and `signed: true` on the others where the lower border
+is negative or Vitosoft declares the value signed (design notes §8h).
 
 **Encodability.** A writable `number` accepts only converters that have a
 defined inverse; `sec2hour` is read-only and cannot back a `number`.
@@ -67,6 +68,10 @@ be positive and cannot be combined with a converter other than `noconv`.
 `step` and `min_value` − `value_offset` must be whole multiples of the scale,
 or the frontend offers values the write rounds to the next raw step. With
 `scale` that is an error; with a converter preset only a warning.
+
+**Large values.** Home Assistant and ESPHome hold a number as `float32`. Above
+16,777,216 raw steps neighbouring values are the same float, so a 4-byte
+counter such as `NRF_UTCCounter` cannot be set to the exact second.
 
 **Byte order.** Payloads are little-endian by default. `rotatebytes` (Vitosoft `RotateBytes`) is the exception: the same bytes are assembled **big-endian** before scaling (`decode.h::read_be` / `decode_scaled_be`). It is read-only and currently used for 2-byte coding values (`GWG_Codierstecker_Kennziffer`).
 
@@ -144,8 +149,10 @@ is 0:
 ```
 
 Vitosoft names the states: 0 OK, 1 short circuit, 2 lead break, 3 to 5 reference
-faults, 6 not available, 7 check, 8 fault, 9 communication fault. The catalogs
-set it wherever the export lists the status of a 3-byte sensor block.
+faults, 6 not available, 7 check, 8 fault, 9 communication fault. The Vitotronic
+CC1x, CO1x and CM1x have the same byte behind the values in their sensor blocks
+of 16 and 32 bytes, a Vitotwin 0 for a sensor that is there and 1 for one that
+is not. The catalogs set it wherever the export lists the status behind a value.
 
 **Writable fields inside a block (block mode).** A writable `select`, `switch`
 or `number` with `byte_offset` and **no** `state_address` is in block mode:
@@ -342,7 +349,8 @@ two addresses:
 Polling, read-back and read-response matching use the state address; the write
 goes to the command address. For example, party mode is commanded at `0x2330`
 (`NRx Partybetrieb`) but its live state is read at `0x2303`
-(`BedienPartybetrieb`). Omit `state_address:` for a single-address select, which
+(`BedienPartybetrieb`), on units that have both. Omit `state_address:` for a
+single-address select, which
 reads and writes the one `address:`.
 
 This read/write-address split is available on `select`, `switch` and `number`

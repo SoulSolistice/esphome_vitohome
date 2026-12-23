@@ -16,8 +16,8 @@ Hardware run, 2026-11-29, on the reference unit (VScotHO1_72, `0x20CB` HW
 
 Both read the same values, which the owner confirmed: coding 00 = 1 (A1, one
 direct circuit, no DHW heating), HK1 direct, HK2 and HK3 absent, no solar, no extension, LON
-module. The editor hides 255 of the 387 entities the rules touch on
-`vscotho1_72`; 5 stay open. The refused reads are addresses of other
+module. The editor hides about two thirds of the entities the rules touch on
+`vscotho1_72`. The refused reads are addresses of other
 VScotHO1 revisions in the device ID's list.
 
 Second run, 2026-12-01, same unit, with the setup firmware as the finder's
@@ -91,7 +91,9 @@ flowchart TD
    name or the controller type from the Vitotronic's type plate (HO1, KW2,
    WO1C, ...), or ticks "don't know".
 3. The finder shows the protocol from the device listing (section 3), with its
-   source and whether a unit confirmed it on hardware.
+   source and whether a unit confirmed it on hardware. Of several ticked
+   units it takes the first protocol all of them talk; GWG only when every one
+   is a GWG unit, for the others never answer it.
 4. The finder writes the YAML: the base firmware (section 2.1) with the
    protocol set, the board, pins and Wi-Fi secret names the user picked, and
    the probe lists of the device IDs the unit search matched plus the default
@@ -322,7 +324,10 @@ datapoints. Two tables of the export hold the rules:
   plausibility and are left out.
 
 A group that holds hides its destination. An entity in several menus stays
-visible while any of them is. The option labels of coding 00 at `0x7700` ("1
+visible while any of them is. Vitosoft can also list one field in several rows,
+such as `VSKO_Scot_P1` and `VSKO_Scot_CES_P1` in the menus of different
+burner-control chips; the catalog has one entity for them, which stays visible
+while any of the rows is. The option labels of coding 00 at `0x7700` ("1
 A1", "2 A1 + DHW", "3 M2", "4 M2 + DHW", "5 A1 + M2", "6 A1 + M2 + DHW") bear
 this out: on VDensHO1 the DHW overview hides at 1, 3 and 5, the M2 overview at
 1 and 2; on VScotHO1_4 the DHW overview hides unless the value is 2, 4 or 6.
@@ -335,9 +340,9 @@ and 29%; VScotHO1 32%, V200KW2 17%). One setup hides fewer.
 
 The probes read the datapoints the rules test:
 
-- Per catalog: a median 33 addresses, at most 146 (CU401B_S).
-- Per device ID, merged over its catalogs: 61 IDs with 2,821 entries in all, at
-  most 146. VScotHO1 alone has 33, all VScotHO1 variants 80.
+- Per catalog: a median of 29 reads, at most 151 (CU401B_S).
+- Per device ID, merged over its catalogs: 61 IDs with 2,643 reads in all, at
+  most 151 (`204D`). VScotHO1 alone has 27, all VScotHO1 variants 72.
 - Most shared: `0x7700` (131 catalogs), `0x7776` (123), `0x572E` (119),
   `0x083D` (106), `0x27A0` (104).
 
@@ -372,7 +377,7 @@ and borders in the catalog's language), the rules and which entities they
 hide; 147 catalogs have one, 61 KB for `vscotho1_72`, 5.1 MB per language in
 all, mostly option labels. Per device ID, `example/catalogs/probes.json` holds
 the union of its catalogs' reads under an ID that changes with the list
-(`20CB-2ffdf5`, 67 reads), plus a default list of the 12 reads most IDs share.
+(`20CB-856792`, 72 reads), plus a default list of the 12 reads most IDs share.
 The export keeps every list once published, so the link of an older firmware
 stays readable. GWG has no rules and no lists.
 
@@ -391,7 +396,7 @@ vitohome:
   protocol: P300
   setup_probe:
     - device: 0x20CB
-      list: 20CB-2ffdf5
+      list: 20CB-856792
       reads: ["2520/1", "7700/1", "7776/1", "0A10/2"]
     - list: any-dadafd        # any other device ID
       reads: ["7700/1", "7754/1"]
@@ -506,11 +511,13 @@ data:
 - A setup panel: the device and its protocol from the listing, the burner
   control, the probe list with how many reads answered, were refused or went
   unanswered, and the number of entities the setup hides and of those a rule
-  would hide once its facts are known.
-- One row per fact: the bytes read, the outcome (answered, implausible,
-  refused, silent, unread), the value used and its source (probe, gfa,
-  manual), and a selector to set it by hand or force unknown. A value outside
-  the fact's options or borders counts as unknown. Unknown hides nothing.
+  would hide once its settings are known.
+- One row per setting, under "Settings of your heating": the bytes read, the
+  outcome (answered, implausible, refused, silent, unread), the value used and
+  its source (probe, gfa, manual), and a selector to set it by hand or force
+  unknown. Facts read from the same byte are one setting, with the options of
+  all (`settingsOf`): `0x7700` is four facts on `VScotHO1_72`. A value outside
+  a fact's options or borders counts as unknown for it. Unknown hides nothing.
   Values set by hand go into the URL (`set=tech:value;…`).
 - "Hide what this setup excludes" applies the rules; a "Hidden by setup"
   column names the rule behind each hidden entity ("(00) Heizkreis-
@@ -518,7 +525,7 @@ data:
 - A line above the table lists every filter in effect (setup, burner-control
   chip, tags, search, column and selection filters), each removable with a
   click, with the count shown.
-- The export header names the probe list and the facts it went by.
+- The export header names the probe list and the settings it went by.
 
 Without probe values the panel offers the facts for manual input. Not built:
 keeping the setup datapoints in the export as diagnostic entities.
