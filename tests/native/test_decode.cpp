@@ -971,6 +971,10 @@ static void test_setpoint_byte() {
   CHECK(setpoint_byte(-40.0f, 3, 37) == 3);
   CHECK(setpoint_byte(99.0f, 3, 37) == 37);
   CHECK(setpoint_byte(std::nanf(""), 3, 37) == 3);  // never a wrap; control() rejects NaN first
+  CHECK(!setpoint_served(0xFF, 37));                // a heating circuit the unit does not have
+  CHECK(setpoint_served(20, 37));
+  CHECK(setpoint_served(40, 37));  // the unit's own, above the entity's range
+  CHECK(setpoint_served(0xFF, 255));
 }
 
 int main() {

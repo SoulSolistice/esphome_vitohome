@@ -189,6 +189,15 @@ void VitoClimate::on_setpoint_read(const ResponseView &response) {
     ESP_LOGW(TAG, "%s: setpoint response too short", LOG_STR_ARG(this->get_log_name()));
     return;
   }
+  if (!setpoint_served(response.data[0], this->setpoint_max_)) {
+    ESP_LOGD(TAG, "%s: setpoint reads 0xFF: unknown", LOG_STR_ARG(this->get_log_name()));
+    this->setpoint_known_ = false;
+    if (!std::isnan(this->target_temperature)) {
+      this->target_temperature = NAN;
+      this->publish_state();
+    }
+    return;
+  }
   this->target_temperature = static_cast<float>(response.data[0]);
   this->setpoint_known_ = true;
   ESP_LOGD(TAG, "%s setpoint = %u degC", LOG_STR_ARG(this->get_log_name()), response.data[0]);

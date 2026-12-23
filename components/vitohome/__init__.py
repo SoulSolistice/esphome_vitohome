@@ -571,15 +571,12 @@ class Converter:
     payload byte-lengths that make physical sense for the preset; ``encodable``
     marks presets usable on a write path (``number`` / ``select``).
 
-    Sign defaults follow the Viessmann Vitosoft conversions verified against
-    VitoWiFi at the pinned commit: ``Div2`` and ``Div10`` are signed (so a
-    sub-zero temperature decodes correctly), everything else is unsigned.
+    ``div2`` and ``div10`` are signed by default (so a sub-zero temperature
+    decodes correctly), everything else is unsigned.
 
-    Note: because the component decodes the payload itself, these length sets are about what is *physically sensible and float32-safe
-    after scaling*, not about VitoWiFi's internal asserts. The values that are
-    still load-bearing are the per-``number`` encodable-range checks in
-    ``number.py`` (a raw value that does not fit the byte width is rejected at
-    ``esphome config`` time).
+    The length sets are what is physically sensible and float32-safe after
+    scaling. Whether a ``number``'s limits fit the byte width is checked in
+    ``number.py``.
     """
 
     scale: float
@@ -1187,7 +1184,7 @@ def _validate_link_timing(config):
     """``link_timing`` sets the link's pauses; each protocol's link has its own."""
     if CONF_LINK_TIMING not in config:
         return config
-    protocol = str(config[CONF_PROTOCOL])
+    protocol = PROTOCOLS[str(config[CONF_PROTOCOL])]
     for key in config[CONF_LINK_TIMING]:
         owners = LINK_TIMING_POINTS[key][2]
         if protocol not in owners:
@@ -1365,9 +1362,9 @@ CONFIG_SCHEMA = cv.All(
 _ADDRESS_DOMAINS = ("sensor", "binary_sensor", "text_sensor", "number", "select", "switch", "text", "event", "climate")
 
 # GWG addresses a single byte: the GWG codec (gwg_encode()) refuses any
-# address above 0xFF, as upstream VitoWiFi does. vcontrold's GWG device (ID
-# 2053, "V200WB2 ID=2053 Protokoll:GWG_VBEM") uses single-byte addresses too
-# (0x63, 0xF8, 0x22, 0x01, 0x17), where KW and P300 use 16-bit ones.
+# address above 0xFF. vcontrold's GWG device (ID 2053, "V200WB2 ID=2053
+# Protokoll:GWG_VBEM") uses single-byte addresses too (0x63, 0xF8, 0x22, 0x01,
+# 0x17), where KW and P300 use 16-bit ones.
 # Consequence: a catalog generated for a P300/KW device -- 16-bit Vitosoft
 # addresses -- is meaningless under `protocol: GWG`. (A catalog generated for a
 # Vitosoft GWG_* device token is NOT: those tables are already 8-bit, 4066 of

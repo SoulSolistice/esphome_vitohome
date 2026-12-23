@@ -874,6 +874,11 @@ inline uint8_t utf16_label_bytes(const uint8_t *block, std::size_t block_len, st
 // climate setpoint
 // ---------------------------------------------------------------------------
 
+// Whether a room setpoint byte read from the unit is one. An address the unit
+// does not serve reads 0xFF; any other byte outside [min, max] is the unit's own
+// and shown as it is.
+inline bool setpoint_served(uint8_t raw, int max_c) { return raw != 0xFF || max_c >= 0xFF; }
+
 // The 1-byte room setpoint (whole degC) for a target temperature: clamped to
 // [min_c, max_c], then rounded. A NaN gives min_c; callers reject it first.
 inline uint8_t setpoint_byte(float target, int min_c, int max_c) {

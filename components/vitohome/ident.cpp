@@ -57,10 +57,13 @@ void VitoHomeComponent::ident_handle_response_(const ResponseView &response) {
 }
 
 void VitoHomeComponent::ident_handle_error_() {
+  // For this failure only: one without an engine result (the watchdog, an
+  // answer for another address) is silence, whatever the read before it got.
+  const optolink::OptolinkResult error = this->ident_error_;
+  this->ident_error_ = optolink::OptolinkResult::TIMEOUT;
   if (this->probing_) {
-    this->setup_probe_.fail(this->ident_error_ == optolink::OptolinkResult::DEVICE_ERROR ? ProbeOutcome::REFUSED
-                                                                                         : ProbeOutcome::SILENT);
-    this->ident_error_ = optolink::OptolinkResult::TIMEOUT;
+    this->setup_probe_.fail(error == optolink::OptolinkResult::DEVICE_ERROR ? ProbeOutcome::REFUSED
+                                                                            : ProbeOutcome::SILENT);
     this->ident_probe_next_();
     return;
   }

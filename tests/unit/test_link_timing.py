@@ -74,6 +74,17 @@ def test_kw_takes_its_two():
     assert _validate_link_timing(config) == config
 
 
+@pytest.mark.parametrize(("alias", "keys"), [("VS2", P300_POINTS), ("VS1", (CONF_ENQ_TO_SEND, CONF_ANSWER_TO_NEXT))])
+def test_an_alias_takes_its_protocols_points(alias, keys):
+    config = {CONF_PROTOCOL: alias, CONF_LINK_TIMING: _timing(*keys)}
+    assert _validate_link_timing(config) == config
+
+
+def test_an_alias_refuses_the_other_protocols_points():
+    with pytest.raises(cv.Invalid, match="the KW link has none"):
+        _validate_link_timing({CONF_PROTOCOL: "VS1", CONF_LINK_TIMING: _timing(CONF_ENQ_TO_SYNC)})
+
+
 @pytest.mark.parametrize("key", [CONF_ENQ_TO_SYNC, CONF_FRAME_TO_ACK])
 def test_kw_refuses_the_p300_points(key):
     with pytest.raises(cv.Invalid, match="P300") as info:
