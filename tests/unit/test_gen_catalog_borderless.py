@@ -30,6 +30,7 @@ def _event(**overrides):
     """Stand-in for ``gen_catalog.Event``: a writable 1-byte raw value."""
     base = {
         "id": "1",
+        "state_address": None,
         "name": "Test Parameter",
         "address": 0x2500,
         "conversion": "",

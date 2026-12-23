@@ -15,10 +15,12 @@ Per catalog, ``<stem>.setup.json`` (``sidecar``):
               options and borders in the catalog's language
     rules     id -> {"all": true (AND) | false (OR), "tests": [[fact, op, value]]}
               with op "==" or "!=", the value raw; a rule that holds hides
-    hides     [{"own": [rule ids], "menus": [[rule ids], ...], "ids": [entity
-              ids]}]: an entity is hidden when one of its own rules holds, or
-              when every menu it sits in is hidden by a rule of that menu or
-              one above it; entities that hide alike share an entry
+    hides     [{"rows": [{"own": [rule ids], "menus": [[rule ids], ...]}, ...],
+              "ids": [entity ids]}]: a row is hidden when one of its own rules
+              holds, or when every menu it sits in is hidden by a rule of that
+              menu or one above it. Vitosoft can list one field in several
+              rows, such as one per burner-control chip: the entity is hidden
+              when all of them are. Entities that hide alike share an entry
 
 Per device id, the union of its catalogs' probes is its probe list
 (``probe_lists``), published in ``probes.json`` under an id that changes with
@@ -38,7 +40,7 @@ from .constants import GFA_CHIP_ADDRESS, PROTO_GWG
 from .models import Event
 from .transforms import _access_for, _bit_field, _enum_options, _is_reachable
 
-SCHEMA = 1
+SCHEMA = 2
 # The longest read a probe makes: a coding block read whole is at most this.
 PROBE_MAX_LENGTH = 8
 # P80, the chip byte the GFA menus test, is the chip the hub reads at 0x7650
@@ -86,9 +88,9 @@ def _fact(ev: Event, protocol: str) -> dict | None:
     return out
 
 
-def sidecar(catalog, device: str, protocol: str, entities: dict[str, Event]) -> dict | None:
-    """The setup data for one catalog: *entities* maps its entity ids to the
-    events they read. None when no rule touches an entity."""
+def sidecar(catalog, device: str, protocol: str, entities: dict[str, list[Event]]) -> dict | None:
+    """The setup data for one catalog: *entities* maps its entity ids to
+    Vitosoft's rows of what they read. None when no rule touches an entity."""
     groups = catalog._rules.get("groups", {})
     conditions = catalog._rules.get("conditions", {})
     nested = {g["parent"] for g in groups.values() if g["parent"]}
@@ -132,9 +134,10 @@ def sidecar(catalog, device: str, protocol: str, entities: dict[str, Event]) -> 
         return True
 
     dp_id = catalog.devices.get(device)
-    out_entities: dict[str, dict] = {}
-    for oid, ev in entities.items():
-        own = [r for r in by_event.get(ev.id, ()) if usable(r)]
+
+    def row_rules(ev: Event) -> tuple[tuple[str, ...], tuple[tuple[str, ...], ...]]:
+        """The rules that hide one row: its own, and those per menu."""
+        own = sorted({r for r in by_event.get(ev.id, ()) if usable(r)})
         chains = []
         eid = getattr(ev, "group_of", "") or ev.id
         for gid, _order in catalog._glinks.get(eid, ()):
@@ -147,14 +150,22 @@ def sidecar(catalog, device: str, protocol: str, entities: dict[str, Event]) -> 
                 chain += [r for r in by_group.get(gid, ()) if usable(r)]
                 gid = catalog._groups.get(gid, {}).get("parent", "")
                 gid = "" if gid == "-1" else gid
-            chains.append(sorted(set(chain)))
-        # A menu without a rule keeps the entity shown whatever the others say.
-        menus = chains if chains and all(chains) else []
-        if own or menus:
-            out_entities[oid] = {"own": sorted(set(own)), "menus": [list(c) for c in dict.fromkeys(map(tuple, menus))]}
-    if not out_entities:
+            chains.append(tuple(sorted(set(chain))))
+        # A menu without a rule keeps the row shown whatever the others say.
+        return tuple(own), tuple(dict.fromkeys(chains)) if chains and all(chains) else ()
+
+    # Entities that hide alike share one entry: a menu's rules repeat for every
+    # datapoint in it.
+    hides: dict[tuple, list[str]] = {}
+    for oid, events in entities.items():
+        # Vitosoft shows a row only in a menu.
+        rows = tuple(dict.fromkeys(row_rules(ev) for ev in [e for e in events if catalog.in_menu(e, device)] or events[:1]))
+        # A row without a rule keeps the entity shown.
+        if all(own or menus for own, menus in rows):
+            hides.setdefault(rows, []).append(oid)
+    if not hides:
         return None
-    used = {r for e in out_entities.values() for r in (*e["own"], *(r for c in e["menus"] for r in c))}
+    used = {r for rows in hides for own, menus in rows for r in (*own, *(r for c in menus for r in c))}
     rules = {r: rules[r] for r in sorted(used)}
     used_facts = {t[0] for r in rules.values() for t in r["tests"]}
     facts = {k: facts[k] for k in sorted(used_facts)}
@@ -165,12 +176,10 @@ def sidecar(catalog, device: str, protocol: str, entities: dict[str, Event]) -> 
             access, _, rest = key.rpartition(":")
             address, length = rest.split("/")
             probes[key] = {"address": address, "length": int(length), "access": access}
-    # Entities that hide alike share one entry: a menu's rules repeat for every
-    # datapoint in it.
-    hides: dict[tuple, list[str]] = {}
-    for oid, e in out_entities.items():
-        hides.setdefault((tuple(e["own"]), tuple(map(tuple, e["menus"]))), []).append(oid)
-    hide_list = [{"own": list(own), "menus": [list(c) for c in menus], "ids": ids} for (own, menus), ids in hides.items()]
+    hide_list = [
+        {"rows": [{"own": list(own), "menus": [list(c) for c in menus]} for own, menus in rows], "ids": ids}
+        for rows, ids in hides.items()
+    ]
     return {"schema": SCHEMA, "probes": dict(sorted(probes.items())), "facts": facts, "rules": rules, "hides": hide_list}
 
 

@@ -344,13 +344,7 @@ def _error_history_entries(ev: Event, lang: str = "de", rpc_records: tuple[int, 
                 "system": False,
                 "gfa": fam_name == "GFA",
                 "comment": [
-                    f"# {fam_name} history slot {fa_slot} (a burner/subsystem fault archive",
-                    "# DISTINCT from the Vitotronic system history). Its lockout codes are",
-                    "# a different code space from the F-codes, keyed by the burner-control",
-                    "# chip (--gfa-chip); without it the code byte displays as raw hex. On VScotHO1_72 the GFA slot 1",
-                    "# was HARDWARE-CONFIRMED distinct (read 0x00, its own timestamp 42 s",
-                    "# after the system slot's 0x38). No public GFA code enumeration is",
-                    "# known (export + community search both empty).",
+                    f"# {fam_name} fault history, slot {fa_slot}: a subsystem's own faults, with codes of their own.",
                 ],
             }
         ]
@@ -385,10 +379,8 @@ def _error_history_entries(ev: Event, lang: str = "de", rpc_records: tuple[int, 
                     "disabled": slot > 1,
                     "system": True,
                     "comment": [
-                        f"# System fault history slot {slot} of {slots} ({getattr(ev, 'token', '') or 'ecnsysEventType~Error'},",
-                        f"# {blen}-byte block at 0x{ev.address:04X} + {i}*{stride}; vcontrold getError{i}).",
-                    ]
-                    + (["# Slot 1 = newest entry -- hardware-confirmed on VScotHO1_72."] if slot == 1 else []),
+                        f"# System fault history, slot {slot} of {slots}" + (", the newest." if slot == 1 else "."),
+                    ],
                 }
             )
         return entries
@@ -400,8 +392,7 @@ def _error_history_entries(ev: Event, lang: str = "de", rpc_records: tuple[int, 
             "disabled": False,
             "system": True,
             "comment": [
-                "# System fault history, most-recent slot (code byte + 8-byte BCD",
-                "# timestamp).",
+                "# System fault history, the newest slot.",
             ],
         }
     ]
@@ -452,7 +443,6 @@ def _error_history_lines(
         lines.append(f"  update_interval: {POLL_ERROR}s")
         return lines
     lines += [
-        "# If the device NAKs the 9-byte block read, drop length to 1 (code only).",
         "- platform: vitohome",
         "  type: error_history",
         f"  name: {_yaml_str(entry['name'])}",
@@ -583,7 +573,7 @@ def gfa_companion(catalog, chip: str, slot_ids: list[str]) -> str:
         f"# ({slot_ids[0]} .. {slot_ids[-1]}); it adds the texts to those entities:",
         "#",
         "#   packages:",
-        "#     heater: !include catalogs/<your-unit>.yaml",
+        "#     catalog: !include catalogs/<your-unit>.yaml",
         f"#     gfa: !include catalogs/{GFA_DIRNAME}/{gfa_companion_name(chip)}",
         "#",
         "# The hub logs the chip at boot, in its identification line and the",

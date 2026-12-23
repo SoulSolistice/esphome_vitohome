@@ -79,7 +79,7 @@ def _catalog():
             "r2": [{"event": "o", "value": "v0", "op": 0}],
         },
     }
-    entities = {"HK2_Temp": hk2, "Solarpumpe": pump, "Aussentemperatur": other, "K00_Schema": scheme}
+    entities = {"HK2_Temp": [hk2], "Solarpumpe": [pump], "Aussentemperatur": [other], "K00_Schema": [scheme]}
     return cat, entities
 
 
@@ -104,13 +104,29 @@ def test_the_sidecar_names_rules_facts_and_hidden_entities():
         "r1": {"all": False, "tests": [["K00_Schema", "==", 1]]},
         "r2": {"all": True, "tests": [["K54_Solar", "==", 0]]},
     }
-    hides = {tuple(h["ids"]): (h["own"], h["menus"]) for h in side["hides"]}
+    hides = {tuple(h["ids"]): [(row["own"], row["menus"]) for row in h["rows"]] for h in side["hides"]}
     # HK2_Temp sits in a submenu of the HK2 menu: the rule above holds for it.
-    assert hides[("HK2_Temp",)] == ([], [["r1"]])
-    assert hides[("Solarpumpe",)] == (["r2"], [])
+    assert hides[("HK2_Temp",)] == [([], [["r1"]])]
+    assert hides[("Solarpumpe",)] == [(["r2"], [])]
     # In a second menu without a rule: never hidden, so not listed.
     assert not any("Aussentemperatur" in ids for ids in hides)
     json.dumps(side)  # serialisable as written
+
+
+def test_an_entity_keeps_the_rules_of_every_row_it_stands_for():
+    cat, entities = _catalog()
+    # The same field in a menu of its own rule, as each burner-control chip has it.
+    twin = _ev("t", "HK2_Temp_Twin", 0x3900)
+    cat._events["t"] = twin
+    cat._groups["m_twin"] = {"path": "DEV~21_Twin", "dp": "dp1", "order": 0, "parent": "-1"}
+    cat._glinks["t"] = [("m_twin", 0)]
+    cat._rules["groups"]["r3"] = {"kind": 1, "parent": "", "group": "m_twin", "event": ""}
+    cat._rules["conditions"]["r3"] = [{"event": "o", "value": "v1", "op": 0}]
+    side = setup.sidecar(cat, "DEV", "P300", {"HK2_Temp": [entities["HK2_Temp"][0], twin]})
+    assert side["hides"] == [{"rows": [{"own": [], "menus": [["r1"]]}, {"own": [], "menus": [["r3"]]}], "ids": ["HK2_Temp"]}]
+    # A row without a rule is always shown, and the entity with it.
+    del cat._rules["groups"]["r3"]
+    assert setup.sidecar(cat, "DEV", "P300", {"HK2_Temp": [entities["HK2_Temp"][0], twin]}) is None
 
 
 def test_no_rule_no_sidecar():

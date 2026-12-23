@@ -97,11 +97,16 @@ def test_a_procedure_answer_keeps_the_field():
 
 
 def test_the_sensor_status_row_is_recognised():
-    status = {"byte_position": 2, "byte_length": 1, "bit_position": 20, "bit_length": 4, "conversion": "NoConversion"}
-    states = [(i, f"state {i}") for i in range(10)]
-    assert _is_sensor_status(_ev(states, **status))
-    assert not _is_sensor_status(_ev(states[:4], **status))
-    assert not _is_sensor_status(_ev(states, **{**status, "bit_position": 16}))
+    nibble = {"byte_position": 2, "byte_length": 1, "bit_position": 20, "bit_length": 4, "conversion": "NoConversion"}
+    byte = {**nibble, "bit_position": 0, "bit_length": 0}
+    states = [(0, "SENSOR OK"), (1, "SENSOR SCHLUSS"), (2, "SENSOR BRUCH"), (6, "NICHT VORHANDEN")]
+    assert _is_sensor_status(_ev(states, **nibble))
+    assert _is_sensor_status(_ev(states, **byte))
+    assert _is_sensor_status(_ev([(0, "vorhanden"), (1, "nicht vorhanden")], **byte))
+    assert not _is_sensor_status(_ev(states, **{**nibble, "bit_position": 16}))
+    # A valve's state and a flag say nothing about the value in front.
+    assert not _is_sensor_status(_ev([(0, "ZU"), (1, "Vorwaermen")], **nibble))
+    assert not _is_sensor_status(_ev([(0, "0: Nein"), (1, "1: Ja")], **byte))
     assert not _is_sensor_status(_ev())
 
 
@@ -113,6 +118,11 @@ def _entity(tech, stem="cu401b_s"):
 def test_heat_pump_sensors_carry_their_status_byte():
     text = _entity("WPR3_Aussentemperatur")
     assert "length: 3\n    byte_offset: 0\n    byte_length: 2\n    status_offset: 2\n" in text
+    # Inside a wider block, and behind a value of one byte.
+    assert "length: 32\n    byte_offset: 22\n    byte_length: 2\n    status_offset: 24\n" in _entity(
+        "NRP_Temperaturwert_AGTS", "v200co1x"
+    )
+    assert "status_offset: 1\n" in _entity("WPR3_Ventilstellung_EEV1")
     # No status row in the export: the block is read, the byte not judged.
     assert "status_offset" not in _entity("VH_WPR_0E03_Sauggastemperatur_Verdichter")
 

@@ -120,3 +120,21 @@ def test_the_committed_labels_load_and_reach_the_catalogs():
         assert f'name: "{name}"\n    id: GWG_Fehlermeldung' in text
         assert "# texts: service manuals Vitodens 200 WB2" in text
         assert "      0x06: " in text
+
+
+def test_one_label_can_name_several_datapoints_on_every_device():
+    entry = {"tech": ["GWG_Fehlermeldung", "Elsewhere"], "devices": ["*"], "source": "m", "name": _NAME}
+    loaded = labels.parse({"label": [entry]})
+    assert [lab.tech for lab in loaded] == ["GWG_Fehlermeldung", "Elsewhere"]
+    # A device without the other datapoint is no error.
+    assert labels.apply([_ev()], "ANY_DEVICE", loaded, "en")[0].name == _NAME["en"]
+
+
+def test_a_label_for_every_device_leaves_no_room_for_a_second():
+    every = {"tech": "GWG_Fehlermeldung", "devices": ["*"], "source": "m", "name": _NAME}
+    one = {**every, "devices": ["GWG_A"]}
+    for pair in ([every, one], [one, every]):
+        with pytest.raises(LabelError, match="both name GWG_Fehlermeldung"):
+            labels.parse({"label": pair})
+    with pytest.raises(LabelError, match="every device and single ones"):
+        labels.parse({"label": [{**every, "devices": ["*", "GWG_A"]}]})

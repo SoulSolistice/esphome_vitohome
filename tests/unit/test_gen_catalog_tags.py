@@ -20,7 +20,7 @@ for _p in (_SCRIPTS, _REPO_ROOT):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from vitocatalog.exporter import build_resolve_index  # noqa: E402
+from vitocatalog.exporter import build_resolve_index, count_entities  # noqa: E402
 from vitocatalog.loader import Catalog  # noqa: E402
 from vitocatalog.renderer import generate  # noqa: E402
 
@@ -149,6 +149,7 @@ def test_product_names_go_to_the_header_and_the_manifest():
             "status": "ok",
             "short_name": "VT 200 (HO1C)",
             "product_name": "Vitodens",
+            "counts": (12, 3, 1),
         },
         {"token": "VOther_01", "file": "vother_01.yaml", "status": "ok", "short_name": "", "product_name": ""},
     ]
@@ -159,5 +160,91 @@ def test_product_names_go_to_the_header_and_the_manifest():
         "detail": "ok",
         "short": "VT 200 (HO1C)",
         "product": "Vitodens",
+        "entities": 12,
+        "writes": 3,
+        "found": 1,
     }
     assert "product" not in tokens["VOther_01"]
+
+
+def test_the_counts_leave_out_what_is_commented_out():
+    text = """sensor:
+  # confirmed: read on a unit
+  - platform: vitohome
+    name: "A"
+number:
+  # vito: overview
+  - platform: vitohome
+    name: "B"
+#button:
+  # - platform: vitohome
+  #   name: "Reset"
+"""
+    assert count_entities(text) == (2, 1, 1)
+
+
+def _titled_catalog(culture):
+    """Menus with Vitosoft's titles: own text, the text of the same menu on
+    another device, the text of a menu of the same German title, none."""
+    paths = {
+        "m1": ("VMenu_01~50_Stoerungshistorie", "d1"),
+        "m2": ("VMenu_01~10_Bedienung_A1~50_Grundeinstellung", "d1"),
+        "m3": ("VMenu_01~70_Codierung_2", "d1"),
+        "m4": ("ecnsysEventTypeGroup~VMenu_01~Sonderfall", "d1"),
+        "o1": ("VOther_01~10_Bedienung_A1", "d2"),
+        "o2": ("ecnsysEventTypeGroup~VOther_01~Coding2", "d2"),
+    }
+    name = "viessmann.eventtypegroup.name."
+    texts = {
+        "de": {
+            name + "VMenu_01~50_Stoerungshistorie": "Störungshistorie",
+            name + "VMenu_01~10_Bedienung_A1~50_Grundeinstellung": "Grundeinstellung",
+            name + "VOther_01~10_Bedienung_A1": "Bedienung A1",
+            "ecnsysEventTypeGroup~VOther_01~Coding2": "Codierung 2",
+        },
+        "en": {
+            name + "VMenu_01~50_Stoerungshistorie": "Fault history",
+            name + "VMenu_01~10_Bedienung_A1~50_Grundeinstellung": "Standard setting",
+            name + "VOther_01~10_Bedienung_A1": "Operation A1",
+            "ecnsysEventTypeGroup~VOther_01~Coding2": "Code 2",
+        },
+    }
+    events = {str(n): {"Address": f"Punkt{n}~0x08{n:02X}", "Name": f"Punkt{n}", "Type": "1"} for n in range(1, 6)}
+    return Catalog(
+        types={"VMenu_01": "d1", "VOther_01": "d2"},
+        dp_name={},
+        links={"d1": list(events)},
+        raw_events=events,
+        vlinks={},
+        raw_values={},
+        access={},
+        ident_rows=[],
+        textmap=texts[culture],
+        german=texts["de"],
+        culture=culture,
+        groups={gid: {"path": path, "name": "", "dp": dp, "order": 1, "parent": ""} for gid, (path, dp) in paths.items()},
+        glinks={"1": [("m1", 1)], "2": [("m2", 1)], "3": [("m3", 1)], "4": [("m4", 1)]},
+    )
+
+
+def test_menu_titles_are_vitosofts_in_the_catalogs_language():
+    expected = {
+        "de": [
+            "Störungshistorie",
+            "Bedienung A1 / Grundeinstellung",
+            "Codierung 2",
+            "Sonderfall",
+            "(ohne Gruppenzuordnung)",
+        ],
+        "en": ["Fault history", "Operation A1 / Standard setting", "Code 2", "Sonderfall", "(in no menu)"],
+    }
+    for culture, labels in expected.items():
+        cat = _titled_catalog(culture)
+        events = {e.id: e for e in cat.events_for("VMenu_01")}
+        assert [cat.group_for(events[str(n)], "VMenu_01")[1] for n in range(1, 6)] == labels
+    # The order is the menus' own, whatever the titles.
+    keys = [
+        sorted((cat.group_for(e, "VMenu_01")[0], e.id) for e in cat.events_for("VMenu_01"))
+        for cat in (_titled_catalog("de"), _titled_catalog("en"))
+    ]
+    assert keys[0] == keys[1]

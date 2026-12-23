@@ -1,16 +1,21 @@
-"""Display texts from Viessmann service manuals.
+"""Display texts from Viessmann service manuals, and which of two Vitosoft texts
+holds.
 
 Some Vitosoft names and option texts are bare codes or abbreviations
 ("Brennerstörung 0A", "SP-Betrieb") where a service manual names the cause.
-``labels.toml`` next to this module replaces those texts. It changes what an
+Others contradict each other: the export's description of an option is not what
+the UI text file says. ``labels.toml`` next to this module replaces those texts,
+in every language alike. It changes what an
 entity is called, never what it reads; the hardware findings (confirmed.py)
 are applied first.
 
 Each ``[[label]]`` table:
 
-    tech      technical id of the datapoint (the catalog's ``id:``)
-    devices   exact device tokens, e.g. ["GWG_VBES_03"]
-    source    the manual: title, document number, edition, pages
+    tech      Vitosoft's technical id of the datapoint, or a list of them
+    devices   exact device tokens, e.g. ["GWG_VBES_03"], or ["*"] for every
+              device that has the datapoint
+    source    the manual: title, document number, edition, pages; or what in the
+              export settles it
     name      (optional) display name per catalog language, { de = .., en = .. }
     options   (optional) option texts by value, a two-digit hex key per option:
               { "0A" = { de = .., en = .. } }. A value the export lacks is
@@ -60,7 +65,7 @@ def _texts(value, where: str) -> dict:
     return dict(value)
 
 
-def _parse(entry: dict, where: str) -> Label:
+def _parse(entry: dict, where: str) -> list[Label]:
     if not isinstance(entry, dict):
         raise LabelError(f"{where}: not a table")
     unknown = sorted(set(entry) - set(_REQUIRED) - set(_OPTIONAL))
@@ -69,15 +74,19 @@ def _parse(entry: dict, where: str) -> Label:
     missing = [k for k in _REQUIRED if k not in entry]
     if missing:
         raise LabelError(f"{where}: missing {', '.join(missing)}")
-    for key in ("tech", "source"):
-        if not (isinstance(entry[key], str) and entry[key].strip()):
-            raise LabelError(f"{where}: {key} must be a non-empty string")
-    where = f"{where} ({entry['tech']})"
+    if not (isinstance(entry["source"], str) and entry["source"].strip()):
+        raise LabelError(f"{where}: source must be a non-empty string")
+    techs = entry["tech"] if isinstance(entry["tech"], list) else [entry["tech"]]
+    if not (techs and all(isinstance(t, str) and t.strip() for t in techs)):
+        raise LabelError(f"{where}: tech must be a non-empty string or a list of them")
+    where = f"{where} ({techs[0]})"
     devices = entry["devices"]
     if not (isinstance(devices, list) and devices and all(isinstance(d, str) and d.strip() for d in devices)):
         raise LabelError(f"{where}: devices must be a non-empty list of device tokens")
     if len(set(devices)) != len(devices):
         raise LabelError(f"{where}: devices lists a token twice")
+    if "*" in devices and len(devices) > 1:
+        raise LabelError(f"{where}: devices names every device and single ones")
     if "name" not in entry and "options" not in entry:
         raise LabelError(f"{where}: needs name or options")
     name = _texts(entry["name"], f"{where}: name") if "name" in entry else {}
@@ -89,7 +98,7 @@ def _parse(entry: dict, where: str) -> Label:
         if not _HEX_KEY.match(key):
             raise LabelError(f"{where}: option key {key!r} is not two upper-case hex digits")
         options[int(key, 16)] = _texts(texts, f"{where}: option {key}")
-    return Label(tech=entry["tech"], devices=tuple(devices), source=entry["source"], name=name, options=options)
+    return [Label(tech=t, devices=tuple(devices), source=entry["source"], name=name, options=options) for t in techs]
 
 
 def parse(doc: dict, origin: str = "<labels>") -> list[Label]:
@@ -101,14 +110,17 @@ def parse(doc: dict, origin: str = "<labels>") -> list[Label]:
     entries = doc.get("label", [])
     if not isinstance(entries, list):
         raise LabelError(f"{origin}: label must be an array of tables ([[label]])")
-    out = [_parse(e, f"{origin}: label {i + 1}") for i, e in enumerate(entries)]
-    seen: dict[tuple[str, str], int] = {}
-    for i, lab in enumerate(out):
-        for dev in lab.devices:
-            prev = seen.setdefault((lab.tech, dev), i)
-            if prev != i:
-                raise LabelError(f"{origin}: labels {prev + 1} and {i + 1} both name {lab.tech} on {dev}")
-    return out
+    parsed = [_parse(e, f"{origin}: label {i + 1}") for i, e in enumerate(entries)]
+    seen: dict[str, dict[str, int]] = {}
+    for i, labels in enumerate(parsed):
+        for lab in labels:
+            taken = seen.setdefault(lab.tech, {})
+            for dev in lab.devices:
+                prev = next((n for d, n in taken.items() if dev == d or "*" in (dev, d)), None)
+                if prev is not None:
+                    raise LabelError(f"{origin}: labels {prev + 1} and {i + 1} both name {lab.tech} on {dev}")
+            taken |= dict.fromkeys(lab.devices, i)
+    return [lab for labels in parsed for lab in labels]
 
 
 def load(path: str = DEFAULT_PATH) -> list[Label]:
@@ -143,6 +155,7 @@ def _relabel(ev: Event, lab: Label, culture: str) -> Event:
     return dataclasses.replace(
         ev,
         name=_text(lab.name, culture) if lab.name else ev.name,
+        name_de=lab.name["de"] if lab.name else ev.name_de,
         values=values,
         labelled=lab.source,
     )
@@ -151,10 +164,10 @@ def _relabel(ev: Event, lab: Label, culture: str) -> Event:
 def apply(events: list[Event], token: str, labels: list[Label], culture: str) -> list[Event]:
     """*events* of device *token* with the manual's texts. Relabelled events
     are copies; the shared export rows stay untouched."""
-    mine = {lab.tech: lab for lab in labels if token in lab.devices}
+    techs = {ev.tech for ev in events}
+    mine = {lab.tech: lab for lab in labels if token in lab.devices or ("*" in lab.devices and lab.tech in techs)}
     if not mine:
         return events
-    techs = {ev.tech for ev in events}
     for tech in mine:
         if tech not in techs:
             raise LabelError(f"{tech}: not on {token}; nothing to label")

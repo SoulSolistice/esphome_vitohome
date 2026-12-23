@@ -231,7 +231,9 @@ def build_resolve_index(catalog, manifest: list[dict], gfa_chips_fn=None, device
     ``candidates`` (in resolve order, with their F0 ranges) is present when F0
     decides.
 
-    ``tokens`` maps each exported token to its catalog file and status.
+    ``tokens`` maps each exported token to its catalog file and status, with
+    the number of its entities, of those that write, and of those a finding on
+    a real unit corrected or added (confirmed.toml).
     ``gfa_chips`` ({chip: name}, from *gfa_chips_fn*) is present when some
     catalog has GFA history slots. ``devices`` is the device listing
     (devices.py): the protocols per device id, for the finder's protocol guess.
@@ -259,6 +261,10 @@ def build_resolve_index(catalog, manifest: list[dict], gfa_chips_fn=None, device
             entry["gfa"] = True  # takes a GFA companion (gfa/chip_<XX>.yaml)
         if rec.get("setup"):
             entry["setup"] = True  # has a <stem>.setup.json (setup.py)
+        if rec.get("counts"):
+            entry["entities"], entry["writes"], found = rec["counts"]
+            if found:
+                entry["found"] = found  # corrected or added from a real unit
         for key, field in (("short", "short_name"), ("product", "product_name")):
             if rec.get(field):
                 entry[key] = rec[field]  # Vitosoft's name for the type, for the finder

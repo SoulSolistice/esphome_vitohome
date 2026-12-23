@@ -74,6 +74,26 @@ def _identity_fields(row: dict) -> dict:
     return out
 
 
+# The platforms whose entities change something in the controller.
+_WRITE_PLATFORMS = frozenset({"button", "climate", "number", "select", "switch", "text", "water_heater"})
+
+
+def count_entities(text: str) -> tuple[int, int, int]:
+    """(live entities, those that write, those a real unit corrected or added)
+    of a generated catalog."""
+    total = writes = found = 0
+    platform = ""
+    for line in text.splitlines():
+        if m := re.match(r"([a-z_]+):$", line):
+            platform = m.group(1)
+        elif line.startswith("  - platform:"):
+            total += 1
+            writes += platform in _WRITE_PLATFORMS
+        elif line.startswith("  # confirmed:"):
+            found += 1
+    return total, writes, found
+
+
 def build_resolve_index(catalog: Catalog, manifest: list[dict]) -> dict:
     """Precomputed identification lookup for the web catalog finder (see
     identify.build_resolve_index), with the GFA chip names and the device
@@ -211,7 +231,7 @@ def export_all(
         # A device with NO real entity (only the hub-fed device_id, plus at
         # most some custom-decode / unreachable comments) is not an Optolink
         # unit: every genuine datapoint of a KBUS-only Dekamatik cascade or an
-        # M-Bus meter needs an access method VitoWiFi cannot drive, and such a
+        # M-Bus meter needs an access method the component lacks, and such a
         # file would be useless. Comments alone never make a usable catalog, so
         # the skip keys on the real-entity count, not on `entities` (which
         # counts the device_id) or the comment count.
@@ -224,7 +244,7 @@ def export_all(
         data = text.encode("utf-8")
         with open(os.path.join(out_dir, fname), "wb") as fh:
             fh.write(data)
-        side = setup.sidecar(catalog, token, gen_stats["protocol"], gen_stats["entity_events"])
+        side = setup.sidecar(catalog, token, gen_stats["protocol"], gen_stats["entity_rows"])
         if side is not None:
             with open(os.path.join(out_dir, stem + SETUP_SUFFIX), "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(json.dumps(side, ensure_ascii=False, separators=(",", ":"), sort_keys=False) + "\n")
@@ -235,6 +255,7 @@ def export_all(
                 probe_keys.setdefault(device_key, set()).update(side["probes"])
                 protocol_of[device_key] = gen_stats["protocol"]
         rec["file"] = fname
+        rec["counts"] = count_entities(text)
         rec["bytes"] = len(data)
         rec["status"] = "ok"
         ids = gen_stats.get("gfa_ids") or []

@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import math
+import re
 
 from .confirmed import FindingError
 from .constants import (
+    _BYTES_PARAMETER_TYPES,
     _CONV_LENGTHS,
     _CONV_SCALE,
-    COMMAND_STATE_ADDR,
     CONVERSION_MAP,
     COUNTER,
     DIV,
@@ -24,10 +25,12 @@ from .constants import (
 from .models import CommentSpec, EntitySpec, Event
 from .special import _yaml_str
 from .transforms import (
+    SEC2MINUTE_SCALE,
     _access_for,
     _bit_field,
     _block_write_blocker,
     _bound_fits,
+    _declared_signed,
     _declared_unsigned,
     _dedup_option_labels,
     _device_class_for,
@@ -35,12 +38,16 @@ from .transforms import (
     _enum_options,
     _enum_read_length,
     _factor_preset,
+    _german_name,
     _is_writable,
+    _lacks_length,
     _llround,
     _negative_option_count,
     _poll_for,
     _raw_grid,
+    _raw_unit_step,
     _scale_from_bounds,
+    _texts_contradict,
     _unit_for,
     _unit_negated,
 )
@@ -185,6 +192,11 @@ def render_entity_lines(spec: EntitySpec) -> list[str]:
     if category and not spec.diagnostic_after_name:
         lines.append(f"  entity_category: {category}")
 
+    # What a read-only flag's two states mean, where they are no plain on and
+    # off: on can be the "not" (WPR_RelaisStatus_*: 0 OK, 1 not present).
+    if spec.platform == "binary_sensor" and spec.on_label and spec.off_label:
+        lines.append(f"  # on = {spec.on_label}; off = {spec.off_label}")
+
     # Switch values: shown only when they are not the 1/0 default. Bit fields
     # (option_hex_width None) use decimal field values, byte fields hex at the
     # field's width.
@@ -253,10 +265,29 @@ def render_entity_lines(spec: EntitySpec) -> list[str]:
     return lines
 
 
-def _state_class(conv_kind: str, device_class: str | None) -> str:
-    """Home Assistant refuses `measurement` for an energy; `total` may fall,
-    which Vitosoft's rolling and yearly sums do."""
-    if conv_kind == COUNTER:
+# A sum over the running day, week or year, and one over a past or fixed span.
+_RUNNING = re.compile(r"aktuell\w* (?:tag|jahr)$|\bheute$|laufende woche$", re.IGNORECASE)
+_SPAN = re.compile(
+    r"\d tage? zurück|gestern|vorjahr|aktuell\w* (?:tag|jahr) ?-\d|tag [2-9]$|woche bis|histogramm|\d\d:\d\d"
+    r"|_(?:akt|vor)_monat_\d+$|_(?:akt_|vor)jahr_\d+$",
+    re.IGNORECASE,
+)
+
+
+# How long something has left, or has been on: no sum.
+_MOMENT = re.compile(r"restlaufzeit|^zustanddauer", re.IGNORECASE)
+
+
+def _state_class(conv_kind: str, device_class: str | None, ev: Event) -> str | None:
+    """Home Assistant refuses `measurement` for an energy. It counts a fall of
+    `total` as negative, so a sum that starts over each day is
+    `total_increasing`, and one that moves on to the next day has no class."""
+    if device_class in ("energy", "weight"):
+        if _SPAN.search(_german_name(ev).strip()) or _SPAN.search(ev.tech or ""):
+            return None
+        if _RUNNING.search(_german_name(ev).strip()):
+            return "total_increasing"
+    if conv_kind == COUNTER and not _MOMENT.search(_german_name(ev).strip()):
         return "total_increasing"
     return "total" if device_class == "energy" else "measurement"
 
@@ -274,6 +305,17 @@ def _read_block(ev: Event, protocol: str, width: int) -> int:
     return block if width < block <= MAX_P300_READ_LENGTH else width
 
 
+def _flag_labels(ev: Event, enum_opts: list[tuple[int, str]]) -> dict[str, str]:
+    """EntitySpec on_label / off_label of a read-only flag: the texts of its
+    options 1 and 0, on one line. Empty without both, and for a pair that says
+    on and off as the flag does."""
+    pair = _enum_bool_pair(ev, enum_opts)
+    if pair is not None and pair[0] == 1:
+        return {}
+    texts = {v: " ".join(label.split()) for v, label in enum_opts}
+    return {"on_label": texts[1], "off_label": texts[0]} if texts.get(0) and texts.get(1) else {}
+
+
 def _string_spec(
     name: str,
     kind: str,
@@ -281,6 +323,7 @@ def _string_spec(
     field_len: int,
     field_off: int,
     block_len: int,
+    secret: bool = False,
 ) -> EntitySpec | None:
     """An ascii or utf16 text_sensor, or None if the block read would exceed
     MAX_TEXT_BLOCK_LENGTH (the caller then emits a comment).
@@ -299,6 +342,7 @@ def _string_spec(
             address=addr,
             length=field_len,
             entity_category="diagnostic" if kind == "ascii" else None,
+            disabled_by_default=secret,
         )
     read_len = max(block_len, field_off + field_len)
     if read_len > MAX_TEXT_BLOCK_LENGTH:
@@ -318,7 +362,7 @@ def _string_spec(
         byte_offset=field_off,
         byte_length=field_len,
         entity_category="diagnostic" if kind == "ascii" else None,
-        disabled_by_default=(kind == "utf16"),
+        disabled_by_default=(kind == "utf16" or secret),
         trailing_comments=trailing,
     )
 
@@ -369,8 +413,7 @@ def _build_bit_field_spec(
     2-byte blocks) it is a read-modify-write of the WHOLE block -- the device
     writes its whole datapoint -- when _block_write_blocker() allows it; else
     read-only with the reason. Fields whose scale is inferred
-    (_scale_from_bounds) or carries an offset (MultOffset with ConversionOffset
-    != 0) stay read-only: there is no encode path for them.
+    (_scale_from_bounds) stay read-only: no write has confirmed one.
     """
     name = ev.name
     addr = ev.address
@@ -421,7 +464,7 @@ def _build_bit_field_spec(
         else:
             block_mode = True
             notes.append(f"writes are a read-modify-write of the whole {block_len}-byte block")
-    if writable and COMMAND_STATE_ADDR.get(addr) is not None:
+    if writable and ev.state_address is not None:
         writable = False
         notes.append("command register with a separate state address: no read-modify-write -> read-only")
 
@@ -686,7 +729,7 @@ def _build_bit_field_spec(
         unit=unit or None,
         device_class=dc,
         filters=filters,
-        state_class=_state_class(conv_kind, dc),
+        state_class=_state_class(conv_kind, dc, ev),
         accuracy_decimals=_accuracy_decimals(conv, filters, conv_kind),
         disabled_by_default=True,
         update_interval=poll,
@@ -781,9 +824,9 @@ def build_entity_spec(
     # counter resets, the hydraulic-balance byte blob). There is no state to
     # poll -- reading them returns garbage or NAKs -- and a number/switch would
     # show a meaningless value, so they become a hint instead of a polled
-    # entity. The COMMAND_STATE_ADDR command registers carry access type 3 in
-    # the export, so this does not shadow them; the guard is defensive.
-    if ev.access_type == 2 and COMMAND_STATE_ADDR.get(ev.address) is None:
+    # entity. The commands with a state register carry access type 3 in the
+    # export, so this does not shadow them; the guard is defensive.
+    if ev.access_type == 2 and ev.state_address is None:
         return CommentSpec(
             [
                 (
@@ -812,7 +855,20 @@ def build_entity_spec(
     # filters like value_offset.
     scale_override: float | None = None
     force_signed = False
+    # The raw value stands in for one the export does not say how to get: it
+    # takes no unit, which belongs to the converted value.
+    raw_only = False
     writable = _is_writable(ev, protocol)
+    if ev.access_type in (2, 3) and _lacks_length(ev):
+        note = "writable in the export, which gives it no length: a write would guess its size -> read-only"
+    if ev.access_type in (2, 3) and _texts_contradict(ev):
+        note = "Vitosoft's two texts name yes and no the other way round -> read-only"
+
+    # Seconds shown as minutes. No preset; the filter carries the scale.
+    if ev.conversion == "Sec2Minute":
+        conv = "noconv"
+        value_filters.append(("multiply", SEC2MINUTE_SCALE))
+        note = "conversion 'Sec2Minute' -> noconv + filter (value = raw / 60)"
 
     # ConversionFactor/ConversionOffset (value = raw * factor + offset).
     # Applied ONLY for MultOffset and for identity conversions carrying a real
@@ -844,6 +900,7 @@ def build_entity_spec(
         stale = f"; export factor/offset ({eff_factor:g}, {conv_offset or 0:g}) ignored" if eff_factor else ""
         if bs.kind == "ambiguous":
             # Raw bytes only: two readings fit and nothing decides between them.
+            raw_only = True
             note = (
                 f"{head} fit both signed raw * {bs.scale:g} and raw * {bs.scale:g} + {bs.offset:g}"
                 f" (raw {bs.raw_lo}..{bs.raw_hi}){stale}. Encoding unknown -> raw value, read-only"
@@ -911,6 +968,7 @@ def build_entity_spec(
             note = f"conversion {ev.conversion!r} has no preset; raw noconv emitted"
     if conv is None:
         conv = "noconv"
+        raw_only = True
         note = f"conversion {ev.conversion!r} has no preset; raw noconv emitted"
     # A named conversion without a preset changes the value in a way no
     # converter here encodes, while the borders and unit describe the converted
@@ -1057,7 +1115,9 @@ def build_entity_spec(
     if ev.conversion == "HexByte2AsciiByte":
         if length > 32:
             return CommentSpec([f"# {name} @ 0x{addr:04X}: HexByte2AsciiByte length {length} > 32 -> custom decode"])
-        spec = _string_spec(name, "ascii", addr, length, field_off, string_block)
+        # What names the unit is shown at once, a password is not.
+        secret = re.search("passw|psw", ev.tech or "", re.IGNORECASE) is not None
+        spec = _string_spec(name, "ascii", addr, length, field_off, string_block, secret)
         if spec is None:
             return CommentSpec(
                 [
@@ -1088,11 +1148,13 @@ def build_entity_spec(
             )
         return spec
 
-    # An unconverted byte array (Vitosoft Parameter "Array") of 2-4 bytes is no
-    # number: GWG_StoerungFA's three bytes 3E FF ED read 15597630 as one. Its
-    # bytes in hex, read-only. A longer one stays the comment below.
+    # An unconverted byte array or string (Vitosoft Parameter "Array",
+    # "String") of 2-4 bytes is no number: GWG_StoerungFA's three bytes
+    # 3E FF ED read 15597630 as one. Its bytes in hex, read-only. A longer one
+    # stays the comment below, and a string inside a wider block a sensor, which
+    # reads the block whole.
     if (
-        ptype == "array"
+        (ptype == "array" or (ptype in _BYTES_PARAMETER_TYPES and not use_block_extract))
         and 2 <= length <= 4
         and not is_bit
         and not enum_opts
@@ -1150,7 +1212,8 @@ def build_entity_spec(
         conv = "noconv"
 
     poll = _poll_for(ev, conv_kind, protocol)
-    notes: list[str] = []
+    row_note = getattr(ev, "row_note", "")
+    notes: list[str] = [row_note] if row_note else []
     if note:
         notes.append(note)
     if neg_opts:
@@ -1186,7 +1249,7 @@ def build_entity_spec(
             length=w_len,
             byte_offset=w_off,
             byte_length=w_blen,
-            state_address=COMMAND_STATE_ADDR.get(ev.address),
+            state_address=ev.state_address,
             on_value=on_v,
             off_value=off_v,
             on_label=on_l,
@@ -1205,7 +1268,7 @@ def build_entity_spec(
             length=w_len,
             byte_offset=w_off,
             byte_length=w_blen,
-            state_address=COMMAND_STATE_ADDR.get(ev.address),
+            state_address=ev.state_address,
             options=enum_opts,
             option_hex_width=length,
             disabled_by_default=True,
@@ -1221,6 +1284,9 @@ def build_entity_spec(
     hi = ev.upper or (vals[0].upper if vals else "")
     step = ev.stepping or (vals[0].stepping if vals else "")
     if writable:
+        step, unit_note = _raw_unit_step(ev, lo, hi, step, _CONV_SCALE.get(conv, 1.0))
+        if unit_note:
+            notes.append(unit_note)
         step, grid_note, writable = _raw_grid(lo, hi, step, scale_override or _CONV_SCALE.get(conv, 1.0), value_offset)
         if grid_note:
             notes.append(grid_note)
@@ -1257,6 +1323,11 @@ def build_entity_spec(
         unit = _unit_for(ev)
         dc = _device_class_for(unit)
         num_scale = scale_override or _CONV_SCALE.get(conv, 1.0)
+        if not is_signed and not _default_signed and _declared_signed(ev, length, num_scale, value_offset):
+            # The borders keep a write positive; a value the device holds below
+            # zero still reads right.
+            is_signed = signed_val = True
+            signed_comment = f"Vitosoft ParameterType {ev.parameter_type}"
         have_bounds = (
             lo != ""
             and hi != ""
@@ -1352,6 +1423,7 @@ def build_entity_spec(
             update_interval=poll,
             notes=notes,
             leading_comments=caution,
+            **_flag_labels(ev, enum_opts),
         )
 
     # A read-only on/off pair (relay and pump states) with off = 0 is a
@@ -1367,10 +1439,16 @@ def build_entity_spec(
             update_interval=poll,
             notes=notes,
             leading_comments=caution,
+            **_flag_labels(ev, enum_opts),
         )
 
     if enum_opts:
         enum_len = _enum_read_length(enum_opts, num_length)
+        if enum_len > field_width:
+            notes.append(
+                f"the option values need {enum_len} bytes, the export declares {field_width}: read as {enum_len},"
+                " which the unit may refuse"
+            )
         # Aligned block extraction, as for a sensor. The extracted width is
         # enum_len, derived from the option values.
         enum_extract = (
@@ -1407,7 +1485,7 @@ def build_entity_spec(
     # A bounds-inferred encoding has an unsigned raw (0..N); an affine one
     # carries the negative part of the range in the offset filter.
     if bounds_scale is not None:
-        neg_range = False
+        neg_range = bounds_scale.kind == "signed"
     # Likewise a multiply/offset transform: the lower border describes the
     # displayed value, and the raw one is (lower - offset) / factor -- the
     # GWG_VWMS_36 offsets (-16..16 K = raw * 0.5 - 16) have raw 0..64, unsigned.
@@ -1422,16 +1500,31 @@ def build_entity_spec(
     if (force_signed or neg_range) and not default_signed:
         signed_val = True
     elif default_signed and _declared_unsigned(ev):
-        # See _declared_unsigned: unsigned type and a non-negative border.
+        # See _declared_unsigned: unsigned type and no border below 0.
         signed_val = False
-        signed_comment = f"Vitosoft ParameterType {getattr(ev, 'parameter_type', '')}, lower border {lo_hint}"
+        signed_comment = f"Vitosoft ParameterType {getattr(ev, 'parameter_type', '')}, " + (
+            f"lower border {lo_hint}" if lo_hint else "one byte"
+        )
+    elif not default_signed and conv != "rotatebytes" and bounds_scale is None:
+        factor = _CONV_SCALE.get(conv, 1.0)
+        for kind, value in value_filters:
+            factor *= value if kind == "multiply" else 1.0
+        offset = sum(value for kind, value in value_filters if kind == "offset")
+        if _declared_signed(ev, num_length, factor, offset):
+            signed_val = True
+            signed_comment = f"Vitosoft ParameterType {ev.parameter_type}"
+        elif num_length >= 2 and not lo_hint and _device_class_for(_unit_for(ev)) == "temperature":
+            # Two bytes hold every real temperature signed, as div10 reads them
+            # by default (Neptun_Temperatur_STRS1 ~0x0C20: Div100, Int).
+            signed_val = True
+            signed_comment = "a temperature without borders"
 
     limit = _unknown_limit(ev, protocol, conv, num_length, signed_val, value_filters, hi)
     if limit is not None:
         value_filters = [*value_filters, (limit[0], limit[1])]
         notes.append(limit[2])
 
-    unit = _unit_for(ev)
+    unit = "" if raw_only else _unit_for(ev)
     dc = _device_class_for(unit)
     # The device stores the magnitude; German Vitosoft labels the unit "-dBm"
     # (units.py). Unverified on hardware.
@@ -1453,7 +1546,7 @@ def build_entity_spec(
         device_class=dc,
         negated_unit_comment=neg_unit,
         filters=value_filters,
-        state_class=_state_class(conv_kind, dc),
+        state_class=_state_class(conv_kind, dc, ev),
         accuracy_decimals=_accuracy_decimals(conv, value_filters, conv_kind),
         disabled_by_default=True,
         update_interval=poll,

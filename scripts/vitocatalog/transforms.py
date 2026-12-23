@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 import math
 import re
 
@@ -9,10 +10,11 @@ import units
 
 from .constants import (
     _BOOLEAN_ON_OFF_PAIRS,
+    _CONV_SCALE,
     _FACTOR_PRESETS,
+    _SIGNED_PARAMETER_TYPES,
     _STEP_TOL,
     _UNSIGNED_PARAMETER_TYPES,
-    COMMAND_STATE_ADDR,
     CONVERSION_MAP,
     COUNTER,
     DIV,
@@ -56,6 +58,10 @@ def _scale_from_bounds(ev: Event, protocol: str = "") -> BoundsScale | None:
       * lower < 0 elsewhere -> "ambiguous" (e.g. K70_NRP_KonfiOffset-
         Aussentemperatur 0x7770, -5..5 / 0.1: signed raw -50..50 or raw 0..100
         + offset). Nothing decides between the two.
+      * unless the borders are no whole number of steps apart, which rules out
+        raw 0..N: "signed", value = signed raw * step. nvoNodeOATemp 0x084A,
+        -273.317..327.66 / 0.01, is LON's SNVT_temp_p, whose top 32766 is the
+        last value below its "invalid" 0x7FFF.
 
     The ConversionFactor/Offset columns on these rows are NOT the encoding: on
     NoConversion rows they repeat the values of a neighbouring MultOffset row
@@ -109,6 +115,11 @@ def _scale_from_bounds(ev: Event, protocol: str = "") -> BoundsScale | None:
             return None
         return BoundsScale("scale", st_f, 0.0, r_lo, r_hi)
     n = _whole_steps((hi_f - lo_f) / st_f)
+    if n is None and bit_len == 0:
+        top = _whole_steps(hi_f / st_f)
+        bottom = math.ceil(lo_f / st_f)
+        if top is not None and 0 < top <= raw_max // 2 and bottom >= -(raw_max // 2) - 1:
+            return BoundsScale("signed", st_f, 0.0, bottom, top)
     if n is None or not 1 <= n <= raw_max:
         return None
     kind = "affine" if protocol == PROTO_GWG else "ambiguous"
@@ -382,13 +393,21 @@ def _is_rpc_action(ev: Event, protocol: str = PROTO_P300) -> bool:
     )
 
 
+def _german_name(ev: Event) -> str:
+    """The name a decision about *ev* reads: the German one, which every label
+    has. Deciding on the catalog language would give a unit different entities
+    in different languages (see also _enum_bool_pair)."""
+    return getattr(ev, "name_de", "") or getattr(ev, "name", "") or ""
+
+
 # Procedures that reset settings or codings to their factory state, or delete
 # stored data (participant and device lists, the error history, trend
-# channels, tables). Matched on the technical name and on the UI name (de/en).
-_DESTRUCTIVE_TECH_RE = re.compile(r"Reset|Clear|Del(?=[A-Z_]|$)|ALZ")
+# channels, tables). Matched on the technical name and the German one; the
+# English words are for an export without texts.
+_DESTRUCTIVE_TECH_RE = re.compile(r"Reset|Clear|Del(?=[A-Z_]|$)|Loesch|ALZ")
 _DESTRUCTIVE_NAME_RE = re.compile(
     r"l(?:ö|oe)sch|grundeinstellung|anlieferzustand|r(?:ü|ue)cksetz|"
-    r"\breset\b|\bdelete|\bclear|factory|basic setting|default setting",
+    r"\breset\b|\bdelet|\bclear|factory|basic setting|default setting",
     re.IGNORECASE,
 )
 
@@ -396,17 +415,24 @@ _DESTRUCTIVE_NAME_RE = re.compile(
 def _is_destructive_action(ev: Event) -> bool:
     """Whether an action (_is_rpc_action) cannot be undone: a reset to factory
     settings or a deletion. The catalog emits it commented out."""
-    return bool(_DESTRUCTIVE_TECH_RE.search(ev.tech or "") or _DESTRUCTIVE_NAME_RE.search(ev.name or ""))
+    return bool(_DESTRUCTIVE_TECH_RE.search(ev.tech or "") or _DESTRUCTIVE_NAME_RE.search(_german_name(ev)))
+
+
+_WORKS = re.compile(r"(?i)(?:0: )?(?:sensor |mischer )?(?:ok|o\.k\.|vorhanden)")
+_MISSING = re.compile(r"(?i)nicht vorhanden|unterbrechung|bruch")
 
 
 def _is_sensor_status(ev: Event) -> bool:
-    """Vitosoft's status of a heat-pump sensor: the low nibble of byte 2, behind
-    the 2-byte value, with the states 0 (OK) to 9 (6: not available)."""
-    return (
-        (ev.block_length, ev.byte_position, ev.bit_position, ev.bit_length) == (3, 2, 20, 4)
-        and (ev.fc_read or "").lower() == "virtual_read"
-        and {v for v, _ in _enum_options(ev)} == set(range(10))
-    )
+    """Whether a row is the status of the value in front of it: a whole byte or
+    its low nibble, 0 when the sensor is there and works, another state when it
+    is not. Heat pumps have it behind most values, the Vitotronic CC1x, CO1x and
+    CM1x inside their sensor blocks, the Vitotwin behind some temperatures."""
+    if not ev.byte_position or (ev.fc_read or "").lower() != "virtual_read":
+        return False
+    if ev.byte_length != 1 or (ev.bit_length and (ev.bit_position % 8, ev.bit_length) != (4, 4)):
+        return False
+    states = dict(_enum_options(ev, german=True))
+    return _WORKS.fullmatch(states.pop(0, "")) is not None and any(map(_MISSING.search, states.values()))
 
 
 def _access_for(ev: Event, protocol: str) -> str:
@@ -427,7 +453,7 @@ def _is_writable(ev: Event, protocol: str = PROTO_P300) -> bool:
 
     P300/KW: a datapoint Vitosoft marks writable (access type 2/3) is settable
     over Optolink only when its write function code is Virtual_WRITE, the only
-    write VitoWiFi issues. FCWrite "undefined", GFA_WRITE,
+    write the component issues. FCWrite "undefined", GFA_WRITE,
     Remote_Procedure_Call etc. mean the write would not take, so the datapoint
     becomes a read-only sensor instead of a number/select. A blank FCWrite is
     unknown and trusted to the access type.
@@ -439,6 +465,8 @@ def _is_writable(ev: Event, protocol: str = PROTO_P300) -> bool:
     (EEPROM_READ / EEPROM_WRITE, BE_READ / BE_WRITE), so the last condition
     drops nothing in the current export.
     """
+    if _texts_contradict(ev):
+        return False
     if protocol == PROTO_GWG:
         if ev.access_type not in (2, 3):
             return False
@@ -446,9 +474,16 @@ def _is_writable(ev: Event, protocol: str = PROTO_P300) -> bool:
         if write_access is None:
             return False
         return write_access == _access_for(ev, PROTO_GWG)
-    if ev.access_type not in (2, 3):
+    if ev.access_type not in (2, 3) or _lacks_length(ev):
         return False
     return (getattr(ev, "fc_write", "") or "").strip().lower() in ("", "virtual_write")
+
+
+def _lacks_length(ev: Event) -> bool:
+    """Whether the export gives the datapoint no length at all. A read may
+    guess one byte; a write may not, since the device writes its whole
+    datapoint (WPR3_PV_7E06: neither function codes nor a length)."""
+    return not (ev.block_length or ev.byte_length)
 
 
 def _poll_for(ev: Event, conv_kind: str, protocol: str = PROTO_P300) -> int:
@@ -470,8 +505,14 @@ def _enum_options(ev: Event, german: bool = False) -> list[tuple[int, str]]:
     German keeps Description first: it is the German text already, and it is
     often more specific than the shared UI label ("1 M2 setzt Anforderung an
     Int.Pumpe" vs "1: HK setzt ..."), which also carries hyphenation artefacts
-    ("Betriebsarten-umschaltung"). The UI label only fills the ~13% of options
-    without a Description. Other languages have only the translation.
+    ("Betriebsarten-umschaltung"). The UI label fills in where a Description is
+    missing or names nothing: the bare value, a code word ("TEMP_OKAY" for
+    "Sensor ok"), or one text on several options the UI labels tell apart
+    ("AM1FunktionAusgang1" on all three of 0x7733).
+    Other languages have only the translation.
+
+    A row with a scaling conversion is a number: "Sensor 7" of the solar module
+    is Div10 and lists one option, 8 = "Flashprogrammierung".
 
     Skipped options:
       * a negative value (some value types, e.g. SNVTAlarm_*, WPR3_Mischer_*,
@@ -485,30 +526,47 @@ def _enum_options(ev: Event, german: bool = False) -> list[tuple[int, str]]:
 
     getattr: hand-built stand-ins in tests may lack the label fields.
     """
+    if CONVERSION_MAP.get(getattr(ev, "conversion", None) or "", ("",))[0] not in ("noconv", ""):
+        return []
     out: list[tuple[int, str]] = []
     seen_values: set[int] = set()
+    ui_texts = defaultdict(set)  # Description -> the UI labels of its options
+    for v in getattr(ev, "values", None) or ():
+        ui_texts[getattr(v, "description", "")].add(getattr(v, "label_de", ""))
     for v in getattr(ev, "values", None) or ():
         val = getattr(v, "enum_address_value", None)
         if val is None or val < 0 or val in seen_values:
             continue
         seen_values.add(val)
         shown = "" if german else getattr(v, "label", "")
+        description = getattr(v, "description", "")
+        names_nothing = len(ui_texts[description]) > 1 or description.strip() == str(val) or _is_code(description)
         label = (
             shown
-            or getattr(v, "description", "")
+            or (names_nothing and getattr(v, "label_de", ""))
+            or description
             or getattr(v, "label_de", "")
             or getattr(v, "enum_replace_value", "")
             or getattr(v, "name", "")
             or f"0x{val:02X}"
         )
-        out.append((val, _coded_label(val, label)))
+        if re.fullmatch(r"\S+~\d+", label) and "_ein_aus~" not in label.lower():
+            label = str(val)  # an option without any text: "...Fuehlereingang~15"
+        out.append((val, _coded_label(val, " ".join(label.split()))))
     return out
 
 
+def _is_code(text: str) -> bool:
+    """Whether an option's Description is a code word of the controller's
+    software or a text key, not a text: "BA_Standby", "@@viessmann...~0"."""
+    return text.startswith("@@") or re.fullmatch(r"\S*[^\W_]_[^\W_]\S*", text.strip()) is not None
+
+
 def _coded_label(value: int, label: str) -> str:
-    """Vitosoft writes a coding's value in front of its text ("3 Tagbetrieb");
-    a colon sets it apart ("3: Tagbetrieb"). Other labels stay as they are."""
-    m = re.match(r"^(\d+) +(?=[^\s:.])(.+)$", label)
+    """Vitosoft writes a coding's value in front of its text ("3 Tagbetrieb",
+    "303 = Aus"); a colon sets it apart ("3: Tagbetrieb"). Other labels stay as
+    they are."""
+    m = re.match(r"^(\d+) +(?:= *)?(?=[^\s:.])(.+)$", label)
     if m and int(m.group(1)) == value:
         return f"{m.group(1)}: {m.group(2)}"
     return label
@@ -591,6 +649,19 @@ def _boolean_pair(opts: list[tuple[int, str]]) -> tuple[int, int, str, str] | No
     return None
 
 
+def _texts_contradict(ev: Event) -> bool:
+    """Whether Vitosoft's two German texts of a yes/no pair say the opposite of
+    each other (Description "JA", UI text "Nein" for 0). Which one holds is not
+    for the generator to guess: labels.toml says it, or the datapoint is not
+    written."""
+    opts = getattr(ev, "values", None) or ()
+    pairs = [
+        _boolean_pair([(v.enum_address_value, text) for v in opts if (text := getattr(v, key, ""))])
+        for key in ("description", "label_de")
+    ]
+    return None not in pairs and pairs[0][0] == pairs[1][1]
+
+
 def _enum_bool_pair(ev: Event, enum_opts: list[tuple[int, str]]) -> tuple[int, int, str, str] | None:
     """_boolean_pair for *ev*, decided on its GERMAN option labels and returned
     with the display labels of *enum_opts*.
@@ -669,18 +740,67 @@ def _declared_unsigned(ev: Event) -> bool:
     ParameterType alone is not trustworthy: it contradicts the borders on 27
     rows, among them the outdoor sensor ADC_IstTemperaturwert ~0x0800 (declared
     Int, bordered -60..60) -- decoding that one unsigned would publish 6553.5
-    degC at -0.1 degC. Where the lower border is negative, absent or
-    unparsable, the converter default / negative-border rule stands.
+    degC at -0.1 degC. Where the lower border is negative or unparsable, the
+    converter default / negative-border rule stands.
+
+    Without a border the width decides. In two bytes the signed range holds
+    every real value, so signed costs nothing and keeps an ADC temperature
+    below zero right. In one byte it ends at 63.5 (div2) or 12.7 (div10), and
+    the type is all there is: RKR_12PSolleff_Kessel ~0x555C (Div2, Byte, %)
+    would read 70 % as -58 %. Of the bordered 1-byte rows declared unsigned,
+    159 start at 0 or above and 2 below.
     """
     ptype = (getattr(ev, "parameter_type", "") or "").strip().lower()
     if ptype not in _UNSIGNED_PARAMETER_TYPES:
         return False
     vals = getattr(ev, "values", None) or []
     lo = ev.lower or (vals[0].lower if vals else "")
+    if not lo:
+        return (ev.byte_length or ev.block_length or 1) == 1
     try:
         return float(lo) >= 0
     except (TypeError, ValueError):
         return False
+
+
+def _declared_signed(ev: Event, length: int, scale: float = 1.0, offset: float = 0.0) -> bool:
+    """Whether Vitosoft declares the raw value signed (SByte, SInt, SInt4) and
+    nothing speaks against it. No border does: the signed types never sit
+    beside a border they cannot reach, except for the upper ones ruled out
+    here (VSorp_Prozess_K02 0..250 in one byte).
+
+    A missing negative border says nothing: Vitotwin_1300_Aussentemperatur
+    ~0x1300 (SInt, raw / 64, no borders) is an outside temperature, and
+    unsigned it reads 1023 degC at -1 degC.
+
+    A duration or an energy stays unsigned: it never goes negative, and a
+    2-byte hours counter is right up to 65535 that way."""
+    if (getattr(ev, "parameter_type", "") or "").strip().lower() not in _SIGNED_PARAMETER_TYPES:
+        return False
+    if _device_class_for(_unit_for(ev)) in ("duration", "energy"):
+        return False
+    vals = getattr(ev, "values", None) or []
+    hi = ev.upper or (vals[0].upper if vals else "")
+    try:
+        raw_hi = (float(hi) - offset) / scale
+    except (TypeError, ValueError, ZeroDivisionError):
+        return True
+    return raw_hi <= (1 << (8 * length - 1)) - 1
+
+
+def _conversion_scale(ev: Event) -> float | None:
+    """The scale the row's own conversion states, None where it states none:
+    MultOffset, a named conversion without a preset, and an unconverted row
+    whose factor or fractional stepping says it is scaled after all."""
+    if ev.conversion in ("", "NoConversion"):
+        return None if ev.conv_factor not in (None, 0.0, 1.0) or _scale_from_bounds(ev) is not None else 1.0
+    if ev.conversion == "Sec2Minute":
+        return SEC2MINUTE_SCALE
+    conv = CONVERSION_MAP.get(ev.conversion, (None, PLAIN))[0]
+    return _CONV_SCALE.get(conv or "")
+
+
+SEC2MINUTE_SCALE = 1.0 / 60.0
 
 
 def _llround(x: float) -> int:
@@ -695,6 +815,22 @@ def _on_raw_grid(value: float, scale: float) -> bool:
     """Whether *value* is a whole number of raw steps; number.py's _validate_raw_grid."""
     steps = value / scale
     return abs(steps - round(steps)) <= 1e-6
+
+
+def _raw_unit_step(ev: Event, lo: str, hi: str, step: str, scale: float) -> tuple[str, str | None]:
+    """(step, note): the step converted where the export gives it in raw units,
+    on a scaled row whose limits are no whole number of steps apart but are with
+    a raw step (0..3.5 step 1, -15..40 step 10 on Div10: 20 rows, all of heat
+    pumps)."""
+    try:
+        span, step_f = float(hi) - float(lo), float(step)
+    except (TypeError, ValueError):
+        return step, None
+    if scale >= 1 or step_f <= 0 or not ev.conversion.startswith("Div"):
+        return step, None
+    if _on_raw_grid(span, step_f) or not _on_raw_grid(span, step_f * scale):
+        return step, None
+    return f"{step_f * scale:g}", f"Vitosoft gives the step in raw units ({step})"
 
 
 def _raw_grid(lo: str, hi: str, step: str, scale: float, offset: float) -> tuple[str, str | None, bool]:
@@ -815,7 +951,7 @@ def _block_write_blocker(
         return f"the {block_len}-byte block exceeds the {MAX_RMW_BLOCK}-byte read-modify-write"
     if (ev.address, _access_for(ev, protocol)) in ro_blocks:
         return "the block also holds read-only (live) data, which a block write would restore from a stale read"
-    if COMMAND_STATE_ADDR.get(ev.address) is not None:
+    if ev.state_address is not None:
         return "command register with a separate state address"
     return None
 

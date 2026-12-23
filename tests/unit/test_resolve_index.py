@@ -28,7 +28,7 @@ for _p in (_SCRIPTS, _REPO_ROOT):
         sys.path.insert(0, _p)
 
 from vitocatalog.constants import GFA_DIRNAME, RESOLVE_FILENAME, RESOLVE_SCHEMA, SETUP_SUFFIX  # noqa: E402
-from vitocatalog.exporter import build_resolve_index, export_all  # noqa: E402
+from vitocatalog.exporter import build_resolve_index, count_entities, export_all  # noqa: E402
 from vitocatalog.identify import _dump_resolve_index, f0_value  # noqa: E402
 from vitocatalog.loader import Catalog, load_catalog  # noqa: E402
 from vitocatalog.special import gfa_companion_name  # noqa: E402
@@ -247,6 +247,7 @@ process.stdout.write(JSON.stringify({
 }));
 """
 
+
 _LOG_LINES = [
     "[09:25:58.421][C][vitohome:773]:   Device: 0x2053 (GWG_VBEM) HW=0x01 SW=0x7A",
     "[I][vitohome:1409]: Device identification: 0x20CB (VScotHO1) HW=0x03 SW=0x51",
@@ -377,7 +378,9 @@ def test_export_all_manifest_uses_lf_and_writes_lookup(tmp_path):
     raw, rows = _index_rows(tmp_path)
     assert "\r" not in raw
     lookup = json.loads((tmp_path / RESOLVE_FILENAME).read_text(encoding="utf-8"))
-    assert lookup["tokens"]["VTestHO1_99"] == {"file": rows["VTestHO1_99"]["file"], "status": "ok", "detail": "ok"}
+    entry = lookup["tokens"]["VTestHO1_99"]
+    assert (entry["file"], entry["status"], entry["detail"]) == (rows["VTestHO1_99"]["file"], "ok", "ok")
+    assert 0 < entry["writes"] < entry["entities"]
 
 
 # --- the committed catalog set ----------------------------------------------
@@ -411,6 +414,11 @@ def test_committed_catalogs_agree_with_manifest_and_lookup(lang):
         for key, field in (("short", "short_name"), ("product", "product_name")):
             if row.get(field):
                 expected[key] = row[field]
+        if row["file"]:
+            with open(os.path.join(lang_dir, row["file"]), encoding="utf-8") as fh:
+                expected["entities"], expected["writes"], found = count_entities(fh.read())
+            if found:
+                expected["found"] = found
         # A catalog Vitosoft's display rules touch has its setup data next to it.
         if row["file"] and os.path.exists(os.path.join(lang_dir, row["file"][: -len(".yaml")] + SETUP_SUFFIX)):
             expected["setup"] = True

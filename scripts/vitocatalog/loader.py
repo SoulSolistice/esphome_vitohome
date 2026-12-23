@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import base64
 import binascii
-from collections import defaultdict
+from collections import Counter, defaultdict
+from dataclasses import replace
 import os
 import re
 import struct
@@ -20,6 +21,7 @@ from .constants import (
     _WANTED_EXTENSIONS,
     _WANTED_ROWS,
     CIRCUIT_TAGS,
+    COMMAND_STATE_ADDR,
     CULTURES,
     GFA_CHIP_ADDRESS,
     SYSTEM_MENU_TAGS,
@@ -27,6 +29,7 @@ from .constants import (
 from .identify import generic_of, resolve_device, resolve_pool
 from .labels import Label, apply as apply_labels
 from .models import Event, EventValue
+from .row_fixes import fix_row
 from .transforms import _gfa_decode_key, _rpc_selector_addresses
 
 
@@ -192,6 +195,14 @@ def _find_dpdefinitions(data_dir: str) -> str | None:
 # --- text / unit resolution ------------------------------------------------
 
 
+def _without_csv_quotes(text: str) -> str:
+    # Some English texts still carry the quoting of the CSV file they came from:
+    # "Flag ""Restart""" with the outer quotes, or one left at the end.
+    if len(text) > 1 and text[0] == text[-1] == '"' and '"' not in text[1:-1].replace('""', ""):
+        return text[1:-1].replace('""', '"')
+    return text[:-1] if text.count('"') == 1 and text.endswith('"') else text
+
+
 def _load_textresources(path: str | None, culture: str = "de") -> dict[str, str]:
     """Build {Label: Value} from Textresource.xml, preferring *culture*."""
     if not path:
@@ -209,6 +220,7 @@ def _load_textresources(path: str | None, culture: str = "de") -> dict[str, str]
             val = e.attrib.get("Value")
             if lab is None or val is None:
                 continue
+            val = _without_csv_quotes(val)
             fallback.setdefault(lab, val)
             if e.attrib.get("CultureId") == want:
                 primary[lab] = val
@@ -286,6 +298,33 @@ def _resolve_label(raw: str, textmap: dict) -> str:
         key = raw[2:]
         return re.sub(r"^viessmann\.[a-z]+\.(name\.)?", "", key) or key
     return raw
+
+
+def _menu_paths(path: str) -> list[str]:
+    """A menu and the menus above it, outermost first. The device token, and
+    "ecnsysEventTypeGroup" before it, is not a menu."""
+    segs = path.split("~")
+    first = 3 if segs[0] == "ecnsysEventTypeGroup" else 2
+    return ["~".join(segs[:n]) for n in range(first, len(segs) + 1)]
+
+
+def _menu_segments(path: str) -> str:
+    """A menu's path without the device: "10_Bedienung_A1~20_Warmwasser"."""
+    return path.split("~", 2 if path.startswith("ecnsysEventTypeGroup~") else 1)[-1]
+
+
+def _segment_name(path: str) -> str:
+    """ "VScotHO1_72~10_Bedienung_A1" -> "Bedienung A1"."""
+    return re.sub(r"^\d+_", "", path.rsplit("~", 1)[-1]).replace("_", " ").strip()
+
+
+def _with_state_rows(events: list[Event]) -> list[Event]:
+    """*events*, each mode command with its state register where the device has
+    a row for one."""
+    have = {ev.address for ev in events if ev.address is not None}
+    return [
+        replace(ev, state_address=state) if (state := COMMAND_STATE_ADDR.get(ev.address)) in have else ev for ev in events
+    ]
 
 
 def _resolve_unit(raw: str, german: dict) -> str:
@@ -489,8 +528,9 @@ class Catalog:
         self._fault_index: tuple[dict, dict, dict] | None = None  # built on first use, see fault_texts()
         self.culture = culture
         # Vitosoft navigation tree (ecnEventTypeGroup): group id -> {"path":
-        # readable "TOKEN~10_Bedienung_A1~20_Warmwasser", "dp": DataPointTypeId,
-        # "order": OrderIndex}; glinks: event id -> [(group id, EventTypeOrder)].
+        # readable "TOKEN~10_Bedienung_A1~20_Warmwasser", "name": the label key,
+        # "dp": DataPointTypeId, "order": OrderIndex}; glinks: event id ->
+        # [(group id, EventTypeOrder)].
         # Used by --order group and by the menu datapoints (_menu_events_by_dp).
         self._groups = groups or {}
         self._glinks = glinks or {}
@@ -501,6 +541,7 @@ class Catalog:
         self._menu_cache: dict | None = None
         self._menu_cache_sig: tuple[int, int] | None = None
         self._group_cache: dict = {}
+        self._menu_titles: tuple | None = None  # see menu_title()
         self._rpc_selectors: frozenset | None = None  # see rpc_selector_addresses()
         self._tag_index: dict | None = None  # see tags_for()
         self._gfa_chip_index: dict = {}  # dp_id -> field -> chips; see gfa_chips()
@@ -518,7 +559,7 @@ class Catalog:
             f"label {lab.tech}: device {dev} is not in this export, skipped"
             for lab in self._labels
             for dev in lab.devices
-            if dev not in self.devices
+            if dev != "*" and dev not in self.devices
         ]
 
     def use_findings(self, findings: list[Finding]) -> list[str]:
@@ -798,15 +839,47 @@ class Catalog:
     def _gfa_field(ev: Event) -> tuple:
         return (ev.address, ev.byte_position or 0, ev.bit_position or 0, _gfa_decode_key(ev))
 
+    def _own_menu_title(self, path: str, names: dict[str, str], textmap: dict) -> str:
+        """The text Vitosoft has for the menu at *path*, or ''."""
+        keys = (names.get(path, "").removeprefix("@@"), f"viessmann.eventtypegroup.name.{path}", path)
+        return " ".join(next((t for k in keys if k and (t := textmap.get(k))), "").split())
+
+    def menu_title(self, path: str) -> str:
+        """The title of the menu at *path* ("VScotHO1_72~10_Bedienung_A1") in
+        the catalog's language: the menu's own text; else the text most devices
+        have for the same menu, or for a menu of the same name; else the name
+        ("Bedienung A1")."""
+        if self._menu_titles is None:
+            names = {g["path"]: g.get("name", "") for g in self._groups.values()}
+            same_menu: dict = defaultdict(Counter)
+            same_name: dict = defaultdict(Counter)
+            for p in sorted({m for path in names for m in _menu_paths(path)}):
+                title = self._own_menu_title(p, names, self._text)
+                if not title:
+                    continue
+                same_menu[_menu_segments(p)][title] += 1
+                for name in {_segment_name(p), self._own_menu_title(p, names, self._german)}:
+                    same_name[name][title] += 1
+            self._menu_titles = (names, same_menu, same_name)
+        names, same_menu, same_name = self._menu_titles
+        if title := self._own_menu_title(path, names, self._text):
+            return title
+        for texts in (same_menu.get(_menu_segments(path)), same_name.get(_segment_name(path))):
+            if texts:
+                title, count = texts.most_common(1)[0]
+                if 2 * count > texts.total():
+                    return title
+        return _segment_name(path)
+
     def group_for(self, ev: Event, device_token: str) -> tuple[tuple, str]:
         """(sort_key, label) of the event's Vitosoft navigation group for this
         device, from ecnEventTypeGroup. The group's Address embeds the full
         readable path ("VScotHO1_72~10_Bedienung_A1~20_Warmwasser"); its
         numeric segment prefixes carry Vitosoft's intended ordering, so the raw
         segments are the sort key (all-str tuple; EventTypeOrder appended
-        zero-padded to order entities within a group). Events without a group
-        sort last under "(ohne Gruppenzuordnung)". A datapoint added by a
-        finding takes the group of its ``group_of`` event."""
+        zero-padded to order entities within a group). The label is the titles
+        of the menus on the path. Events without a group sort last. A datapoint
+        added by a finding takes the group of its ``group_of`` event."""
         dp_id = self.devices.get(device_token)
         eid = getattr(ev, "group_of", "") or ev.id
         cache_key = (eid, dp_id)
@@ -821,21 +894,20 @@ class Catalog:
             segs = tuple(g["path"].split("~")[1:])
             if not segs:
                 continue
-            cand = (segs, ev_order)
+            cand = (segs, ev_order, g["path"])
             if best is None or cand < best:
                 best = cand
         if best is None:
-            out = (("~ohne_gruppe", "~"), "(ohne Gruppenzuordnung)")  # '~' > alnum -> sorts last
+            label = "(ohne Gruppenzuordnung)" if self.culture == "de" else "(in no menu)"
+            out = (("~ohne_gruppe", "~"), label)  # '~' > alnum -> sorts last
         else:
-            segs, ev_order = best
-            # "10_Bedienung_A1" -> "Bedienung A1"; consecutive duplicate
-            # segments collapse ("03_Identifikation~10_Identifikation").
-            clean: list[str] = []
-            for seg in segs:
-                c = re.sub(r"^\d+_", "", seg).replace("_", " ")
-                if not clean or clean[-1] != c:
-                    clean.append(c)
-            out = (segs + (f"{ev_order:06d}",), " / ".join(clean))
+            segs, ev_order, path = best
+            titles: list[str] = []
+            for menu in _menu_paths(path):
+                title = self.menu_title(menu)
+                if not titles or titles[-1] != title:
+                    titles.append(title)
+            out = (segs + (f"{ev_order:06d}",), " / ".join(titles))
         self._group_cache[cache_key] = out
         return out
 
@@ -912,9 +984,10 @@ class Catalog:
 
         values = [self._values[vid] for vid in self._vlinks.get(eid, ()) if vid in self._values]
 
-        return Event(
+        event = Event(
             id=eid,
             name=_friendly(raw_name, self._text),
+            name_de=_friendly(raw_name, self._german),
             address=addr,
             conversion=conversion,
             access_type=_intval(f.get("Type")) or 1,
@@ -943,6 +1016,7 @@ class Catalog:
             mapping_type=pick("mapping_type", "MappingType") or None,
             values=values,
         )
+        return fix_row(event)
 
     def _menu_events_by_dp(self) -> dict:
         """dp_id -> event ids in that device's OWN menu tree, sorted by id.
@@ -978,7 +1052,8 @@ class Catalog:
         """The device's datapoints: its direct links, then -- unless
         ``menu_datapoints`` is off -- those it carries only in its own menu
         tree (_menu_events_by_dp), each event once; then the hardware findings
-        for the device (use_findings) and the manuals' texts (use_labels)."""
+        for the device (use_findings) and the manuals' texts (use_labels). A
+        mode command has its state register, where the device has one."""
         events = self._raw_events_for(device_token)
         if not events:
             return events
@@ -986,7 +1061,7 @@ class Catalog:
             events = apply_findings(events, device_token, self._findings, self._add_source, self._define)
         if self._labels:
             events = apply_labels(events, device_token, self._labels, self.culture)
-        return events
+        return _with_state_rows(events)
 
     def fault_texts(self) -> tuple[dict, dict, dict]:
         """(per_device, generic, gfa) fault-code texts from the loaded language:
@@ -1118,6 +1193,7 @@ def load_catalog(data_dir: str, culture: str = "de") -> Catalog:
                 if gid:
                     groups[gid] = {
                         "path": f.get("Address") or "",  # readable "TOKEN~10_Bedienung~..."
+                        "name": f.get("Name") or "",
                         "dp": f.get("DataPointTypeId") or "",
                         "order": _intval(f.get("OrderIndex")) or 0,
                         "parent": f.get("ParentId") or "",

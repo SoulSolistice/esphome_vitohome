@@ -35,6 +35,7 @@ from vitocatalog.transforms import _is_destructive_action  # noqa: E402
 def _event(**overrides):
     base = {
         "id": "1",
+        "state_address": None,
         "name": "Test Parameter",
         "address": 0x2500,
         "conversion": "",
@@ -120,11 +121,19 @@ def test_switching_times_are_config():
         ("vlogRPCDelLONCh00", "Del DP 00"),
         ("RPCLoeschenTrendingWILOKanal_00", "Löschen Trending WILO-Kanal 00"),
         ("RPCResetCounterLebenszeichen", "Rücksetzen Zähler Lebenszeichen"),
+        ("RPCLoeschenFehlertabelle", "Deleting current fault table"),
         ("anything", "Delete the error history"),
+        ("anything", "Deleting all entries in a table for ID"),
     ],
 )
 def test_resets_and_deletions_are_destructive(tech, name):
     assert _is_destructive_action(SimpleNamespace(tech=tech, name=name))
+
+
+def test_the_german_name_decides_in_every_language():
+    # "Delivered condition codes" says nothing of a reset; its German name does.
+    ev = SimpleNamespace(tech="X", name="Delivered condition codes", name_de="Anlieferzustand Codierungen")
+    assert _is_destructive_action(ev)
 
 
 @pytest.mark.parametrize(

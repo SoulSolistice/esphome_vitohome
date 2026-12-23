@@ -5,7 +5,7 @@
 # (gfa_fehler_01 .. gfa_fehler_20); it adds the texts to those entities:
 #
 #   packages:
-#     heater: !include catalogs/<your-unit>.yaml
+#     catalog: !include catalogs/<your-unit>.yaml
 #     gfa: !include catalogs/gfa/chip_21.yaml
 #
 # The hub logs the chip at boot, in its identification line and the

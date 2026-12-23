@@ -188,11 +188,8 @@ sensor:
     converter: div100
     signed: true
     # div100 is UNSIGNED by default in the component (only div2/div10 are
-    # signed) and the Vitosoft catalog carries no border for this Neptun
-    # sensor, so the generator emits it unsigned. A return-water sensor can
-    # read sub-zero on a fault/disconnect, which would misdecode as ~+655 °C
-    # (0xFFxx read big); force signed so a negative reads correctly.
-    # (model-derived: domain knowledge the catalog does not encode.)
+    # signed). A return-water sensor can read sub-zero on a fault/disconnect,
+    # which would misdecode as ~+655 °C (0xFFxx read big).
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement

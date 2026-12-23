@@ -57,6 +57,7 @@ def _event(**overrides):
     about the resulting NOTE line."""
     base = {
         "id": "1",
+        "state_address": None,
         "name": "Test Enum",
         "address": 0x2500,
         "conversion": "",
@@ -295,6 +296,7 @@ def test_command_state_mapping_at_offset_zero_keeps_the_split():
     addr = next(iter(COMMAND_STATE_ADDR))
     ev = _event(
         address=addr,
+        state_address=COMMAND_STATE_ADDR[addr],
         block_length=1,
         byte_length=1,
         byte_position=0,
@@ -312,6 +314,7 @@ def test_command_state_mapping_at_nonzero_offset_is_still_demoted():
     addr = next(iter(COMMAND_STATE_ADDR))
     ev = _event(
         address=addr,
+        state_address=COMMAND_STATE_ADDR[addr],
         block_length=2,
         byte_length=1,
         byte_position=1,

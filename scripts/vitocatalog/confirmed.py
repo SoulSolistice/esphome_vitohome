@@ -252,6 +252,7 @@ def define_event(finding: Finding, culture: str, in_export: bool) -> Event:
     return Event(
         id=f"finding:{finding.tech}",
         name=finding.name.get(culture) or finding.name["de"],
+        name_de=finding.name["de"],
         address=s["address"],
         conversion=s["conversion"],
         access_type=s["access_type"],

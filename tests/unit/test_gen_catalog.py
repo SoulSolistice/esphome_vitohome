@@ -5,6 +5,7 @@ Run under any Python (gen_catalog is stdlib-only)::
     python -m pytest tests/unit/test_gen_catalog.py -q
 """
 
+from dataclasses import replace
 import os
 import sys
 
@@ -20,7 +21,7 @@ import gen_catalog as gc  # noqa: E402
 from vitocatalog.constants import ACCESS_PLATFORMS, POLL_CODING, POLL_SLOW  # noqa: E402
 from vitocatalog.emitter import emit_entity  # noqa: E402
 from vitocatalog.exporter import _export_stem, _identity_fields, export_all  # noqa: E402
-from vitocatalog.loader import Catalog, _friendly, load_catalog  # noqa: E402
+from vitocatalog.loader import Catalog, _friendly, _with_state_rows, load_catalog  # noqa: E402
 from vitocatalog.models import Event, EventValue  # noqa: E402
 from vitocatalog.renderer import generate  # noqa: E402
 from vitocatalog.special import (  # noqa: E402
@@ -389,7 +390,7 @@ def test_left_out_accounts_for_every_datapoint(catalog, profile):
     # either read by an emitted entity or has the reason it is not, never both.
     stats = {}
     generate(catalog, "VTestHO1_99", profile, None, None, stats=stats)
-    emitted = {e.id for e in stats["entity_events"].values()}
+    emitted = {rows[0].id for rows in stats["entity_rows"].values()}
     left = stats["left_out"]
     assert {e.id for e in catalog.events_for("VTestHO1_99")} == emitted | set(left)
     assert not emitted & set(left)
@@ -508,15 +509,25 @@ def test_hexbyte2ascii_emitted_as_ascii_text_sensor(catalog):
 
 def test_command_state_split_emits_state_address(catalog):
     ev = {e.id: e for e in catalog.events_for("VTestHO1_99")}
-    # Event 14: party command at 0x2330. Its EIN/AUS pair makes it a *switch*
-    # since the boolean-pair heuristic landed (a two-option select before);
-    # the COMMAND_STATE_ADDR split must survive on the switch emission path.
-    plat, lines = emit_entity(ev["14"], "full")
+    # Event 14: party command at 0x2330. Its EIN/AUS pair makes it a switch;
+    # the state address of a unit that has the state row survives on it.
+    plat, lines = emit_entity(replace(ev["14"], state_address=0x2303), "full")
     assert plat == "switch"
     body = "\n".join(lines)
     assert "address: 0x2330" in body  # command (write) address
     assert "state_address: 0x2303" in body  # live-state (read) address
     assert "on 0x01" in body and "off 0x00" in body  # default 1/0 documented
+
+
+def test_a_command_without_a_state_row_is_read_back_itself(catalog):
+    (command,) = (e for e in catalog.events_for("VTestHO1_99") if e.address == 0x2330)
+    assert command.state_address is None  # the unit has no row at 0x2303
+    state = replace(command, id="state", address=0x2303, access_type=1)
+    assert [e.state_address for e in _with_state_rows([command, state])] == [0x2303, None]
+    (alone,) = _with_state_rows([command])
+    assert alone.state_address is None
+    _, lines = emit_entity(alone, "full")
+    assert "  address: 0x2330" in lines and not any("state_address" in ln for ln in lines)
 
 
 # --- bulk export (--export-all) --------------------------------------------

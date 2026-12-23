@@ -136,3 +136,65 @@ def test_one_coding_under_two_numberings_folds():
     b = _ev("2", "(35) Anzahl Kessel", unit="", tech="K35_NRx")
     out = _generate(_catalog([a, b], menus=["2"]))
     assert "id: K00_NRP" in out and "id: K35_NRx" not in out
+
+
+def test_the_german_text_tells_two_codings_apart_in_every_language():
+    # Decided on the catalog language, the same two rows would be one entity in
+    # one catalog and two in the other.
+    a = _ev("1", "(19) Room influence", unit="", tech="K19", name_de="(19) Raumaufschaltung")
+    b = _ev("2", "(20) Room influence", unit="", tech="K20", name_de="(20) Fernbediengerät")
+    out = _generate(_catalog([a, b]))
+    assert "id: K19" in out and "id: K20" in out
+
+
+def test_another_scale_is_another_meaning():
+    # 0x571F on V100CC1x: one definition in degrees, one in tens of degrees.
+    a = _ev(
+        "1", "(1F) Abgastemperatur", tech="K1F_KonfiAbgastemperaturMax10", conversion="Mult10", upper="500", stepping="10"
+    )
+    b = _ev("2", "(1F) Abgastemperatur max", tech="K1F_NRx_KonfiAbgastemperaturMax", upper="50")
+    out = _generate(_catalog([a, b]))
+    assert "min_value:" in _block(out, "K1F_KonfiAbgastemperaturMax10")
+    assert "Vitosoft also defines this field as" in _block(out, "K1F_NRx_KonfiAbgastemperaturMax")
+
+
+_STATES = [EventValue(enum_address_value=n, name=t) for n, t in ((0, "Ohne Erweiterung"), (1, "Mit Erweiterung"))]
+
+
+def test_a_list_of_states_is_no_quantity():
+    # 0x7740 on V200CO1x; the texts of one coding number need not be far apart.
+    for name in ("(40) Kennung Anschlusserweiterung EA1", "(40) Laufzeit Stellantrieb EA1"):
+        runtime = _ev("1", "(40) Laufzeit Stellantrieb", unit="s", tech="K40_Laufzeit")
+        module = _ev("2", name, unit="", tech="K40_Kennung", enum_type=True, values=_STATES)
+        out = _generate(_catalog([runtime, module]))
+        assert "min_value:" in _block(out, "K40_Laufzeit")
+        assert "Mit Erweiterung" in _block(out, "K40_Kennung")
+        assert "Vitosoft also defines this field as '(40) Laufzeit Stellantrieb'" in _block(out, "K40_Kennung")
+
+
+def test_a_quantity_with_named_values_still_folds():
+    # One datapoint, once with its unit and once with names for two of its values.
+    plain = _ev("1", "Feuchtesollwert", unit="%", tech="Feuchte")
+    named = _ev("2", "AZB Feuchtesollwert", unit="", tech="AZB_Feuchte", enum_type=True, values=_STATES)
+    out = _generate(_catalog([plain, named]))
+    assert "id: Feuchte" in out and "id: AZB_Feuchte" not in out
+
+
+def test_variants_with_other_borders_share_the_range_both_allow():
+    # 0x5737: 0..127 in one definition of the maximum system flow temperature, 20..127 in the other.
+    a = _ev("1", "Vorlaufmaximal-begrenzung Anlage", tech="K37_Konfi_VTMaxKaskade", lower="0", upper="127")
+    b = _ev("2", "(37) Vorlaufmaximalbegrenzung Anlage", tech="K37_KonfiVTMaxKaskade", lower="20", upper="127")
+    out = _generate(_catalog([a, b]))
+    assert "id: K37_KonfiVTMaxKaskade" not in out
+    number = _block(out, "K37_Konfi_VTMaxKaskade")
+    assert "min_value: 20\n" in number and "max_value: 127\n" in number
+    assert "Vitosoft has 0..127 here and 20..127 (K37_KonfiVTMaxKaskade) for the same field" in number
+
+
+def test_one_coding_with_two_texts_and_ranges_is_two_definitions():
+    # 0x5705: "(05) Differenztemperatur Kessel" 0..40 and "(05) Brennerkennlinie" 0..99.
+    a = _ev("1", "(05) Differenztemperatur Kessel", unit="%", tech="K05_KonfiDTK", upper="40")
+    b = _ev("2", "(05) Brennerkennlinie", unit="%", tech="K05_KonfiBrennerkennlinie", upper="99")
+    out = _generate(_catalog([a, b]))
+    assert "max_value: 40\n" in _block(out, "K05_KonfiDTK")
+    assert "Read-only" in _block(out, "K05_KonfiBrennerkennlinie")

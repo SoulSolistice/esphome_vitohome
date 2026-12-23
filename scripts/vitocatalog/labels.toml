@@ -1,5 +1,6 @@
 # Names and option texts from Viessmann service manuals, where Vitosoft's are
-# bare codes or abbreviations. Format and rules: labels.py.
+# bare codes or abbreviations, and option texts Vitosoft has twice, one saying
+# another thing than the other. Format and rules: labels.py.
 
 # ---- GWG: VR20 fault code (PHYSICAL 0x3F) ----------------------------------
 # The diagnostic tables of the WB2 and the WB3 manual name the cause of each
@@ -33,3 +34,132 @@ name = { de = "Störungsmeldung", en = "Fault message" }
 "25" = { de = "Schornsteinfeger-Prüfschalter seit 30 min an", en = "Chimney sweep test switch on for 30 min" }
 "26" = { de = "Einstellmodus Nenn-Wärmeleistung seit 30 min aktiv", en = "Rated output setting mode active for 30 min" }
 "35" = { de = "Schornsteinfeger-Prüfschalter an und Entstörtaste gedrückt", en = "Chimney sweep test switch on and reset button pressed" }
+
+# ---- One option, two Vitosoft texts ---------------------------------------
+# The export describes an option (Description) and the UI text files name it.
+# German catalogs show the one, the others the other, so where the two say
+# different things a unit would have two meanings. `source` is what settles it.
+
+# Vitocal: the descriptions have 0 = JA and 1 = NEIN, the UI texts of every
+# language the opposite. Delivered at 0; the other 139 yes/no pairs of the heat
+# pumps have 0 = no in both.
+[[label]]
+tech = "WPR_Anlagenkonfig_Ext_Anschlusserw_vorhanden"
+devices = ["*"]
+source = "Vitosoft's display rules hide the extension's codings at 0"
+[label.options]
+"00" = { de = "Nein", en = "No" }
+"01" = { de = "Ja", en = "Yes" }
+
+[[label]]
+tech = ["WPR_Anlagenkonfig_Schwimmbad", "WPR_Anlagenkonfig_Primearpumpe_NatCooling"]
+devices = ["*"]
+source = "Vitosoft's UI texts, its default 0 and the heat pumps' other yes/no pairs"
+[label.options]
+"00" = { de = "Nein", en = "No" }
+"01" = { de = "Ja", en = "Yes" }
+
+# Vitocal: the UI texts name stage 1 as heater 2 and stages 2 and 3 alike.
+[[label]]
+tech = "WPR_eHeizung_max_Stufe_Elektro"
+devices = ["*"]
+source = "Vitosoft's help text: Stufe 1: 1. Durchlauferhitzer, Stufe 2: 2. Durchlauferhitzer, Stufe 3: 1. und 2."
+[label.options]
+"01" = { de = "1: 1. Durchlauferhitzer", en = "1: Instantaneous water heater 1" }
+"02" = { de = "2: 2. Durchlauferhitzer", en = "2: Instantaneous water heater 2" }
+"03" = { de = "3: 1. und 2. Durchlauferhitzer", en = "3: Instantaneous water heaters 1 and 2" }
+
+# Vitocal: the English UI texts are times, what a spreadsheet makes of "0:0".
+[[label]]
+tech = "WPR3_Split.KD8_Night"
+devices = ["*"]
+source = "Vitosoft's descriptions 0 = deactivated, 1 = activated"
+[label.options]
+"00" = { de = "0: Aus", en = "0: Deactivated" }
+"01" = { de = "1: Ein", en = "1: Activated" }
+
+[[label]]
+tech = "WPR3_Split.K72_OFAN_type.description"
+devices = ["*"]
+source = "Vitosoft's German UI texts 0: 0 and 1: 1"
+[label.options]
+"00" = { de = "0", en = "0" }
+"01" = { de = "1", en = "1" }
+
+# Vitocal: the German UI text of 1 is a sensor's place, the descriptions and
+# every other language say reduced.
+[[label]]
+tech = ["WPR_GueltBetriebsart_HW_Pufferspeicher", "WPR_WO1H_GueltBetriebsmodusWW", "WPR_WO1H_GueltBetriebsmodus_Pufferspeicher"]
+devices = ["*"]
+source = "Vitosoft's description BA_Reduziert and its UI text for it on WPR3_Betriebsstatus_Anlage"
+[label.options]
+"01" = { de = "Reduzierter Betrieb", en = "Reduced mode" }
+
+# VScotHO1: the UI text of 1 is a KM-BUS fault of another list.
+[[label]]
+tech = ["Neptun_Mischer_HK2", "Neptun_Mischer_HK3"]
+devices = ["*"]
+source = "Vitosoft's state names HKM_INIT, HKM_RELAISTEST_MISCHER_ZU, HKM_RELAISTEST_MISCHER_AUF, HKM_REGELFUNKTION"
+[label.options]
+"00" = { de = "Initialisierung (Passivstellung)", en = "Initialisation (passive position)" }
+"01" = { de = "Relaistest: Mischer zu", en = "Relay test: mixer close" }
+"02" = { de = "Relaistest: Mischer auf", en = "Relay test: mixer open" }
+"03" = { de = "Regelfunktion", en = "Control function" }
+
+# The heating circuits of a radio participant, one bit each: the UI text of bit
+# 1 says HK 1, that of bit 2 HK 3.
+[[label]]
+tech = [
+  "RF_TeilnehmerInfo_0_fuer_HK", "RF_TeilnehmerInfo_1_fuer_HK", "RF_TeilnehmerInfo_2_fuer_HK",
+  "RF_TeilnehmerInfo_3_fuer_HK", "RF_TeilnehmerInfo_4_fuer_HK", "RF_TeilnehmerInfo_5_fuer_HK",
+]
+devices = ["*"]
+source = "Vitosoft's descriptions Bit 0, HK1; Bit 1, HK2; Bit 2, HK3"
+[label.options]
+"01" = { de = "HK 1", en = "HC 1" }
+"02" = { de = "HK 2", en = "HC 2" }
+"04" = { de = "HK 3", en = "HC 3" }
+
+# The fault message module: the description of 0 is "0 Regelfunktion".
+[[label]]
+tech = ["K15_NRP_KonfiKennungSSM2", "K31_NRx_KonfiKennungSSM2"]
+devices = ["*"]
+source = "Vitosoft's UI texts; 1 is described as nothing else"
+[label.options]
+"00" = { de = "0: Ohne Störmeldemodul 2", en = "0: Without fault message module 2" }
+
+# Split units: the UI text of 0 is the datapoint's own name.
+[[label]]
+tech = ["WPR3_Split.KC9_Main_mode", "WPR3_Split.KCD_User_setting_opr_mode"]
+devices = ["*"]
+source = "Vitosoft's description 0 = STBY"
+[label.options]
+"00" = { de = "0: STBY", en = "0: STBY" }
+
+[[label]]
+tech = "WPR3_Split.KE1_IFeel_mode_status"
+devices = ["*"]
+source = "Vitosoft's description 0 = IFEEL off, the other half of 1 = IFEEL on"
+[label.options]
+"00" = { de = "0: IFEEL off", en = "0: IFEEL off" }
+
+# Screed drying: 6 to 15 are "Default" in the descriptions and in every other
+# language; the German UI text alone calls 6 "Diagramm 6".
+[[label]]
+tech = [
+  "KF1_KonfiTemperaturprogrammM2", "KF1_KonfiTemperaturprogrammM3",
+  "Ecotronic_KF1_KonfiTemperaturprogrammHK1", "Ecotronic_KF1_KonfiTemperaturprogrammHK2",
+  "Ecotronic_KF1_KonfiTemperaturprogrammHK3", "Ecotronic_KF1_KonfiTemperaturprogrammM4",
+]
+devices = ["*"]
+source = "Vitosoft's description Default, as for 7 to 15"
+[label.options]
+"06" = { de = "Default", en = "Default" }
+
+# Vitocom: 0 is described as "Kein".
+[[label]]
+tech = "vcLanModemTyp"
+devices = ["*"]
+source = "Vitosoft's help text: 0=LAN, 1=ISDN, 2=Analog, 3=GSM, 4=GPRS"
+[label.options]
+"00" = { de = "LAN", en = "LAN" }

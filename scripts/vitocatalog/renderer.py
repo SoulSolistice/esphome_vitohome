@@ -16,6 +16,7 @@ from .constants import (
     ACTION_WARNING,
     CONFIRMED_PREFIX,
     DESTRUCTIVE_ACTION_NOTE,
+    FIRMWARE_NAMES,
     GFA_PLATFORMS,
     LABELLED_PREFIX,
     NO_BORDERS_CAUTION,
@@ -46,7 +47,9 @@ from .special import (
 from .transforms import (
     _access_for,
     _bit_field_bytes,
+    _conversion_scale,
     _default_icon,
+    _german_name,
     _gfa_decode_key,
     _is_destructive_action,
     _is_diagnostic,
@@ -123,26 +126,71 @@ def _coding_numbers(events: list[Event], key, bes: bool = False, panel: bool = F
     return out
 
 
-def _coding(ev: Event) -> str:
-    m = _CODING_PREFIX.match(ev.name or "")
+def _coding(name: str) -> str:
+    m = _CODING_PREFIX.match(name or "")
     return m.group(1) if m else ""
+
+
+def _range(ev: Event) -> tuple[float, float] | None:
+    """The borders, None without a usable pair."""
+    try:
+        lo, hi = float(ev.lower), float(ev.upper)
+    except ValueError:
+        return None
+    return (lo, hi) if lo < hi else None
+
+
+def _common_range(ev: Event, variants: list[Event]) -> Event:
+    """*ev* with the range every variant of it allows. Two definitions of one
+    quantity can have different borders (0..127 and 20..127 for the maximum
+    system flow temperature at 0x5737); a write stays inside both."""
+    own = _range(ev)
+    ranges = {v.tech: r for v in variants if v.conversion == ev.conversion and (r := _range(v)) and r != own}
+    if own is None or not ranges:
+        return ev
+    lo, hi = max(own[0], *(r[0] for r in ranges.values())), min(own[1], *(r[1] for r in ranges.values()))
+    if (lo, hi) == own or lo >= hi:
+        return ev
+    also = ", ".join(f"{r[0]:g}..{r[1]:g} ({tech})" for tech, r in ranges.items())
+    note = f"Vitosoft has {own[0]:g}..{own[1]:g} here and {also} for the same field: the range both allow"
+    return dataclasses.replace(ev, lower=f"{lo:g}", upper=f"{hi:g}", row_note=note)
+
+
+def _lists_states(ev: Event) -> bool:
+    """Whether the definition is a list of states rather than a quantity."""
+    return not _unit_for(ev) and sum(v.enum_address_value is not None for v in ev.values or []) >= 2
 
 
 def _differs(a: Event, b: Event) -> bool:
     """Whether two definitions of one field mean different things: another
-    coding address with another text, another width or another unit. Rows
-    that differ only in name, borders or a stale factor are variants of one
-    datapoint, and so is one coding under two numberings: the BES spelling,
-    or "(00) Anzahl Kessel" and "(35) Anzahl Kessel" at 0x5735 on V300CM1x."""
-    ca, cb = _coding(a), _coding(b)
-    if ca and cb and ca != cb and _bes_spelling(ca) != cb and _bes_spelling(cb) != ca:
-        ta, tb = (re.sub(r"[\W_]", "", e.name[len(_coding(e)) + 2 :].lower()) for e in (a, b))
-        if SequenceMatcher(None, ta, tb).ratio() < 0.7:
-            return True
+    coding address with another text, a list of states against a quantity with
+    a unit, one coding address with another text and range, another width,
+    another unit or another scale. Rows that differ only in name, borders or a
+    stale factor are variants of one datapoint (_common_range), and so is one
+    coding under two numberings: the BES spelling, or "(00) Anzahl Kessel" and
+    "(35) Anzahl Kessel" at 0x5735 on V300CM1x."""
+    na, nb = _german_name(a), _german_name(b)
+    ca, cb = _coding(na), _coding(nb)
+    ta, tb = (re.sub(r"[\W_]", "", n[len(c) + 2 if c else 0 :].lower()) for n, c in ((na, ca), (nb, cb)))
+    other_text = SequenceMatcher(None, ta, tb).ratio() < 0.7
+    if other_text and ca and cb and ca != cb and _bes_spelling(ca) != cb and _bes_spelling(cb) != ca:
+        return True
+    # "(40) Kennung Anschlusserweiterung EA1" and "(40) Laufzeit Stellantrieb"
+    # in seconds at 0x7740: under one coding the texts need not be far apart.
+    states_and_quantity = (_lists_states(a) and _unit_for(b)) or (_lists_states(b) and _unit_for(a))
+    if states_and_quantity and (other_text or (ca and cb)):
+        return True
+    # "(05) Differenztemperatur Kessel" 0..40 and "(05) Brennerkennlinie" 0..99.
+    ra, rb = _range(a), _range(b)
+    if other_text and ca and cb and ra and rb and ra != rb:
+        return True
     if (a.byte_length or a.block_length) != (b.byte_length or b.block_length):
         return True
     ua, ub = _unit_for(a), _unit_for(b)
-    return bool(ua and ub and ua != ub)
+    if ua and ub and ua != ub:
+        return True
+    sa, sb = _conversion_scale(a), _conversion_scale(b)
+    return sa is not None and sb is not None and sa != sb
 
 
 def _is_raw_companion(ev: Event) -> bool:
@@ -196,13 +244,15 @@ def _make_names_unique(buckets: dict, added_ids: frozenset | set = frozenset()) 
     platform. ALL members of a colliding group get " (<id>)" appended -- the
     first one too, so none of them reads as the canonical one -- where <id> is
     the entity's own, already unique ``id:`` (the Viessmann technical name).
+    A name the firmware around the catalog has on that platform
+    (FIRMWARE_NAMES) collides as well.
     An entity in *added_ids* (a hardware finding gave it to the device) is
     the exception: it takes the qualifier alone, so adding it does not
     rename the one the device already has.
     Returns the number of renamed entities. Mutates the bucket chunks."""
     renamed = 0
-    for chunks in buckets.values():
-        seen: dict[str, int] = {}
+    for platform, chunks in buckets.items():
+        seen: dict[str, int] = {_esphome_object_id(name): 1 for name in FIRMWARE_NAMES.get(platform, ())}
         found = []
         for _key, _label, lines in chunks:
             name_idx = next((i for i, ln in enumerate(lines) if _NAME_LINE.match(ln)), None)
@@ -345,7 +395,7 @@ def generate(
     tagged = 0  # entities with a `# vito:` metadata line (Catalog.tags_for)
     confirmed = 0  # entities carrying a hardware finding (CONFIRMED_PREFIX)
     added_ids: set[str] = set()  # ids of entities only a finding gives the device
-    entity_events: dict[str, Event] = {}  # entity id -> the event it reads (setup.sidecar)
+    entity_events: dict[str, Event] = {}  # entity id -> the event it reads
 
     def _add_chunk(platform: str, ev: Event | None, lines: list[str]):
         """Append one entity's lines with its sort key and group label, under
@@ -444,7 +494,7 @@ def generate(
 
     ro_blocks = _read_only_blocks(events, protocol)
     bit_field_bytes = _bit_field_bytes(events, protocol)
-    status_addresses = {ev.address for ev in events if _is_sensor_status(ev)}
+    status_bytes = {(ev.address, ev.byte_position) for ev in events if _is_sensor_status(ev)}
 
     # Within one address, a "Rohwert" row (Vitosoft's raw companion of a
     # converted datapoint at the same field, e.g. GWG_Timer13MinRohwert next to
@@ -485,6 +535,14 @@ def generate(
     def _lead_last(ev: Event) -> tuple:
         key = _field_key(ev) if ev.address is not None else None
         return (*_raw_companion_last(ev), key in lead and lead[key] is not ev)
+
+    def _rows_of(ev: Event) -> list[Event]:
+        """Every row Vitosoft has for what an entity reads: its own and those
+        folded into it, but for commands that only write there ("reset")."""
+        same = by_key.get(_field_key(ev), ()) if ev.address is not None else ()
+        own = next((e for e in same if e.id == ev.id), ev)
+        others = [e for e in same if e.id != ev.id and (e.access_type != 2 or own.access_type == 2)]
+        return [ev, *(e for e in others if not _differs(own, e))]
 
     def alternate_note(ev: Event, first: Event) -> str:
         why = []
@@ -677,9 +735,12 @@ def generate(
         # Both spellings of the coding address.
         nums = codings.get(id(ev))
         if nums:
-            ev = dataclasses.replace(ev, name=f"({'⁄'.join(nums)}) {ev.name[len(_coding(ev)) + 3 :]}")
+            ev = dataclasses.replace(ev, name=f"({'⁄'.join(nums)}) {ev.name[len(_coding(ev.name)) + 3 :]}")
         if first is not None:
             ev = dataclasses.replace(ev, access_type=1, fc_write="")
+        elif ev.address is not None and _is_writable(ev, protocol):
+            same = [e for e in by_key.get(_field_key(ev), ()) if e is not definition and not _differs(definition, e)]
+            ev = _common_range(ev, same)
 
         spec = build_entity_spec(ev, profile, protocol, partial_writes, ro_blocks, bit_field_bytes)
         if spec is None:
@@ -692,12 +753,10 @@ def generate(
             _leave(ev, "a comment in the catalog: " + (m.group(1) if m else head.lstrip("# ")))
             continue
         # The value of a sensor whose status byte the same block carries.
-        if (
-            spec.platform == "sensor"
-            and ev.address in status_addresses
-            and (spec.length, spec.byte_offset, spec.byte_length) == (3, 0, 2)
-        ):
-            spec.status_offset = 2
+        if spec.platform == "sensor" and spec.byte_offset is not None and spec.bit_mask is None:
+            behind = spec.byte_offset + (spec.byte_length or 1)
+            if (ev.address, behind) in status_bytes and behind < spec.length:
+                spec.status_offset = behind
         # An RPC reading needs a platform that takes `access: rpc`, which only the
         # read-only ones do; anything else could not carry its prefix.
         if _access_for(ev, protocol) == "rpc" and spec.platform not in RPC_PLATFORMS:
@@ -838,6 +897,7 @@ def generate(
             buckets[platform].append((((), 0), "", ["  " + ln if ln else "" for ln in chunk]))
     renamed = _make_names_unique(buckets, added_ids)
     built = composites(buckets, entity_events, lang) if protocol != PROTO_GWG else {}
+    kept += sum(len(chunks) for made in (gwg_built, built) for chunks in made.values())
 
     out: list[str] = []
     out.append("# ============================================================")
@@ -851,8 +911,9 @@ def generate(
     out.append("#")
     out.append("# Generated by scripts/gen_catalog.py from a Vitosoft XML export.")
     out.append("# Define the `vitohome:` hub and `uart:` in your device YAML and")
-    out.append("# include this file via `packages:`. All entities are")
-    out.append("# disabled_by_default; enable the ones you want in Home Assistant.")
+    out.append("# include this file via `packages:`. All entities but the unit's type and")
+    out.append("# numbers and the last fault are disabled_by_default; enable the ones you")
+    out.append("# want in Home Assistant.")
     out.append("#")
     if reachable_only:
         if protocol == PROTO_GWG:
@@ -927,9 +988,10 @@ def generate(
     if alternates:
         noun = "entity is" if alternates == 1 else "entities are"
         out.append(f"# Fields defined twice: {alternates} {noun} another Vitosoft definition of a")
-        out.append("# field an entity before it reads, with a different coding address, unit or")
-        out.append("# width. They are read-only; each NOTE names the other definition and what")
-        out.append("# in the export tells them apart. Which one applies shows on the unit.")
+        out.append("# field an entity before it reads, with a different coding address, unit,")
+        out.append("# scale or width. They are read-only; each NOTE names the other definition")
+        out.append("# and what in the export tells them apart. Which one applies shows on the")
+        out.append("# unit.")
         out.append("#")
     if confirmed:
         noun = "entity carries" if confirmed == 1 else "entities carry"
@@ -980,8 +1042,9 @@ def generate(
         out.append("#")
     if renamed:
         out.append(f"# {renamed} entity name(s) repeat within their platform in Vitosoft (e.g. one")
-        out.append("# 'Pegel' per RF participant); each such name carries its id in parentheses,")
-        out.append("# since ESPHome requires a unique name per platform.")
+        out.append("# 'Pegel' per RF participant), or are one of the base firmware's; each such")
+        out.append("# name carries its id in parentheses, since ESPHome requires a unique name")
+        out.append("# per platform.")
         out.append("#")
     no_borders = sum(
         1
@@ -1054,7 +1117,7 @@ def generate(
         stats["real_entities"] = real_entities  # emitted entities excluding the hub-fed device_id
         stats["comments"] = len(comments)
         stats["gfa_ids"] = gfa_ids
-        stats["entity_events"] = entity_events
+        stats["entity_rows"] = {oid: _rows_of(ev) for oid, ev in entity_events.items()}
         stats["left_out"] = left_out
         stats["protocol"] = protocol
 

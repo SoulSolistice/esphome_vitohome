@@ -17,8 +17,11 @@ per language). Pinned here:
     python -m pytest tests/unit/test_gen_catalog_texts.py -q
 """
 
+import glob
 import os
+import re
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -30,9 +33,10 @@ for _p in (_SCRIPTS, _REPO_ROOT):
 
 import fault_codes  # noqa: E402
 import units  # noqa: E402
-from vitocatalog.constants import CULTURES, PROTO_P300  # noqa: E402
+from vitocatalog.constants import CULTURES, FIRMWARE_NAMES, PROTO_P300  # noqa: E402
 from vitocatalog.emitter import emit_entity  # noqa: E402
-from vitocatalog.loader import Catalog, _load_text_layers, _lookup_label, _resolve_unit  # noqa: E402
+from vitocatalog.exporter import count_entities  # noqa: E402
+from vitocatalog.loader import Catalog, _load_text_layers, _lookup_label, _resolve_unit, _without_csv_quotes  # noqa: E402
 from vitocatalog.models import Event, EventValue  # noqa: E402
 from vitocatalog.renderer import _clean_name, _make_names_unique, _share_codes_blocks  # noqa: E402
 from vitocatalog.special import _error_history_entries, _error_history_lines, _resolve_fault_codes, _resolve_gfa_codes  # noqa: E402
@@ -226,6 +230,55 @@ def test_duplicate_names_get_their_ids_case_insensitively():
     assert buckets["text_sensor"][0][2][1].strip() == 'name: "Pegel"'
 
 
+def test_a_name_of_the_firmware_gets_its_id():
+    def chunk(name, oid):
+        return ((0,), "", ["  - platform: vitohome", f'    name: "{name}"', f"    id: {oid}"])
+
+    buckets = {
+        "text_sensor": [chunk("Device identification", "K92_Reglerkennung")],
+        "sensor": [chunk("Device identification", "Other")],
+    }
+    assert _make_names_unique(buckets) == 1
+    assert buckets["text_sensor"][0][2][1].strip() == 'name: "Device identification (K92_Reglerkennung)"'
+    assert buckets["sensor"][0][2][1].strip() == 'name: "Device identification"'
+
+
+def test_the_firmware_names_are_the_firmwares():
+    with open(os.path.join(_REPO_ROOT, "example", "vitohome-base.yaml"), encoding="utf-8") as fh:
+        lines = fh.read().split("\n")
+    with open(os.path.join(_REPO_ROOT, "web", "setup.js"), encoding="utf-8") as fh:
+        added = fh.read()
+    names, platform = {}, ""
+    for line in lines:
+        if m := re.match(r"([a-z_]+):", line):
+            platform = m.group(1)
+        elif (m := re.match(r'\s+(?:- )?name: "([^"$]+)"', line)) and platform in FIRMWARE_NAMES:
+            names.setdefault(platform, set()).add(m.group(1))
+    # What web/setup.js adds for the setup firmware.
+    for platform, name in (("text_sensor", "Finder link"), ("button", "Send finder link")):
+        assert f'name: \\"{name}\\"' in added
+        names[platform].add(name)
+    assert {k: set(v) for k, v in FIRMWARE_NAMES.items()} == names
+    assert added.count('name: \\"') == 2
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_every_catalog_fits_into_the_firmware_and_counts_itself(lang):
+    files = glob.glob(os.path.join(_REPO_ROOT, "example", "catalogs", lang, "*.yaml"))
+    assert len(files) > 100
+    for path in files:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        platform = ""
+        for line in text.split("\n"):
+            if m := re.match(r"([a-z_]+):$", line):
+                platform = m.group(1)
+            elif m := re.match(r'    name: "(.*)"$', line):
+                assert m.group(1) not in FIRMWARE_NAMES.get(platform, ()), (path, m.group(1))
+        stated = int(re.search(r"^# profile: \w+   entities: (\d+)$", text, re.MULTILINE).group(1))
+        assert stated == count_entities(text)[0], path
+
+
 def test_generator_names_per_language():
     ev = Event(
         id="e",
@@ -277,6 +330,46 @@ def test_dbm_magnitude_is_negated():
 
 
 # --- option labels ---------------------------------------------------------------------------------
+
+
+def _option(value, description="", label_de="", name=""):
+    return EventValue(
+        name=name, enum_address_value=value, enum_replace_value="", description=description, label="", label_de=label_de
+    )
+
+
+def test_a_german_option_is_a_text_where_vitosoft_has_one():
+    def shown(*options):
+        ev = SimpleNamespace(values=[_option(n, *texts) for n, texts in enumerate(options)])
+        return [label for _value, label in _enum_options(ev, german=True)]
+
+    # A code word of the software gives way to the display text ...
+    assert shown(("TEMP_OKAY", "Sensor ok"), ("BM_Kuehlen", "BM_Kühlen")) == ["Sensor ok", "BM_Kühlen"]
+    assert shown(("@@viessmann.eventvaluetype.X~0", "Nichts")) == ["Nichts"]
+    # ... a description that says something does not, nor a code without one.
+    assert shown(("1 M2 setzt Anforderung", "0: HK setzt"), ("S_Ein", "")) == ["1 M2 setzt Anforderung", "S_Ein"]
+    # Without any text the value is the label, not the type's name.
+    assert shown(("", "", "Vitotwin_Fuehlereingang~0")) == ["0"]
+
+
+def test_the_quotes_of_a_csv_file_are_not_part_of_a_text():
+    for text, plain in (
+        ('"Flag ""Restart"""', 'Flag "Restart"'),
+        ('"(P142) ""maximum speed"" (16 bit)"', '(P142) "maximum speed" (16 bit)'),
+        (' 254"', " 254"),
+        ('A "quoted" word', 'A "quoted" word'),
+        ('"One" and "two"', '"One" and "two"'),
+        ("", ""),
+    ):
+        assert _without_csv_quotes(text) == plain
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_no_catalog_shows_a_text_key(lang):
+    pattern = re.compile(r'(?:name|0x[0-9A-F]+): "[^"]*(?:@@|\w~\d+")')
+    for path in glob.glob(os.path.join(_REPO_ROOT, "example", "catalogs", lang, "**", "*.yaml"), recursive=True):
+        with open(path, encoding="utf-8") as fh:
+            assert not pattern.search(fh.read()), path
 
 
 def test_option_label_resolves_without_the_name_segment():

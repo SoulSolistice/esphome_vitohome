@@ -23,7 +23,9 @@ CONVERSION_MAP = {
     "Mult100": ("mult100", PLAIN),
     "Sec2Hour": ("sec2hour", COUNTER),
     "RotateBytes": ("rotatebytes", PLAIN),  # big-endian 2-byte values -> decode_scaled_be
-    "Sec2Minute": (None, COUNTER),  # no preset; emit noconv + note
+    # No preset and no counter (integrals and a countdown): noconv plus its
+    # scale as a filter (build_entity_spec).
+    "Sec2Minute": (None, PLAIN),
 }
 
 # Conversions that are not a plain scaled integer. No numeric entity is emitted
@@ -67,8 +69,9 @@ _STEP_TOL = 1e-6
 
 # Mode commands whose live state is read at a DIFFERENT address than the
 # command register: writable command address -> read-only effective-state
-# address, per heating circuit. Emitted as `state_address`, so the read-back
-# shows the actual state rather than the command register. Betriebsart
+# address, per heating circuit. Emitted as `state_address` where the unit has a
+# row there (Catalog.events_for), so the read-back shows the actual state. A
+# unit without one reads the command register back, as its row says. Betriebsart
 # (0x2323) is not listed: its read (0x2501, 4 values) and write (0x2323, 5
 # values) domains differ, so it stays a command-only select plus a separate
 # effective-mode sensor.
@@ -79,6 +82,16 @@ COMMAND_STATE_ADDR = {
     0x3331: 0x3302,  # M2: economy
     0x4330: 0x4303,  # M3: party
     0x4331: 0x4302,  # M3: economy
+}
+
+# The entity names of the base and the setup firmware (example/vitohome-base.yaml,
+# web/setup.js). A catalog included into them must not repeat one on the same
+# platform.
+FIRMWARE_NAMES = {
+    "binary_sensor": frozenset({"Optolink link"}),
+    "button": frozenset({"Restart", "Restart in safe mode", "Send finder link"}),
+    "sensor": frozenset({"Uptime", "WiFi signal"}),
+    "text_sensor": frozenset({"Device identification", "ESPHome version", "Finder link"}),
 }
 
 # Poll tiers (seconds).
@@ -358,10 +371,13 @@ _CONV_LENGTHS = {
     "rotatebytes": (2,),
 }
 
-# Vitosoft's unsigned integer ParameterTypes. The *HighByteFirst variants are
-# not listed: they are big-endian, and build_entity_spec turns a multi-byte one
+# Vitosoft's integer ParameterTypes. The *HighByteFirst variants are not
+# listed: they are big-endian, and build_entity_spec turns a multi-byte one
 # into rotatebytes or a hint before signedness matters.
 _UNSIGNED_PARAMETER_TYPES = ("byte", "int", "int4")
+_SIGNED_PARAMETER_TYPES = ("sbyte", "sint", "sint4")
+# Byte arrays and strings: no number, whatever their length.
+_BYTES_PARAMETER_TYPES = ("array", "string", "stringnt", "stringcr")
 
 # Single-telegram READ payload cap for P300/VS2, equal to
 # components/vitohome/__init__.py::MAX_P300_READ_LENGTH (test_limits_agree.py).

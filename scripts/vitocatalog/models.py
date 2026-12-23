@@ -64,6 +64,10 @@ class Event:
     upper: str = ""
     stepping: str = ""
     enum_type: bool = False
+    # The German name: what the generator decides by, so a catalog has the same
+    # entities in every language (transforms._german_name). "" on an Event built
+    # without texts.
+    name_de: str = ""
     unit: str = ""  # resolved unit from the access layer (fallback for _unit_for)
     unit_token: str = ""  # its raw Vitosoft token (units.py key)
     tech: str = ""  # stable Viessmann technical identifier (the join key; -> id:)
@@ -89,9 +93,8 @@ class Event:
     conv_factor: float | None = None
     conv_offset: float | None = None
     # Vitosoft's declared value type (`Parameter`: Byte, SByte, Int, SInt, Int4,
-    # SInt4, *HighByteFirst, Array, String...). Only a second signal for
-    # signedness -- see _declared_unsigned(); it contradicts the borders on 27
-    # rows, so it never decides on its own.
+    # SInt4, *HighByteFirst, Array, String...). A signal for signedness: see
+    # _declared_signed() and _declared_unsigned().
     parameter_type: str = ""
     # Access-layer array structure: BlockLength bytes = block_factor records
     # (e.g. ecnsysEventType~Error: BlockLength 90, BlockFactor 10 -> ten 9-byte
@@ -102,6 +105,11 @@ class Event:
     # fault histories; constants.HYDRO_SCHEDULE_MAPPINGS). None when absent.
     mapping_type: int | None = None
     values: list[EventValue] = field(default_factory=list)
+    # Where the unit shows what this command register sets
+    # (constants.COMMAND_STATE_ADDR), None when it reads the register itself.
+    state_address: int | None = None
+    # What the row says itself, where row_fixes.py reads it like its sibling.
+    row_note: str = ""
     # Set only by hardware findings (confirmed.py). big_endian: a 2-byte raw
     # value stored high byte first although the row declares a plain Int.
     # group_of: event id whose menu group an added datapoint joins.
