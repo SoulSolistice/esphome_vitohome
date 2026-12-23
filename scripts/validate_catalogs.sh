@@ -6,8 +6,9 @@
 # in components/vitohome/. validate_examples.sh skips the directory, and no
 # test config includes a generated catalog, so a catalog the component
 # rejects would be published unnoticed. This closes that gap: each catalog is
-# included as a package into a minimal device config, exactly as a user
-# includes it, and passed through `esphome config`.
+# included as a package into the base firmware (example/vitohome-base.yaml, with
+# this checkout's component), as a user includes it, and passed through
+# `esphome config`.
 #
 # Usage, from anywhere:
 #   bash scripts/validate_catalogs.sh              the sample below (CI)
@@ -35,6 +36,7 @@ CAT="example/catalogs"
 #   cu401b_s            the largest catalog (heat pump)
 #   v200kw2             a KW-era unit with remote procedure readings
 #   vitocom100_lan      one of the smallest
+#   v200ko2b            names the base firmware has as well
 SAMPLE=(
   "de/vscotho1_72.yaml"
   "en/vscotho1_72.yaml"
@@ -45,6 +47,7 @@ SAMPLE=(
   "de/cu401b_s.yaml"
   "de/v200kw2.yaml"
   "de/vitocom100_lan.yaml"
+  "en/v200ko2b.yaml"
 )
 
 targets=()
@@ -66,6 +69,15 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 # Same resolution for the scratch directory.
 work_native="$(cd "$work" && (pwd -W 2>/dev/null || pwd))"
+
+# The base firmware, less where it fetches the component from.
+firmware="$(awk '/^[a-z_]/ { skip = /^external_components:/ } !skip' example/vitohome-base.yaml)"
+cat >"$work/secrets.yaml" <<EOF
+wifi_ssid: check
+wifi_password: check-check
+wifi_ap_password: check-check
+esphome-api: "$(head -c 32 /dev/urandom | base64)"
+EOF
 
 checked=0
 failures=0
@@ -99,14 +111,9 @@ for target in "${targets[@]}"; do
   fi
 
   cfg="$work/check.yaml"
-  cat >"$cfg" <<EOF
-esphome:
-  name: catalog-check
-
-esp32:
-  board: esp32dev
-  framework:
-    type: esp-idf
+  {
+    printf '%s\n' "${firmware/viessmann_protocol: \"P300\"/viessmann_protocol: \"$protocol\"}"
+    cat <<EOF
 
 external_components:
   - source:
@@ -114,25 +121,10 @@ external_components:
       path: ${root}/components
     components: [vitohome]
 
-logger:
-
-uart:
-  - id: uart_optolink
-    rx_pin: GPIO16
-    tx_pin: GPIO17
-    baud_rate: 4800
-    data_bits: 8
-    parity: EVEN
-    stop_bits: 2
-
-vitohome:
-  id: vito
-  uart_id: uart_optolink
-  protocol: ${protocol}
-
 packages:
 ${packages}
 EOF
+  } >"$cfg"
 
   if out="$(esphome config "$work_native/check.yaml" 2>&1)"; then
     echo "PASS  $target  ($protocol)"

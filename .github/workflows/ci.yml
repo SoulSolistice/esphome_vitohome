@@ -135,6 +135,10 @@ jobs:
       # regenerating. See the script header.
       - name: Validate generated catalogs (sample)
         run: bash scripts/validate_catalogs.sh
+      # Every value the catalogs let a user write, through decode.h and back.
+      # The other checks in verify/ need the Vitosoft export (scripts/README.md).
+      - name: Write and read back every catalog value
+        run: bash verify/run.sh write
 
   compile:
     name: ${{ matrix.config }}
